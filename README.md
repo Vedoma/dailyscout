@@ -1,3 +1,5 @@
+<img width="2400" height="901" alt="daily_scout_primary_logo_readme" src="https://github.com/user-attachments/assets/985373c9-99e4-4957-950b-13c7f02e6d9e" />
+
 # Daily Scout
 
 AI-powered news curation platform — fetch articles from global RSS feeds, filter and score them with an LLM, generate concise summaries, and deliver a curated digest to your team.
