@@ -1,2 +1,83 @@
-# dailyscout
-Automated daily digest that fetches news from global sources and filters with AI for relevance to a specific ecosystem.
+# Daily Scout
+
+AI-powered news curation platform — fetch articles from global RSS feeds, filter and score them with an LLM, generate concise summaries, and deliver a curated digest to your team.
+
+## Features
+
+- **Multi-region sources** — APAC, EMEA, US/NORAM feeds out of the box
+- **LLM filtering** — scores and categorises articles for relevance (Tech / Business / Skip)
+- **Concise summaries** — 2-3 sentence digests written for busy professionals
+- **Pluggable adapters** — swap LLM providers, delivery targets, or feed sources without touching the core pipeline
+- **Slack delivery** — Block Kit formatted digest posted via Incoming Webhook
+
+## Architecture
+
+```
+runner.py  →  pipeline.main()
+                ├── SourceAdapter  (RSSSource)
+                ├── LLMAdapter     (ClaudeAdapter)
+                └── DeliveryAdapter (SlackAdapter)
+```
+
+Each layer is an abstract base class — add new providers by implementing the interface and wiring them into `pipeline.py`.
+
+## Quick Start
+
+### 1. Install
+
+```bash
+pip install -e ".[dev]"
+```
+
+### 2. Configure
+
+```bash
+cp config.example.json config.json
+# edit config.json — set model, top_n_stories, hours_back, etc.
+```
+
+### 3. Set environment variables
+
+```bash
+export ANTHROPIC_API_KEY=sk-ant-...
+export SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+```
+
+### 4. Run
+
+```bash
+python runner.py
+```
+
+## Configuration
+
+`config.json` overrides any key in the built-in defaults:
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `model` | `claude-sonnet-4-20250514` | Anthropic model ID |
+| `top_n_stories` | `10` | Max articles in digest |
+| `hours_back` | `24` | Fetch window in hours |
+| `min_relevance_score` | `5` | Minimum score (0–10) to include |
+| `batch_size` | `5` | Articles per LLM filtering call |
+| `entries_per_feed` | `20` | Max entries fetched per RSS feed |
+| `retry_max_attempts` | `3` | Retries on API failure |
+
+Feed sources are configured in `feeds/default.json`.
+
+## Development
+
+```bash
+# Run tests
+pytest tests/ -v
+
+# Lint
+ruff check src/
+
+# Format
+ruff format src/
+```
+
+## License
+
+Apache 2.0 — see [LICENSE](./LICENSE).
