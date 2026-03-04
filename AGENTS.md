@@ -18,10 +18,21 @@ Each agent has:
 - Create and maintain ADRs in `docs/adr/`
 - Design interfaces and patterns
 - Ensure consistency across codebase
+- **Classify PR dependencies before every phase begins** (see §4 in CLAUDE.md)
+
+**Dependency classification output format** (required at the start of each phase plan):
+
+```
+## PR Dependency Analysis
+- PR A (models): INDEPENDENT
+- PR B (helpers): INDEPENDENT
+- PR C (pipeline): DEPENDENT on A and B → wait for A, B to merge, or group
+```
 
 **Constraints**:
 - NEVER writes implementation code
 - ALWAYS creates ADR before major changes
+- ALWAYS classifies PR dependencies before handing off to developers
 - Changes require human approval
 
 **Scope**:

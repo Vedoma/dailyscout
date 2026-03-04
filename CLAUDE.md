@@ -105,6 +105,21 @@ dailyscout/
 └── .gitignore
 ```
 
+## Branch Strategy
+
+```
+main       ← stable releases only; never commit directly
+  ↑          PR from develop after phase is complete & tested
+develop    ← integration branch; all feature PRs target here
+  ↑          PR from feat/* after human approval
+feat/*     ← one branch per PR, branched from develop
+fix/*      ← hotfixes, branched from main (backmerge to develop after)
+```
+
+- **Feature work**: `git checkout -b feat/scope-name develop`
+- **Hotfix**: `git checkout -b fix/scope-name main`
+- **Phase release**: PR from `develop` → `main` when all phase PRs are merged and CI is green
+
 ## Critical Rules
 
 ### 1. Commit Standards
@@ -118,12 +133,20 @@ dailyscout/
 
 ### 2. Pull Request Standards
 
-- One feature/fix per PR
+- One feature/fix per PR — split whenever possible
+- Feature PRs target **`develop`**; hotfix PRs target **`main`**
 - PR title follows commit format
 - PR description: What, Why, How, Testing
 - All PRs created as **drafts**, require human approval
 
 ### 3. Human-in-the-Loop (HITL)
+
+**After every `gh pr create --draft`, STOP immediately.** Output:
+
+> ⏸ HITL checkpoint: PR #N is open and awaiting your review.
+> Branch `feat/X` → `develop`. Do not proceed until you confirm the merge.
+
+Do not open the next branch or write the next line of code until the human explicitly says to continue.
 
 **ALWAYS pause and request review before:**
 - Modifying LICENSE file
@@ -132,7 +155,18 @@ dailyscout/
 - Creating or modifying ADRs
 - Changes to plugin loading mechanism
 
-**NEVER auto-merge** - all PRs require human approval.
+**NEVER auto-merge** — all PRs require human approval.
+
+### 4. PR Dependency Rule (Architect decides)
+
+Before starting any sequence of PRs the **Architect** must classify each planned PR:
+
+| Classification | Rule |
+|---|---|
+| **Independent** — PR B does not import or depend on PR A | Create separate PRs, each with its own HITL stop. Order doesn't matter. |
+| **Dependent** — PR B requires code from PR A to exist | Either (a) wait for PR A to merge to `develop` before branching PR B, **or** (b) group A+B into a single PR with multiple commits and a clear explanation in the PR description. |
+
+The classification must be stated explicitly in the phase plan or PR description. When in doubt, group rather than guess.
 
 ### 4. License
 
@@ -165,8 +199,10 @@ All code in this repository is **Apache 2.0**.
 | Run pipeline | `python runner.py` |
 | Lint | `ruff check src/` |
 | Format | `ruff format src/` |
-| Create branch | `git checkout -b feat/scope-description` |
-| Create PR | `gh pr create --draft` |
+| New feature branch | `git checkout -b feat/scope-description develop` |
+| New hotfix branch | `git checkout -b fix/scope-description main` |
+| Create feature PR | `gh pr create --draft --base develop` |
+| Create phase-release PR | `gh pr create --draft --base main` |
 
 ## Related Documents
 
