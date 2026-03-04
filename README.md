@@ -1,4 +1,4 @@
-<img width="2400" height="901" alt="daily_scout_primary_logo_readme" src="https://github.com/user-attachments/assets/985373c9-99e4-4957-950b-13c7f02e6d9e" />
+<img width="1928" height="542" alt="daily_scout_primary_logo_readme" src="https://github.com/user-attachments/assets/6262a4fd-9a98-4f1d-be22-3da76b12b561" />
 
 # Daily Scout
 
