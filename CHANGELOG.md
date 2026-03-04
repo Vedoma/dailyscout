@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to Daily Scout are documented here.
+Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+---
+
+## [Unreleased] — Phase 0 Foundation
+
+### Changed (process)
+- Switched from pip to **uv** (Astral) for dependency management and execution
+- `[project.optional-dependencies]` replaced with `[dependency-groups]` in `pyproject.toml` (PEP 735 / uv-native format)
+- All dev commands now use `uv run …`; `uv sync` replaces `pip install -e ".[dev]"`
+
+### Added
+- `pyproject.toml` — installable package with hatchling build backend; runtime deps: `anthropic`, `feedparser`, `requests`; dev tooling: `pytest`, `ruff`
+- `src/dailyscout/models.py` — `NewsArticle` dataclass
+- `src/dailyscout/helpers.py` — `strip_html`, `_call_with_retry` with exponential backoff
+- `src/dailyscout/config.py` — `load_config` (merges user overrides over defaults), `load_feed_sources`
+- `src/dailyscout/llm/base.py` — `LLMAdapter` abstract base class
+- `src/dailyscout/llm/claude.py` — `ClaudeAdapter` (filter + categorize + summarize via tool use)
+- `src/dailyscout/delivery/base.py` — `DeliveryAdapter` abstract base class
+- `src/dailyscout/delivery/slack.py` — `SlackAdapter` (Block Kit formatting + webhook delivery)
+- `src/dailyscout/sources/base.py` — `SourceAdapter` abstract base class
+- `src/dailyscout/sources/rss.py` — `RSSSource` (multi-feed fetch, dedup by URL and title)
+- `src/dailyscout/pipeline.py` — main orchestration wiring all adapters together
+- `tests/` — 20 unit tests for models, helpers, and config (pytest)
+- `CLAUDE.md` — branch strategy (`develop` integration branch), explicit HITL stop rule, PR dependency classification rule
+- `AGENTS.md` — Architect dependency classification template
+
+### Changed
+- `runner.py` — slimmed to a 7-line CLI shim (`from src.dailyscout.pipeline import main`)
