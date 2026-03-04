@@ -1,0 +1,133 @@
+{
+  "APAC": [
+    {
+      "name": "Tech in Asia",
+      "url": "https://www.techinasia.com/feed",
+      "description": "Startup and tech news across Asia"
+    },
+    {
+      "name": "e27",
+      "url": "https://e27.co/feed/",
+      "description": "Southeast Asia tech ecosystem"
+    },
+    {
+      "name": "KrASIA",
+      "url": "https://kr-asia.com/feed",
+      "description": "Asia tech and startup news"
+    },
+    {
+      "name": "The Ken (Asia)",
+      "url": "https://the-ken.com/feed/",
+      "description": "Deep tech and business stories from Asia"
+    },
+    {
+      "name": "Nikkei Asia Tech",
+      "url": "https://asia.nikkei.com/rss/feed/nar",
+      "description": "Japanese and Asian tech business news"
+    },
+    {
+      "name": "TechNode",
+      "url": "https://technode.com/feed/",
+      "description": "China tech news and analysis"
+    }
+  ],
+  "EMEA": [
+    {
+      "name": "TechEU",
+      "url": "https://tech.eu/feed",
+      "description": "European tech startup news"
+    },
+    {
+      "name": "Sifted",
+      "url": "https://sifted.eu/feed",
+      "description": "European startup intelligence by Financial Times"
+    },
+    {
+      "name": "EU-Startups",
+      "url": "https://www.eu-startups.com/feed/",
+      "description": "European startup news and funding"
+    },
+    {
+      "name": "The Recursive",
+      "url": "https://therecursive.com/feed/",
+      "description": "Central and Eastern European tech"
+    },
+    {
+      "name": "ArcticStartup",
+      "url": "https://arcticstartup.com/feed",
+      "description": "Nordic and Baltic startup news"
+    },
+    {
+      "name": "TechCrunch Europe",
+      "url": "https://techcrunch.com/tag/europe/feed/",
+      "description": "European tech from TechCrunch"
+    },
+    {
+      "name": "TNW (The Next Web)",
+      "url": "https://thenextweb.com/feed",
+      "description": "European tech news and analysis"
+    },
+    {
+      "name": "Tech.co.uk",
+      "url": "https://tech.co/feed",
+      "description": "UK tech news"
+    }
+  ],
+  "US/NORAM": [  
+    {
+      "name": "TechCrunch",
+      "url": "https://techcrunch.com/feed/",
+      "description": "Tech startup news and analysis"
+    },
+    {
+      "name": "The Verge",
+      "url": "https://www.theverge.com/rss/index.xml",
+      "description": "Tech, science, and culture"
+    },
+    {
+      "name": "Ars Technica",
+      "url": "https://feeds.arstechnica.com/arstechnica/index",
+      "description": "Technology news and information"
+    },
+    {
+      "name": "VentureBeat",
+      "url": "https://venturebeat.com/feed/",
+      "description": "Tech news and events"
+    },
+    {
+      "name": "The Information",
+      "url": "https://www.theinformation.com/feed",
+      "description": "Premium tech journalism"
+    },
+    {
+      "name": "Protocol",
+      "url": "https://www.protocol.com/feeds/feed.rss",
+      "description": "Tech industry news"
+    },
+    {
+      "name": "Axios Tech",
+      "url": "https://api.axios.com/feed/technology",
+      "description": "Smart tech news brevity"
+    },
+    {
+      "name": "MIT Technology Review",
+      "url": "https://www.technologyreview.com/feed/",
+      "description": "Emerging technology insights"
+    },
+    {
+      "name": "Product Hunt",
+      "url": "https://www.producthunt.com/feed",
+      "description": "New products and startups"
+    },
+    {
+      "name": "Indie Hackers",
+      "url": "https://www.indiehackers.com/feed",
+      "description": "Bootstrap startup stories"
+    },
+    {
+      "name": "Y Combinator Blog",
+      "url": "https://blog.ycombinator.com/feed/",
+      "description": "Insights from YC partners"
+    }
+  ]
+}

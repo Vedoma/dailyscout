@@ -1,0 +1,28 @@
+{
+  "project": "dailyscout",
+  "version": "1.0",
+  "hitl_checkpoints": {
+    "enabled": true,
+    "require_approval": [
+      "LICENSE",
+      "pyproject.toml",
+      ".github/workflows/*",
+      "docs/adr/*.md",
+      "src/dailyscout/plugins.py"
+    ]
+  },
+  "commit_standards": {
+    "format": "conventional",
+    "max_lines": 200,
+    "require_scope": true
+  },
+  "pr_standards": {
+    "draft_by_default": true,
+    "require_description": true,
+    "auto_merge": false
+  },
+  "agents": {
+    "definitions": "AGENTS.md",
+    "enforce_scope": true
+  }
+}
