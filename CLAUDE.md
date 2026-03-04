@@ -195,10 +195,11 @@ All code in this repository is **Apache 2.0**.
 
 | Task | Command |
 |------|---------|
-| Run tests | `pytest tests/ -v` |
-| Run pipeline | `python runner.py` |
-| Lint | `ruff check src/` |
-| Format | `ruff format src/` |
+| Install / sync deps | `uv sync` |
+| Run tests | `uv run pytest tests/ -v` |
+| Run pipeline | `uv run python runner.py` |
+| Lint | `uv run ruff check src/` |
+| Format | `uv run ruff format src/` |
 | New feature branch | `git checkout -b feat/scope-description develop` |
 | New hotfix branch | `git checkout -b fix/scope-description main` |
 | Create feature PR | `gh pr create --draft --base develop` |

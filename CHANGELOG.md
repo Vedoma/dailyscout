@@ -8,6 +8,11 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased] — Phase 0 Foundation
 
+### Changed (process)
+- Switched from pip to **uv** (Astral) for dependency management and execution
+- `[project.optional-dependencies]` replaced with `[dependency-groups]` in `pyproject.toml` (PEP 735 / uv-native format)
+- All dev commands now use `uv run …`; `uv sync` replaces `pip install -e ".[dev]"`
+
 ### Added
 - `pyproject.toml` — installable package with hatchling build backend; runtime deps: `anthropic`, `feedparser`, `requests`; dev tooling: `pytest`, `ruff`
 - `src/dailyscout/models.py` — `NewsArticle` dataclass

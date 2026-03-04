@@ -25,8 +25,16 @@ Each layer is an abstract base class — add new providers by implementing the i
 
 ### 1. Install
 
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if you haven't already:
+
 ```bash
-pip install -e ".[dev]"
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+Then sync the project (creates a virtualenv and installs all dependencies):
+
+```bash
+uv sync
 ```
 
 ### 2. Configure
@@ -46,7 +54,7 @@ export SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
 ### 4. Run
 
 ```bash
-python runner.py
+uv run python runner.py
 ```
 
 ## Configuration
@@ -69,13 +77,13 @@ Feed sources are configured in `feeds/default.json`.
 
 ```bash
 # Run tests
-pytest tests/ -v
+uv run pytest tests/ -v
 
 # Lint
-ruff check src/
+uv run ruff check src/
 
 # Format
-ruff format src/
+uv run ruff format src/
 ```
 
 ## License
