@@ -8,6 +8,14 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased] — Phase 1 Multi-LLM Support
 
+### Added (LiteLLM)
+- `src/dailyscout/llm/litellm.py` — `LiteLLMAdapter` supporting 100+ providers via a single unified interface; model string selects provider (e.g. `"gpt-4o"`, `"claude-sonnet-4-5"`, `"gemini/gemini-1.5-pro"`, `"ollama/llama3"`)
+- `pyproject.toml` optional extra `litellm` (`uv sync --extra litellm`)
+- Pipeline dispatch: `"llm_provider": "litellm"` now supported
+- `tests/test_llm_litellm.py` — 10 unit tests
+
+---
+
 ### Added
 - `src/dailyscout/llm/openai.py` — `OpenAIAdapter` using Chat Completions function calling; default model `gpt-4o`
 - `docs/adr/0003-llm-adapter-pattern.md` — ADR documenting config-based provider dispatch
