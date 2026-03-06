@@ -14,6 +14,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `pyproject.toml` optional extra `openai` (`uv sync --extra openai`)
 - `config["llm_provider"]` key (default `"claude"`) — set to `"openai"` to switch providers
 - `pipeline._build_llm_adapter()` — provider dispatch reading `llm_provider` from config
+- `tests/test_llm_openai.py` — 10 unit tests covering filtering, summarisation, fallbacks, and missing-dependency error
 
 ---
 
