@@ -6,7 +6,7 @@ from datetime import datetime, timezone
 
 from .config import load_config
 from .delivery.slack import SlackAdapter
-from .llm.claude import ClaudeAdapter
+from .llm.base import LLMAdapter
 from .sources.rss import RSSSource
 
 logging.basicConfig(
@@ -27,12 +27,7 @@ def main() -> int:
         "Run time: %s UTC", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     )
 
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
     webhook_url = os.environ.get("SLACK_WEBHOOK_URL")
-
-    if not api_key:
-        logger.error("ANTHROPIC_API_KEY not set")
-        return 1
     if not webhook_url:
         logger.error("SLACK_WEBHOOK_URL not set")
         return 1
@@ -40,7 +35,9 @@ def main() -> int:
     config = load_config()
 
     source = RSSSource()
-    llm = ClaudeAdapter(api_key=api_key)
+    llm = _build_llm_adapter(config)
+    if llm is None:
+        return 1
     delivery = SlackAdapter(webhook_url=webhook_url)
 
     articles = source.fetch(config)
@@ -61,3 +58,24 @@ def main() -> int:
 
     logger.info("Done!")
     return 0
+
+
+def _build_llm_adapter(config: dict) -> LLMAdapter | None:
+    """Instantiate the LLM adapter requested in config["llm_provider"]."""
+    provider = config.get("llm_provider", "claude")
+
+    if provider == "openai":
+        api_key = os.environ.get("OPENAI_API_KEY")
+        if not api_key:
+            logger.error("OPENAI_API_KEY not set")
+            return None
+        from .llm.openai import OpenAIAdapter
+        return OpenAIAdapter(api_key=api_key)
+
+    # default: claude
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    if not api_key:
+        logger.error("ANTHROPIC_API_KEY not set")
+        return None
+    from .llm.claude import ClaudeAdapter
+    return ClaudeAdapter(api_key=api_key)
