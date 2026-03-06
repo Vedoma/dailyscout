@@ -6,6 +6,17 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased] — Phase 1 Multi-LLM Support
+
+### Added
+- `src/dailyscout/llm/openai.py` — `OpenAIAdapter` using Chat Completions function calling; default model `gpt-4o`
+- `docs/adr/0003-llm-adapter-pattern.md` — ADR documenting config-based provider dispatch
+- `pyproject.toml` optional extra `openai` (`uv sync --extra openai`)
+- `config["llm_provider"]` key (default `"claude"`) — set to `"openai"` to switch providers
+- `pipeline._build_llm_adapter()` — provider dispatch reading `llm_provider` from config
+
+---
+
 ## [Unreleased] — Phase 0 Foundation
 
 ### Changed (process)
