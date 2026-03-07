@@ -2,9 +2,7 @@
 
 from ..models import NewsArticle
 
-# ---------------------------------------------------------------------------
 # System prompts
-# ---------------------------------------------------------------------------
 
 FILTER_SYSTEM = (
     "You are a news curator for a Polish/European tech ecosystem newsletter. "
@@ -21,9 +19,7 @@ SUMMARIZE_SYSTEM = (
     "Be concise and factual. No fluff or marketing language."
 )
 
-# ---------------------------------------------------------------------------
 # Prompt formatters
-# ---------------------------------------------------------------------------
 
 
 def format_articles_for_filtering(articles: list[NewsArticle], start_idx: int = 1) -> str:
@@ -45,9 +41,7 @@ def format_articles_for_summarizing(articles: list[NewsArticle], start_idx: int 
     )
 
 
-# ---------------------------------------------------------------------------
 # Post-processing helpers
-# ---------------------------------------------------------------------------
 
 
 def apply_scores_to_batch(

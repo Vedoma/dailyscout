@@ -11,9 +11,7 @@ import pytest
 from src.dailyscout.models import NewsArticle
 
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
 
 def _make_article(**kwargs) -> NewsArticle:
     defaults = dict(
@@ -55,9 +53,7 @@ def adapter():
     return a
 
 
-# ---------------------------------------------------------------------------
 # ImportError when openai package is absent
-# ---------------------------------------------------------------------------
 
 def test_import_error_when_openai_missing():
     """OpenAIAdapter raises ImportError with install hint if openai is not installed."""
@@ -68,9 +64,7 @@ def test_import_error_when_openai_missing():
             mod.OpenAIAdapter(api_key="test")
 
 
-# ---------------------------------------------------------------------------
 # filter_and_categorize
-# ---------------------------------------------------------------------------
 
 class TestFilterAndCategorize:
     _config = {
@@ -142,9 +136,7 @@ class TestFilterAndCategorize:
         assert scores == sorted(scores, reverse=True)
 
 
-# ---------------------------------------------------------------------------
 # generate_summaries
-# ---------------------------------------------------------------------------
 
 class TestGenerateSummaries:
     _config = {"retry_max_attempts": 1, "model": "gpt-4o"}

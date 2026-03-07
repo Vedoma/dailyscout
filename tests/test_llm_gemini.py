@@ -10,9 +10,7 @@ import pytest
 from src.dailyscout.models import NewsArticle
 
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
 
 
 def _make_article(**kwargs) -> NewsArticle:
@@ -81,9 +79,7 @@ def adapter():
     return a
 
 
-# ---------------------------------------------------------------------------
 # ImportError when google-genai is absent
-# ---------------------------------------------------------------------------
 
 
 def test_import_error_when_google_genai_missing():
@@ -95,9 +91,7 @@ def test_import_error_when_google_genai_missing():
             mod.GeminiAdapter(api_key="test")
 
 
-# ---------------------------------------------------------------------------
 # filter_and_categorize
-# ---------------------------------------------------------------------------
 
 
 class TestFilterAndCategorize:
@@ -172,9 +166,7 @@ class TestFilterAndCategorize:
         assert scores == sorted(scores, reverse=True)
 
 
-# ---------------------------------------------------------------------------
 # generate_summaries
-# ---------------------------------------------------------------------------
 
 
 class TestGenerateSummaries:
