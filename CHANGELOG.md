@@ -11,6 +11,10 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed (architecture)
 - `docs/adr/0003-llm-adapter-pattern.md` — updated to document hybrid multi-LLM strategy: dedicated adapters for Anthropic, OpenAI, and Google Gemini; LiteLLM as catch-all for 100+ other providers; decision rules for when to build a new dedicated adapter; xAI Grok noted as future candidate
 
+### Refactored (DRY)
+- `src/dailyscout/llm/_shared.py` — new module with shared prompts (`FILTER_SYSTEM`, `SUMMARIZE_SYSTEM`), article formatters, and post-processing helpers (`apply_scores_to_batch`, `apply_summaries`, `ensure_fallback_summaries`)
+- All four adapters (`claude`, `openai`, `litellm`, `gemini`) now import from `_shared` — eliminated 3 copies of each system prompt and the fallback summary loop
+
 ### Added (Gemini)
 - `src/dailyscout/llm/gemini.py` — `GeminiAdapter` using `google-genai` SDK; default model `gemini-2.0-flash`
 - `pyproject.toml` optional extra `gemini` (`uv sync --extra gemini`)
