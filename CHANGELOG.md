@@ -8,6 +8,9 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased] — Phase 1 Multi-LLM Support
 
+### Changed (architecture)
+- `docs/adr/0003-llm-adapter-pattern.md` — updated to document hybrid multi-LLM strategy: dedicated adapters for Anthropic, OpenAI, and Google Gemini; LiteLLM as catch-all for 100+ other providers; decision rules for when to build a new dedicated adapter; xAI Grok noted as future candidate
+
 ### Added
 - `src/dailyscout/llm/openai.py` — `OpenAIAdapter` using Chat Completions function calling; default model `gpt-4o`
 - `docs/adr/0003-llm-adapter-pattern.md` — ADR documenting config-based provider dispatch
