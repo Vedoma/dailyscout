@@ -72,6 +72,10 @@ def _build_llm_adapter(config: dict) -> LLMAdapter | None:
         from .llm.openai import OpenAIAdapter
         return OpenAIAdapter(api_key=api_key)
 
+    if provider == "litellm":
+        from .llm.litellm import LiteLLMAdapter
+        return LiteLLMAdapter()
+
     # default: claude
     api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
