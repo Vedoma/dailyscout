@@ -3,7 +3,6 @@
 from ..models import NewsArticle
 
 # System prompts
-
 FILTER_SYSTEM = (
     "You are a news curator for a Polish/European tech ecosystem newsletter. "
     "Score and categorize each article for relevance to European tech professionals. "
@@ -20,8 +19,6 @@ SUMMARIZE_SYSTEM = (
 )
 
 # Prompt formatters
-
-
 def format_articles_for_filtering(articles: list[NewsArticle], start_idx: int = 1) -> str:
     """Format a batch of articles for the filter/score prompt."""
     return "\n\n".join(
@@ -42,8 +39,6 @@ def format_articles_for_summarizing(articles: list[NewsArticle], start_idx: int 
 
 
 # Post-processing helpers
-
-
 def apply_scores_to_batch(
     batch: list[NewsArticle],
     results: list[dict],

@@ -12,7 +12,6 @@ from src.dailyscout.models import NewsArticle
 
 # Helpers
 
-
 def _make_article(**kwargs) -> NewsArticle:
     defaults = dict(
         title="Test Article",
@@ -80,7 +79,6 @@ def adapter():
 
 
 # ImportError when google-genai is absent
-
 
 def test_import_error_when_google_genai_missing():
     """GeminiAdapter raises ImportError with install hint if google-genai is not installed."""

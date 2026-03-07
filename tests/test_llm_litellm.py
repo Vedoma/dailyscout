@@ -12,7 +12,6 @@ from src.dailyscout.models import NewsArticle
 
 
 # Helpers
-
 def _make_article(**kwargs) -> NewsArticle:
     defaults = dict(
         title="Test Article",
@@ -52,7 +51,6 @@ def adapter():
 
 
 # ImportError when litellm package is absent
-
 def test_import_error_when_litellm_missing():
     """LiteLLMAdapter raises ImportError with install hint if litellm is not installed."""
     with patch.dict(sys.modules, {"litellm": None}):
