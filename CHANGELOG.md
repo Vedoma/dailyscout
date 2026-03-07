@@ -8,6 +8,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased] — Phase 1 Multi-LLM Support
 
+### Changed (architecture)
+- `docs/adr/0003-llm-adapter-pattern.md` — updated to document hybrid multi-LLM strategy: dedicated adapters for Anthropic, OpenAI, and Google Gemini; LiteLLM as catch-all for 100+ other providers; decision rules for when to build a new dedicated adapter; xAI Grok noted as future candidate
 ### Added (LiteLLM)
 - `src/dailyscout/llm/litellm.py` — `LiteLLMAdapter` supporting 100+ providers via a single unified interface; model string selects provider (e.g. `"gpt-4o"`, `"claude-sonnet-4-5"`, `"gemini/gemini-1.5-pro"`, `"ollama/llama3"`)
 - `pyproject.toml` optional extra `litellm` (`uv sync --extra litellm`)
