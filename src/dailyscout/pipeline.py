@@ -72,6 +72,14 @@ def _build_llm_adapter(config: dict) -> LLMAdapter | None:
         from .llm.openai import OpenAIAdapter
         return OpenAIAdapter(api_key=api_key)
 
+    if provider == "gemini":
+        api_key = os.environ.get("GOOGLE_API_KEY")
+        if not api_key:
+            logger.error("GOOGLE_API_KEY not set")
+            return None
+        from .llm.gemini import GeminiAdapter
+        return GeminiAdapter(api_key=api_key)
+
     if provider == "litellm":
         from .llm.litellm import LiteLLMAdapter
         return LiteLLMAdapter()
