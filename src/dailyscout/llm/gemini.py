@@ -10,26 +10,20 @@ from typing import Any
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
+from ._shared import (
+    FILTER_SYSTEM,
+    SUMMARIZE_SYSTEM,
+    apply_scores_to_batch,
+    apply_summaries,
+    ensure_fallback_summaries,
+    format_articles_for_filtering,
+    format_articles_for_summarizing,
+)
 from .base import LLMAdapter
 
 logger = logging.getLogger(__name__)
 
 _DEFAULT_MODEL = "gemini-2.0-flash"
-
-_FILTER_SYSTEM = (
-    "You are a news curator for a Polish/European tech ecosystem newsletter. "
-    "Score and categorize each article for relevance to European tech professionals. "
-    "Consider: startup funding, emerging tech, market shifts, AI/ML, SaaS, fintech, "
-    "B2B tools, EU tech policy. "
-    "Higher scores for: early signals, European relevance, actionable insights. "
-    "Lower scores for: old news, US-only context, celebrity gossip, gaming news."
-)
-
-_SUMMARIZE_SYSTEM = (
-    "You are a senior tech journalist writing for busy European tech/business professionals. "
-    "Write 2-3 sentence summaries that answer: What happened? Why does it matter? Key takeaway? "
-    "Be concise and factual. No fluff or marketing language."
-)
 
 
 def _build_filter_tool(types: Any) -> Any:
@@ -130,18 +124,10 @@ class GeminiAdapter(LLMAdapter):
 
         for i in range(0, len(articles), batch_size):
             batch = articles[i : i + batch_size]
-
-            articles_text = "\n\n".join(
-                f"Article {idx}:\nTitle: {article.title}\n"
-                f"Source: {article.source} ({article.region})\n"
-                f"Description: {article.description}"
-                for idx, article in enumerate(batch, 1)
-            )
-
             prompt = (
                 "Analyze these tech/business articles and call the score_articles function "
                 "with relevance scores and categories.\n\n"
-                f"{articles_text}"
+                f"{format_articles_for_filtering(batch)}"
             )
 
             try:
@@ -151,7 +137,7 @@ class GeminiAdapter(LLMAdapter):
                         model=m,
                         contents=[{"role": "user", "parts": [{"text": p}]}],
                         config=self._types.GenerateContentConfig(
-                            system_instruction=_FILTER_SYSTEM,
+                            system_instruction=FILTER_SYSTEM,
                             tools=[filter_tool],
                             tool_config=self._types.ToolConfig(
                                 function_calling_config=self._types.FunctionCallingConfig(
@@ -175,18 +161,9 @@ class GeminiAdapter(LLMAdapter):
                     )
                     continue
 
-                for score_data in tool_input.get("results", []):
-                    idx = score_data["article_number"] - 1
-                    if idx < len(batch):
-                        batch[idx].relevance_score = score_data["score"]
-                        batch[idx].category = score_data["category"]
-                        batch[idx].reasoning = score_data["reasoning"]
-
-                        if (
-                            score_data["category"] != "Skip"
-                            and score_data["score"] >= min_score
-                        ):
-                            filtered.append(batch[idx])
+                filtered.extend(
+                    apply_scores_to_batch(batch, tool_input.get("results", []), min_score)
+                )
 
             except Exception as e:
                 logger.error(
@@ -212,16 +189,10 @@ class GeminiAdapter(LLMAdapter):
 
         summarize_tool = _build_summarize_tool(self._types)
 
-        articles_text = "\n\n".join(
-            f"Article {idx}:\nTitle: {article.title}\n"
-            f"Source: {article.source}\nDescription: {article.description}"
-            for idx, article in enumerate(articles, 1)
-        )
-
         prompt = (
             "Summarize each article in 2-3 clear, informative sentences. "
             "Call the summarize_articles function with all summaries.\n\n"
-            f"{articles_text}"
+            f"{format_articles_for_summarizing(articles)}"
         )
 
         try:
@@ -231,7 +202,7 @@ class GeminiAdapter(LLMAdapter):
                     model=m,
                     contents=[{"role": "user", "parts": [{"text": p}]}],
                     config=self._types.GenerateContentConfig(
-                        system_instruction=_SUMMARIZE_SYSTEM,
+                        system_instruction=SUMMARIZE_SYSTEM,
                         tools=[summarize_tool],
                         tool_config=self._types.ToolConfig(
                             function_calling_config=self._types.FunctionCallingConfig(
@@ -250,10 +221,7 @@ class GeminiAdapter(LLMAdapter):
                 tool_input = dict(part.function_call.args)
 
             if tool_input:
-                for summary_data in tool_input.get("summaries", []):
-                    idx = summary_data["article_number"] - 1
-                    if idx < len(articles):
-                        articles[idx].summary = summary_data["summary"]
+                apply_summaries(articles, tool_input.get("summaries", []))
             else:
                 logger.error(
                     "No function_call in summarization response — falling back to descriptions"
@@ -264,9 +232,6 @@ class GeminiAdapter(LLMAdapter):
                 "Batch summarization failed: %s — falling back to descriptions", e
             )
 
-        for article in articles:
-            if not article.summary:
-                article.summary = (article.description or "")[:200] + "…"
-
+        ensure_fallback_summaries(articles)
         logger.info("Summaries generated")
         return articles
