@@ -11,10 +11,7 @@ import pytest
 from src.dailyscout.models import NewsArticle
 
 
-# ---------------------------------------------------------------------------
 # Helpers
-# ---------------------------------------------------------------------------
-
 def _make_article(**kwargs) -> NewsArticle:
     defaults = dict(
         title="Test Article",
@@ -53,10 +50,7 @@ def adapter():
     return a
 
 
-# ---------------------------------------------------------------------------
 # ImportError when litellm package is absent
-# ---------------------------------------------------------------------------
-
 def test_import_error_when_litellm_missing():
     """LiteLLMAdapter raises ImportError with install hint if litellm is not installed."""
     with patch.dict(sys.modules, {"litellm": None}):
@@ -66,9 +60,7 @@ def test_import_error_when_litellm_missing():
             mod.LiteLLMAdapter()
 
 
-# ---------------------------------------------------------------------------
 # filter_and_categorize
-# ---------------------------------------------------------------------------
 
 class TestFilterAndCategorize:
     _config = {
@@ -140,9 +132,7 @@ class TestFilterAndCategorize:
         assert scores == sorted(scores, reverse=True)
 
 
-# ---------------------------------------------------------------------------
 # generate_summaries
-# ---------------------------------------------------------------------------
 
 class TestGenerateSummaries:
     _config = {"retry_max_attempts": 1, "model": "gpt-4o"}
