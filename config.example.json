@@ -1,0 +1,31 @@
+{
+  "_comment": "Copy this file to config.json and fill in your values.",
+
+  "llm_provider": "claude",
+  "_llm_provider_options": [
+    "claude   — Anthropic Claude (needs ANTHROPIC_API_KEY)",
+    "openai   — OpenAI Chat Completions (needs OPENAI_API_KEY)",
+    "gemini   — Google Gemini (needs GOOGLE_API_KEY)",
+    "litellm  — LiteLLM catch-all: set 'model' to any LiteLLM model string"
+  ],
+
+  "model": "claude-sonnet-4-20250514",
+  "_model_examples": {
+    "claude":  "claude-sonnet-4-20250514",
+    "openai":  "gpt-4o",
+    "gemini":  "gemini-2.0-flash",
+    "litellm": "ollama/llama3"
+  },
+
+  "batch_size": 5,
+  "min_relevance_score": 5,
+  "top_n_stories": 10,
+  "retry_max_attempts": 3,
+
+  "_env_vars": {
+    "ANTHROPIC_API_KEY": "required when llm_provider=claude",
+    "OPENAI_API_KEY":    "required when llm_provider=openai",
+    "GOOGLE_API_KEY":    "required when llm_provider=gemini",
+    "SLACK_WEBHOOK_URL": "required for Slack delivery"
+  }
+}

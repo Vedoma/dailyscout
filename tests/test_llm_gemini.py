@@ -1,0 +1,222 @@
+"""Tests for src/dailyscout/llm/gemini.py."""
+
+import sys
+from importlib import reload
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from src.dailyscout.models import NewsArticle
+
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+
+def _make_article(**kwargs) -> NewsArticle:
+    defaults = dict(
+        title="Test Article",
+        link="https://example.com",
+        description="A test description",
+        published="2024-01-01",
+        source="TestFeed",
+        region="EMEA",
+    )
+    return NewsArticle(**{**defaults, **kwargs})
+
+
+def _make_function_call(name: str, args_dict: dict) -> SimpleNamespace:
+    """Build a mock Gemini function_call object."""
+    return SimpleNamespace(function_call=SimpleNamespace(name=name, args=args_dict))
+
+
+def _make_response(*parts) -> MagicMock:
+    """Build a mock Gemini GenerateContentResponse."""
+    content = SimpleNamespace(parts=list(parts))
+    candidate = SimpleNamespace(content=content)
+    response = MagicMock()
+    response.candidates = [candidate]
+    return response
+
+
+def _make_no_fc_part() -> SimpleNamespace:
+    """A response part with no function_call (falsy)."""
+    return SimpleNamespace(function_call=None)
+
+
+@pytest.fixture()
+def adapter():
+    """GeminiAdapter with mocked google-genai; does not require google-genai installed."""
+    mock_genai = MagicMock()
+    mock_types = MagicMock()
+
+    # Make types.Tool / FunctionDeclaration / Schema / etc. return plain mocks
+    mock_types.Tool.return_value = MagicMock()
+    mock_types.FunctionDeclaration.return_value = MagicMock()
+    mock_types.Schema.return_value = MagicMock()
+    mock_types.GenerateContentConfig.return_value = MagicMock()
+    mock_types.ToolConfig.return_value = MagicMock()
+    mock_types.FunctionCallingConfig.return_value = MagicMock()
+
+    mock_google = MagicMock()
+    mock_google.genai = mock_genai
+
+    with patch.dict(
+        sys.modules,
+        {
+            "google": mock_google,
+            "google.genai": mock_genai,
+            "google.genai.types": mock_types,
+        },
+    ):
+        import src.dailyscout.llm.gemini as mod
+        reload(mod)
+        a = mod.GeminiAdapter(api_key="test-key")
+
+    # Replace client with a plain MagicMock we control
+    a._client = MagicMock()
+    a._types = mock_types
+    return a
+
+
+# ---------------------------------------------------------------------------
+# ImportError when google-genai is absent
+# ---------------------------------------------------------------------------
+
+
+def test_import_error_when_google_genai_missing():
+    """GeminiAdapter raises ImportError with install hint if google-genai is not installed."""
+    with patch.dict(sys.modules, {"google": None, "google.genai": None}):
+        import src.dailyscout.llm.gemini as mod
+        reload(mod)
+        with pytest.raises(ImportError, match="uv sync --extra gemini"):
+            mod.GeminiAdapter(api_key="test")
+
+
+# ---------------------------------------------------------------------------
+# filter_and_categorize
+# ---------------------------------------------------------------------------
+
+
+class TestFilterAndCategorize:
+    _config = {
+        "batch_size": 5,
+        "min_relevance_score": 5,
+        "top_n_stories": 10,
+        "retry_max_attempts": 1,
+        "model": "gemini-2.0-flash",
+    }
+
+    def test_happy_path_scores_and_filters(self, adapter):
+        articles = [_make_article(title=f"Article {i}") for i in range(3)]
+
+        part = _make_function_call("score_articles", {"results": [
+            {"article_number": 1, "score": 8, "category": "Tech", "reasoning": "r1"},
+            {"article_number": 2, "score": 3, "category": "Skip", "reasoning": "r2"},
+            {"article_number": 3, "score": 7, "category": "Business", "reasoning": "r3"},
+        ]})
+        adapter._client.models.generate_content.return_value = _make_response(part)
+
+        result = adapter.filter_and_categorize(articles, self._config)
+
+        assert len(result) == 2
+        assert result[0].relevance_score == 8
+        assert result[0].category == "Tech"
+        assert result[1].relevance_score == 7
+        assert result[1].category == "Business"
+
+    def test_skips_batch_when_no_function_call(self, adapter):
+        articles = [_make_article()]
+        adapter._client.models.generate_content.return_value = _make_response(
+            _make_no_fc_part()
+        )
+
+        result = adapter.filter_and_categorize(articles, self._config)
+        assert result == []
+
+    def test_skips_batch_on_api_error(self, adapter):
+        articles = [_make_article()]
+        adapter._client.models.generate_content.side_effect = RuntimeError("API error")
+
+        result = adapter.filter_and_categorize(articles, self._config)
+        assert result == []
+
+    def test_respects_top_n(self, adapter):
+        articles = [_make_article(title=f"A{i}") for i in range(5)]
+        config = {**self._config, "top_n_stories": 2}
+
+        part = _make_function_call("score_articles", {"results": [
+            {"article_number": i + 1, "score": 6, "category": "Tech", "reasoning": "r"}
+            for i in range(5)
+        ]})
+        adapter._client.models.generate_content.return_value = _make_response(part)
+
+        result = adapter.filter_and_categorize(articles, config)
+        assert len(result) == 2
+
+    def test_results_sorted_by_score_descending(self, adapter):
+        articles = [_make_article(title=f"A{i}") for i in range(3)]
+        config = {**self._config, "min_relevance_score": 1}
+
+        part = _make_function_call("score_articles", {"results": [
+            {"article_number": 1, "score": 5, "category": "Tech", "reasoning": "r"},
+            {"article_number": 2, "score": 9, "category": "Tech", "reasoning": "r"},
+            {"article_number": 3, "score": 7, "category": "Tech", "reasoning": "r"},
+        ]})
+        adapter._client.models.generate_content.return_value = _make_response(part)
+
+        result = adapter.filter_and_categorize(articles, config)
+        scores = [a.relevance_score for a in result]
+        assert scores == sorted(scores, reverse=True)
+
+
+# ---------------------------------------------------------------------------
+# generate_summaries
+# ---------------------------------------------------------------------------
+
+
+class TestGenerateSummaries:
+    _config = {"retry_max_attempts": 1, "model": "gemini-2.0-flash"}
+
+    def test_happy_path_sets_summaries(self, adapter):
+        articles = [_make_article(title="A1"), _make_article(title="A2")]
+
+        part = _make_function_call("summarize_articles", {"summaries": [
+            {"article_number": 1, "summary": "Summary one."},
+            {"article_number": 2, "summary": "Summary two."},
+        ]})
+        adapter._client.models.generate_content.return_value = _make_response(part)
+
+        result = adapter.generate_summaries(articles, self._config)
+        assert result[0].summary == "Summary one."
+        assert result[1].summary == "Summary two."
+
+    def test_falls_back_to_description_when_no_function_call(self, adapter):
+        article = _make_article(description="Fallback text")
+        adapter._client.models.generate_content.return_value = _make_response(
+            _make_no_fc_part()
+        )
+
+        result = adapter.generate_summaries([article], self._config)
+        assert result[0].summary.startswith("Fallback text")
+
+    def test_falls_back_to_description_on_api_error(self, adapter):
+        article = _make_article(description="Fallback on error")
+        adapter._client.models.generate_content.side_effect = RuntimeError("fail")
+
+        result = adapter.generate_summaries([article], self._config)
+        assert result[0].summary.startswith("Fallback on error")
+
+    def test_all_articles_guaranteed_summary(self, adapter):
+        """Every article must have a non-empty summary even with partial API results."""
+        articles = [_make_article(title=f"A{i}", description=f"Desc {i}") for i in range(3)]
+
+        part = _make_function_call("summarize_articles", {"summaries": [
+            {"article_number": 1, "summary": "Only this one."},
+        ]})
+        adapter._client.models.generate_content.return_value = _make_response(part)
+
+        result = adapter.generate_summaries(articles, self._config)
+        assert all(a.summary for a in result)
