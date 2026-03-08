@@ -6,6 +6,13 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased] — Phase 2 Multi-Platform Delivery
+
+### Added
+- `docs/adr/0004-delivery-adapter-pattern.md` — ADR documenting config-based delivery platform dispatch; mirrors ADR-0003 pattern
+
+---
+
 ## [Unreleased] — Phase 1 Multi-LLM Support
 
 ### Changed (architecture)
