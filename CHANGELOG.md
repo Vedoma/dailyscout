@@ -6,6 +6,18 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased] — Phase 2 Multi-Platform Delivery
+
+### Added
+- `src/dailyscout/delivery/teams.py` — `TeamsAdapter` using Adaptive Cards webhook format; groups articles by category; no new deps (uses `requests`)
+- `pipeline._build_delivery_adapter()` — delivery platform dispatch reading `delivery_platform` from config (default `"slack"`); mirrors `_build_llm_adapter()` pattern
+- `config["delivery_platform"]` key (default `"slack"`) — set to `"teams"`, `"googlechat"`, or `"email"` to switch platforms
+- `config.example.json` — documents all four delivery platform options with env var requirements
+- `tests/test_delivery_slack.py` — 4 unit tests for `SlackAdapter` (previously untested)
+- `tests/test_delivery_teams.py` — 4 unit tests for `TeamsAdapter`
+
+---
+
 ## [Unreleased] — Phase 1 Multi-LLM Support
 
 ### Changed (architecture)
