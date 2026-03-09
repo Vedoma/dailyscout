@@ -17,15 +17,31 @@
     "litellm": "ollama/llama3"
   },
 
+  "delivery_platform": "slack",
+  "_delivery_platform_options": [
+    "slack      — Slack Block Kit webhook (needs SLACK_WEBHOOK_URL)",
+    "teams      — Microsoft Teams Adaptive Card webhook (needs TEAMS_WEBHOOK_URL)",
+    "googlechat — Google Chat webhook (needs GOOGLE_CHAT_WEBHOOK_URL)",
+    "email      — SMTP email (needs EMAIL_SMTP_HOST, EMAIL_USERNAME, EMAIL_PASSWORD, EMAIL_FROM, EMAIL_TO)"
+  ],
+
   "batch_size": 5,
   "min_relevance_score": 5,
   "top_n_stories": 10,
   "retry_max_attempts": 3,
 
   "_env_vars": {
-    "ANTHROPIC_API_KEY": "required when llm_provider=claude",
-    "OPENAI_API_KEY":    "required when llm_provider=openai",
-    "GOOGLE_API_KEY":    "required when llm_provider=gemini",
-    "SLACK_WEBHOOK_URL": "required for Slack delivery"
+    "ANTHROPIC_API_KEY":       "required when llm_provider=claude",
+    "OPENAI_API_KEY":          "required when llm_provider=openai",
+    "GOOGLE_API_KEY":          "required when llm_provider=gemini",
+    "SLACK_WEBHOOK_URL":       "required when delivery_platform=slack (default)",
+    "TEAMS_WEBHOOK_URL":       "required when delivery_platform=teams",
+    "GOOGLE_CHAT_WEBHOOK_URL": "required when delivery_platform=googlechat",
+    "EMAIL_SMTP_HOST":         "required when delivery_platform=email",
+    "EMAIL_SMTP_PORT":         "optional, default 587",
+    "EMAIL_USERNAME":          "required when delivery_platform=email",
+    "EMAIL_PASSWORD":          "required when delivery_platform=email",
+    "EMAIL_FROM":              "required when delivery_platform=email",
+    "EMAIL_TO":                "required when delivery_platform=email (comma-separated for multiple)"
   }
 }
