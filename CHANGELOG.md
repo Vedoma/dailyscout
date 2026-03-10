@@ -16,6 +16,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `tests/test_delivery_slack.py` — 4 unit tests for `SlackAdapter` (previously untested)
 - `tests/test_delivery_teams.py` — 4 unit tests for `TeamsAdapter`
 - `docs/adr/0004-delivery-adapter-pattern.md` — ADR documenting config-based delivery platform dispatch; mirrors ADR-0003 pattern
+- `src/dailyscout/delivery/email.py` — `EmailAdapter` using `smtplib`/`email.mime` (stdlib); plain text + HTML parts; `from_env()` classmethod; zero new deps
+- `tests/test_delivery_email.py` — 5 unit tests for `EmailAdapter`
 
 ---
 
