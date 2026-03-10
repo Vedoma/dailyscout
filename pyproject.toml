@@ -9,6 +9,18 @@ description = "AI-powered news curation platform — fetch, filter, score, summa
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.10"
+authors = [{ name = "Vedoma", email = "hello@vedoma.io" }]
+keywords = ["news", "ai", "llm", "digest", "automation", "rss"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Communications",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content :: News/Diary",
+]
 dependencies = [
     "anthropic>=0.40.0",
     "feedparser>=6.0.0",
@@ -26,6 +38,12 @@ dev = [
 openai = ["openai>=1.0.0"]
 litellm = ["litellm>=1.35.0"]
 gemini = ["google-genai>=1.0.0"]
+
+[project.urls]
+Homepage = "https://github.com/Vedoma/dailyscout"
+Repository = "https://github.com/Vedoma/dailyscout"
+"Bug Tracker" = "https://github.com/Vedoma/dailyscout/issues"
+Changelog = "https://github.com/Vedoma/dailyscout/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/dailyscout"]

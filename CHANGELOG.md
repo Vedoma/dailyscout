@@ -6,6 +6,14 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased] — Phase 2 Housekeeping
+
+### Added
+- `pyproject.toml` — `authors`, `keywords`, `classifiers`, and `[project.urls]` (Homepage, Repository, Bug Tracker, Changelog) for PyPI readiness
+- `README.md` — expanded delivery section: all four platforms (Slack, Teams, Google Chat, Email) documented with env vars; `delivery_platform` and `llm_provider` added to configuration table; architecture diagram updated to show all adapters
+
+---
+
 ## [Unreleased] — Phase 2 Multi-Platform Delivery
 
 ### Added
