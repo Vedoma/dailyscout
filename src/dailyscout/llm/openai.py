@@ -48,7 +48,12 @@ _FILTER_TOOL = {
                             },
                             "reasoning": {"type": "string"},
                         },
-                        "required": ["article_number", "score", "category", "reasoning"],
+                        "required": [
+                            "article_number",
+                            "score",
+                            "category",
+                            "reasoning",
+                        ],
                     },
                 }
             },
@@ -130,7 +135,10 @@ class OpenAIAdapter(LLMAdapter):
                             {"role": "user", "content": p},
                         ],
                         tools=[_FILTER_TOOL],
-                        tool_choice={"type": "function", "function": {"name": "score_articles"}},
+                        tool_choice={
+                            "type": "function",
+                            "function": {"name": "score_articles"},
+                        },
                     )
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
@@ -147,7 +155,9 @@ class OpenAIAdapter(LLMAdapter):
 
                 tool_input = json.loads(tool_call.function.arguments)
                 filtered.extend(
-                    apply_scores_to_batch(batch, tool_input.get("results", []), min_score)
+                    apply_scores_to_batch(
+                        batch, tool_input.get("results", []), min_score
+                    )
                 )
                 time.sleep(1)
 

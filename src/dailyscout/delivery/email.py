@@ -61,8 +61,14 @@ class EmailAdapter(DeliveryAdapter):
         msg["From"] = self._from_addr
         msg["To"] = ", ".join(self._to_addrs)
 
-        msg.attach(MIMEText(self._plain_text(tech_articles, business_articles, date_str), "plain"))
-        msg.attach(MIMEText(self._html(tech_articles, business_articles, date_str), "html"))
+        msg.attach(
+            MIMEText(
+                self._plain_text(tech_articles, business_articles, date_str), "plain"
+            )
+        )
+        msg.attach(
+            MIMEText(self._html(tech_articles, business_articles, date_str), "html")
+        )
         return msg
 
     def deliver(self, message: MIMEMultipart) -> bool:

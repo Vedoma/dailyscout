@@ -56,7 +56,12 @@ _FILTER_TOOL = {
                             },
                             "reasoning": {"type": "string"},
                         },
-                        "required": ["article_number", "score", "category", "reasoning"],
+                        "required": [
+                            "article_number",
+                            "score",
+                            "category",
+                            "reasoning",
+                        ],
                     },
                 }
             },
@@ -97,6 +102,7 @@ class LiteLLMAdapter(LLMAdapter):
     def __init__(self) -> None:
         try:
             import litellm as _litellm
+
             self._litellm = _litellm
         except ImportError as exc:
             raise ImportError(
@@ -129,6 +135,7 @@ class LiteLLMAdapter(LLMAdapter):
             )
 
             try:
+
                 def _make_call(p=prompt, m=model):
                     return self._litellm.completion(
                         model=m,
@@ -137,7 +144,10 @@ class LiteLLMAdapter(LLMAdapter):
                             {"role": "user", "content": p},
                         ],
                         tools=[_FILTER_TOOL],
-                        tool_choice={"type": "function", "function": {"name": "score_articles"}},
+                        tool_choice={
+                            "type": "function",
+                            "function": {"name": "score_articles"},
+                        },
                     )
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
@@ -154,7 +164,9 @@ class LiteLLMAdapter(LLMAdapter):
 
                 tool_input = json.loads(tool_call.function.arguments)
                 filtered.extend(
-                    apply_scores_to_batch(batch, tool_input.get("results", []), min_score)
+                    apply_scores_to_batch(
+                        batch, tool_input.get("results", []), min_score
+                    )
                 )
                 time.sleep(1)
 
@@ -187,6 +199,7 @@ class LiteLLMAdapter(LLMAdapter):
         )
 
         try:
+
             def _make_call(p=prompt, m=model):
                 return self._litellm.completion(
                     model=m,

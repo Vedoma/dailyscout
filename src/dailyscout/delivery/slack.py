@@ -43,7 +43,10 @@ class SlackAdapter(DeliveryAdapter):
 
         if tech_articles:
             blocks.append(
-                {"type": "section", "text": {"type": "mrkdwn", "text": "*🔧 TECH NEWS*"}}
+                {
+                    "type": "section",
+                    "text": {"type": "mrkdwn", "text": "*🔧 TECH NEWS*"},
+                }
             )
             for idx, article in enumerate(tech_articles, 1):
                 blocks.extend(self._article_blocks(idx, article))
