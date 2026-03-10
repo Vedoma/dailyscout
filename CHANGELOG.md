@@ -18,6 +18,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `docs/adr/0004-delivery-adapter-pattern.md` — ADR documenting config-based delivery platform dispatch; mirrors ADR-0003 pattern
 - `src/dailyscout/delivery/email.py` — `EmailAdapter` using `smtplib`/`email.mime` (stdlib); plain text + HTML parts; `from_env()` classmethod; zero new deps
 - `tests/test_delivery_email.py` — 5 unit tests for `EmailAdapter`
+- `src/dailyscout/delivery/googlechat.py` — `GoogleChatAdapter` using simple `{"text": ...}` webhook format; no new deps (uses `requests`)
+- `tests/test_delivery_googlechat.py` — 5 unit tests for `GoogleChatAdapter`
 
 ---
 
