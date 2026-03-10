@@ -6,6 +6,13 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased] — Phase 2 Housekeeping
+
+### Added
+- `.github/workflows/ci.yml` — GitHub Actions CI; matrix Python 3.11 + 3.12; runs lint (`ruff check`), format check (`ruff format --check`), and tests (`pytest`) on push/PR to `main` and `develop`
+
+---
+
 ## [Unreleased] — Phase 2 Multi-Platform Delivery
 
 ### Added
