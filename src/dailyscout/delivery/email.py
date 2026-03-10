@@ -1,0 +1,131 @@
+"""Email delivery adapter using smtplib (stdlib)."""
+
+import logging
+import os
+import smtplib
+from datetime import datetime
+from email.mime.multipart import MIMEMultipart
+from email.mime.text import MIMEText
+
+from ..models import NewsArticle
+from .base import DeliveryAdapter
+
+logger = logging.getLogger(__name__)
+
+
+class EmailAdapter(DeliveryAdapter):
+    """Deliver digests via SMTP email with plain text and HTML parts."""
+
+    def __init__(
+        self,
+        smtp_host: str,
+        smtp_port: int,
+        username: str,
+        password: str,
+        from_addr: str,
+        to_addrs: list[str],
+    ) -> None:
+        self._smtp_host = smtp_host
+        self._smtp_port = smtp_port
+        self._username = username
+        self._password = password
+        self._from_addr = from_addr
+        self._to_addrs = to_addrs
+
+    @classmethod
+    def from_env(cls) -> "EmailAdapter":
+        """Build from environment variables.
+
+        Required: EMAIL_SMTP_HOST, EMAIL_USERNAME, EMAIL_PASSWORD,
+                  EMAIL_FROM, EMAIL_TO (comma-separated)
+        Optional: EMAIL_SMTP_PORT (default 587)
+        """
+        return cls(
+            smtp_host=os.environ["EMAIL_SMTP_HOST"],
+            smtp_port=int(os.environ.get("EMAIL_SMTP_PORT", "587")),
+            username=os.environ["EMAIL_USERNAME"],
+            password=os.environ["EMAIL_PASSWORD"],
+            from_addr=os.environ["EMAIL_FROM"],
+            to_addrs=[a.strip() for a in os.environ["EMAIL_TO"].split(",")],
+        )
+
+    def format_message(self, articles: list[NewsArticle]) -> MIMEMultipart:
+        """Format articles as a MIMEMultipart email with text and HTML parts."""
+        tech_articles = [a for a in articles if a.category == "Tech"]
+        business_articles = [a for a in articles if a.category == "Business"]
+        date_str = datetime.now().strftime("%B %d, %Y")
+        subject = f"Daily Tech & Business Digest — {date_str}"
+
+        msg = MIMEMultipart("alternative")
+        msg["Subject"] = subject
+        msg["From"] = self._from_addr
+        msg["To"] = ", ".join(self._to_addrs)
+
+        msg.attach(MIMEText(self._plain_text(tech_articles, business_articles, date_str), "plain"))
+        msg.attach(MIMEText(self._html(tech_articles, business_articles, date_str), "html"))
+        return msg
+
+    def deliver(self, message: MIMEMultipart) -> bool:
+        """Send email via SMTP with STARTTLS. Returns True on success."""
+        logger.info("Sending email digest to %s…", ", ".join(self._to_addrs))
+        try:
+            with smtplib.SMTP(self._smtp_host, self._smtp_port) as server:
+                server.starttls()
+                server.login(self._username, self._password)
+                server.sendmail(self._from_addr, self._to_addrs, message.as_string())
+            logger.info("Email digest sent successfully!")
+            return True
+        except Exception as e:
+            logger.error("Error sending email digest: %s", e)
+            return False
+
+    @staticmethod
+    def _plain_text(
+        tech: list[NewsArticle], business: list[NewsArticle], date_str: str
+    ) -> str:
+        lines = [f"Daily Tech & Business Digest — {date_str}", ""]
+        if tech:
+            lines.append("TECH NEWS")
+            lines.append("-" * 40)
+            for a in tech:
+                lines.append(f"[{a.relevance_score}] {a.title}")
+                lines.append(f"  {a.summary}")
+                lines.append(f"  {a.link}")
+                lines.append(f"  Source: {a.source}")
+                lines.append("")
+        if business:
+            lines.append("BUSINESS NEWS")
+            lines.append("-" * 40)
+            for a in business:
+                lines.append(f"[{a.relevance_score}] {a.title}")
+                lines.append(f"  {a.summary}")
+                lines.append(f"  {a.link}")
+                lines.append(f"  Source: {a.source}")
+                lines.append("")
+        return "\n".join(lines)
+
+    @staticmethod
+    def _html(
+        tech: list[NewsArticle], business: list[NewsArticle], date_str: str
+    ) -> str:
+        def section(heading: str, articles: list[NewsArticle]) -> str:
+            rows = "".join(
+                f"<tr><td><strong>{a.relevance_score}</strong></td>"
+                f'<td><a href="{a.link}">{a.title}</a></td>'
+                f"<td>{a.summary}</td>"
+                f"<td><em>{a.source}</em></td></tr>"
+                for a in articles
+            )
+            return (
+                f"<h2>{heading}</h2>"
+                f'<table border="0" cellpadding="6">'
+                f"<tr><th>#</th><th>Title</th><th>Summary</th><th>Source</th></tr>"
+                f"{rows}</table>"
+            )
+
+        body = f"<h1>Daily Tech &amp; Business Digest — {date_str}</h1>"
+        if tech:
+            body += section("🔧 Tech News", tech)
+        if business:
+            body += section("💼 Business News", business)
+        return f"<html><body>{body}</body></html>"
