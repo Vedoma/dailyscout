@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "AI-powered news curation platform — fetch, filter, score, summarise, deliver"
 readme = "README.md"
 license = {file = "LICENSE"}
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Vedoma", email = "hello@vedoma.io" }]
 keywords = ["news", "ai", "llm", "digest", "automation", "rss"]
 classifiers = [
@@ -50,7 +50,7 @@ packages = ["src/dailyscout"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
+target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "W", "F", "I"]
