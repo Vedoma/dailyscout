@@ -33,12 +33,16 @@ class TeamsAdapter(DeliveryAdapter):
         ]
 
         if tech_articles:
-            body.append({"type": "TextBlock", "weight": "Bolder", "text": "🔧 TECH NEWS"})
+            body.append(
+                {"type": "TextBlock", "weight": "Bolder", "text": "🔧 TECH NEWS"}
+            )
             for article in tech_articles:
                 body.append(self._article_block(article))
 
         if business_articles:
-            body.append({"type": "TextBlock", "weight": "Bolder", "text": "💼 BUSINESS NEWS"})
+            body.append(
+                {"type": "TextBlock", "weight": "Bolder", "text": "💼 BUSINESS NEWS"}
+            )
             for article in business_articles:
                 body.append(self._article_block(article))
 

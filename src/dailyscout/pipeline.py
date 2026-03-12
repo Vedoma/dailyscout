@@ -67,6 +67,7 @@ def _build_llm_adapter(config: dict) -> LLMAdapter | None:
             logger.error("OPENAI_API_KEY not set")
             return None
         from .llm.openai import OpenAIAdapter
+
         return OpenAIAdapter(api_key=api_key)
 
     if provider == "gemini":
@@ -75,10 +76,12 @@ def _build_llm_adapter(config: dict) -> LLMAdapter | None:
             logger.error("GOOGLE_API_KEY not set")
             return None
         from .llm.gemini import GeminiAdapter
+
         return GeminiAdapter(api_key=api_key)
 
     if provider == "litellm":
         from .llm.litellm import LiteLLMAdapter
+
         return LiteLLMAdapter()
 
     # default: claude
@@ -87,6 +90,7 @@ def _build_llm_adapter(config: dict) -> LLMAdapter | None:
         logger.error("ANTHROPIC_API_KEY not set")
         return None
     from .llm.claude import ClaudeAdapter
+
     return ClaudeAdapter(api_key=api_key)
 
 
@@ -100,6 +104,7 @@ def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
             logger.error("TEAMS_WEBHOOK_URL not set")
             return None
         from .delivery.teams import TeamsAdapter
+
         return TeamsAdapter(webhook_url=webhook_url)
 
     if platform == "googlechat":
@@ -108,10 +113,12 @@ def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
             logger.error("GOOGLE_CHAT_WEBHOOK_URL not set")
             return None
         from .delivery.googlechat import GoogleChatAdapter
+
         return GoogleChatAdapter(webhook_url=webhook_url)
 
     if platform == "email":
         from .delivery.email import EmailAdapter
+
         return EmailAdapter.from_env()
 
     # default: slack
@@ -120,4 +127,5 @@ def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
         logger.error("SLACK_WEBHOOK_URL not set")
         return None
     from .delivery.slack import SlackAdapter
+
     return SlackAdapter(webhook_url=webhook_url)

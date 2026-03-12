@@ -18,8 +18,11 @@ SUMMARIZE_SYSTEM = (
     "Be concise and factual. No fluff or marketing language."
 )
 
+
 # Prompt formatters
-def format_articles_for_filtering(articles: list[NewsArticle], start_idx: int = 1) -> str:
+def format_articles_for_filtering(
+    articles: list[NewsArticle], start_idx: int = 1
+) -> str:
     """Format a batch of articles for the filter/score prompt."""
     return "\n\n".join(
         f"Article {idx}:\nTitle: {article.title}\n"
@@ -29,7 +32,9 @@ def format_articles_for_filtering(articles: list[NewsArticle], start_idx: int = 
     )
 
 
-def format_articles_for_summarizing(articles: list[NewsArticle], start_idx: int = 1) -> str:
+def format_articles_for_summarizing(
+    articles: list[NewsArticle], start_idx: int = 1
+) -> str:
     """Format articles for the summarization prompt."""
     return "\n\n".join(
         f"Article {idx}:\nTitle: {article.title}\n"

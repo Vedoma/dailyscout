@@ -15,7 +15,9 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "retry_max_attempts": 3,
 }
 
-_PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+_PROJECT_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
 
 
 def load_config(config_path: str | None = None) -> dict[str, Any]:

@@ -123,12 +123,15 @@ class ClaudeAdapter(LLMAdapter):
 
                 if not tool_input:
                     logger.error(
-                        "No tool_use block in response for batch at index %d — skipping", i
+                        "No tool_use block in response for batch at index %d — skipping",
+                        i,
                     )
                     continue
 
                 filtered.extend(
-                    apply_scores_to_batch(batch, tool_input.get("results", []), min_score)
+                    apply_scores_to_batch(
+                        batch, tool_input.get("results", []), min_score
+                    )
                 )
                 time.sleep(1)
 
