@@ -9,7 +9,7 @@ description = "AI-powered news curation platform — fetch, filter, score, summa
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.11"
-authors = [{ name = "Vedoma", email = "hello@vedoma.io" }]
+authors = [{ name = "Vedoma", email = "hello@vedoma.tech" }]
 keywords = ["news", "ai", "llm", "digest", "automation", "rss"]
 classifiers = [
     "Development Status :: 3 - Alpha",
