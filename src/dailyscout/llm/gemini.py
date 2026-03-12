@@ -49,7 +49,12 @@ def _build_filter_tool(types: Any) -> Any:
                                     ),
                                     "reasoning": types.Schema(type="STRING"),
                                 },
-                                required=["article_number", "score", "category", "reasoning"],
+                                required=[
+                                    "article_number",
+                                    "score",
+                                    "category",
+                                    "reasoning",
+                                ],
                             ),
                         )
                     },
@@ -157,12 +162,15 @@ class GeminiAdapter(LLMAdapter):
 
                 if not tool_input:
                     logger.error(
-                        "No function_call in response for batch at index %d — skipping", i
+                        "No function_call in response for batch at index %d — skipping",
+                        i,
                     )
                     continue
 
                 filtered.extend(
-                    apply_scores_to_batch(batch, tool_input.get("results", []), min_score)
+                    apply_scores_to_batch(
+                        batch, tool_input.get("results", []), min_score
+                    )
                 )
 
             except Exception as e:
