@@ -10,15 +10,15 @@ AI-powered news curation platform — fetch articles from global RSS feeds, filt
 - **LLM filtering** — scores and categorises articles for relevance (Tech / Business / Skip)
 - **Concise summaries** — 2-3 sentence digests written for busy professionals
 - **Pluggable adapters** — swap LLM providers, delivery targets, or feed sources without touching the core pipeline
-- **Slack delivery** — Block Kit formatted digest posted via Incoming Webhook
+- **Multi-platform delivery** — Block Kit formatted Slack digest, Microsoft Teams Adaptive Cards, Google Chat messages, or plain-text/HTML Email via SMTP
 
 ## Architecture
 
 ```
 runner.py  →  pipeline.main()
-                ├── SourceAdapter  (RSSSource)
-                ├── LLMAdapter     (ClaudeAdapter)
-                └── DeliveryAdapter (SlackAdapter)
+                ├── SourceAdapter   (RSSSource)
+                ├── LLMAdapter      (ClaudeAdapter | OpenAIAdapter | GeminiAdapter | LiteLLMAdapter)
+                └── DeliveryAdapter (SlackAdapter | TeamsAdapter | GoogleChatAdapter | EmailAdapter)
 ```
 
 Each layer is an abstract base class — add new providers by implementing the interface and wiring them into `pipeline.py`.
@@ -48,9 +48,27 @@ cp config.example.json config.json
 
 ### 3. Set environment variables
 
+**LLM provider** (pick one):
+
 ```bash
-export ANTHROPIC_API_KEY=sk-ant-...
-export SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+export ANTHROPIC_API_KEY=sk-ant-...      # Claude (default)
+export OPENAI_API_KEY=sk-...             # OpenAI
+export GOOGLE_API_KEY=...                # Gemini
+# LiteLLM reads whichever key its model string requires
+```
+
+**Delivery platform** (pick one):
+
+```bash
+export SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...   # Slack (default)
+export TEAMS_WEBHOOK_URL=https://...                             # Microsoft Teams
+export GOOGLE_CHAT_WEBHOOK_URL=https://chat.googleapis.com/...  # Google Chat
+export EMAIL_SMTP_HOST=smtp.example.com                          # Email (SMTP)
+export EMAIL_SMTP_PORT=587
+export EMAIL_FROM=digest@example.com
+export EMAIL_TO=team@example.com
+export EMAIL_SMTP_USER=digest@example.com      # optional
+export EMAIL_SMTP_PASSWORD=secret              # optional
 ```
 
 ### 4. Run
@@ -65,7 +83,9 @@ uv run python runner.py
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `model` | `claude-sonnet-4-20250514` | Anthropic model ID |
+| `llm_provider` | `claude` | LLM backend: `claude` / `openai` / `gemini` / `litellm` |
+| `model` | `claude-sonnet-4-20250514` | Model ID (provider-specific) |
+| `delivery_platform` | `slack` | Delivery target: `slack` / `teams` / `googlechat` / `email` |
 | `top_n_stories` | `10` | Max articles in digest |
 | `hours_back` | `24` | Fetch window in hours |
 | `min_relevance_score` | `5` | Minimum score (0–10) to include |

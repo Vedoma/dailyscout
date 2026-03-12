@@ -9,6 +9,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased] — Phase 2 Housekeeping
 
 ### Added
+- `pyproject.toml` — `authors`, `keywords`, `classifiers`, and `[project.urls]` (Homepage, Repository, Bug Tracker, Changelog) for PyPI readiness
+- `README.md` — expanded delivery section: all four platforms (Slack, Teams, Google Chat, Email) documented with env vars; `delivery_platform` and `llm_provider` added to configuration table; architecture diagram updated to show all adapters
 - `.github/workflows/ci.yml` — GitHub Actions CI; matrix Python 3.11 + 3.12; runs lint (`ruff check`), format check (`ruff format --check`), and tests (`pytest`) on push/PR to `main` and `develop`
 
 ---
