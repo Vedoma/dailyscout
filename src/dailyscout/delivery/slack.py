@@ -1,0 +1,117 @@
+"""Slack delivery adapter using Incoming Webhooks."""
+
+import logging
+from datetime import datetime
+from typing import Any
+
+import requests
+
+from ..models import NewsArticle
+from .base import DeliveryAdapter
+
+logger = logging.getLogger(__name__)
+
+_REGION_EMOJI: dict[str, str] = {
+    "APAC": "🌏",
+    "EMEA": "🌍",
+    "US/NORAM": "🌎",
+}
+
+
+class SlackAdapter(DeliveryAdapter):
+    """Deliver digests to Slack via an Incoming Webhook URL."""
+
+    def __init__(self, webhook_url: str) -> None:
+        self._webhook_url = webhook_url
+
+    def format_message(self, articles: list[NewsArticle]) -> dict[str, Any]:
+        """Format articles as a Slack Block Kit message."""
+        tech_articles = [a for a in articles if a.category == "Tech"]
+        business_articles = [a for a in articles if a.category == "Business"]
+
+        blocks: list[dict] = [
+            {
+                "type": "header",
+                "text": {
+                    "type": "plain_text",
+                    "text": f"Daily Tech & Business Digest - {datetime.now().strftime('%B %d, %Y')}",
+                    "emoji": True,
+                },
+            },
+            {"type": "divider"},
+        ]
+
+        if tech_articles:
+            blocks.append(
+                {
+                    "type": "section",
+                    "text": {"type": "mrkdwn", "text": "*🔧 TECH NEWS*"},
+                }
+            )
+            for idx, article in enumerate(tech_articles, 1):
+                blocks.extend(self._article_blocks(idx, article))
+
+        if business_articles:
+            blocks.append(
+                {
+                    "type": "section",
+                    "text": {"type": "mrkdwn", "text": "*💼 BUSINESS NEWS*"},
+                }
+            )
+            for idx, article in enumerate(business_articles, 1):
+                blocks.extend(self._article_blocks(idx, article))
+
+        blocks.append(
+            {
+                "type": "context",
+                "elements": [
+                    {
+                        "type": "mrkdwn",
+                        "text": (
+                            f"🤖 Curated by Claude • {len(articles)} stories from "
+                            f"{len(set(a.region for a in articles))} regions"
+                        ),
+                    }
+                ],
+            }
+        )
+
+        return {"blocks": blocks}
+
+    def deliver(self, message: dict[str, Any]) -> bool:
+        """Post formatted message to Slack. Returns True on success."""
+        logger.info("Posting to Slack…")
+        try:
+            response = requests.post(
+                self._webhook_url,
+                json=message,
+                headers={"Content-Type": "application/json"},
+            )
+            if response.status_code == 200:
+                logger.info("Successfully posted to Slack!")
+                return True
+            logger.error(
+                "Error posting to Slack: %s — %s", response.status_code, response.text
+            )
+            return False
+        except Exception as e:
+            logger.error("Error posting to Slack: %s", e)
+            return False
+
+    @staticmethod
+    def _article_blocks(idx: int, article: NewsArticle) -> list[dict]:
+        region_emoji = _REGION_EMOJI.get(article.region, "🌐")
+        return [
+            {
+                "type": "section",
+                "text": {
+                    "type": "mrkdwn",
+                    "text": (
+                        f"*{idx}. {article.title}*\n{article.summary}\n\n"
+                        f"_{region_emoji} {article.source} • Score: {article.relevance_score}/10_\n"
+                        f"<{article.link}|Read more →>"
+                    ),
+                },
+            },
+            {"type": "divider"},
+        ]

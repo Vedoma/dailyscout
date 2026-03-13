@@ -1,0 +1,200 @@
+"""Claude (Anthropic) LLM adapter."""
+
+import logging
+import time
+from typing import Any
+
+from anthropic import Anthropic
+
+from ..helpers import _call_with_retry
+from ..models import NewsArticle
+from ._shared import (
+    FILTER_SYSTEM,
+    SUMMARIZE_SYSTEM,
+    apply_scores_to_batch,
+    apply_summaries,
+    ensure_fallback_summaries,
+    format_articles_for_filtering,
+    format_articles_for_summarizing,
+)
+from .base import LLMAdapter
+
+logger = logging.getLogger(__name__)
+
+_FILTER_TOOL: dict[str, Any] = {
+    "name": "score_articles",
+    "description": "Return relevance scores and categories for each article.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "results": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "article_number": {"type": "integer"},
+                        "score": {"type": "integer", "minimum": 0, "maximum": 10},
+                        "category": {
+                            "type": "string",
+                            "enum": ["Tech", "Business", "Skip"],
+                        },
+                        "reasoning": {"type": "string"},
+                    },
+                    "required": ["article_number", "score", "category", "reasoning"],
+                },
+            }
+        },
+        "required": ["results"],
+    },
+}
+
+_SUMMARIZE_TOOL: dict[str, Any] = {
+    "name": "summarize_articles",
+    "description": "Return 2-3 sentence summaries for each article.",
+    "input_schema": {
+        "type": "object",
+        "properties": {
+            "summaries": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "article_number": {"type": "integer"},
+                        "summary": {"type": "string"},
+                    },
+                    "required": ["article_number", "summary"],
+                },
+            }
+        },
+        "required": ["summaries"],
+    },
+}
+
+
+class ClaudeAdapter(LLMAdapter):
+    """LLM adapter backed by Anthropic Claude."""
+
+    def __init__(self, api_key: str) -> None:
+        self._client = Anthropic(api_key=api_key)
+
+    def filter_and_categorize(
+        self,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> list[NewsArticle]:
+        """Use Claude to score and categorize articles in batches."""
+        logger.info("Filtering articles with Claude…")
+
+        batch_size: int = config.get("batch_size", 5)
+        model: str = config.get("model", "claude-sonnet-4-20250514")
+        min_score: int = config.get("min_relevance_score", 5)
+        max_attempts: int = config.get("retry_max_attempts", 3)
+        top_n: int = config.get("top_n_stories", 10)
+
+        filtered: list[NewsArticle] = []
+
+        for i in range(0, len(articles), batch_size):
+            batch = articles[i : i + batch_size]
+            prompt = (
+                "Analyze these tech/business articles and call the score_articles tool "
+                "with relevance scores and categories.\n\n"
+                f"{format_articles_for_filtering(batch)}"
+            )
+
+            try:
+
+                def _make_call(p=prompt, m=model):
+                    return self._client.messages.create(
+                        model=m,
+                        max_tokens=2000,
+                        system=FILTER_SYSTEM,
+                        tools=[_FILTER_TOOL],
+                        tool_choice={"type": "tool", "name": "score_articles"},
+                        messages=[{"role": "user", "content": p}],
+                    )
+
+                response = _call_with_retry(_make_call, max_attempts=max_attempts)
+
+                tool_input = None
+                for block in response.content:
+                    if block.type == "tool_use" and block.name == "score_articles":
+                        tool_input = block.input
+                        break
+
+                if not tool_input:
+                    logger.error(
+                        "No tool_use block in response for batch at index %d — skipping",
+                        i,
+                    )
+                    continue
+
+                filtered.extend(
+                    apply_scores_to_batch(
+                        batch, tool_input.get("results", []), min_score
+                    )
+                )
+                time.sleep(1)
+
+            except Exception as e:
+                logger.error(
+                    "LLM filtering failed for batch at index %d: %s — skipping batch",
+                    i,
+                    e,
+                )
+
+        filtered.sort(key=lambda x: x.relevance_score, reverse=True)
+        logger.info("Filtered to %d relevant articles", len(filtered))
+        return filtered[:top_n]
+
+    def generate_summaries(
+        self,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> list[NewsArticle]:
+        """Generate 2-3 sentence summaries for all articles in one batched call."""
+        logger.info("Generating summaries with Claude…")
+
+        model: str = config.get("model", "claude-sonnet-4-20250514")
+        max_attempts: int = config.get("retry_max_attempts", 3)
+
+        prompt = (
+            "Summarize each article in 2-3 clear, informative sentences. "
+            "Call the summarize_articles tool with all summaries.\n\n"
+            f"{format_articles_for_summarizing(articles)}"
+        )
+
+        try:
+
+            def _make_call(p=prompt, m=model):
+                return self._client.messages.create(
+                    model=m,
+                    max_tokens=3000,
+                    system=SUMMARIZE_SYSTEM,
+                    tools=[_SUMMARIZE_TOOL],
+                    tool_choice={"type": "tool", "name": "summarize_articles"},
+                    messages=[{"role": "user", "content": p}],
+                )
+
+            response = _call_with_retry(_make_call, max_attempts=max_attempts)
+
+            tool_input = None
+            for block in response.content:
+                if block.type == "tool_use" and block.name == "summarize_articles":
+                    tool_input = block.input
+                    break
+
+            if tool_input:
+                apply_summaries(articles, tool_input.get("summaries", []))
+            else:
+                logger.error(
+                    "No tool_use block in summarization response — falling back to descriptions"
+                )
+
+        except Exception as e:
+            logger.error(
+                "Batch summarization failed: %s — falling back to descriptions", e
+            )
+
+        ensure_fallback_summaries(articles)
+        logger.info("Summaries generated")
+        return articles

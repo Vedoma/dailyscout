@@ -10,13 +10,13 @@ Thank you for your interest in contributing to Daily Scout! This document provid
    git clone https://github.com/YOUR-USERNAME/dailyscout.git
    cd dailyscout
    ```
-3. **Install dependencies**:
+3. **Install dependencies** (requires [uv](https://docs.astral.sh/uv/getting-started/installation/)):
    ```bash
-   pip install -e ".[dev]"
+   uv sync
    ```
-4. **Create a branch**:
+4. **Create a branch** from `develop`:
    ```bash
-   git checkout -b feat/your-feature-name
+   git checkout -b feat/your-feature-name develop
    ```
 
 ## Development Workflow
@@ -28,8 +28,8 @@ Thank you for your interest in contributing to Daily Scout! This document provid
 - Write docstrings for public functions
 - Run linting before committing:
   ```bash
-  ruff check src/
-  ruff format src/
+  uv run ruff check src/
+  uv run ruff format src/
   ```
 
 ### Testing
@@ -38,7 +38,7 @@ Thank you for your interest in contributing to Daily Scout! This document provid
 - Maintain 80%+ coverage
 - Run tests locally:
   ```bash
-  pytest tests/ -v
+  uv run pytest tests/ -v
   ```
 
 ### Commit Messages

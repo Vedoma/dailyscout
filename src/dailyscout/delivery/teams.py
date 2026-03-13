@@ -1,0 +1,93 @@
+"""Microsoft Teams delivery adapter using Adaptive Cards webhook format."""
+
+import logging
+from datetime import datetime
+from typing import Any
+
+import requests
+
+from ..models import NewsArticle
+from .base import DeliveryAdapter
+
+logger = logging.getLogger(__name__)
+
+
+class TeamsAdapter(DeliveryAdapter):
+    """Deliver digests to Microsoft Teams via an Incoming Webhook URL."""
+
+    def __init__(self, webhook_url: str) -> None:
+        self._webhook_url = webhook_url
+
+    def format_message(self, articles: list[NewsArticle]) -> dict[str, Any]:
+        """Format articles as a Teams Adaptive Card message."""
+        tech_articles = [a for a in articles if a.category == "Tech"]
+        business_articles = [a for a in articles if a.category == "Business"]
+
+        body: list[dict] = [
+            {
+                "type": "TextBlock",
+                "size": "Large",
+                "weight": "Bolder",
+                "text": f"Daily Tech & Business Digest — {datetime.now().strftime('%B %d, %Y')}",
+            }
+        ]
+
+        if tech_articles:
+            body.append(
+                {"type": "TextBlock", "weight": "Bolder", "text": "🔧 TECH NEWS"}
+            )
+            for article in tech_articles:
+                body.append(self._article_block(article))
+
+        if business_articles:
+            body.append(
+                {"type": "TextBlock", "weight": "Bolder", "text": "💼 BUSINESS NEWS"}
+            )
+            for article in business_articles:
+                body.append(self._article_block(article))
+
+        return {
+            "type": "message",
+            "attachments": [
+                {
+                    "contentType": "application/vnd.microsoft.card.adaptive",
+                    "content": {
+                        "$schema": "http://adaptivecards.io/schemas/adaptive-card.json",
+                        "type": "AdaptiveCard",
+                        "version": "1.4",
+                        "body": body,
+                    },
+                }
+            ],
+        }
+
+    def deliver(self, message: dict[str, Any]) -> bool:
+        """Post formatted message to Teams. Returns True on success."""
+        logger.info("Posting to Microsoft Teams…")
+        try:
+            response = requests.post(
+                self._webhook_url,
+                json=message,
+                headers={"Content-Type": "application/json"},
+            )
+            if response.status_code == 200:
+                logger.info("Successfully posted to Microsoft Teams!")
+                return True
+            logger.error(
+                "Error posting to Teams: %s — %s", response.status_code, response.text
+            )
+            return False
+        except Exception as e:
+            logger.error("Error posting to Teams: %s", e)
+            return False
+
+    @staticmethod
+    def _article_block(article: NewsArticle) -> dict:
+        return {
+            "type": "TextBlock",
+            "wrap": True,
+            "text": (
+                f"**{article.relevance_score}** [{article.title}]({article.link})"
+                f" — {article.summary} _{article.source}_"
+            ),
+        }

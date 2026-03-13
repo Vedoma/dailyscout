@@ -1,0 +1,131 @@
+"""Core pipeline orchestration for Daily Scout."""
+
+import logging
+import os
+from datetime import datetime, timezone
+
+from .config import load_config
+from .delivery.base import DeliveryAdapter
+from .llm.base import LLMAdapter
+from .sources.rss import RSSSource
+
+logging.basicConfig(
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+logger = logging.getLogger(__name__)
+
+
+def main() -> int:
+    """Run the full fetch → filter → summarise → deliver pipeline.
+
+    Returns 0 on success, 1 on failure.
+    """
+    logger.info("Starting Tech/Business News Digest Bot")
+    logger.info(
+        "Run time: %s UTC", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
+    )
+
+    config = load_config()
+
+    source = RSSSource()
+    llm = _build_llm_adapter(config)
+    if llm is None:
+        return 1
+    delivery = _build_delivery_adapter(config)
+    if delivery is None:
+        return 1
+
+    articles = source.fetch(config)
+    if not articles:
+        logger.warning("No articles found. Exiting.")
+        return 1
+
+    filtered = llm.filter_and_categorize(articles, config)
+    if not filtered:
+        logger.warning("No relevant articles after filtering. Exiting.")
+        return 1
+
+    summarized = llm.generate_summaries(filtered, config)
+    message = delivery.format_message(summarized)
+
+    if not delivery.deliver(message):
+        return 1
+
+    logger.info("Done!")
+    return 0
+
+
+def _build_llm_adapter(config: dict) -> LLMAdapter | None:
+    """Instantiate the LLM adapter requested in config["llm_provider"]."""
+    provider = config.get("llm_provider", "claude")
+
+    if provider == "openai":
+        api_key = os.environ.get("OPENAI_API_KEY")
+        if not api_key:
+            logger.error("OPENAI_API_KEY not set")
+            return None
+        from .llm.openai import OpenAIAdapter
+
+        return OpenAIAdapter(api_key=api_key)
+
+    if provider == "gemini":
+        api_key = os.environ.get("GOOGLE_API_KEY")
+        if not api_key:
+            logger.error("GOOGLE_API_KEY not set")
+            return None
+        from .llm.gemini import GeminiAdapter
+
+        return GeminiAdapter(api_key=api_key)
+
+    if provider == "litellm":
+        from .llm.litellm import LiteLLMAdapter
+
+        return LiteLLMAdapter()
+
+    # default: claude
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
+    if not api_key:
+        logger.error("ANTHROPIC_API_KEY not set")
+        return None
+    from .llm.claude import ClaudeAdapter
+
+    return ClaudeAdapter(api_key=api_key)
+
+
+def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
+    """Instantiate the delivery adapter requested in config["delivery_platform"]."""
+    platform = config.get("delivery_platform", "slack")
+
+    if platform == "teams":
+        webhook_url = os.environ.get("TEAMS_WEBHOOK_URL")
+        if not webhook_url:
+            logger.error("TEAMS_WEBHOOK_URL not set")
+            return None
+        from .delivery.teams import TeamsAdapter
+
+        return TeamsAdapter(webhook_url=webhook_url)
+
+    if platform == "googlechat":
+        webhook_url = os.environ.get("GOOGLE_CHAT_WEBHOOK_URL")
+        if not webhook_url:
+            logger.error("GOOGLE_CHAT_WEBHOOK_URL not set")
+            return None
+        from .delivery.googlechat import GoogleChatAdapter
+
+        return GoogleChatAdapter(webhook_url=webhook_url)
+
+    if platform == "email":
+        from .delivery.email import EmailAdapter
+
+        return EmailAdapter.from_env()
+
+    # default: slack
+    webhook_url = os.environ.get("SLACK_WEBHOOK_URL")
+    if not webhook_url:
+        logger.error("SLACK_WEBHOOK_URL not set")
+        return None
+    from .delivery.slack import SlackAdapter
+
+    return SlackAdapter(webhook_url=webhook_url)

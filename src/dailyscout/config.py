@@ -1,0 +1,49 @@
+"""Configuration loading for Daily Scout."""
+
+import json
+import os
+from typing import Any
+
+_DEFAULT_CONFIG: dict[str, Any] = {
+    "top_n_stories": 10,
+    "hours_back": 24,
+    "min_relevance_score": 5,
+    "batch_size": 5,
+    "entries_per_feed": 20,
+    "llm_provider": "claude",
+    "model": "claude-sonnet-4-20250514",
+    "retry_max_attempts": 3,
+}
+
+_PROJECT_ROOT = os.path.dirname(
+    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+)
+
+
+def load_config(config_path: str | None = None) -> dict[str, Any]:
+    """Load config from JSON file, falling back to defaults.
+
+    Args:
+        config_path: Path to config JSON file. Defaults to config.json in the
+            project root, then falls back to built-in defaults.
+    """
+    if config_path is None:
+        config_path = os.path.join(_PROJECT_ROOT, "config.json")
+    if os.path.exists(config_path):
+        with open(config_path) as f:
+            user_config = json.load(f)
+        return {**_DEFAULT_CONFIG, **user_config}
+    return _DEFAULT_CONFIG.copy()
+
+
+def load_feed_sources(feed_path: str | None = None) -> dict[str, list[dict]]:
+    """Load RSS feed sources from a JSON file.
+
+    Args:
+        feed_path: Path to feed JSON file. Defaults to feeds/default.json in
+            the project root.
+    """
+    if feed_path is None:
+        feed_path = os.path.join(_PROJECT_ROOT, "feeds", "default.json")
+    with open(feed_path) as f:
+        return json.load(f)
