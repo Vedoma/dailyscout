@@ -68,6 +68,9 @@ class TestInitCommand:
             assert result.exit_code == 0
             assert "Created config.json" in result.output
             assert os.path.exists("config.json")
+            with open("config.json") as f:
+                data = json.load(f)
+            assert "llm_provider" in data
 
     def test_skips_if_config_json_exists(self, tmp_path):
         runner = CliRunner()

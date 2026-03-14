@@ -1,10 +1,11 @@
 """Click CLI entry-point for Daily Scout."""
 
+import json
 import os
-import shutil
 
 import click
 
+from .config import _DEFAULT_CONFIG
 from .pipeline import main as pipeline_main
 
 
@@ -33,12 +34,8 @@ def init() -> None:
         click.echo(f"config.json already exists at {dest} — skipping.")
         return
 
-    example = os.path.join(os.path.dirname(__file__), "..", "..", "config.example.json")
-    example = os.path.normpath(example)
-    if not os.path.exists(example):
-        click.echo("Error: config.example.json not found.", err=True)
-        raise SystemExit(1)
-
-    shutil.copy(example, dest)
+    with open(dest, "w") as f:
+        json.dump(_DEFAULT_CONFIG, f, indent=2)
+        f.write("\n")
     click.echo(f"Created config.json at {dest}")
     click.echo("Edit it to set your llm_provider, delivery_platform, and API keys.")
