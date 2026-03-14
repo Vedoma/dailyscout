@@ -17,6 +17,10 @@
     "litellm": "ollama/llama3"
   },
 
+  "_model_routing_comment": "Optional: use a cheaper model for filtering (classification) and a better one for summarisation (prose). Falls back to 'model' if not set.",
+  "model_filter":    "claude-haiku-4-5-20251001",
+  "model_summarize": "claude-sonnet-4-20250514",
+
   "delivery_platform": "slack",
   "_delivery_platform_options": [
     "slack      — Slack Block Kit webhook (needs SLACK_WEBHOOK_URL)",
