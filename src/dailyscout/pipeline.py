@@ -9,33 +9,45 @@ from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
 from .sources.rss import RSSSource
 
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s %(levelname)s %(message)s",
-    datefmt="%Y-%m-%d %H:%M:%S",
-)
 logger = logging.getLogger(__name__)
 
 
-def main() -> int:
+def main(
+    config_path: str | None = None,
+    dry_run: bool = False,
+    verbose: bool = False,
+) -> int:
     """Run the full fetch → filter → summarise → deliver pipeline.
+
+    Args:
+        config_path: Path to config file. None falls through to load_config default.
+        dry_run: If True, skip delivery and print results to stdout.
+        verbose: If True, set log level to DEBUG.
 
     Returns 0 on success, 1 on failure.
     """
+    logging.basicConfig(
+        level=logging.DEBUG if verbose else logging.INFO,
+        format="%(asctime)s %(levelname)s %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+    )
+
     logger.info("Starting Tech/Business News Digest Bot")
     logger.info(
         "Run time: %s UTC", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     )
 
-    config = load_config()
+    config = load_config(config_path)
 
     source = RSSSource()
     llm = _build_llm_adapter(config)
     if llm is None:
         return 1
-    delivery = _build_delivery_adapter(config)
-    if delivery is None:
-        return 1
+
+    if not dry_run:
+        delivery = _build_delivery_adapter(config)
+        if delivery is None:
+            return 1
 
     articles = source.fetch(config)
     if not articles:
@@ -46,6 +58,12 @@ def main() -> int:
     if not filtered:
         logger.warning("No relevant articles after filtering. Exiting.")
         return 1
+
+    if dry_run:
+        print(f"[dry-run] {len(filtered)} articles passed filtering:")
+        for article in filtered:
+            print(f"  [{article.category}] {article.title}")
+        return 0
 
     summarized = llm.generate_summaries(filtered, config)
     message = delivery.format_message(summarized)

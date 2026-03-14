@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Daily Scout — CLI entry-point."""
+"""Daily Scout — CLI entry-point (legacy shim; use `dailyscout` CLI instead)."""
 
 import sys
 
