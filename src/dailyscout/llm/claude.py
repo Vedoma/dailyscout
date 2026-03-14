@@ -9,10 +9,10 @@ from anthropic import Anthropic
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from ._shared import (
-    FILTER_SYSTEM,
-    SUMMARIZE_SYSTEM,
     apply_scores_to_batch,
     apply_summaries,
+    build_filter_system,
+    build_summarize_system,
     ensure_fallback_summaries,
     format_articles_for_filtering,
     format_articles_for_summarizing,
@@ -109,7 +109,7 @@ class ClaudeAdapter(LLMAdapter):
                     return self._client.messages.create(
                         model=m,
                         max_tokens=2000,
-                        system=FILTER_SYSTEM,
+                        system=build_filter_system(config),
                         tools=[_FILTER_TOOL],
                         tool_choice={"type": "tool", "name": "score_articles"},
                         messages=[{"role": "user", "content": p}],
@@ -173,7 +173,7 @@ class ClaudeAdapter(LLMAdapter):
                 return self._client.messages.create(
                     model=m,
                     max_tokens=3000,
-                    system=SUMMARIZE_SYSTEM,
+                    system=build_summarize_system(config),
                     tools=[_SUMMARIZE_TOOL],
                     tool_choice={"type": "tool", "name": "summarize_articles"},
                     messages=[{"role": "user", "content": p}],

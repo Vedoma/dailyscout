@@ -13,10 +13,10 @@ from typing import Any
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from ._shared import (
-    FILTER_SYSTEM,
-    SUMMARIZE_SYSTEM,
     apply_scores_to_batch,
     apply_summaries,
+    build_filter_system,
+    build_summarize_system,
     ensure_fallback_summaries,
     format_articles_for_filtering,
     format_articles_for_summarizing,
@@ -131,7 +131,7 @@ class OpenAIAdapter(LLMAdapter):
                     return self._client.chat.completions.create(
                         model=m,
                         messages=[
-                            {"role": "system", "content": FILTER_SYSTEM},
+                            {"role": "system", "content": build_filter_system(config)},
                             {"role": "user", "content": p},
                         ],
                         tools=[_FILTER_TOOL],
@@ -195,7 +195,7 @@ class OpenAIAdapter(LLMAdapter):
                 return self._client.chat.completions.create(
                     model=m,
                     messages=[
-                        {"role": "system", "content": SUMMARIZE_SYSTEM},
+                        {"role": "system", "content": build_summarize_system(config)},
                         {"role": "user", "content": p},
                     ],
                     tools=[_SUMMARIZE_TOOL],
