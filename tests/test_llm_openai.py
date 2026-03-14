@@ -177,3 +177,47 @@ class TestGenerateSummaries:
 
         result = adapter.generate_summaries(articles, self._config)
         assert all(a.summary for a in result)
+
+
+# model resolution
+
+class TestModelResolution:
+    _base_config = {"batch_size": 1, "min_relevance_score": 1, "top_n_stories": 10, "retry_max_attempts": 1}
+
+    def _score_tool_call(self):
+        return _make_tool_call("score_articles", {"results": [
+            {"article_number": 1, "score": 8, "category": "Tech", "reasoning": "r"},
+        ]})
+
+    def _summary_tool_call(self):
+        return _make_tool_call("summarize_articles", {"summaries": [
+            {"article_number": 1, "summary": "S."},
+        ]})
+
+    def test_filter_uses_model_filter_key(self, adapter):
+        adapter._client.chat.completions.create.return_value = _make_response(self._score_tool_call())
+        config = {**self._base_config, "model_filter": "gpt-4o-mini", "model": "gpt-4o"}
+        adapter.filter_and_categorize([_make_article()], config)
+        call_kwargs = adapter._client.chat.completions.create.call_args[1]
+        assert call_kwargs["model"] == "gpt-4o-mini"
+
+    def test_filter_falls_back_to_model_key(self, adapter):
+        adapter._client.chat.completions.create.return_value = _make_response(self._score_tool_call())
+        config = {**self._base_config, "model": "gpt-4o"}
+        adapter.filter_and_categorize([_make_article()], config)
+        call_kwargs = adapter._client.chat.completions.create.call_args[1]
+        assert call_kwargs["model"] == "gpt-4o"
+
+    def test_summarize_uses_model_summarize_key(self, adapter):
+        adapter._client.chat.completions.create.return_value = _make_response(self._summary_tool_call())
+        config = {**self._base_config, "model_summarize": "gpt-4o", "model": "gpt-4o-mini"}
+        adapter.generate_summaries([_make_article()], config)
+        call_kwargs = adapter._client.chat.completions.create.call_args[1]
+        assert call_kwargs["model"] == "gpt-4o"
+
+    def test_summarize_falls_back_to_model_key(self, adapter):
+        adapter._client.chat.completions.create.return_value = _make_response(self._summary_tool_call())
+        config = {**self._base_config, "model": "gpt-4o"}
+        adapter.generate_summaries([_make_article()], config)
+        call_kwargs = adapter._client.chat.completions.create.call_args[1]
+        assert call_kwargs["model"] == "gpt-4o"

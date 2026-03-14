@@ -119,7 +119,7 @@ class LiteLLMAdapter(LLMAdapter):
         logger.info("Filtering articles with LiteLLM…")
 
         batch_size: int = config.get("batch_size", 5)
-        model: str = config.get("model", _DEFAULT_MODEL)
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
         min_score: int = config.get("min_relevance_score", 5)
         max_attempts: int = config.get("retry_max_attempts", 3)
         top_n: int = config.get("top_n_stories", 10)
@@ -189,7 +189,7 @@ class LiteLLMAdapter(LLMAdapter):
         """Generate 2-3 sentence summaries for all articles in one batched call."""
         logger.info("Generating summaries with LiteLLM…")
 
-        model: str = config.get("model", _DEFAULT_MODEL)
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
         max_attempts: int = config.get("retry_max_attempts", 3)
 
         prompt = (

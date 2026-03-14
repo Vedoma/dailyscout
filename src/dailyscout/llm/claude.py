@@ -86,7 +86,9 @@ class ClaudeAdapter(LLMAdapter):
         logger.info("Filtering articles with Claude…")
 
         batch_size: int = config.get("batch_size", 5)
-        model: str = config.get("model", "claude-sonnet-4-20250514")
+        model: str = config.get(
+            "model_filter", config.get("model", "claude-haiku-4-5-20251001")
+        )
         min_score: int = config.get("min_relevance_score", 5)
         max_attempts: int = config.get("retry_max_attempts", 3)
         top_n: int = config.get("top_n_stories", 10)
@@ -154,7 +156,9 @@ class ClaudeAdapter(LLMAdapter):
         """Generate 2-3 sentence summaries for all articles in one batched call."""
         logger.info("Generating summaries with Claude…")
 
-        model: str = config.get("model", "claude-sonnet-4-20250514")
+        model: str = config.get(
+            "model_summarize", config.get("model", "claude-sonnet-4-20250514")
+        )
         max_attempts: int = config.get("retry_max_attempts", 3)
 
         prompt = (
