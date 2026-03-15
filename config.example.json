@@ -17,6 +17,8 @@
     "litellm": "ollama/llama3"
   },
 
+  "_litellm_free_comment": "Zero-cost setups via LiteLLM. Local (Ollama): set llm_provider=litellm, model_filter=ollama/llama3.2, model_summarize=ollama/mistral, batch_sleep_seconds=0.0 — install Ollama from https://ollama.com. Free cloud (Groq): model_filter=groq/llama-3.1-8b-instant, model_summarize=groq/llama-3.3-70b-versatile, batch_sleep_seconds=2.0 — get a free key at https://console.groq.com and set GROQ_API_KEY.",
+
   "_model_routing_comment": "Optional: use a cheaper model for filtering (classification) and a better one for summarisation (prose). Falls back to 'model' if not set.",
   "model_filter":    "claude-haiku-4-5-20251001",
   "model_summarize": "claude-sonnet-4-20250514",

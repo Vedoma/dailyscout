@@ -1,15 +1,36 @@
-"""LiteLLM adapter — unified interface to 100+ LLM providers.
+"""LiteLLM adapter - unified interface to 100+ LLM providers.
 
 Requires the ``litellm`` extra:
     uv sync --extra litellm
 
 The model is set via config["model"] using LiteLLM's model string format:
-    "gpt-4o"                      → OpenAI       (needs OPENAI_API_KEY)
-    "claude-sonnet-4-5"           → Anthropic    (needs ANTHROPIC_API_KEY)
-    "gemini/gemini-1.5-pro"       → Google       (needs GEMINI_API_KEY)
-    "ollama/llama3"               → Ollama local (no key needed)
+    "gpt-4o"                      -> OpenAI       (needs OPENAI_API_KEY)
+    "claude-sonnet-4-6"           -> Anthropic    (needs ANTHROPIC_API_KEY)
+    "gemini/gemini-2.0-flash"     -> Google       (needs GEMINI_API_KEY)
+    "ollama/llama3.2"             -> Ollama local (no key needed)
 
 See https://docs.litellm.ai/docs/providers for the full list.
+
+Free / zero-cost setups
+-----------------------
+Fully local (Ollama - no API key, no cost):
+    {
+        "llm_provider":    "litellm",
+        "model_filter":    "ollama/llama3.2",
+        "model_summarize": "ollama/mistral",
+        "batch_sleep_seconds": 0.0
+    }
+
+Free cloud tier (Groq - fast inference, generous free tier):
+    {
+        "llm_provider":    "litellm",
+        "model_filter":    "groq/llama-3.1-8b-instant",
+        "model_summarize": "groq/llama-3.3-70b-versatile",
+        "batch_sleep_seconds": 2.0
+    }
+
+For Ollama: install from https://ollama.com and run `ollama pull llama3.2 mistral`.
+For Groq: get a free API key at https://console.groq.com and set GROQ_API_KEY.
 """
 
 import json
