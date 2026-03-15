@@ -6,106 +6,80 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [Unreleased] — Phase 3 Click CLI
+## [Unreleased]
+
+---
+
+## [0.2.0] — Phase 3: Click CLI + Phase 4: LLM Improvements
 
 ### Added
 - `src/dailyscout/cli.py` — Click CLI with two commands:
   - `dailyscout run` — executes the full pipeline; flags: `--config PATH`, `--dry-run`, `--verbose`
-  - `dailyscout init` — scaffolds `config.json` from `config.example.json` in the current directory; skips if file already exists
+  - `dailyscout init` — scaffolds `config.json` in the current directory; idempotent (skips if file already exists)
 - `pyproject.toml` `[project.scripts]` — `dailyscout = "dailyscout.cli:cli"` entry point (install via `uv sync`)
 - `tests/test_cli.py` — 9 tests via Click `CliRunner` covering all flags, `DAILYSCOUT_CONFIG` env var fallback, exit-code propagation, and `init` file creation/skip logic
+- `model_filter` and `model_summarize` config keys — per-task model routing; fallback chain: task key → `model` → adapter default (~60-70% cost reduction on filtering)
+- `user_context` config block — injects `industry`, `region`, and `focus` into system prompts for domain-specific curation; falls back to default European tech prompts if omitted
+- `batch_sleep_seconds` config key (default `1.0`) — replaces hardcoded `time.sleep(1)` across all four adapters; set `0.0` for local Ollama, `2.0` for free-tier APIs (Groq, Together AI)
+- `docs/adr/0005-click-cli-entry-point.md` — ADR documenting Click over argparse/Typer and JSON over TOML
+- `docs/adr/0006-per-task-model-routing.md` — ADR documenting per-task model routing and the fallback chain
+- LiteLLM adapter docstring — ready-to-use zero-cost config examples: local Ollama and free Groq cloud tier
+- ADR-first rule in `CLAUDE.md` — ADRs required before implementation PRs for new interfaces, config key contracts, or non-obvious technology choices
 
 ### Changed
-- `pipeline.main()` — now accepts `config_path`, `dry_run`, and `verbose` parameters (all optional, backward-compatible zero-arg call still works)
+- `pipeline.main()` — now accepts `config_path`, `dry_run`, and `verbose` parameters (backward-compatible)
 - `pyproject.toml` — added `click>=8.1.0` to runtime dependencies
+- `src/dailyscout/llm/_shared.py` — `build_filter_system` and `build_summarize_system` now accept `config` and inject `user_context` when present
+- All four LLM adapters — updated to read `model_filter`/`model_summarize` and `batch_sleep_seconds` from config
+- `config.example.json` — documents `model_filter`, `model_summarize`, `user_context`, `batch_sleep_seconds`, and LiteLLM free-model options
+- `GeminiAdapter` — now includes inter-batch sleep (previously missing)
 
 ### Removed
 - `runner.py` — legacy shim replaced by the `dailyscout` CLI entry point
 
 ---
 
-## [Unreleased] — Phase 2 Housekeeping
+## [0.1.0] — Phase 0: Foundation + Phase 1: Multi-LLM + Phase 2: Multi-Platform Delivery
 
-### Added
-- `pyproject.toml` — `authors`, `keywords`, `classifiers`, and `[project.urls]` (Homepage, Repository, Bug Tracker, Changelog) for PyPI readiness
-- `README.md` — expanded delivery section: all four platforms (Slack, Teams, Google Chat, Email) documented with env vars; `delivery_platform` and `llm_provider` added to configuration table; architecture diagram updated to show all adapters
-- `.github/workflows/ci.yml` — GitHub Actions CI; matrix Python 3.11 + 3.12; runs lint (`ruff check`), format check (`ruff format --check`), and tests (`pytest`) on push/PR to `main` and `develop`
+### Added (Phase 2 — Multi-Platform Delivery)
+- `src/dailyscout/delivery/teams.py` — `TeamsAdapter` using Adaptive Cards webhook format; groups articles by category
+- `src/dailyscout/delivery/email.py` — `EmailAdapter` using `smtplib`/`email.mime` (stdlib); plain text + HTML parts; zero new deps
+- `src/dailyscout/delivery/googlechat.py` — `GoogleChatAdapter` using simple webhook format
+- `pipeline._build_delivery_adapter()` — delivery platform dispatch reading `delivery_platform` from config (default `"slack"`)
+- `config["delivery_platform"]` key — set to `"teams"`, `"googlechat"`, or `"email"` to switch platforms
+- `docs/adr/0004-delivery-adapter-pattern.md` — ADR documenting config-based delivery platform dispatch
+- `tests/test_delivery_slack.py`, `test_delivery_teams.py`, `test_delivery_email.py`, `test_delivery_googlechat.py` — unit tests for all delivery adapters
+- `.github/workflows/ci.yml` — GitHub Actions CI; matrix Python 3.11 + 3.12; lint, format check, and tests on push/PR to `main` and `develop`
+- `pyproject.toml` — `authors`, `keywords`, `classifiers`, and `[project.urls]` for PyPI readiness
+- `README.md` — all four delivery platforms documented with env vars; architecture diagram updated
 
----
-
-## [Unreleased] — Phase 2 Multi-Platform Delivery
-
-### Added
-- `src/dailyscout/delivery/teams.py` — `TeamsAdapter` using Adaptive Cards webhook format; groups articles by category; no new deps (uses `requests`)
-- `pipeline._build_delivery_adapter()` — delivery platform dispatch reading `delivery_platform` from config (default `"slack"`); mirrors `_build_llm_adapter()` pattern
-- `config["delivery_platform"]` key (default `"slack"`) — set to `"teams"`, `"googlechat"`, or `"email"` to switch platforms
-- `config.example.json` — documents all four delivery platform options with env var requirements
-- `tests/test_delivery_slack.py` — 4 unit tests for `SlackAdapter` (previously untested)
-- `tests/test_delivery_teams.py` — 4 unit tests for `TeamsAdapter`
-- `docs/adr/0004-delivery-adapter-pattern.md` — ADR documenting config-based delivery platform dispatch; mirrors ADR-0003 pattern
-- `src/dailyscout/delivery/email.py` — `EmailAdapter` using `smtplib`/`email.mime` (stdlib); plain text + HTML parts; `from_env()` classmethod; zero new deps
-- `tests/test_delivery_email.py` — 5 unit tests for `EmailAdapter`
-- `src/dailyscout/delivery/googlechat.py` — `GoogleChatAdapter` using simple `{"text": ...}` webhook format; no new deps (uses `requests`)
-- `tests/test_delivery_googlechat.py` — 5 unit tests for `GoogleChatAdapter`
-
----
-
-## [Unreleased] — Phase 1 Multi-LLM Support
-
-### Changed (architecture)
-- `docs/adr/0003-llm-adapter-pattern.md` — updated to document hybrid multi-LLM strategy: dedicated adapters for Anthropic, OpenAI, and Google Gemini; LiteLLM as catch-all for 100+ other providers; decision rules for when to build a new dedicated adapter; xAI Grok noted as future candidate
-
-### Refactored (DRY)
-- `src/dailyscout/llm/_shared.py` — new module with shared prompts (`FILTER_SYSTEM`, `SUMMARIZE_SYSTEM`), article formatters, and post-processing helpers (`apply_scores_to_batch`, `apply_summaries`, `ensure_fallback_summaries`)
-- All four adapters (`claude`, `openai`, `litellm`, `gemini`) now import from `_shared` — eliminated 3 copies of each system prompt and the fallback summary loop
-
-### Added (Gemini)
-- `src/dailyscout/llm/gemini.py` — `GeminiAdapter` using `google-genai` SDK; default model `gemini-2.0-flash`
-- `pyproject.toml` optional extra `gemini` (`uv sync --extra gemini`)
-- Pipeline dispatch: `"llm_provider": "gemini"` now supported (reads `GOOGLE_API_KEY`)
-- `config.example.json` — documents all four provider options with env var requirements
-- `tests/test_llm_gemini.py` — 9 unit tests covering filtering, summarisation, fallbacks, and missing-dependency error
-
-### Added (LiteLLM)
-- `src/dailyscout/llm/litellm.py` — `LiteLLMAdapter` supporting 100+ providers via a single unified interface; model string selects provider (e.g. `"gpt-4o"`, `"claude-sonnet-4-5"`, `"gemini/gemini-1.5-pro"`, `"ollama/llama3"`)
-- `pyproject.toml` optional extra `litellm` (`uv sync --extra litellm`)
-- Pipeline dispatch: `"llm_provider": "litellm"` now supported
-- `tests/test_llm_litellm.py` — 10 unit tests
-
----
-
-### Added
-- `src/dailyscout/llm/openai.py` — `OpenAIAdapter` using Chat Completions function calling; default model `gpt-4o`
-- `docs/adr/0003-llm-adapter-pattern.md` — ADR documenting config-based provider dispatch
-- `pyproject.toml` optional extra `openai` (`uv sync --extra openai`)
-- `config["llm_provider"]` key (default `"claude"`) — set to `"openai"` to switch providers
+### Added (Phase 1 — Multi-LLM Support)
+- `src/dailyscout/llm/gemini.py` — `GeminiAdapter` using `google-genai` SDK; default model `gemini-2.0-flash`; optional extra `gemini`
+- `src/dailyscout/llm/litellm.py` — `LiteLLMAdapter` supporting 100+ providers via unified interface; optional extra `litellm`
+- `src/dailyscout/llm/openai.py` — `OpenAIAdapter` using Chat Completions function calling; default model `gpt-4o`; optional extra `openai`
+- `src/dailyscout/llm/_shared.py` — shared prompts, article formatters, and post-processing helpers used by all adapters
 - `pipeline._build_llm_adapter()` — provider dispatch reading `llm_provider` from config
-- `tests/test_llm_openai.py` — 10 unit tests covering filtering, summarisation, fallbacks, and missing-dependency error
+- `docs/adr/0003-llm-adapter-pattern.md` — ADR documenting hybrid multi-LLM strategy
+- `tests/test_llm_gemini.py`, `test_llm_litellm.py`, `test_llm_openai.py` — unit tests for all new adapters
 
----
-
-## [Unreleased] — Phase 0 Foundation
-
-### Changed (process)
-- Switched from pip to **uv** (Astral) for dependency management and execution
-- `[project.optional-dependencies]` replaced with `[dependency-groups]` in `pyproject.toml` (PEP 735 / uv-native format)
-- All dev commands now use `uv run …`; `uv sync` replaces `pip install -e ".[dev]"`
-
-### Added
-- `pyproject.toml` — installable package with hatchling build backend; runtime deps: `anthropic`, `feedparser`, `requests`; dev tooling: `pytest`, `ruff`
+### Added (Phase 0 — Foundation)
+- `pyproject.toml` — installable package with hatchling build backend; runtime deps: `anthropic`, `feedparser`, `requests`
 - `src/dailyscout/models.py` — `NewsArticle` dataclass
 - `src/dailyscout/helpers.py` — `strip_html`, `_call_with_retry` with exponential backoff
-- `src/dailyscout/config.py` — `load_config` (merges user overrides over defaults), `load_feed_sources`
+- `src/dailyscout/config.py` — `load_config`, `load_feed_sources`
 - `src/dailyscout/llm/base.py` — `LLMAdapter` abstract base class
 - `src/dailyscout/llm/claude.py` — `ClaudeAdapter` (filter + categorize + summarize via tool use)
 - `src/dailyscout/delivery/base.py` — `DeliveryAdapter` abstract base class
 - `src/dailyscout/delivery/slack.py` — `SlackAdapter` (Block Kit formatting + webhook delivery)
 - `src/dailyscout/sources/base.py` — `SourceAdapter` abstract base class
-- `src/dailyscout/sources/rss.py` — `RSSSource` (multi-feed fetch, dedup by URL and title)
+- `src/dailyscout/sources/rss.py` — `RSSSource` (multi-feed fetch, dedup by URL and normalised title)
 - `src/dailyscout/pipeline.py` — main orchestration wiring all adapters together
-- `tests/` — 20 unit tests for models, helpers, and config (pytest)
-- `CLAUDE.md` — branch strategy (`develop` integration branch), explicit HITL stop rule, PR dependency classification rule
-- `AGENTS.md` — Architect dependency classification template
+- `tests/` — 20 unit tests for models, helpers, and config
+- uv adopted for dependency management; `[dependency-groups]` in `pyproject.toml` (PEP 735)
 
-### Changed
-- `runner.py` — slimmed to a 7-line CLI shim (`from src.dailyscout.pipeline import main`)
+### Changed (Phase 0)
+- `docs/adr/0003-llm-adapter-pattern.md` — updated to document hybrid multi-LLM strategy with dedicated adapters and LiteLLM catch-all
+
+[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Vedoma/dailyscout/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Vedoma/dailyscout/releases/tag/v0.1.0
