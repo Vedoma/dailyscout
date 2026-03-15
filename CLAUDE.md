@@ -191,6 +191,21 @@ All code in this repository is **Apache 2.0**.
 - Status: `proposed` → `accepted` | `rejected` | `deprecated`
 - Reference ADRs in related PRs
 
+#### ADR-first rule (blocking pre-condition)
+
+Before opening any implementation PR that introduces a **new interface, config key contract,
+architectural pattern, or non-obvious technology choice** — create the relevant ADR(s) first
+(status: `proposed`) and get human approval. Implementation without a preceding ADR for
+decisions that meet this bar is a process violation.
+
+**The test:** *"Would a new team member ask WHY we did this?"*
+If yes → ADR first.
+If no (bug fix, trivial config extension, implementation that follows an already-decided
+pattern) → no ADR needed.
+
+ADRs are **immutable once accepted** — never edit content, only status.
+Superseding a past decision = new ADR + mark old one as `superseded by ADR-XXXX`.
+
 ## Quick Reference
 
 | Task | Command |
