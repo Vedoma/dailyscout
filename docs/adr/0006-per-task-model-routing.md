@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted (retroactive — documents decision made in Phase 4)
+accepted (retroactive - documents decision made in Phase 4)
 
 ## Context
 
@@ -43,7 +43,7 @@ Two optional config keys are added alongside the existing `model` key:
 model_filter / model_summarize  →  model  →  adapter hardcoded default
 ```
 
-- `model` is kept for backwards compatibility — a single override still works.
+- `model` is kept for backwards compatibility - a single override still works.
 - `model_filter` and `model_summarize` are **not** added to `_DEFAULT_CONFIG`. Each adapter
   owns its hardcoded fallback, keeping defaults provider-agnostic.
 - All four adapters (Claude, OpenAI, Gemini, LiteLLM) implement the identical pattern.
@@ -53,7 +53,7 @@ model_filter / model_summarize  →  model  →  adapter hardcoded default
 ### Positive
 
 - ~60–70% LLM cost reduction on filtering for Claude users (Haiku vs. Sonnet).
-- Fully backwards compatible — existing configs with only `model` continue to work unchanged.
+- Fully backwards compatible - existing configs with only `model` continue to work unchanged.
 - Self-describing config keys; no new abstraction to learn.
 
 ### Negative
@@ -64,11 +64,11 @@ model_filter / model_summarize  →  model  →  adapter hardcoded default
 ### Neutral
 
 - The `user_context` feature (Phase 4) injects context into prompts but does **not** change
-  the model routing contract — it follows the pattern established here rather than requiring
+  the model routing contract - it follows the pattern established here rather than requiring
   its own ADR.
 
 ## References
 
 - Phase 4 implementation PR: #21 (feat/model-routing)
-- `src/dailyscout/llm/claude.py`, `openai.py`, `gemini.py`, `litellm.py` — adapter implementations
-- ADR-0003 — LLM adapter pattern (this ADR extends the config contract defined there)
+- `src/dailyscout/llm/claude.py`, `openai.py`, `gemini.py`, `litellm.py` - adapter implementations
+- ADR-0003 - LLM adapter pattern (this ADR extends the config contract defined there)

@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted (retroactive — documents decision made in Phase 3)
+accepted (retroactive - documents decision made in Phase 3)
 
 ## Context
 
@@ -20,23 +20,23 @@ needed:
 
 | Option | Notes |
 |---|---|
-| `argparse` (stdlib) | Rejected — no ergonomic subcommand support; verbose boilerplate for help text |
-| `Typer` | Rejected — thin wrapper over Click; adds a dependency for zero benefit at two subcommands |
-| `Click` | **Chosen** — first-class subcommand groups, clean decorator API, stable, widely used |
+| `argparse` (stdlib) | Rejected - no ergonomic subcommand support; verbose boilerplate for help text |
+| `Typer` | Rejected - thin wrapper over Click; adds a dependency for zero benefit at two subcommands |
+| `Click` | **Chosen** - first-class subcommand groups, clean decorator API, stable, widely used |
 
 **Alternatives evaluated for the config format:**
 
 | Option | Notes |
 |---|---|
-| TOML | Rejected — `tomllib` (stdlib, Python 3.11+) is **read-only**; writing requires `tomli-w` (extra dep). The planned config wizard will generate config programmatically, so human editability of the initial file is not a deciding factor. |
-| YAML | Rejected — extra dependency (`PyYAML`); implicit typing footguns |
-| JSON | **Chosen** — zero extra deps; universal tooling; already used by `feeds/default.json` |
+| TOML | Rejected - `tomllib` (stdlib, Python 3.11+) is **read-only**; writing requires `tomli-w` (extra dep). The planned config wizard will generate config programmatically, so human editability of the initial file is not a deciding factor. |
+| YAML | Rejected - extra dependency (`PyYAML`); implicit typing footguns |
+| JSON | **Chosen** - zero extra deps; universal tooling; already used by `feeds/default.json` |
 
 ## Decision
 
 - **Click** is used as the CLI framework, registered via `[project.scripts]` in `pyproject.toml`
   so `dailyscout run` / `dailyscout init` work after `uv sync`.
-- **`runner.py` is deleted** — the entry point is the `dailyscout` console script only.
+- **`runner.py` is deleted** - the entry point is the `dailyscout` console script only.
 - The `run` subcommand resolves config via the following priority chain:
   1. `--config` flag (explicit path)
   2. `DAILYSCOUT_CONFIG` environment variable
@@ -51,7 +51,7 @@ needed:
 ### Positive
 
 - `dailyscout run` and `dailyscout init` work out of the box after `uv sync`.
-- `init` is idempotent — safe to run repeatedly.
+- `init` is idempotent - safe to run repeatedly.
 - Future subcommands (`wizard`, `validate`) slot in as new Click commands with no structural
   changes.
 - JSON config has zero additional runtime dependencies.
@@ -69,5 +69,5 @@ needed:
 ## References
 
 - Phase 3 implementation PR: #19 (feat/cli)
-- `src/dailyscout/cli.py` — Click entry point implementation
-- `pyproject.toml` — `[project.scripts]` registration
+- `src/dailyscout/cli.py` - Click entry point implementation
+- `pyproject.toml` - `[project.scripts]` registration
