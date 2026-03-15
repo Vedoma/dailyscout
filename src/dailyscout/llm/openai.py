@@ -114,6 +114,7 @@ class OpenAIAdapter(LLMAdapter):
         min_score: int = config.get("min_relevance_score", 5)
         max_attempts: int = config.get("retry_max_attempts", 3)
         top_n: int = config.get("top_n_stories", 10)
+        sleep_s: float = config.get("batch_sleep_seconds", 1.0)
 
         filtered: list[NewsArticle] = []
 
@@ -159,7 +160,7 @@ class OpenAIAdapter(LLMAdapter):
                         batch, tool_input.get("results", []), min_score
                     )
                 )
-                time.sleep(1)
+                time.sleep(sleep_s)
 
             except Exception as e:
                 logger.error(

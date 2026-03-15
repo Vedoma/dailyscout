@@ -40,6 +40,8 @@
   "min_relevance_score": 5,
   "top_n_stories": 10,
   "retry_max_attempts": 3,
+  "_batch_sleep_comment": "Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. 2.0 for Groq). Set to 0.0 for local Ollama.",
+  "batch_sleep_seconds": 1.0,
 
   "_env_vars": {
     "ANTHROPIC_API_KEY":       "required when llm_provider=claude",
