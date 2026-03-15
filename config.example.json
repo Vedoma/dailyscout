@@ -21,6 +21,13 @@
   "model_filter":    "claude-haiku-4-5-20251001",
   "model_summarize": "claude-sonnet-4-20250514",
 
+  "_user_context_comment": "Optional: customise scoring/summarisation for your industry. Omit to use the default European tech newsletter prompts.",
+  "user_context": {
+    "industry": "augmented reality hardware",
+    "region":   "Europe",
+    "focus":    "competitor moves, supply chain shifts, new entrants, patent filings"
+  },
+
   "delivery_platform": "slack",
   "_delivery_platform_options": [
     "slack      — Slack Block Kit webhook (needs SLACK_WEBHOOK_URL)",

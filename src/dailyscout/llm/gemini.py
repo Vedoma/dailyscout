@@ -11,10 +11,10 @@ from typing import Any
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from ._shared import (
-    FILTER_SYSTEM,
-    SUMMARIZE_SYSTEM,
     apply_scores_to_batch,
     apply_summaries,
+    build_filter_system,
+    build_summarize_system,
     ensure_fallback_summaries,
     format_articles_for_filtering,
     format_articles_for_summarizing,
@@ -142,7 +142,7 @@ class GeminiAdapter(LLMAdapter):
                         model=m,
                         contents=[{"role": "user", "parts": [{"text": p}]}],
                         config=self._types.GenerateContentConfig(
-                            system_instruction=FILTER_SYSTEM,
+                            system_instruction=build_filter_system(config),
                             tools=[filter_tool],
                             tool_config=self._types.ToolConfig(
                                 function_calling_config=self._types.FunctionCallingConfig(
@@ -210,7 +210,7 @@ class GeminiAdapter(LLMAdapter):
                     model=m,
                     contents=[{"role": "user", "parts": [{"text": p}]}],
                     config=self._types.GenerateContentConfig(
-                        system_instruction=SUMMARIZE_SYSTEM,
+                        system_instruction=build_summarize_system(config),
                         tools=[summarize_tool],
                         tool_config=self._types.ToolConfig(
                             function_calling_config=self._types.FunctionCallingConfig(

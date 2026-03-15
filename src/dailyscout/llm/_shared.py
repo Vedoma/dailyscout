@@ -1,8 +1,10 @@
 """Shared prompts and helpers used by all LLM adapters."""
 
+from typing import Any
+
 from ..models import NewsArticle
 
-# System prompts
+# System prompts (defaults — used when no user_context is configured)
 FILTER_SYSTEM = (
     "You are a news curator for a Polish/European tech ecosystem newsletter. "
     "Score and categorize each article for relevance to European tech professionals. "
@@ -17,6 +19,36 @@ SUMMARIZE_SYSTEM = (
     "Write 2-3 sentence summaries that answer: What happened? Why does it matter? Key takeaway? "
     "Be concise and factual. No fluff or marketing language."
 )
+
+
+def build_filter_system(config: dict[str, Any]) -> str:
+    """Return a filter system prompt, customised by user_context if present."""
+    ctx = config.get("user_context", {})
+    if not ctx:
+        return FILTER_SYSTEM
+    industry = ctx.get("industry", "tech")
+    region = ctx.get("region", "global")
+    focus = ctx.get("focus", "market shifts, emerging tech, competitive signals")
+    return (
+        f"You are a news curator for a professional working in: {industry}. "
+        f"Region focus: {region}. "
+        f"Prioritise: {focus}. "
+        "Score higher for: early signals, actionable insights, direct industry relevance. "
+        "Score lower for: unrelated sectors, celebrity news, old announcements."
+    )
+
+
+def build_summarize_system(config: dict[str, Any]) -> str:
+    """Return a summarize system prompt, customised by user_context if present."""
+    ctx = config.get("user_context", {})
+    if not ctx:
+        return SUMMARIZE_SYSTEM
+    industry = ctx.get("industry", "tech")
+    return (
+        f"You are a senior analyst writing for busy {industry} professionals. "
+        "Write 2-3 sentence summaries that answer: What happened? Why does it matter? Key takeaway? "
+        "Be concise and factual. No fluff or marketing language."
+    )
 
 
 # Prompt formatters
