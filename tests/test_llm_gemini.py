@@ -257,7 +257,6 @@ class TestModelResolution:
 
 
 # batch_sleep_seconds
-
 class TestBatchSleep:
     _base_config = {"batch_size": 5, "min_relevance_score": 1, "top_n_stories": 10, "retry_max_attempts": 1}
 
