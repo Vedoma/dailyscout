@@ -207,3 +207,27 @@ class TestModelResolution:
         adapter.generate_summaries([_make_article()], config)
         call_kwargs = adapter._client.messages.create.call_args[1]
         assert call_kwargs["model"] == "claude-sonnet-4-20250514"
+
+
+# batch_sleep_seconds
+
+class TestBatchSleep:
+    _base_config = {"batch_size": 5, "min_relevance_score": 1, "top_n_stories": 10, "retry_max_attempts": 1}
+
+    def _score_block(self):
+        return _make_tool_use_block("score_articles", {"results": [
+            {"article_number": 1, "score": 8, "category": "Tech", "reasoning": "r"},
+        ]})
+
+    def test_default_sleep_is_one_second(self, adapter):
+        adapter._client.messages.create.return_value = _make_response(self._score_block())
+        with patch("src.dailyscout.llm.claude.time.sleep") as mock_sleep:
+            adapter.filter_and_categorize([_make_article()], self._base_config)
+        mock_sleep.assert_called_once_with(1.0)
+
+    def test_custom_sleep_is_respected(self, adapter):
+        adapter._client.messages.create.return_value = _make_response(self._score_block())
+        config = {**self._base_config, "batch_sleep_seconds": 0.0}
+        with patch("src.dailyscout.llm.claude.time.sleep") as mock_sleep:
+            adapter.filter_and_categorize([_make_article()], config)
+        mock_sleep.assert_called_once_with(0.0)
