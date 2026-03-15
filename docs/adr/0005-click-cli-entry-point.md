@@ -18,19 +18,19 @@ needed:
 
 **Alternatives evaluated for the CLI framework:**
 
-| Option | Reason rejected |
+| Option | Notes |
 |---|---|
-| `argparse` (stdlib) | No ergonomic subcommand support; verbose boilerplate for help text |
-| `Typer` | Thin wrapper over Click; adds a dependency for zero benefit at two subcommands |
-| `Click` | First-class subcommand groups, clean decorator API, stable, widely used |
+| `argparse` (stdlib) | Rejected — no ergonomic subcommand support; verbose boilerplate for help text |
+| `Typer` | Rejected — thin wrapper over Click; adds a dependency for zero benefit at two subcommands |
+| `Click` | **Chosen** — first-class subcommand groups, clean decorator API, stable, widely used |
 
 **Alternatives evaluated for the config format:**
 
-| Option | Reason rejected |
+| Option | Notes |
 |---|---|
-| TOML | `tomllib` (stdlib, Python 3.11+) is **read-only**; writing requires `tomli-w` (extra dep). The planned config wizard will generate config programmatically, so human editability of the initial file is not a deciding factor. |
-| YAML | Extra dependency (`PyYAML`); implicit typing footguns |
-| JSON | Zero extra deps; universal tooling; already used by `feeds/default.json` |
+| TOML | Rejected — `tomllib` (stdlib, Python 3.11+) is **read-only**; writing requires `tomli-w` (extra dep). The planned config wizard will generate config programmatically, so human editability of the initial file is not a deciding factor. |
+| YAML | Rejected — extra dependency (`PyYAML`); implicit typing footguns |
+| JSON | **Chosen** — zero extra deps; universal tooling; already used by `feeds/default.json` |
 
 ## Decision
 
