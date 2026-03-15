@@ -6,6 +6,24 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased] — Phase 3 Click CLI
+
+### Added
+- `src/dailyscout/cli.py` — Click CLI with two commands:
+  - `dailyscout run` — executes the full pipeline; flags: `--config PATH`, `--dry-run`, `--verbose`
+  - `dailyscout init` — scaffolds `config.json` from `config.example.json` in the current directory; skips if file already exists
+- `pyproject.toml` `[project.scripts]` — `dailyscout = "dailyscout.cli:cli"` entry point (install via `uv sync`)
+- `tests/test_cli.py` — 9 tests via Click `CliRunner` covering all flags, `DAILYSCOUT_CONFIG` env var fallback, exit-code propagation, and `init` file creation/skip logic
+
+### Changed
+- `pipeline.main()` — now accepts `config_path`, `dry_run`, and `verbose` parameters (all optional, backward-compatible zero-arg call still works)
+- `pyproject.toml` — added `click>=8.1.0` to runtime dependencies
+
+### Removed
+- `runner.py` — legacy shim replaced by the `dailyscout` CLI entry point
+
+---
+
 ## [Unreleased] — Phase 2 Housekeeping
 
 ### Added

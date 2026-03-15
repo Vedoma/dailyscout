@@ -17,6 +17,19 @@
     "litellm": "ollama/llama3"
   },
 
+  "_litellm_free_comment": "Zero-cost setups via LiteLLM. Local (Ollama): set llm_provider=litellm, model_filter=ollama/llama3.2, model_summarize=ollama/mistral, batch_sleep_seconds=0.0 — install Ollama from https://ollama.com. Free cloud (Groq): model_filter=groq/llama-3.1-8b-instant, model_summarize=groq/llama-3.3-70b-versatile, batch_sleep_seconds=2.0 — get a free key at https://console.groq.com and set GROQ_API_KEY.",
+
+  "_model_routing_comment": "Optional: use a cheaper model for filtering (classification) and a better one for summarisation (prose). Falls back to 'model' if not set.",
+  "model_filter":    "claude-haiku-4-5-20251001",
+  "model_summarize": "claude-sonnet-4-20250514",
+
+  "_user_context_comment": "Optional: customise scoring/summarisation for your industry. Omit to use the default European tech newsletter prompts.",
+  "user_context": {
+    "industry": "augmented reality hardware",
+    "region":   "Europe",
+    "focus":    "competitor moves, supply chain shifts, new entrants, patent filings"
+  },
+
   "delivery_platform": "slack",
   "_delivery_platform_options": [
     "slack      — Slack Block Kit webhook (needs SLACK_WEBHOOK_URL)",
@@ -29,6 +42,8 @@
   "min_relevance_score": 5,
   "top_n_stories": 10,
   "retry_max_attempts": 3,
+  "_batch_sleep_comment": "Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. 2.0 for Groq). Set to 0.0 for local Ollama.",
+  "batch_sleep_seconds": 1.0,
 
   "_env_vars": {
     "ANTHROPIC_API_KEY":       "required when llm_provider=claude",

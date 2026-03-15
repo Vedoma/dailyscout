@@ -6,15 +6,16 @@ Requires the ``gemini`` extra:
 """
 
 import logging
+import time
 from typing import Any
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from ._shared import (
-    FILTER_SYSTEM,
-    SUMMARIZE_SYSTEM,
     apply_scores_to_batch,
     apply_summaries,
+    build_filter_system,
+    build_summarize_system,
     ensure_fallback_summaries,
     format_articles_for_filtering,
     format_articles_for_summarizing,
@@ -119,10 +120,11 @@ class GeminiAdapter(LLMAdapter):
         logger.info("Filtering articles with Gemini…")
 
         batch_size: int = config.get("batch_size", 5)
-        model: str = config.get("model", _DEFAULT_MODEL)
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
         min_score: int = config.get("min_relevance_score", 5)
         max_attempts: int = config.get("retry_max_attempts", 3)
         top_n: int = config.get("top_n_stories", 10)
+        sleep_s: float = config.get("batch_sleep_seconds", 1.0)
 
         filter_tool = _build_filter_tool(self._types)
         filtered: list[NewsArticle] = []
@@ -142,7 +144,7 @@ class GeminiAdapter(LLMAdapter):
                         model=m,
                         contents=[{"role": "user", "parts": [{"text": p}]}],
                         config=self._types.GenerateContentConfig(
-                            system_instruction=FILTER_SYSTEM,
+                            system_instruction=build_filter_system(config),
                             tools=[filter_tool],
                             tool_config=self._types.ToolConfig(
                                 function_calling_config=self._types.FunctionCallingConfig(
@@ -172,6 +174,7 @@ class GeminiAdapter(LLMAdapter):
                         batch, tool_input.get("results", []), min_score
                     )
                 )
+                time.sleep(sleep_s)
 
             except Exception as e:
                 logger.error(
@@ -192,7 +195,7 @@ class GeminiAdapter(LLMAdapter):
         """Generate 2-3 sentence summaries for all articles in one batched call."""
         logger.info("Generating summaries with Gemini…")
 
-        model: str = config.get("model", _DEFAULT_MODEL)
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
         max_attempts: int = config.get("retry_max_attempts", 3)
 
         summarize_tool = _build_summarize_tool(self._types)
@@ -210,7 +213,7 @@ class GeminiAdapter(LLMAdapter):
                     model=m,
                     contents=[{"role": "user", "parts": [{"text": p}]}],
                     config=self._types.GenerateContentConfig(
-                        system_instruction=SUMMARIZE_SYSTEM,
+                        system_instruction=build_summarize_system(config),
                         tools=[summarize_tool],
                         tool_config=self._types.ToolConfig(
                             function_calling_config=self._types.FunctionCallingConfig(

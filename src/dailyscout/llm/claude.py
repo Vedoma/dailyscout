@@ -9,10 +9,10 @@ from anthropic import Anthropic
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from ._shared import (
-    FILTER_SYSTEM,
-    SUMMARIZE_SYSTEM,
     apply_scores_to_batch,
     apply_summaries,
+    build_filter_system,
+    build_summarize_system,
     ensure_fallback_summaries,
     format_articles_for_filtering,
     format_articles_for_summarizing,
@@ -86,10 +86,13 @@ class ClaudeAdapter(LLMAdapter):
         logger.info("Filtering articles with Claude…")
 
         batch_size: int = config.get("batch_size", 5)
-        model: str = config.get("model", "claude-sonnet-4-20250514")
+        model: str = config.get(
+            "model_filter", config.get("model", "claude-haiku-4-5-20251001")
+        )
         min_score: int = config.get("min_relevance_score", 5)
         max_attempts: int = config.get("retry_max_attempts", 3)
         top_n: int = config.get("top_n_stories", 10)
+        sleep_s: float = config.get("batch_sleep_seconds", 1.0)
 
         filtered: list[NewsArticle] = []
 
@@ -107,7 +110,7 @@ class ClaudeAdapter(LLMAdapter):
                     return self._client.messages.create(
                         model=m,
                         max_tokens=2000,
-                        system=FILTER_SYSTEM,
+                        system=build_filter_system(config),
                         tools=[_FILTER_TOOL],
                         tool_choice={"type": "tool", "name": "score_articles"},
                         messages=[{"role": "user", "content": p}],
@@ -133,7 +136,7 @@ class ClaudeAdapter(LLMAdapter):
                         batch, tool_input.get("results", []), min_score
                     )
                 )
-                time.sleep(1)
+                time.sleep(sleep_s)
 
             except Exception as e:
                 logger.error(
@@ -154,7 +157,9 @@ class ClaudeAdapter(LLMAdapter):
         """Generate 2-3 sentence summaries for all articles in one batched call."""
         logger.info("Generating summaries with Claude…")
 
-        model: str = config.get("model", "claude-sonnet-4-20250514")
+        model: str = config.get(
+            "model_summarize", config.get("model", "claude-sonnet-4-20250514")
+        )
         max_attempts: int = config.get("retry_max_attempts", 3)
 
         prompt = (
@@ -169,7 +174,7 @@ class ClaudeAdapter(LLMAdapter):
                 return self._client.messages.create(
                     model=m,
                     max_tokens=3000,
-                    system=SUMMARIZE_SYSTEM,
+                    system=build_summarize_system(config),
                     tools=[_SUMMARIZE_TOOL],
                     tool_choice={"type": "tool", "name": "summarize_articles"},
                     messages=[{"role": "user", "content": p}],

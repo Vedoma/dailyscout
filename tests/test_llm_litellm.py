@@ -175,3 +175,70 @@ class TestGenerateSummaries:
 
         result = adapter.generate_summaries(articles, self._config)
         assert all(a.summary for a in result)
+
+
+# model resolution
+
+class TestModelResolution:
+    _base_config = {"batch_size": 1, "min_relevance_score": 1, "top_n_stories": 10, "retry_max_attempts": 1}
+
+    def _score_tool_call(self):
+        return _make_tool_call("score_articles", {"results": [
+            {"article_number": 1, "score": 8, "category": "Tech", "reasoning": "r"},
+        ]})
+
+    def _summary_tool_call(self):
+        return _make_tool_call("summarize_articles", {"summaries": [
+            {"article_number": 1, "summary": "S."},
+        ]})
+
+    def test_filter_uses_model_filter_key(self, adapter):
+        adapter._litellm.completion.return_value = _make_response(self._score_tool_call())
+        config = {**self._base_config, "model_filter": "ollama/llama3.2", "model": "gpt-4o"}
+        adapter.filter_and_categorize([_make_article()], config)
+        call_kwargs = adapter._litellm.completion.call_args[1]
+        assert call_kwargs["model"] == "ollama/llama3.2"
+
+    def test_filter_falls_back_to_model_key(self, adapter):
+        adapter._litellm.completion.return_value = _make_response(self._score_tool_call())
+        config = {**self._base_config, "model": "gpt-4o"}
+        adapter.filter_and_categorize([_make_article()], config)
+        call_kwargs = adapter._litellm.completion.call_args[1]
+        assert call_kwargs["model"] == "gpt-4o"
+
+    def test_summarize_uses_model_summarize_key(self, adapter):
+        adapter._litellm.completion.return_value = _make_response(self._summary_tool_call())
+        config = {**self._base_config, "model_summarize": "ollama/mistral", "model": "gpt-4o-mini"}
+        adapter.generate_summaries([_make_article()], config)
+        call_kwargs = adapter._litellm.completion.call_args[1]
+        assert call_kwargs["model"] == "ollama/mistral"
+
+    def test_summarize_falls_back_to_model_key(self, adapter):
+        adapter._litellm.completion.return_value = _make_response(self._summary_tool_call())
+        config = {**self._base_config, "model": "gpt-4o"}
+        adapter.generate_summaries([_make_article()], config)
+        call_kwargs = adapter._litellm.completion.call_args[1]
+        assert call_kwargs["model"] == "gpt-4o"
+
+
+# batch_sleep_seconds
+class TestBatchSleep:
+    _base_config = {"batch_size": 5, "min_relevance_score": 1, "top_n_stories": 10, "retry_max_attempts": 1}
+
+    def _score_tool_call(self):
+        return _make_tool_call("score_articles", {"results": [
+            {"article_number": 1, "score": 8, "category": "Tech", "reasoning": "r"},
+        ]})
+
+    def test_default_sleep_is_one_second(self, adapter):
+        adapter._litellm.completion.return_value = _make_response(self._score_tool_call())
+        with patch("src.dailyscout.llm.litellm.time.sleep") as mock_sleep:
+            adapter.filter_and_categorize([_make_article()], self._base_config)
+        mock_sleep.assert_called_once_with(1.0)
+
+    def test_custom_sleep_is_respected(self, adapter):
+        adapter._litellm.completion.return_value = _make_response(self._score_tool_call())
+        config = {**self._base_config, "batch_sleep_seconds": 0.0}
+        with patch("src.dailyscout.llm.litellm.time.sleep") as mock_sleep:
+            adapter.filter_and_categorize([_make_article()], config)
+        mock_sleep.assert_called_once_with(0.0)

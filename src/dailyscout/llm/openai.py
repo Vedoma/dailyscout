@@ -13,10 +13,10 @@ from typing import Any
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from ._shared import (
-    FILTER_SYSTEM,
-    SUMMARIZE_SYSTEM,
     apply_scores_to_batch,
     apply_summaries,
+    build_filter_system,
+    build_summarize_system,
     ensure_fallback_summaries,
     format_articles_for_filtering,
     format_articles_for_summarizing,
@@ -110,10 +110,11 @@ class OpenAIAdapter(LLMAdapter):
         logger.info("Filtering articles with OpenAI…")
 
         batch_size: int = config.get("batch_size", 5)
-        model: str = config.get("model", _DEFAULT_MODEL)
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
         min_score: int = config.get("min_relevance_score", 5)
         max_attempts: int = config.get("retry_max_attempts", 3)
         top_n: int = config.get("top_n_stories", 10)
+        sleep_s: float = config.get("batch_sleep_seconds", 1.0)
 
         filtered: list[NewsArticle] = []
 
@@ -131,7 +132,7 @@ class OpenAIAdapter(LLMAdapter):
                     return self._client.chat.completions.create(
                         model=m,
                         messages=[
-                            {"role": "system", "content": FILTER_SYSTEM},
+                            {"role": "system", "content": build_filter_system(config)},
                             {"role": "user", "content": p},
                         ],
                         tools=[_FILTER_TOOL],
@@ -159,7 +160,7 @@ class OpenAIAdapter(LLMAdapter):
                         batch, tool_input.get("results", []), min_score
                     )
                 )
-                time.sleep(1)
+                time.sleep(sleep_s)
 
             except Exception as e:
                 logger.error(
@@ -180,7 +181,7 @@ class OpenAIAdapter(LLMAdapter):
         """Generate 2-3 sentence summaries for all articles in one batched call."""
         logger.info("Generating summaries with OpenAI…")
 
-        model: str = config.get("model", _DEFAULT_MODEL)
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
         max_attempts: int = config.get("retry_max_attempts", 3)
 
         prompt = (
@@ -195,7 +196,7 @@ class OpenAIAdapter(LLMAdapter):
                 return self._client.chat.completions.create(
                     model=m,
                     messages=[
-                        {"role": "system", "content": SUMMARIZE_SYSTEM},
+                        {"role": "system", "content": build_summarize_system(config)},
                         {"role": "user", "content": p},
                     ],
                     tools=[_SUMMARIZE_TOOL],

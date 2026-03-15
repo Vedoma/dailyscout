@@ -1,15 +1,36 @@
-"""LiteLLM adapter — unified interface to 100+ LLM providers.
+"""LiteLLM adapter - unified interface to 100+ LLM providers.
 
 Requires the ``litellm`` extra:
     uv sync --extra litellm
 
 The model is set via config["model"] using LiteLLM's model string format:
-    "gpt-4o"                      → OpenAI       (needs OPENAI_API_KEY)
-    "claude-sonnet-4-5"           → Anthropic    (needs ANTHROPIC_API_KEY)
-    "gemini/gemini-1.5-pro"       → Google       (needs GEMINI_API_KEY)
-    "ollama/llama3"               → Ollama local (no key needed)
+    "gpt-4o"                      -> OpenAI       (needs OPENAI_API_KEY)
+    "claude-sonnet-4-6"           -> Anthropic    (needs ANTHROPIC_API_KEY)
+    "gemini/gemini-2.0-flash"     -> Google       (needs GEMINI_API_KEY)
+    "ollama/llama3.2"             -> Ollama local (no key needed)
 
 See https://docs.litellm.ai/docs/providers for the full list.
+
+Free / zero-cost setups
+-----------------------
+Fully local (Ollama - no API key, no cost):
+    {
+        "llm_provider":    "litellm",
+        "model_filter":    "ollama/llama3.2",
+        "model_summarize": "ollama/mistral",
+        "batch_sleep_seconds": 0.0
+    }
+
+Free cloud tier (Groq - fast inference, generous free tier):
+    {
+        "llm_provider":    "litellm",
+        "model_filter":    "groq/llama-3.1-8b-instant",
+        "model_summarize": "groq/llama-3.3-70b-versatile",
+        "batch_sleep_seconds": 2.0
+    }
+
+For Ollama: install from https://ollama.com and run `ollama pull llama3.2 mistral`.
+For Groq: get a free API key at https://console.groq.com and set GROQ_API_KEY.
 """
 
 import json
@@ -20,10 +41,10 @@ from typing import Any
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from ._shared import (
-    FILTER_SYSTEM,
-    SUMMARIZE_SYSTEM,
     apply_scores_to_batch,
     apply_summaries,
+    build_filter_system,
+    build_summarize_system,
     ensure_fallback_summaries,
     format_articles_for_filtering,
     format_articles_for_summarizing,
@@ -119,10 +140,11 @@ class LiteLLMAdapter(LLMAdapter):
         logger.info("Filtering articles with LiteLLM…")
 
         batch_size: int = config.get("batch_size", 5)
-        model: str = config.get("model", _DEFAULT_MODEL)
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
         min_score: int = config.get("min_relevance_score", 5)
         max_attempts: int = config.get("retry_max_attempts", 3)
         top_n: int = config.get("top_n_stories", 10)
+        sleep_s: float = config.get("batch_sleep_seconds", 1.0)
 
         filtered: list[NewsArticle] = []
 
@@ -140,7 +162,7 @@ class LiteLLMAdapter(LLMAdapter):
                     return self._litellm.completion(
                         model=m,
                         messages=[
-                            {"role": "system", "content": FILTER_SYSTEM},
+                            {"role": "system", "content": build_filter_system(config)},
                             {"role": "user", "content": p},
                         ],
                         tools=[_FILTER_TOOL],
@@ -168,7 +190,7 @@ class LiteLLMAdapter(LLMAdapter):
                         batch, tool_input.get("results", []), min_score
                     )
                 )
-                time.sleep(1)
+                time.sleep(sleep_s)
 
             except Exception as e:
                 logger.error(
@@ -189,7 +211,7 @@ class LiteLLMAdapter(LLMAdapter):
         """Generate 2-3 sentence summaries for all articles in one batched call."""
         logger.info("Generating summaries with LiteLLM…")
 
-        model: str = config.get("model", _DEFAULT_MODEL)
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
         max_attempts: int = config.get("retry_max_attempts", 3)
 
         prompt = (
@@ -204,7 +226,7 @@ class LiteLLMAdapter(LLMAdapter):
                 return self._litellm.completion(
                     model=m,
                     messages=[
-                        {"role": "system", "content": SUMMARIZE_SYSTEM},
+                        {"role": "system", "content": build_summarize_system(config)},
                         {"role": "user", "content": p},
                     ],
                     tools=[_SUMMARIZE_TOOL],
