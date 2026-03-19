@@ -1,4 +1,8 @@
-"""Abstract base class for source adapters."""
+"""Abstract base class for source adapters.
+
+All data sources (RSS, and future HackerNews/Reddit adapters) implement
+the :class:`SourceAdapter` interface defined here.
+"""
 
 from abc import ABC, abstractmethod
 from typing import Any
@@ -7,13 +11,24 @@ from ..models import NewsArticle
 
 
 class SourceAdapter(ABC):
-    """Interface that all source adapters must implement."""
+    """Interface that all source adapters must implement.
+
+    Concrete subclasses are responsible for fetching raw articles and
+    populating the core :class:`~dailyscout.models.NewsArticle` fields
+    (``title``, ``link``, ``description``, ``published``, ``source``,
+    ``region``).  LLM-populated fields (``relevance_score``, ``category``,
+    ``reasoning``, ``summary``) are left at their defaults.
+    """
 
     @abstractmethod
     def fetch(self, config: dict[str, Any]) -> list[NewsArticle]:
         """Fetch articles from this source.
 
-        Returns a de-duplicated list of articles newer than the configured
-        ``hours_back`` window.
+        Args:
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            A de-duplicated list of articles newer than the configured
+            ``hours_back`` window.
         """
         ...

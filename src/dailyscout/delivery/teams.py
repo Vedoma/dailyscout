@@ -13,13 +13,29 @@ logger = logging.getLogger(__name__)
 
 
 class TeamsAdapter(DeliveryAdapter):
-    """Deliver digests to Microsoft Teams via an Incoming Webhook URL."""
+    """Deliver digests to Microsoft Teams via an Incoming Webhook URL.
+
+    Formats articles using Adaptive Card v1.4 JSON with bold category
+    headings and linked article titles.
+    """
 
     def __init__(self, webhook_url: str) -> None:
+        """Initialize with a Teams Incoming Webhook URL.
+
+        Args:
+            webhook_url: Full Teams webhook URL (from ``TEAMS_WEBHOOK_URL``).
+        """
         self._webhook_url = webhook_url
 
     def format_message(self, articles: list[NewsArticle]) -> dict[str, Any]:
-        """Format articles as a Teams Adaptive Card message."""
+        """Format articles as a Teams Adaptive Card message.
+
+        Args:
+            articles: Scored and summarized articles.
+
+        Returns:
+            An Adaptive Card ``message`` dict ready for the webhook POST.
+        """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
 
@@ -62,7 +78,14 @@ class TeamsAdapter(DeliveryAdapter):
         }
 
     def deliver(self, message: dict[str, Any]) -> bool:
-        """Post formatted message to Teams. Returns True on success."""
+        """Post the Adaptive Card message to Teams via the webhook.
+
+        Args:
+            message: Payload from :meth:`format_message`.
+
+        Returns:
+            ``True`` on HTTP 200, ``False`` otherwise.
+        """
         logger.info("Posting to Microsoft Teams…")
         try:
             response = requests.post(

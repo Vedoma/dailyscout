@@ -1,4 +1,8 @@
-"""Email delivery adapter using smtplib (stdlib)."""
+"""Email delivery adapter using smtplib (stdlib).
+
+Sends digests as multipart emails with both plain-text and HTML
+renderings.  Uses only stdlib modules — no extra dependencies.
+"""
 
 import logging
 import os
@@ -14,7 +18,12 @@ logger = logging.getLogger(__name__)
 
 
 class EmailAdapter(DeliveryAdapter):
-    """Deliver digests via SMTP email with plain text and HTML parts."""
+    """Deliver digests via SMTP email with plain text and HTML parts.
+
+    Connects with STARTTLS on the configured SMTP port (default 587).
+    Construct directly or use the :meth:`from_env` classmethod to read
+    credentials from environment variables.
+    """
 
     def __init__(
         self,
@@ -25,6 +34,16 @@ class EmailAdapter(DeliveryAdapter):
         from_addr: str,
         to_addrs: list[str],
     ) -> None:
+        """Initialize with SMTP connection parameters.
+
+        Args:
+            smtp_host: SMTP server hostname.
+            smtp_port: SMTP server port (typically 587 for STARTTLS).
+            username: SMTP authentication username.
+            password: SMTP authentication password.
+            from_addr: Sender email address.
+            to_addrs: List of recipient email addresses.
+        """
         self._smtp_host = smtp_host
         self._smtp_port = smtp_port
         self._username = username
@@ -34,11 +53,20 @@ class EmailAdapter(DeliveryAdapter):
 
     @classmethod
     def from_env(cls) -> "EmailAdapter":
-        """Build from environment variables.
+        """Build an :class:`EmailAdapter` from environment variables.
 
-        Required: EMAIL_SMTP_HOST, EMAIL_USERNAME, EMAIL_PASSWORD,
-                  EMAIL_FROM, EMAIL_TO (comma-separated)
-        Optional: EMAIL_SMTP_PORT (default 587)
+        Required:
+            ``EMAIL_SMTP_HOST``, ``EMAIL_USERNAME``, ``EMAIL_PASSWORD``,
+            ``EMAIL_FROM``, ``EMAIL_TO`` (comma-separated for multiple).
+
+        Optional:
+            ``EMAIL_SMTP_PORT`` (default ``587``).
+
+        Returns:
+            A configured :class:`EmailAdapter` instance.
+
+        Raises:
+            KeyError: If any required environment variable is missing.
         """
         return cls(
             smtp_host=os.environ["EMAIL_SMTP_HOST"],
@@ -50,7 +78,15 @@ class EmailAdapter(DeliveryAdapter):
         )
 
     def format_message(self, articles: list[NewsArticle]) -> MIMEMultipart:
-        """Format articles as a MIMEMultipart email with text and HTML parts."""
+        """Format articles as a MIMEMultipart email with text and HTML parts.
+
+        Args:
+            articles: Scored and summarized articles.
+
+        Returns:
+            A :class:`~email.mime.multipart.MIMEMultipart` ``"alternative"``
+            message with plain-text and HTML renderings.
+        """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
         date_str = datetime.now().strftime("%B %d, %Y")
@@ -72,7 +108,14 @@ class EmailAdapter(DeliveryAdapter):
         return msg
 
     def deliver(self, message: MIMEMultipart) -> bool:
-        """Send email via SMTP with STARTTLS. Returns True on success."""
+        """Send the email via SMTP with STARTTLS.
+
+        Args:
+            message: The MIMEMultipart payload from :meth:`format_message`.
+
+        Returns:
+            ``True`` on success, ``False`` on failure.
+        """
         logger.info("Sending email digest to %s…", ", ".join(self._to_addrs))
         try:
             with smtplib.SMTP(self._smtp_host, self._smtp_port) as server:

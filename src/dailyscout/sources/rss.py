@@ -1,4 +1,8 @@
-"""RSS source adapter."""
+"""RSS source adapter.
+
+Fetches articles from a collection of RSS/Atom feeds grouped by
+geographic region, using the ``feedparser`` library.
+"""
 
 import logging
 from datetime import datetime, timedelta, timezone
@@ -15,16 +19,32 @@ logger = logging.getLogger(__name__)
 
 
 class RSSSource(SourceAdapter):
-    """Fetch articles from a collection of RSS feeds defined in a JSON file."""
+    """Fetch articles from a collection of RSS feeds defined in a JSON file.
+
+    Feed sources are loaded from a JSON file (default ``feeds/default.json``)
+    that maps region names to lists of feed descriptors.
+    """
 
     def __init__(self, feed_path: str | None = None) -> None:
+        """Initialize the RSS source.
+
+        Args:
+            feed_path: Path to the feed sources JSON file.  When ``None``,
+                defaults to ``feeds/default.json`` in the project root.
+        """
         self._feed_path = feed_path
 
     def fetch(self, config: dict[str, Any]) -> list[NewsArticle]:
         """Fetch articles from all configured RSS feeds.
 
-        De-duplicates by URL and normalised title. Skips articles older than
-        ``config["hours_back"]`` hours.
+        De-duplicates by URL and normalised title.  Skips articles older
+        than ``config["hours_back"]`` hours.
+
+        Args:
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            De-duplicated list of recent articles across all feeds and regions.
         """
         hours_back: int = config.get("hours_back", 24)
         entries_per_feed: int = config.get("entries_per_feed", 20)
@@ -38,6 +58,17 @@ def _fetch_articles(
     hours_back: int,
     entries_per_feed: int,
 ) -> list[NewsArticle]:
+    """Fetch and de-duplicate articles across all feeds.
+
+    Args:
+        sources: Region-to-feeds mapping from
+            :func:`~dailyscout.config.load_feed_sources`.
+        hours_back: Only include articles published within this many hours.
+        entries_per_feed: Maximum entries to read from each feed.
+
+    Returns:
+        De-duplicated list of :class:`~dailyscout.models.NewsArticle` instances.
+    """
     articles: list[NewsArticle] = []
     cutoff_time = datetime.now(timezone.utc) - timedelta(hours=hours_back)
     seen_urls: set[str] = set()
