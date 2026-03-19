@@ -1,0 +1,58 @@
+site_name: Daily Scout
+site_description: AI-powered news curation platform — fetch, filter, score, summarise, deliver
+site_url: https://vedoma.github.io/dailyscout/
+repo_url: https://github.com/Vedoma/dailyscout
+repo_name: Vedoma/dailyscout
+
+theme:
+  name: material
+  palette:
+    - scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - content.code.copy
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - search.highlight
+    - toc.follow
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - toc:
+      permalink: true
+  - attr_list
+
+exclude_docs: |
+  adr/README.md
+  adr/0000-template.md
+
+nav:
+  - Home: index.md
+  - Getting Started:
+      - Quickstart: getting-started/quickstart.md
+      - Configuration: reference/configuration.md
+      - CLI Reference: reference/cli.md
+  - Guides:
+      - Custom LLM Adapter: guides/custom-llm-adapter.md
+      - Custom Delivery Adapter: guides/custom-delivery-adapter.md
+      - Custom Source Adapter: guides/custom-source-adapter.md
+  - Architecture:
+      - Decision Records: adr/index.md

@@ -34,6 +34,10 @@ dev = [
     "pytest-cov>=5.0.0",
     "ruff>=0.4.0",
 ]
+docs = [
+    "mkdocs-material>=9.0",
+    "mkdocstrings[python]>=0.24",
+]
 
 [project.optional-dependencies]
 openai = ["openai>=1.0.0"]
@@ -45,6 +49,7 @@ dailyscout = "dailyscout.cli:cli"
 
 [project.urls]
 Homepage = "https://github.com/Vedoma/dailyscout"
+Documentation = "https://vedoma.github.io/dailyscout/"
 Repository = "https://github.com/Vedoma/dailyscout"
 "Bug Tracker" = "https://github.com/Vedoma/dailyscout/issues"
 Changelog = "https://github.com/Vedoma/dailyscout/blob/main/CHANGELOG.md"
