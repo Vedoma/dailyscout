@@ -6,7 +6,24 @@ from typing import Optional
 
 @dataclass
 class NewsArticle:
-    """A news article fetched from an RSS feed."""
+    """A news article fetched from a source adapter.
+
+    Attributes:
+        title: Headline of the article.
+        link: URL to the full article.
+        description: Plain-text snippet (HTML stripped, max 500 chars).
+        published: Publication date string as provided by the feed.
+        source: Human-readable name of the feed (e.g. ``"TechCrunch"``).
+        region: Geographic region key (e.g. ``"EMEA"``, ``"APAC"``).
+        relevance_score: LLM-assigned score from 0 (irrelevant) to 10 (critical).
+            Populated by :meth:`LLMAdapter.filter_and_categorize`.
+        category: LLM-assigned category (``"Tech"``, ``"Business"``, or ``"Skip"``).
+            Populated by :meth:`LLMAdapter.filter_and_categorize`.
+        reasoning: LLM-provided explanation for the assigned score.
+            Populated by :meth:`LLMAdapter.filter_and_categorize`.
+        summary: Two-to-three sentence summary of the article.
+            Populated by :meth:`LLMAdapter.generate_summaries`.
+    """
 
     title: str
     link: str
