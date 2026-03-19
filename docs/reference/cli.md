@@ -1,5 +1,167 @@
 # CLI Reference
 
-!!! note "Coming soon"
-    This page will contain the CLI reference documentation.
-    See issue [#32](https://github.com/Vedoma/dailyscout/issues/32).
+Daily Scout is invoked via the `dailyscout` command, which is installed as a script entry-point
+when you run `uv sync`.
+
+```
+Usage: dailyscout [OPTIONS] COMMAND [ARGS]...
+
+  Daily Scout — AI-powered news curation.
+
+Options:
+  --help  Show this message and exit.
+
+Commands:
+  init  Scaffold a starter config file in the current directory.
+  run   Execute the full pipeline: fetch → filter → summarise → deliver.
+```
+
+## `dailyscout run`
+
+Execute the full pipeline: fetch articles from RSS feeds, filter by relevance using an LLM,
+generate summaries, and deliver the digest to the configured platform.
+
+```
+Usage: dailyscout run [OPTIONS]
+
+  Execute the full pipeline: fetch → filter → summarise → deliver.
+
+Options:
+  --config TEXT  Path to config file.
+  --dry-run      Fetch + filter only, skip delivery.
+  --verbose      Set log level to DEBUG.
+  --help         Show this message and exit.
+```
+
+### Options
+
+| Flag | Type | Description |
+|---|---|---|
+| `--config PATH` | string | Path to a `config.json` file. Overrides the default `config.json` in the project root. Also overridden by the `DAILYSCOUT_CONFIG` environment variable (see note below). |
+| `--dry-run` | flag | Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. |
+| `--verbose` | flag | Set the log level to `DEBUG`. Prints per-article scoring details, full LLM prompts/responses, and HTTP request traces. |
+| `--help` | flag | Show usage and exit. |
+
+!!! note "Config file resolution order"
+    1. `--config PATH` (CLI flag) takes highest precedence
+    2. `DAILYSCOUT_CONFIG` environment variable
+    3. `config.json` in the current working directory (default)
+    4. Built-in defaults (no file needed)
+
+### Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Pipeline completed successfully; digest delivered (or dry-run printed). |
+| `1` | An error occurred — missing API key, no articles found, LLM failure, or delivery failure. Details are logged to stderr. |
+
+## `dailyscout init`
+
+Scaffold a starter `config.json` in the current directory.
+
+```
+Usage: dailyscout init [OPTIONS]
+
+  Scaffold a starter config file in the current directory.
+
+Options:
+  --help  Show this message and exit.
+```
+
+The command writes a `config.json` populated with built-in defaults to `./config.json`. If a
+`config.json` already exists the command prints a message and exits without modifying the file
+— it is safe to run multiple times.
+
+!!! tip "Annotated template"
+    For a fully annotated template with comments and examples for every key, copy
+    `config.example.json` from the repository root instead:
+
+    ```bash
+    cp config.example.json config.json
+    ```
+
+## Common use cases
+
+### Dry run (verify setup without delivering)
+
+```bash
+uv run dailyscout run --dry-run --verbose
+```
+
+Useful when first setting up the pipeline or after changing your `user_context` — you can
+inspect which articles pass filtering before they reach your team channel.
+
+### Custom config file
+
+```bash
+uv run dailyscout run --config /etc/dailyscout/production.json
+```
+
+Useful when running multiple instances (e.g. one digest per team) from a single installation.
+
+### CI / cron with `DAILYSCOUT_CONFIG`
+
+Set the config path via an environment variable to avoid hardcoding paths in cron expressions
+or CI workflow files:
+
+```bash
+export DAILYSCOUT_CONFIG=/etc/dailyscout/config.json
+uv run dailyscout run
+```
+
+GitHub Actions example (daily digest at 08:00 UTC):
+
+```yaml
+name: Daily Digest
+
+on:
+  schedule:
+    - cron: "0 8 * * 1-5"   # weekdays at 08:00 UTC
+  workflow_dispatch:         # allow manual trigger
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v4
+
+      - name: Install dependencies
+        run: uv sync
+
+      - name: Run digest
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: uv run dailyscout run
+```
+
+!!! warning "Never store secrets in config.json"
+    API keys and webhook URLs must be provided via environment variables (or CI secrets),
+    not written into `config.json`. See the
+    [Environment variables](configuration.md#environment-variables) table.
+
+### Using a free LLM provider locally
+
+```bash
+# Pull models with Ollama first
+ollama pull llama3.2
+ollama pull mistral
+
+# Run with zero API cost
+uv run dailyscout run --dry-run
+```
+
+With `config.json`:
+
+```json
+{
+  "llm_provider": "litellm",
+  "model_filter": "ollama/llama3.2",
+  "model_summarize": "ollama/mistral",
+  "batch_sleep_seconds": 0.0,
+  "delivery_platform": "slack"
+}
+```
