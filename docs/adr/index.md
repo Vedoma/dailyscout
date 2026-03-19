@@ -11,7 +11,7 @@ document significant architectural decisions.
 | [0004](0004-delivery-adapter-pattern.md) | Delivery Adapter Pattern and Platform Selection | accepted |
 | [0005](0005-click-cli-entry-point.md) | Click CLI Entry Point and JSON Config Format | accepted |
 | [0006](0006-per-task-model-routing.md) | Per-task Model Routing | accepted |
-| [0007](0007-documentation-tooling.md) | MkDocs Material as Documentation Tooling | proposed |
+| [0007](0007-documentation-tooling.md) | MkDocs Material as Documentation Tooling | accepted |
 
 ## Lifecycle
 

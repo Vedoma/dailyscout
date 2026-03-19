@@ -15,7 +15,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0004](0004-delivery-adapter-pattern.md) | Delivery Adapter Pattern and Platform Selection | accepted |
 | [0005](0005-click-cli-entry-point.md) | Click CLI as the Package Entry Point and JSON as the Config Format | accepted |
 | [0006](0006-per-task-model-routing.md) | Per-task Model Routing via model_filter and model_summarize | accepted |
-| [0007](0007-documentation-tooling.md) | MkDocs Material as Documentation Tooling | proposed |
+| [0007](0007-documentation-tooling.md) | MkDocs Material as Documentation Tooling | accepted |
 
 ## Creating a New ADR
 
