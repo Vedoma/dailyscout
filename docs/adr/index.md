@@ -1,0 +1,24 @@
+# Architecture Decision Records
+
+This project uses [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) to
+document significant architectural decisions.
+
+| ADR | Title | Status |
+|-----|-------|--------|
+| [0001](0001-apache2-licensing.md) | Apache 2.0 Licensing with Separate Premium Repository | accepted |
+| [0002](0002-plugin-architecture.md) | Plugin Architecture for Extensibility | accepted |
+| [0003](0003-llm-adapter-pattern.md) | LLM Adapter Pattern and Provider Selection | accepted |
+| [0004](0004-delivery-adapter-pattern.md) | Delivery Adapter Pattern and Platform Selection | accepted |
+| [0005](0005-click-cli-entry-point.md) | Click CLI Entry Point and JSON Config Format | accepted |
+| [0006](0006-per-task-model-routing.md) | Per-task Model Routing | accepted |
+| [0007](0007-documentation-tooling.md) | MkDocs Material as Documentation Tooling | proposed |
+
+## Lifecycle
+
+```
+proposed → accepted → [deprecated | superseded]
+         ↘ rejected
+```
+
+ADRs are **immutable once accepted** — to supersede a past decision, create a new ADR and
+mark the old one as `superseded by ADR-XXXX`.
