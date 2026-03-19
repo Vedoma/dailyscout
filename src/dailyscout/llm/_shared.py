@@ -1,4 +1,8 @@
-"""Shared prompts and helpers used by all LLM adapters."""
+"""Shared prompts and helpers used by all LLM adapters.
+
+Contains system-prompt builders, article formatters, and post-processing
+helpers that are common across every LLM adapter implementation.
+"""
 
 from typing import Any
 
@@ -22,7 +26,16 @@ SUMMARIZE_SYSTEM = (
 
 
 def build_filter_system(config: dict[str, Any]) -> str:
-    """Return a filter system prompt, customised by user_context if present."""
+    """Return a filter system prompt, customised by ``user_context`` if present.
+
+    Args:
+        config: Pipeline configuration.  If ``config["user_context"]`` exists,
+            its ``industry``, ``region``, and ``focus`` keys are interpolated
+            into the prompt.
+
+    Returns:
+        A system prompt string instructing the LLM how to score articles.
+    """
     ctx = config.get("user_context", {})
     if not ctx:
         return FILTER_SYSTEM
@@ -39,7 +52,15 @@ def build_filter_system(config: dict[str, Any]) -> str:
 
 
 def build_summarize_system(config: dict[str, Any]) -> str:
-    """Return a summarize system prompt, customised by user_context if present."""
+    """Return a summarize system prompt, customised by ``user_context`` if present.
+
+    Args:
+        config: Pipeline configuration.  Uses ``config["user_context"]["industry"]``
+            when available to tailor the journalist persona.
+
+    Returns:
+        A system prompt string instructing the LLM how to summarize articles.
+    """
     ctx = config.get("user_context", {})
     if not ctx:
         return SUMMARIZE_SYSTEM
@@ -55,7 +76,15 @@ def build_summarize_system(config: dict[str, Any]) -> str:
 def format_articles_for_filtering(
     articles: list[NewsArticle], start_idx: int = 1
 ) -> str:
-    """Format a batch of articles for the filter/score prompt."""
+    """Format a batch of articles for the filter/score prompt.
+
+    Args:
+        articles: Articles to include in the prompt text.
+        start_idx: Starting article number (1-based) for the numbered list.
+
+    Returns:
+        Multi-line string with title, source, region, and description per article.
+    """
     return "\n\n".join(
         f"Article {idx}:\nTitle: {article.title}\n"
         f"Source: {article.source} ({article.region})\n"
@@ -67,7 +96,15 @@ def format_articles_for_filtering(
 def format_articles_for_summarizing(
     articles: list[NewsArticle], start_idx: int = 1
 ) -> str:
-    """Format articles for the summarization prompt."""
+    """Format articles for the summarization prompt.
+
+    Args:
+        articles: Articles to include in the prompt text.
+        start_idx: Starting article number (1-based) for the numbered list.
+
+    Returns:
+        Multi-line string with title, source, and description per article.
+    """
     return "\n\n".join(
         f"Article {idx}:\nTitle: {article.title}\n"
         f"Source: {article.source}\nDescription: {article.description}"
@@ -81,9 +118,20 @@ def apply_scores_to_batch(
     results: list[dict],
     min_score: int,
 ) -> list[NewsArticle]:
-    """Apply score/category/reasoning from tool output to the batch.
+    """Apply score/category/reasoning from LLM tool output to the batch.
 
-    Returns articles that passed the score and category filter.
+    Each item in *results* is matched to the corresponding article via
+    ``article_number`` (1-based).  Articles categorized as ``"Skip"`` or
+    scoring below *min_score* are excluded from the returned list.
+
+    Args:
+        batch: The article batch that was sent to the LLM.
+        results: Parsed tool-call output with ``article_number``, ``score``,
+            ``category``, and ``reasoning`` keys.
+        min_score: Minimum relevance score for an article to be kept.
+
+    Returns:
+        Articles from *batch* that passed the score and category filter.
     """
     passed: list[NewsArticle] = []
     for score_data in results:
@@ -99,7 +147,13 @@ def apply_scores_to_batch(
 
 
 def apply_summaries(articles: list[NewsArticle], summaries: list[dict]) -> None:
-    """Write summary strings from tool output back onto articles (in-place)."""
+    """Write summary strings from LLM tool output back onto articles (in-place).
+
+    Args:
+        articles: Articles whose ``summary`` attribute will be set.
+        summaries: Parsed tool-call output with ``article_number`` and
+            ``summary`` keys.
+    """
     for summary_data in summaries:
         idx = summary_data["article_number"] - 1
         if idx < len(articles):
@@ -107,7 +161,12 @@ def apply_summaries(articles: list[NewsArticle], summaries: list[dict]) -> None:
 
 
 def ensure_fallback_summaries(articles: list[NewsArticle]) -> None:
-    """Set a description-based fallback for any article still missing a summary."""
+    """Set a description-based fallback for any article still missing a summary.
+
+    Args:
+        articles: Articles to check.  Any article with a falsy ``summary``
+            gets a truncated ``description`` (first 200 chars) as a fallback.
+    """
     for article in articles:
         if not article.summary:
             article.summary = (article.description or "")[:200] + "…"
