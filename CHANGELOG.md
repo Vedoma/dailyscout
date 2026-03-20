@@ -6,6 +6,25 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.2.1] — 2026-03-20 — Phase 5 Documentation
+
+### Added
+- **Documentation site** — MkDocs Material scaffold with GitHub Pages deployment workflow (`docs.yml`)
+- `docs/getting-started/quickstart.md` — 5-minute getting started guide with troubleshooting table
+- `docs/reference/configuration.md` — complete config reference: all keys, tabbed LLM/delivery examples, model routing, user context, env vars, feed sources
+- `docs/reference/cli.md` — CLI reference with flags, exit codes, CI/cron examples (including GitHub Actions workflow)
+- `docs/guides/custom-llm-adapter.md` — step-by-step tutorial for building a custom LLM adapter
+- `docs/guides/custom-delivery-adapter.md` — step-by-step tutorial for building a custom delivery adapter
+- `docs/guides/custom-source-adapter.md` — step-by-step tutorial for building a custom source adapter
+- `docs/adr/0007-documentation-tooling.md` — ADR: MkDocs Material over Astro Starlight
+- `docs/adr/index.md` — ADR listing page for the docs site
+- Google-style docstrings (Args, Returns, Raises) on all public functions and classes across 18 Python source files
+- `pyproject.toml` `[dependency-groups] docs` — `mkdocs-material>=9.0`, `mkdocstrings[python]>=0.24`
+- `pyproject.toml` `[project.urls] Documentation` — links to `https://vedoma.github.io/dailyscout/`
+- `.gitignore` — excludes `site/` (MkDocs build output)
+
+---
+
 ## [Unreleased] — Phase 3 Click CLI
 
 ### Added
