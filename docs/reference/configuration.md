@@ -1,5 +1,280 @@
 # Configuration Reference
 
-!!! note "Coming soon"
-    This page will contain the full configuration reference.
-    See issue [#31](https://github.com/Vedoma/dailyscout/issues/31).
+Daily Scout is configured via a `config.json` file and environment variables for secrets.
+
+## Config loading order
+
+Settings are resolved in this order (later entries win):
+
+1. **Built-in defaults** — hard-coded in `src/dailyscout/config.py` (`_DEFAULT_CONFIG`)
+2. **`config.json`** — user-provided file; merged over defaults
+3. **Environment variables** — secrets only; never stored in the config file
+
+Use `dailyscout init` to scaffold a starter `config.json` from the built-in defaults, or copy
+`config.example.json` from the repository root for a fully annotated template.
+
+!!! note "Config file location"
+    By default Daily Scout looks for `config.json` in the project root (the directory where you
+    run the command). Pass a custom path with `--config /path/to/config.json` or set the
+    `DAILYSCOUT_CONFIG` environment variable.
+
+## All configuration keys
+
+| Key | Type | Default | Description |
+|---|---|---|---|
+| `llm_provider` | string | `"claude"` | LLM backend. One of: `claude`, `openai`, `gemini`, `litellm`. |
+| `model` | string | `"claude-sonnet-4-20250514"` | Model identifier. Used as fallback when `model_filter` / `model_summarize` are not set. |
+| `model_filter` | string | _(unset)_ | Model used for the relevance-filtering step. Falls back to `model` if omitted. See [Model routing](#model-routing). |
+| `model_summarize` | string | _(unset)_ | Model used for summary generation. Falls back to `model` if omitted. See [Model routing](#model-routing). |
+| `delivery_platform` | string | `"slack"` | Delivery backend. One of: `slack`, `teams`, `googlechat`, `email`. |
+| `top_n_stories` | integer | `10` | Maximum number of articles to include in the final digest. |
+| `hours_back` | integer | `24` | Only consider articles published within this many hours. |
+| `min_relevance_score` | integer | `5` | Articles with a relevance score below this threshold are discarded. Range 1–10. |
+| `batch_size` | integer | `5` | Number of articles sent to the LLM per filter request. |
+| `entries_per_feed` | integer | `20` | Maximum RSS entries to fetch per feed. |
+| `retry_max_attempts` | integer | `3` | Number of retry attempts for failed LLM or delivery calls. |
+| `batch_sleep_seconds` | float | `1.0` | Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. `2.0` for Groq). Set to `0.0` for local Ollama. |
+| `user_context` | object | _(unset)_ | Optional personalisation object. See [User context](#user-context). |
+
+## LLM provider examples
+
+=== "Claude"
+
+    ```json
+    {
+      "llm_provider": "claude",
+      "model": "claude-sonnet-4-20250514"
+    }
+    ```
+
+    Required env var: `ANTHROPIC_API_KEY`
+
+    Install: included in default dependencies (`uv sync`)
+
+=== "OpenAI"
+
+    ```json
+    {
+      "llm_provider": "openai",
+      "model": "gpt-4o"
+    }
+    ```
+
+    Required env var: `OPENAI_API_KEY`
+
+    Install: `uv sync --extra openai`
+
+=== "Gemini"
+
+    ```json
+    {
+      "llm_provider": "gemini",
+      "model": "gemini-2.0-flash"
+    }
+    ```
+
+    Required env var: `GOOGLE_API_KEY`
+
+    Install: `uv sync --extra gemini`
+
+=== "LiteLLM / Ollama (local, free)"
+
+    Run any model locally via [Ollama](https://ollama.com) — no API key required.
+
+    ```json
+    {
+      "llm_provider": "litellm",
+      "model_filter": "ollama/llama3.2",
+      "model_summarize": "ollama/mistral",
+      "batch_sleep_seconds": 0.0
+    }
+    ```
+
+    Install Ollama from <https://ollama.com>, then pull your models:
+
+    ```bash
+    ollama pull llama3.2
+    ollama pull mistral
+    ```
+
+    Install the LiteLLM extra: `uv sync --extra litellm`
+
+=== "LiteLLM / Groq (cloud, free tier)"
+
+    Use Groq's free inference API for fast, zero-cost cloud LLM calls.
+
+    ```json
+    {
+      "llm_provider": "litellm",
+      "model_filter": "groq/llama-3.1-8b-instant",
+      "model_summarize": "groq/llama-3.3-70b-versatile",
+      "batch_sleep_seconds": 2.0
+    }
+    ```
+
+    Get a free key at <https://console.groq.com>.
+
+    Required env var: `GROQ_API_KEY`
+
+    Install: `uv sync --extra litellm`
+
+## Delivery platform examples
+
+=== "Slack"
+
+    ```json
+    {
+      "delivery_platform": "slack"
+    }
+    ```
+
+    Required env var: `SLACK_WEBHOOK_URL`
+
+    Create an [Incoming Webhook](https://api.slack.com/messaging/webhooks) in your Slack app
+    and export the URL.
+
+=== "Microsoft Teams"
+
+    ```json
+    {
+      "delivery_platform": "teams"
+    }
+    ```
+
+    Required env var: `TEAMS_WEBHOOK_URL`
+
+    Create a Workflow (Power Automate) or legacy Incoming Webhook connector in Teams and
+    export the URL.
+
+=== "Google Chat"
+
+    ```json
+    {
+      "delivery_platform": "googlechat"
+    }
+    ```
+
+    Required env var: `GOOGLE_CHAT_WEBHOOK_URL`
+
+    In Google Chat, open a space → Apps & integrations → Webhooks, and copy the URL.
+
+=== "Email (SMTP)"
+
+    ```json
+    {
+      "delivery_platform": "email"
+    }
+    ```
+
+    Required env vars:
+
+    | Variable | Description |
+    |---|---|
+    | `EMAIL_SMTP_HOST` | SMTP server hostname |
+    | `EMAIL_SMTP_PORT` | SMTP port (optional, default `587`) |
+    | `EMAIL_USERNAME` | SMTP login username |
+    | `EMAIL_PASSWORD` | SMTP login password |
+    | `EMAIL_FROM` | Sender address |
+    | `EMAIL_TO` | Recipient address(es), comma-separated for multiple |
+
+## Model routing
+
+Daily Scout makes two structurally different LLM calls per run:
+
+| Call type | Characteristics |
+|---|---|
+| **Filter** | Relevance classification — short input, deterministic output, cost-sensitive |
+| **Summarize** | Prose generation — user-facing quality, benefits from a stronger model |
+
+Use `model_filter` and `model_summarize` to route each task to the most appropriate model.
+Both keys fall back to `model` if unset, so single-model setups continue to work unchanged.
+
+```json
+{
+  "model": "claude-sonnet-4-20250514",
+  "model_filter": "claude-haiku-4-5-20251001",
+  "model_summarize": "claude-sonnet-4-20250514"
+}
+```
+
+!!! tip "Cost savings"
+    Using a fast, cheap model for filtering (e.g. Claude Haiku or `llama-3.1-8b-instant`) and
+    a quality model for summaries only (e.g. Claude Sonnet or `llama-3.3-70b-versatile`) can
+    reduce LLM costs by 60–70% with no perceptible quality loss on the final digest.
+
+This behaviour is documented in [ADR-0006](../adr/0006-per-task-model-routing.md).
+
+## User context
+
+The optional `user_context` object personalises relevance scoring and summary prose for your
+specific industry and focus area. Omit it to use the default European tech newsletter prompts.
+
+```json
+{
+  "user_context": {
+    "industry": "augmented reality hardware",
+    "region":   "Europe",
+    "focus":    "competitor moves, supply chain shifts, new entrants, patent filings"
+  }
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `industry` | string | Your industry or market segment. Used to calibrate relevance scoring. |
+| `region` | string | Geographic focus (e.g. `"Europe"`, `"APAC"`, `"Global"`). |
+| `focus` | string | Comma-separated list of topics the digest should prioritise. |
+
+## Environment variables
+
+Secrets are always provided via environment variables — they must never be written into
+`config.json`.
+
+| Variable | When required |
+|---|---|
+| `ANTHROPIC_API_KEY` | `llm_provider=claude` (default) |
+| `OPENAI_API_KEY` | `llm_provider=openai` |
+| `GOOGLE_API_KEY` | `llm_provider=gemini` |
+| `GROQ_API_KEY` | `llm_provider=litellm` with a `groq/` model |
+| `SLACK_WEBHOOK_URL` | `delivery_platform=slack` (default) |
+| `TEAMS_WEBHOOK_URL` | `delivery_platform=teams` |
+| `GOOGLE_CHAT_WEBHOOK_URL` | `delivery_platform=googlechat` |
+| `EMAIL_SMTP_HOST` | `delivery_platform=email` |
+| `EMAIL_SMTP_PORT` | `delivery_platform=email` (optional, default `587`) |
+| `EMAIL_USERNAME` | `delivery_platform=email` |
+| `EMAIL_PASSWORD` | `delivery_platform=email` |
+| `EMAIL_FROM` | `delivery_platform=email` |
+| `EMAIL_TO` | `delivery_platform=email` (comma-separated for multiple recipients) |
+| `DAILYSCOUT_CONFIG` | Optional — path to config file, overrides default `config.json` location |
+
+## Feed sources
+
+RSS feeds are loaded from `feeds/default.json` (or a custom path). The file maps region names
+to lists of feed objects:
+
+```json
+{
+  "EMEA": [
+    {
+      "name": "TechEU",
+      "url": "https://tech.eu/feed",
+      "description": "European tech startup news"
+    }
+  ],
+  "US/NORAM": [
+    {
+      "name": "TechCrunch",
+      "url": "https://techcrunch.com/feed/",
+      "description": "Tech startup news and analysis"
+    }
+  ]
+}
+```
+
+The bundled `feeds/default.json` includes feeds across three regions: **APAC**, **EMEA**, and
+**US/NORAM**. Add, remove, or replace feeds by editing this file or pointing to a custom feed
+file via the source adapter.
+
+!!! note "Region keys are arbitrary"
+    Region names (e.g. `"EMEA"`, `"US/NORAM"`) are treated as labels only — they do not affect
+    filtering or scoring unless referenced in `user_context.region`.
