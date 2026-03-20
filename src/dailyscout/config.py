@@ -1,4 +1,8 @@
-"""Configuration loading for Daily Scout."""
+"""Configuration loading for Daily Scout.
+
+Provides helpers that read JSON configuration and feed-source files,
+merging user overrides onto built-in defaults.
+"""
 
 import json
 import os
@@ -23,9 +27,21 @@ _PROJECT_ROOT = os.path.dirname(
 def load_config(config_path: str | None = None) -> dict[str, Any]:
     """Load config from JSON file, falling back to defaults.
 
+    The resolution order is: explicit *config_path* → ``config.json`` in the
+    project root → built-in ``_DEFAULT_CONFIG``.  User values are shallow-merged
+    onto the defaults so that unspecified keys retain their default values.
+
     Args:
-        config_path: Path to config JSON file. Defaults to config.json in the
-            project root, then falls back to built-in defaults.
+        config_path: Path to config JSON file.  When ``None``, looks for
+            ``config.json`` in the project root before falling back to
+            built-in defaults.
+
+    Returns:
+        Merged configuration dictionary.
+
+    Examples:
+        >>> cfg = load_config()                       # uses defaults
+        >>> cfg = load_config("my_config.json")       # explicit path
     """
     if config_path is None:
         config_path = os.path.join(_PROJECT_ROOT, "config.json")
@@ -40,8 +56,16 @@ def load_feed_sources(feed_path: str | None = None) -> dict[str, list[dict]]:
     """Load RSS feed sources from a JSON file.
 
     Args:
-        feed_path: Path to feed JSON file. Defaults to feeds/default.json in
-            the project root.
+        feed_path: Path to feed JSON file.  When ``None``, defaults to
+            ``feeds/default.json`` in the project root.
+
+    Returns:
+        Dictionary mapping region names (e.g. ``"EMEA"``) to lists of feed
+        descriptors, each containing ``name``, ``url``, and ``description``.
+
+    Raises:
+        FileNotFoundError: If the feed file does not exist.
+        json.JSONDecodeError: If the feed file contains invalid JSON.
     """
     if feed_path is None:
         feed_path = os.path.join(_PROJECT_ROOT, "feeds", "default.json")

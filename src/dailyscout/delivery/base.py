@@ -1,4 +1,8 @@
-"""Abstract base class for delivery adapters."""
+"""Abstract base class for delivery adapters.
+
+All delivery platforms (Slack, Teams, Google Chat, Email) implement the
+:class:`DeliveryAdapter` interface defined here.
+"""
 
 from abc import ABC, abstractmethod
 from typing import Any
@@ -7,17 +11,33 @@ from ..models import NewsArticle
 
 
 class DeliveryAdapter(ABC):
-    """Interface that all delivery adapters must implement."""
+    """Interface that all delivery adapters must implement.
+
+    Concrete subclasses must provide a two-step workflow: format the digest
+    into a platform-native payload, then deliver it.
+    """
 
     @abstractmethod
     def format_message(self, articles: list[NewsArticle]) -> Any:
-        """Format articles into a platform-specific message payload."""
+        """Format articles into a platform-specific message payload.
+
+        Args:
+            articles: Scored and summarized articles to include in the digest.
+
+        Returns:
+            A platform-specific payload (e.g. Slack Block Kit dict, Adaptive
+            Card dict, MIMEMultipart email, or plain-text dict).
+        """
         ...
 
     @abstractmethod
     def deliver(self, message: Any) -> bool:
-        """Send the formatted message.
+        """Send the formatted message to the destination platform.
 
-        Returns True on success, False on failure.
+        Args:
+            message: The payload returned by :meth:`format_message`.
+
+        Returns:
+            ``True`` on success, ``False`` on failure.
         """
         ...
