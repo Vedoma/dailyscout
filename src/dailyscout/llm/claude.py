@@ -1,4 +1,8 @@
-"""Claude (Anthropic) LLM adapter."""
+"""Claude (Anthropic) LLM adapter.
+
+Uses the Anthropic Python SDK with native tool calling for structured
+scoring and summarization output.
+"""
 
 import logging
 import time
@@ -72,9 +76,19 @@ _SUMMARIZE_TOOL: dict[str, Any] = {
 
 
 class ClaudeAdapter(LLMAdapter):
-    """LLM adapter backed by Anthropic Claude."""
+    """LLM adapter backed by Anthropic Claude.
+
+    Uses ``tool_choice`` to force structured JSON output via Claude's native
+    tool-calling mechanism.  Supports per-task model routing through
+    ``config["model_filter"]`` and ``config["model_summarize"]``.
+    """
 
     def __init__(self, api_key: str) -> None:
+        """Initialize with an Anthropic API key.
+
+        Args:
+            api_key: Anthropic API key (typically from ``ANTHROPIC_API_KEY``).
+        """
         self._client = Anthropic(api_key=api_key)
 
     def filter_and_categorize(
@@ -82,7 +96,18 @@ class ClaudeAdapter(LLMAdapter):
         articles: list[NewsArticle],
         config: dict[str, Any],
     ) -> list[NewsArticle]:
-        """Use Claude to score and categorize articles in batches."""
+        """Score and categorize articles in batches using Claude tool calling.
+
+        Args:
+            articles: Raw articles fetched from source adapters.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            Top-N articles sorted by descending relevance score.
+
+        Raises:
+            No exceptions raised; failures are logged and batches skipped.
+        """
         logger.info("Filtering articles with Claude…")
 
         batch_size: int = config.get("batch_size", 5)
@@ -154,7 +179,19 @@ class ClaudeAdapter(LLMAdapter):
         articles: list[NewsArticle],
         config: dict[str, Any],
     ) -> list[NewsArticle]:
-        """Generate 2-3 sentence summaries for all articles in one batched call."""
+        """Generate 2-3 sentence summaries for all articles in one batched call.
+
+        Args:
+            articles: Pre-filtered articles to summarize.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            The same list with ``summary`` populated on each article.
+
+        Raises:
+            No exceptions raised; failures are logged and descriptions used
+            as fallback.
+        """
         logger.info("Generating summaries with Claude…")
 
         model: str = config.get(

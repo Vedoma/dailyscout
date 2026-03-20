@@ -13,13 +13,29 @@ logger = logging.getLogger(__name__)
 
 
 class GoogleChatAdapter(DeliveryAdapter):
-    """Deliver digests to Google Chat via an Incoming Webhook URL."""
+    """Deliver digests to Google Chat via an Incoming Webhook URL.
+
+    Formats articles as a simple ``{"text": ...}`` payload using Google Chat's
+    basic markup (bold with ``*text*`` and inline links).
+    """
 
     def __init__(self, webhook_url: str) -> None:
+        """Initialize with a Google Chat Incoming Webhook URL.
+
+        Args:
+            webhook_url: Full webhook URL (from ``GOOGLE_CHAT_WEBHOOK_URL``).
+        """
         self._webhook_url = webhook_url
 
     def format_message(self, articles: list[NewsArticle]) -> dict[str, Any]:
-        """Format articles as a Google Chat text message."""
+        """Format articles as a Google Chat text message.
+
+        Args:
+            articles: Scored and summarized articles.
+
+        Returns:
+            A ``{"text": "..."}`` dictionary ready for the webhook POST.
+        """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
 
@@ -43,7 +59,14 @@ class GoogleChatAdapter(DeliveryAdapter):
         return {"text": "\n".join(lines).rstrip()}
 
     def deliver(self, message: dict[str, Any]) -> bool:
-        """Post formatted message to Google Chat. Returns True on success."""
+        """Post the text message to Google Chat via the webhook.
+
+        Args:
+            message: Payload from :meth:`format_message`.
+
+        Returns:
+            ``True`` on HTTP 200, ``False`` otherwise.
+        """
         logger.info("Posting to Google Chat…")
         try:
             response = requests.post(
