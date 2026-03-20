@@ -1,8 +1,11 @@
 """OpenAI LLM adapter.
 
-Requires the ``openai`` extra:
+Uses the OpenAI Python SDK with function calling for structured scoring
+and summarization output.
+
+Requires the ``openai`` extra::
+
     uv sync --extra openai
-    # or: uv add openai
 """
 
 import json
@@ -89,7 +92,12 @@ _SUMMARIZE_TOOL = {
 
 
 class OpenAIAdapter(LLMAdapter):
-    """LLM adapter backed by OpenAI Chat Completions."""
+    """LLM adapter backed by OpenAI Chat Completions.
+
+    Uses ``tool_choice`` to force structured JSON output via OpenAI's
+    function-calling mechanism.  Supports per-task model routing through
+    ``config["model_filter"]`` and ``config["model_summarize"]``.
+    """
 
     def __init__(self, api_key: str) -> None:
         try:
@@ -106,7 +114,18 @@ class OpenAIAdapter(LLMAdapter):
         articles: list[NewsArticle],
         config: dict[str, Any],
     ) -> list[NewsArticle]:
-        """Use OpenAI function calling to score and categorize articles in batches."""
+        """Score and categorize articles in batches using OpenAI function calling.
+
+        Args:
+            articles: Raw articles fetched from source adapters.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            Top-N articles sorted by descending relevance score.
+
+        Raises:
+            No exceptions raised; failures are logged and batches skipped.
+        """
         logger.info("Filtering articles with OpenAI…")
 
         batch_size: int = config.get("batch_size", 5)
@@ -178,7 +197,19 @@ class OpenAIAdapter(LLMAdapter):
         articles: list[NewsArticle],
         config: dict[str, Any],
     ) -> list[NewsArticle]:
-        """Generate 2-3 sentence summaries for all articles in one batched call."""
+        """Generate 2-3 sentence summaries for all articles in one batched call.
+
+        Args:
+            articles: Pre-filtered articles to summarize.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            The same list with ``summary`` populated on each article.
+
+        Raises:
+            No exceptions raised; failures are logged and descriptions used
+            as fallback.
+        """
         logger.info("Generating summaries with OpenAI…")
 
         model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))

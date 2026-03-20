@@ -118,7 +118,13 @@ _SUMMARIZE_TOOL = {
 
 
 class LiteLLMAdapter(LLMAdapter):
-    """LLM adapter backed by LiteLLM (supports 100+ providers via a unified API)."""
+    """LLM adapter backed by LiteLLM (supports 100+ providers via a unified API).
+
+    The model is selected via ``config["model"]`` using LiteLLM's provider/model
+    string format (e.g. ``"ollama/llama3.2"``, ``"groq/llama-3.3-70b-versatile"``).
+    No API key constructor argument is needed — LiteLLM reads provider-specific
+    environment variables automatically.
+    """
 
     def __init__(self) -> None:
         try:
@@ -136,7 +142,18 @@ class LiteLLMAdapter(LLMAdapter):
         articles: list[NewsArticle],
         config: dict[str, Any],
     ) -> list[NewsArticle]:
-        """Use LiteLLM function calling to score and categorize articles in batches."""
+        """Score and categorize articles in batches using LiteLLM function calling.
+
+        Args:
+            articles: Raw articles fetched from source adapters.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            Top-N articles sorted by descending relevance score.
+
+        Raises:
+            No exceptions raised; failures are logged and batches skipped.
+        """
         logger.info("Filtering articles with LiteLLM…")
 
         batch_size: int = config.get("batch_size", 5)
@@ -208,7 +225,19 @@ class LiteLLMAdapter(LLMAdapter):
         articles: list[NewsArticle],
         config: dict[str, Any],
     ) -> list[NewsArticle]:
-        """Generate 2-3 sentence summaries for all articles in one batched call."""
+        """Generate 2-3 sentence summaries for all articles in one batched call.
+
+        Args:
+            articles: Pre-filtered articles to summarize.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            The same list with ``summary`` populated on each article.
+
+        Raises:
+            No exceptions raised; failures are logged and descriptions used
+            as fallback.
+        """
         logger.info("Generating summaries with LiteLLM…")
 
         model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))

@@ -19,12 +19,23 @@ def main(
 ) -> int:
     """Run the full fetch → filter → summarise → deliver pipeline.
 
-    Args:
-        config_path: Path to config file. None falls through to load_config default.
-        dry_run: If True, skip delivery and print results to stdout.
-        verbose: If True, set log level to DEBUG.
+    Orchestrates the four pipeline stages:
 
-    Returns 0 on success, 1 on failure.
+    1. **Fetch** — pull articles from configured RSS sources.
+    2. **Filter** — score and categorize via the selected LLM adapter.
+    3. **Summarize** — generate concise summaries for top-N articles.
+    4. **Deliver** — format and send the digest to the configured platform.
+
+    Args:
+        config_path: Path to config file.  ``None`` falls through to
+            :func:`~dailyscout.config.load_config` default resolution.
+        dry_run: If ``True``, skip delivery and print filtered results to
+            stdout instead.
+        verbose: If ``True``, set log level to ``DEBUG``.
+
+    Returns:
+        ``0`` on success, ``1`` on failure (missing env vars, no articles,
+        delivery error, etc.).
     """
     logging.basicConfig(
         level=logging.DEBUG if verbose else logging.INFO,
@@ -76,7 +87,18 @@ def main(
 
 
 def _build_llm_adapter(config: dict) -> LLMAdapter | None:
-    """Instantiate the LLM adapter requested in config["llm_provider"]."""
+    """Instantiate the LLM adapter requested in ``config["llm_provider"]``.
+
+    Imports are deferred so that provider-specific dependencies are only
+    required when actually used.
+
+    Args:
+        config: Pipeline configuration dictionary.
+
+    Returns:
+        An :class:`~dailyscout.llm.base.LLMAdapter` instance, or ``None``
+        if the required API key environment variable is missing.
+    """
     provider = config.get("llm_provider", "claude")
 
     if provider == "openai":
@@ -113,7 +135,18 @@ def _build_llm_adapter(config: dict) -> LLMAdapter | None:
 
 
 def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
-    """Instantiate the delivery adapter requested in config["delivery_platform"]."""
+    """Instantiate the delivery adapter requested in ``config["delivery_platform"]``.
+
+    Imports are deferred so that platform-specific code is only loaded when
+    the platform is selected.
+
+    Args:
+        config: Pipeline configuration dictionary.
+
+    Returns:
+        A :class:`~dailyscout.delivery.base.DeliveryAdapter` instance, or
+        ``None`` if the required environment variable is missing.
+    """
     platform = config.get("delivery_platform", "slack")
 
     if platform == "teams":

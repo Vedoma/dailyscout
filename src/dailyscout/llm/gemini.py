@@ -1,8 +1,11 @@
 """Google Gemini LLM adapter.
 
-Requires the ``gemini`` extra:
+Uses the ``google-genai`` SDK with function calling for structured scoring
+and summarization output.
+
+Requires the ``gemini`` extra::
+
     uv sync --extra gemini
-    # or: uv add google-genai
 """
 
 import logging
@@ -28,7 +31,14 @@ _DEFAULT_MODEL = "gemini-2.0-flash"
 
 
 def _build_filter_tool(types: Any) -> Any:
-    """Build the score_articles tool schema using the google-genai types."""
+    """Build the ``score_articles`` tool schema using the google-genai types.
+
+    Args:
+        types: The ``google.genai.types`` module.
+
+    Returns:
+        A ``types.Tool`` instance with the filter function declaration.
+    """
     return types.Tool(
         function_declarations=[
             types.FunctionDeclaration(
@@ -67,7 +77,14 @@ def _build_filter_tool(types: Any) -> Any:
 
 
 def _build_summarize_tool(types: Any) -> Any:
-    """Build the summarize_articles tool schema using the google-genai types."""
+    """Build the ``summarize_articles`` tool schema using the google-genai types.
+
+    Args:
+        types: The ``google.genai.types`` module.
+
+    Returns:
+        A ``types.Tool`` instance with the summarize function declaration.
+    """
     return types.Tool(
         function_declarations=[
             types.FunctionDeclaration(
@@ -96,7 +113,12 @@ def _build_summarize_tool(types: Any) -> Any:
 
 
 class GeminiAdapter(LLMAdapter):
-    """LLM adapter backed by Google Gemini (google-genai SDK)."""
+    """LLM adapter backed by Google Gemini (google-genai SDK).
+
+    Uses ``FunctionCallingConfig(mode="ANY")`` to force structured JSON
+    output.  Supports per-task model routing through
+    ``config["model_filter"]`` and ``config["model_summarize"]``.
+    """
 
     def __init__(self, api_key: str) -> None:
         try:
@@ -116,7 +138,18 @@ class GeminiAdapter(LLMAdapter):
         articles: list[NewsArticle],
         config: dict[str, Any],
     ) -> list[NewsArticle]:
-        """Use Gemini function calling to score and categorize articles in batches."""
+        """Score and categorize articles in batches using Gemini function calling.
+
+        Args:
+            articles: Raw articles fetched from source adapters.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            Top-N articles sorted by descending relevance score.
+
+        Raises:
+            No exceptions raised; failures are logged and batches skipped.
+        """
         logger.info("Filtering articles with Gemini…")
 
         batch_size: int = config.get("batch_size", 5)
@@ -192,7 +225,19 @@ class GeminiAdapter(LLMAdapter):
         articles: list[NewsArticle],
         config: dict[str, Any],
     ) -> list[NewsArticle]:
-        """Generate 2-3 sentence summaries for all articles in one batched call."""
+        """Generate 2-3 sentence summaries for all articles in one batched call.
+
+        Args:
+            articles: Pre-filtered articles to summarize.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            The same list with ``summary`` populated on each article.
+
+        Raises:
+            No exceptions raised; failures are logged and descriptions used
+            as fallback.
+        """
         logger.info("Generating summaries with Gemini…")
 
         model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))

@@ -19,13 +19,29 @@ _REGION_EMOJI: dict[str, str] = {
 
 
 class SlackAdapter(DeliveryAdapter):
-    """Deliver digests to Slack via an Incoming Webhook URL."""
+    """Deliver digests to Slack via an Incoming Webhook URL.
+
+    Formats articles using Slack's Block Kit with sections for Tech and
+    Business categories, region emoji indicators, and a footer context block.
+    """
 
     def __init__(self, webhook_url: str) -> None:
+        """Initialize with a Slack Incoming Webhook URL.
+
+        Args:
+            webhook_url: Full Slack webhook URL (from ``SLACK_WEBHOOK_URL``).
+        """
         self._webhook_url = webhook_url
 
     def format_message(self, articles: list[NewsArticle]) -> dict[str, Any]:
-        """Format articles as a Slack Block Kit message."""
+        """Format articles as a Slack Block Kit message.
+
+        Args:
+            articles: Scored and summarized articles.
+
+        Returns:
+            A ``{"blocks": [...]}`` dictionary ready for the webhook POST.
+        """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
 
@@ -79,7 +95,14 @@ class SlackAdapter(DeliveryAdapter):
         return {"blocks": blocks}
 
     def deliver(self, message: dict[str, Any]) -> bool:
-        """Post formatted message to Slack. Returns True on success."""
+        """Post the Block Kit message to Slack via the webhook.
+
+        Args:
+            message: Payload from :meth:`format_message`.
+
+        Returns:
+            ``True`` on HTTP 200, ``False`` otherwise.
+        """
         logger.info("Posting to Slack…")
         try:
             response = requests.post(
