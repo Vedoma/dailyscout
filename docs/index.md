@@ -1,10 +1,3 @@
-# Daily Scout
-
-**AI-powered news curation platform** — fetch, filter, score, summarise, deliver.
-
-Daily Scout pulls articles from RSS feeds, uses LLMs to score relevance and generate
-summaries, then delivers a curated digest to your team's preferred platform.
-
 ## Features
 
 - **Multiple LLM providers** — Claude, OpenAI, Gemini, or 100+ via LiteLLM
