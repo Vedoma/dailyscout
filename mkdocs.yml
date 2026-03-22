@@ -4,9 +4,11 @@ site_url: https://vedoma.github.io/dailyscout/
 repo_url: https://github.com/Vedoma/dailyscout
 repo_name: Vedoma/dailyscout
 
+docs_dir: docs/mkdocs
+
 theme:
   name: material
-  custom_dir: overrides
+  custom_dir: docs/mkdocs/overrides
   logo: assets/images/favicon.svg
   favicon: assets/images/favicon.svg
   palette:
