@@ -13,13 +13,13 @@ theme:
   favicon: assets/images/favicon.svg
   palette:
     - scheme: default
-      primary: grey
+      primary: indigo
       accent: indigo
       toggle:
         icon: material/brightness-7
         name: Switch to dark mode
     - scheme: slate
-      primary: grey
+      primary: indigo
       accent: indigo
       toggle:
         icon: material/brightness-4
