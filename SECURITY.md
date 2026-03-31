@@ -20,7 +20,7 @@ Instead, report vulnerabilities through one of these channels:
    page and submit a private report.
 
 2. **Email**
-   Send details to **security@vedoma.dev** with the subject line
+   Send details to **security@vedoma.tech** with the subject line
    `[dailyscout] Vulnerability Report`.
 
 ### What to Include
