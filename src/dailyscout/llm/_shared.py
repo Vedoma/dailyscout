@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Shared prompts and helpers used by all LLM adapters.
 
 Contains system-prompt builders, article formatters, and post-processing

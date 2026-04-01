@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Unit tests for TeamsAdapter."""
 
 from unittest.mock import MagicMock, patch

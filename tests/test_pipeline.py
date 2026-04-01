@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Tests for src/dailyscout/pipeline.py — main() parameters."""
 
 import logging

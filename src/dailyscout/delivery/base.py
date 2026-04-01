@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Abstract base class for delivery adapters.
 
 All delivery platforms (Slack, Teams, Google Chat, Email) implement the
