@@ -73,6 +73,7 @@ class GoogleChatAdapter(DeliveryAdapter):
                 self._webhook_url,
                 json=message,
                 headers={"Content-Type": "application/json"},
+                timeout=30,
             )
             if response.status_code == 200:
                 logger.info("Successfully posted to Google Chat!")
