@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Configuration loading for Daily Scout.
 
 Provides helpers that read JSON configuration and feed-source files,

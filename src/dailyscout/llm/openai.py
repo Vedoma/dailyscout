@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """OpenAI LLM adapter.
 
 Uses the OpenAI Python SDK with function calling for structured scoring

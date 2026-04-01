@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """RSS source adapter.
 
 Fetches articles from a collection of RSS/Atom feeds grouped by
