@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Click CLI entry-point for Daily Scout.
 
 Provides the ``dailyscout`` console script with ``run`` and ``init``

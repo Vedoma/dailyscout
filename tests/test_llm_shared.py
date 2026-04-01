@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Tests for src/dailyscout/llm/_shared.py — prompt builders."""
 
 from src.dailyscout.llm._shared import (

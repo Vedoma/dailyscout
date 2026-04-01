@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Abstract base class for source adapters.
 
 All data sources (RSS, and future HackerNews/Reddit adapters) implement

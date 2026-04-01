@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Claude (Anthropic) LLM adapter.
 
 Uses the Anthropic Python SDK with native tool calling for structured

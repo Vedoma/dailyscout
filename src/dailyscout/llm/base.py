@@ -1,3 +1,6 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
 """Abstract base class for LLM adapters.
 
 All LLM providers (Claude, OpenAI, Gemini, LiteLLM) implement the
