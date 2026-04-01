@@ -6,6 +6,21 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.3.0] — 2026-04-01 — Phase 6: Security & Compliance
+
+### Added
+- `SECURITY.md` — vulnerability reporting policy via email (`security@vedoma.tech`) and GitHub Security Advisories; response timeline and scope definitions
+- `.github/dependabot.yml` — automated weekly dependency updates for pip and GitHub Actions ecosystems, targeting `develop` branch with minor/patch grouping
+- Bandit SAST scanning as a parallel CI job in `.github/workflows/ci.yml`
+- `bandit>=1.7.0` dev dependency with `[tool.bandit]` configuration in `pyproject.toml`
+- SPDX license headers (`SPDX-FileCopyrightText` + `SPDX-License-Identifier: Apache-2.0`) on all 38 Python source and test files
+- `NOTICE` file with third-party attributions for key dependencies (anthropic, click, feedparser, requests, ruff, pytest, bandit)
+
+### Fixed
+- Added `timeout=30` to `requests.post()` calls in Slack, Teams, and Google Chat delivery adapters (Bandit B113: request_without_timeout)
+
+---
+
 ## [0.2.1] — 2026-03-20 — Phase 5 Documentation
 
 ### Added
