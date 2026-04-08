@@ -12,6 +12,8 @@ document significant architectural decisions.
 | [0005](0005-click-cli-entry-point.md) | Click CLI Entry Point and JSON Config Format | accepted |
 | [0006](0006-per-task-model-routing.md) | Per-task Model Routing | accepted |
 | [0007](0007-documentation-tooling.md) | MkDocs Material as Documentation Tooling | accepted |
+| [0008](0008-pypi-publishing-strategy.md) | PyPI Publishing via OIDC Trusted Publishers | proposed |
+| [0009](0009-container-strategy.md) | GitHub Container Registry with Multi-Arch Builds | proposed |
 
 ## Lifecycle
 
