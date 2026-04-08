@@ -10,6 +10,7 @@ feedparser network calls and the Anthropic SDK.
 
 import json
 import time
+from datetime import datetime, timezone
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -32,8 +33,10 @@ class _FeedEntry:
         self.title = title
         self.link = link
         self.summary = summary
-        self.published = "Mon, 06 Apr 2026 10:00:00 GMT"
-        self.published_parsed = time.strptime("2026-04-06 10:00:00", "%Y-%m-%d %H:%M:%S")
+        # Use current time so articles are always within hours_back window
+        now = datetime.now(timezone.utc)
+        self.published = now.strftime("%a, %d %b %Y %H:%M:%S GMT")
+        self.published_parsed = now.timetuple()
 
     def get(self, key, default=None):
         return getattr(self, key, default)
