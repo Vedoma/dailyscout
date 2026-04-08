@@ -1,0 +1,278 @@
+# serializer version: 1
+# name: TestSlackSnapshots.test_empty_articles
+  dict({
+    'blocks': list([
+      dict({
+        'text': dict({
+          'emoji': True,
+          'text': 'Daily Tech & Business Digest - January 01, 2026',
+          'type': 'plain_text',
+        }),
+        'type': 'header',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'elements': list([
+          dict({
+            'text': '🤖 Curated by Claude • 0 stories from 0 regions',
+            'type': 'mrkdwn',
+          }),
+        ]),
+        'type': 'context',
+      }),
+    ]),
+  })
+# ---
+# name: TestSlackSnapshots.test_mixed_categories
+  dict({
+    'blocks': list([
+      dict({
+        'text': dict({
+          'emoji': True,
+          'text': 'Daily Tech & Business Digest - January 01, 2026',
+          'type': 'plain_text',
+        }),
+        'type': 'header',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*🔧 TECH NEWS*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *1. Tech Story*
+            This is a summary of the test article.
+            
+            _🌎 TestSource • Score: 9/10_
+            <https://example.com/test-article|Read more →>
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*💼 BUSINESS NEWS*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *1. Business Story*
+            A business story summary.
+            
+            _🌎 TestSource • Score: 7/10_
+            <https://example.com/test-article|Read more →>
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'elements': list([
+          dict({
+            'text': '🤖 Curated by Claude • 2 stories from 1 regions',
+            'type': 'mrkdwn',
+          }),
+        ]),
+        'type': 'context',
+      }),
+    ]),
+  })
+# ---
+# name: TestSlackSnapshots.test_multiple_regions
+  dict({
+    'blocks': list([
+      dict({
+        'text': dict({
+          'emoji': True,
+          'text': 'Daily Tech & Business Digest - January 01, 2026',
+          'type': 'plain_text',
+        }),
+        'type': 'header',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*🔧 TECH NEWS*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *1. US Story*
+            This is a summary of the test article.
+            
+            _🌎 TestSource • Score: 9/10_
+            <https://example.com/test-article|Read more →>
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *2. EMEA Story*
+            This is a summary of the test article.
+            
+            _🌍 TestSource • Score: 8/10_
+            <https://example.com/test-article|Read more →>
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *3. APAC Story*
+            This is a summary of the test article.
+            
+            _🌏 TestSource • Score: 7/10_
+            <https://example.com/test-article|Read more →>
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'elements': list([
+          dict({
+            'text': '🤖 Curated by Claude • 3 stories from 3 regions',
+            'type': 'mrkdwn',
+          }),
+        ]),
+        'type': 'context',
+      }),
+    ]),
+  })
+# ---
+# name: TestSlackSnapshots.test_single_business_article
+  dict({
+    'blocks': list([
+      dict({
+        'text': dict({
+          'emoji': True,
+          'text': 'Daily Tech & Business Digest - January 01, 2026',
+          'type': 'plain_text',
+        }),
+        'type': 'header',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*💼 BUSINESS NEWS*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *1. Market Update*
+            Markets showed mixed results today.
+            
+            _🌎 TestSource • Score: 7/10_
+            <https://example.com/test-article|Read more →>
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'elements': list([
+          dict({
+            'text': '🤖 Curated by Claude • 1 stories from 1 regions',
+            'type': 'mrkdwn',
+          }),
+        ]),
+        'type': 'context',
+      }),
+    ]),
+  })
+# ---
+# name: TestSlackSnapshots.test_single_tech_article
+  dict({
+    'blocks': list([
+      dict({
+        'text': dict({
+          'emoji': True,
+          'text': 'Daily Tech & Business Digest - January 01, 2026',
+          'type': 'plain_text',
+        }),
+        'type': 'header',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*🔧 TECH NEWS*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *1. AI Breakthrough*
+            This is a summary of the test article.
+            
+            _🌎 TestSource • Score: 9/10_
+            <https://example.com/test-article|Read more →>
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'elements': list([
+          dict({
+            'text': '🤖 Curated by Claude • 1 stories from 1 regions',
+            'type': 'mrkdwn',
+          }),
+        ]),
+        'type': 'context',
+      }),
+    ]),
+  })
+# ---
