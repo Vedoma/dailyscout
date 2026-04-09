@@ -16,6 +16,8 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0005](0005-click-cli-entry-point.md) | Click CLI as the Package Entry Point and JSON as the Config Format | accepted |
 | [0006](0006-per-task-model-routing.md) | Per-task Model Routing via model_filter and model_summarize | accepted |
 | [0007](0007-documentation-tooling.md) | MkDocs Material as Documentation Tooling | accepted |
+| [0008](0008-pypi-publishing-strategy.md) | PyPI Publishing via OIDC Trusted Publishers | accepted |
+| [0009](0009-container-strategy.md) | Dual-Registry Container Strategy with Multi-Arch Builds | accepted |
 
 ## Creating a New ADR
 
