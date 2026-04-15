@@ -73,4 +73,5 @@ def load_feed_sources(feed_path: str | None = None) -> dict[str, list[dict]]:
     if feed_path is None:
         feed_path = os.path.join(_PROJECT_ROOT, "feeds", "default.json")
     with open(feed_path) as f:
-        return json.load(f)
+        feeds: dict[str, list[dict]] = json.load(f)
+    return feeds
