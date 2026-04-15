@@ -5,31 +5,35 @@ Creates a draft pull request with proper formatting.
 ## Usage
 
 ```
-/pr "<title>" [--adr <number>]
+/pr "<title>" --closes <issue> [--adr <number>]
 ```
 
 ## Parameters
 
 - **title**: PR title in conventional commit format
+- **--closes**: Issue number the PR delivers. **Required for `feat` and `fix` PRs.** Optional for `docs`, `chore`, `ci`, `style`, `refactor`, `test`.
 - **--adr**: Optional ADR reference number
 
 ## Examples
 
 ```
-/pr "feat(core): add NewsArticle dataclass with validation"
-/pr "feat(llm): add OpenAI adapter" --adr 0003
-/pr "fix(delivery): handle Slack webhook timeouts"
+/pr "feat(core): add NewsArticle dataclass with validation" --closes 12
+/pr "feat(llm): add OpenAI adapter" --closes 4 --adr 0003
+/pr "fix(delivery): handle Slack webhook timeouts" --closes 88
+/pr "docs(adr): add plugin architecture decision"
 ```
 
 ## Behavior
 
 1. Validates branch is not main
-2. Pushes current branch to origin
-3. Creates draft PR with:
+2. **Validates `--closes` is present for `feat` and `fix` PRs** — refuse to create the PR otherwise. This enforces the audit trail between closed issues and delivered code (see `/phase-review`).
+3. Pushes current branch to origin
+4. Creates draft PR with:
    - Title in conventional format
    - Auto-generated description template
+   - `Closes #<N>` line in the body (so GitHub auto-closes the issue on merge)
    - ADR reference if provided
-4. Opens PR URL in browser
+5. Opens PR URL in browser
 
 ## PR Description Template
 
@@ -48,6 +52,9 @@ Implementation approach.
 - [ ] Integration tests (if applicable)
 - [ ] Manual testing performed
 
+## Related Issue
+Closes #<N>
+
 ## ADR Reference
 Related to ADR-XXXX (if applicable)
 
@@ -57,6 +64,8 @@ Related to ADR-XXXX (if applicable)
 - [ ] Documentation updated
 - [ ] CHANGELOG updated (if user-facing)
 ```
+
+**Note:** The `Closes #<N>` line triggers GitHub's auto-close on merge. This creates the audit trail that `/phase-review` relies on — an issue should only be closed when a PR has delivered it.
 
 ## Notes
 
