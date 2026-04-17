@@ -81,7 +81,8 @@ def main(
         return 0
 
     # Past this point dry_run is False, so delivery was assigned above.
-    assert delivery is not None
+    if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
+        return 1
     summarized = llm.generate_summaries(filtered, config)
     message = delivery.format_message(summarized)
 

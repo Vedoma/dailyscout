@@ -88,7 +88,9 @@ def _fetch_articles(
                 for entry in feed.entries[:entries_per_feed]:
                     pub_date = None
                     if hasattr(entry, "published_parsed") and entry.published_parsed:
-                        year, month, day, hour, minute, second = entry.published_parsed[:6]
+                        year, month, day, hour, minute, second = entry.published_parsed[
+                            :6
+                        ]
                         pub_date = datetime(
                             year, month, day, hour, minute, second, tzinfo=timezone.utc
                         )
