@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.4.0] — 2026-04-19 — Phase 7: Testing & Phase 8: Release
+## [0.4.0] - 2026-04-19 - Phase 7: Testing & Phase 8: Release
 
 ### Added
 - **E2E dry-run pipeline test** — `tests/e2e/test_dry_run.py` exercises the full fetch → filter → print path with mocked sources and LLM (PR #91)
@@ -39,7 +39,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.3.0] — 2026-04-01 — Phase 6: Security & Compliance
+## [0.3.0] - 2026-04-01 - Phase 6: Security & Compliance
 
 ### Added
 - `SECURITY.md` — vulnerability reporting policy via email (`security@vedoma.tech`) and GitHub Security Advisories; response timeline and scope definitions
@@ -54,7 +54,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.2.1] — 2026-03-20 — Phase 5 Documentation
+## [0.2.1] - 2026-03-20 - Phase 5: Documentation
 
 ### Added
 - **Documentation site** — MkDocs Material scaffold with GitHub Pages deployment workflow (`docs.yml`)
@@ -73,7 +73,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.2.0] — Phase 3: Click CLI + Phase 4: LLM Improvements
+## [0.2.0] - 2026-03-16 - Phase 3: Click CLI & Phase 4: LLM Improvements
 
 ### Added
 - `src/dailyscout/cli.py` — Click CLI with two commands:
@@ -102,7 +102,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.1.0] — Phase 0: Foundation + Phase 1: Multi-LLM + Phase 2: Multi-Platform Delivery
+## [0.1.0] - 2026-03-13 - Phase 0: Foundation & Phase 1: Multi-LLM & Phase 2: Multi-Platform Delivery
 
 ### Added (Phase 2 — Multi-Platform Delivery)
 - `src/dailyscout/delivery/teams.py` — `TeamsAdapter` using Adaptive Cards webhook format; groups articles by category
