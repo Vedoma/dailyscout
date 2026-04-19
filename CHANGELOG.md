@@ -6,6 +6,39 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [0.4.0] — 2026-04-19 — Phase 7: Testing
+
+### Added
+- **E2E dry-run pipeline test** — `tests/e2e/test_dry_run.py` exercises the full fetch → filter → print path with mocked sources and LLM (PR #91)
+- **E2E full pipeline test with stub delivery** — `tests/e2e/test_full_pipeline.py` with `RecordingDeliveryAdapter` verifying the non-dry-run delivery branch (PR #111)
+- **E2E test CI job** — dedicated `e2e` job in `ci.yml` gated on push to `main` with secrets passed as env vars for future integration tests (PR #112)
+- **Snapshot tests for Slack** — `tests/test_delivery_slack_snapshots.py` + `.ambr` capturing Block Kit output across 5 scenarios (PR #89)
+- **Snapshot tests for Teams** — `tests/test_delivery_teams_snapshots.py` + `.ambr` capturing Adaptive Card output across 5 scenarios (PR #110)
+- **Adapter interface contract tests** — `tests/test_adapter_contracts.py` verifying all LLM, delivery, and source adapters implement their base class correctly (PR #88)
+- **mypy type checking in CI** — blocking `uv run mypy src/dailyscout/` step in the `test` job (PR #90)
+- **Phase Completion Gate** — `/phase-review` and `/release` Claude Code commands; CLAUDE.md §5 blocking rule requiring audit before release PRs (PR #107)
+- `RELEASING.md` — maintainer-facing release process documentation covering audit gate, versioning, hotfixes (PR #108)
+- **Docker deployment guide** — `docs/mkdocs/guides/docker-deployment.md` covering `docker run`, Compose, cron scheduling, version pinning (PR #113)
+- **PyPI release workflow** — `.github/workflows/release.yml` with OIDC trusted publishing on tag push (PR #95)
+- **Docker image build and push** — `.github/workflows/docker.yml` with multi-arch (`amd64`+`arm64`) dual-registry push to GHCR and Docker Hub (PR #96)
+- **Changelog validation** — `changelog` CI job blocks PRs to `main` that don't update `CHANGELOG.md` (PR #94)
+- ADR-0008 (PyPI OIDC publishing strategy) and ADR-0009 (dual-registry container strategy)
+- `syrupy>=5.1.0` and `mypy>=1.20.1` dev dependencies
+
+### Changed
+- `pyproject.toml` metadata verified complete for PyPI (name, version, authors, classifiers, URLs) (PR #93)
+- `/pr` command now requires `--closes <issue>` for `feat`/`fix` PRs to maintain audit trail
+
+### Fixed
+- 6 mypy type errors resolved: `config.py` no-any-return, `rss.py` datetime kwarg, `claude.py` and `openai.py` SDK call-overload, `pipeline.py` union-attr (PR #109)
+- Replaced `assert delivery is not None` with explicit guard in `pipeline.py` (Bandit B101) (PR #109)
+
+### Dependencies
+- Bumped: `ruff>=0.15.10`, `bandit>=1.9.4`, `mkdocs-material>=9.7.6`
+- Bumped GitHub Actions: `actions/checkout` v6, `astral-sh/setup-uv` v7, `actions/upload-artifact` v7, `actions/download-artifact` v8, `docker/metadata-action` v6, `docker/setup-qemu-action` v4, `docker/build-push-action` v7
+
+---
+
 ## [0.3.0] — 2026-04-01 — Phase 6: Security & Compliance
 
 ### Added
