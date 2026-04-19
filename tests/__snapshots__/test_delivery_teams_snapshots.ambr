@@ -1,0 +1,176 @@
+# serializer version: 1
+# name: TestTeamsSnapshots.test_empty_articles
+  dict({
+    'attachments': list([
+      dict({
+        'content': dict({
+          '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+          'body': list([
+            dict({
+              'size': 'Large',
+              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+          ]),
+          'type': 'AdaptiveCard',
+          'version': '1.4',
+        }),
+        'contentType': 'application/vnd.microsoft.card.adaptive',
+      }),
+    ]),
+    'type': 'message',
+  })
+# ---
+# name: TestTeamsSnapshots.test_mixed_categories
+  dict({
+    'attachments': list([
+      dict({
+        'content': dict({
+          '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+          'body': list([
+            dict({
+              'size': 'Large',
+              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'text': '🔧 TECH NEWS',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'text': '**9** [Tech Story](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
+              'type': 'TextBlock',
+              'wrap': True,
+            }),
+            dict({
+              'text': '💼 BUSINESS NEWS',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'text': '**7** [Business Story](https://example.com/test-article) — A business story summary. _TestSource_',
+              'type': 'TextBlock',
+              'wrap': True,
+            }),
+          ]),
+          'type': 'AdaptiveCard',
+          'version': '1.4',
+        }),
+        'contentType': 'application/vnd.microsoft.card.adaptive',
+      }),
+    ]),
+    'type': 'message',
+  })
+# ---
+# name: TestTeamsSnapshots.test_multiple_regions
+  dict({
+    'attachments': list([
+      dict({
+        'content': dict({
+          '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+          'body': list([
+            dict({
+              'size': 'Large',
+              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'text': '🔧 TECH NEWS',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'text': '**9** [US Story](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
+              'type': 'TextBlock',
+              'wrap': True,
+            }),
+            dict({
+              'text': '**8** [EMEA Story](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
+              'type': 'TextBlock',
+              'wrap': True,
+            }),
+            dict({
+              'text': '**7** [APAC Story](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
+              'type': 'TextBlock',
+              'wrap': True,
+            }),
+          ]),
+          'type': 'AdaptiveCard',
+          'version': '1.4',
+        }),
+        'contentType': 'application/vnd.microsoft.card.adaptive',
+      }),
+    ]),
+    'type': 'message',
+  })
+# ---
+# name: TestTeamsSnapshots.test_single_business_article
+  dict({
+    'attachments': list([
+      dict({
+        'content': dict({
+          '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+          'body': list([
+            dict({
+              'size': 'Large',
+              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'text': '💼 BUSINESS NEWS',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'text': '**7** [Market Update](https://example.com/test-article) — Markets showed mixed results today. _TestSource_',
+              'type': 'TextBlock',
+              'wrap': True,
+            }),
+          ]),
+          'type': 'AdaptiveCard',
+          'version': '1.4',
+        }),
+        'contentType': 'application/vnd.microsoft.card.adaptive',
+      }),
+    ]),
+    'type': 'message',
+  })
+# ---
+# name: TestTeamsSnapshots.test_single_tech_article
+  dict({
+    'attachments': list([
+      dict({
+        'content': dict({
+          '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+          'body': list([
+            dict({
+              'size': 'Large',
+              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'text': '🔧 TECH NEWS',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'text': '**9** [AI Breakthrough](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
+              'type': 'TextBlock',
+              'wrap': True,
+            }),
+          ]),
+          'type': 'AdaptiveCard',
+          'version': '1.4',
+        }),
+        'contentType': 'application/vnd.microsoft.card.adaptive',
+      }),
+    ]),
+    'type': 'message',
+  })
+# ---

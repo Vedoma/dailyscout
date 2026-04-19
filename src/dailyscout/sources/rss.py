@@ -88,8 +88,11 @@ def _fetch_articles(
                 for entry in feed.entries[:entries_per_feed]:
                     pub_date = None
                     if hasattr(entry, "published_parsed") and entry.published_parsed:
+                        year, month, day, hour, minute, second = entry.published_parsed[
+                            :6
+                        ]
                         pub_date = datetime(
-                            *entry.published_parsed[:6], tzinfo=timezone.utc
+                            year, month, day, hour, minute, second, tzinfo=timezone.utc
                         )
 
                     if pub_date and pub_date < cutoff_time:

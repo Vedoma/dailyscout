@@ -168,7 +168,22 @@ Before starting any sequence of PRs the **Architect** must classify each planned
 
 The classification must be stated explicitly in the phase plan or PR description. When in doubt, group rather than guess.
 
-### 4. License
+### 5. Phase Completion Gate (BLOCKING)
+
+Before creating any `develop` → `main` release PR, you MUST:
+
+1. Run `/phase-review <phase-label>` and confirm **every closed issue for that phase is DELIVERED** (not PARTIAL, not NOT DELIVERED).
+2. If any issue is not delivered:
+   - Reopen the issue: `gh issue reopen <N> --comment "Re-opened after phase-review audit on <YYYY-MM-DD>"`
+   - Create a new feature branch and PR (with `Closes #<N>`) to close the gap
+   - Do NOT proceed with the release
+3. Only after all phase issues verify as DELIVERED, run `/release <version> <phase-label>`
+
+**Why:** Historical incident (2026-04-13) — 5 Phase 7/8 issues were batch-closed as COMPLETED with no corresponding PRs merged. Detected retroactively on 2026-04-14 audit. The gate exists so this cannot repeat.
+
+**Rule of thumb:** An issue is "delivered" only when a PR that references it via `Closes #<N>` has been merged to `develop` AND the deliverables are verifiable on the branch. The `/pr` command enforces `Closes #<N>` on `feat`/`fix` PRs to keep this audit trail intact.
+
+### 6. License
 
 All code in this repository is **Apache 2.0**.
 
@@ -177,14 +192,14 @@ All code in this repository is **Apache 2.0**.
 - No copyleft requirements
 - Commercial use allowed
 
-### 5. Code Quality
+### 7. Code Quality
 
 - Python: PEP 8, type hints, docstrings
 - Testing: pytest, 80%+ coverage
 - Linting: `ruff check src/`
 - Formatting: `ruff format src/`
 
-### 6. ADR Process
+### 8. ADR Process
 
 - Use MADR template in `docs/adr/`
 - Number sequentially: `0001-title.md`
@@ -218,6 +233,8 @@ Superseding a past decision = new ADR + mark old one as `superseded by ADR-XXXX`
 | New feature branch | `git checkout -b feat/scope-description develop` |
 | New hotfix branch | `git checkout -b fix/scope-description main` |
 | Create feature PR | `gh pr create --draft --base develop` |
+| Audit phase completion | `/phase-review phase:N-name` |
+| Cut phase release | `/release vX.Y.Z phase:N-name` |
 | Create phase-release PR | `gh pr create --draft --base main` |
 
 ## Related Documents

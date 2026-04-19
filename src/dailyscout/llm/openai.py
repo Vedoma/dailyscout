@@ -151,7 +151,10 @@ class OpenAIAdapter(LLMAdapter):
             try:
 
                 def _make_call(p=prompt, m=model):
-                    return self._client.chat.completions.create(
+                    # OpenAI SDK overloads require typed-dict tool/message
+                    # params; our plain-dict schemas match at runtime but are
+                    # not statically inferable as the SDK TypedDicts.
+                    return self._client.chat.completions.create(  # type: ignore[call-overload]
                         model=m,
                         messages=[
                             {"role": "system", "content": build_filter_system(config)},
@@ -227,7 +230,10 @@ class OpenAIAdapter(LLMAdapter):
         try:
 
             def _make_call(p=prompt, m=model):
-                return self._client.chat.completions.create(
+                # OpenAI SDK overloads require typed-dict tool/message
+                # params; our plain-dict schemas match at runtime but are
+                # not statically inferable as the SDK TypedDicts.
+                return self._client.chat.completions.create(  # type: ignore[call-overload]
                     model=m,
                     messages=[
                         {"role": "system", "content": build_summarize_system(config)},

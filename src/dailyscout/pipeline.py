@@ -58,6 +58,7 @@ def main(
     if llm is None:
         return 1
 
+    delivery: DeliveryAdapter | None = None
     if not dry_run:
         delivery = _build_delivery_adapter(config)
         if delivery is None:
@@ -79,6 +80,9 @@ def main(
             print(f"  [{article.category}] {article.title}")
         return 0
 
+    # Past this point dry_run is False, so delivery was assigned above.
+    if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
+        return 1
     summarized = llm.generate_summaries(filtered, config)
     message = delivery.format_message(summarized)
 

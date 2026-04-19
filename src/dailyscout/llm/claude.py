@@ -135,7 +135,10 @@ class ClaudeAdapter(LLMAdapter):
             try:
 
                 def _make_call(p=prompt, m=model):
-                    return self._client.messages.create(
+                    # Anthropic SDK overloads require typed-dict tool/message
+                    # params; our plain-dict schemas match at runtime but are
+                    # not statically inferable as ToolParam/MessageParam.
+                    return self._client.messages.create(  # type: ignore[call-overload]
                         model=m,
                         max_tokens=2000,
                         system=build_filter_system(config),
@@ -211,7 +214,10 @@ class ClaudeAdapter(LLMAdapter):
         try:
 
             def _make_call(p=prompt, m=model):
-                return self._client.messages.create(
+                # Anthropic SDK overloads require typed-dict tool/message
+                # params; our plain-dict schemas match at runtime but are
+                # not statically inferable as ToolParam/MessageParam.
+                return self._client.messages.create(  # type: ignore[call-overload]
                     model=m,
                     max_tokens=3000,
                     system=build_summarize_system(config),

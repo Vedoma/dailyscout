@@ -6,11 +6,44 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.3.0] — 2026-04-01 — Phase 6: Security & Compliance
+## [0.4.0] - 2026-04-19 - Phase 7: Testing & Phase 8: Release
 
 ### Added
-- `SECURITY.md` — vulnerability reporting policy via email (`security@vedoma.tech`) and GitHub Security Advisories; response timeline and scope definitions
-- `.github/dependabot.yml` — automated weekly dependency updates for pip and GitHub Actions ecosystems, targeting `develop` branch with minor/patch grouping
+- **E2E dry-run pipeline test** - `tests/e2e/test_dry_run.py` exercises the full fetch → filter → print path with mocked sources and LLM (PR #91)
+- **E2E full pipeline test with stub delivery** - `tests/e2e/test_full_pipeline.py` with `RecordingDeliveryAdapter` verifying the non-dry-run delivery branch (PR #111)
+- **E2E test CI job** - dedicated `e2e` job in `ci.yml` gated on push to `main` with secrets passed as env vars for future integration tests (PR #112)
+- **Snapshot tests for Slack** - `tests/test_delivery_slack_snapshots.py` + `.ambr` capturing Block Kit output across 5 scenarios (PR #89)
+- **Snapshot tests for Teams** - `tests/test_delivery_teams_snapshots.py` + `.ambr` capturing Adaptive Card output across 5 scenarios (PR #110)
+- **Adapter interface contract tests** - `tests/test_adapter_contracts.py` verifying all LLM, delivery, and source adapters implement their base class correctly (PR #88)
+- **mypy type checking in CI** - blocking `uv run mypy src/dailyscout/` step in the `test` job (PR #90)
+- **Phase Completion Gate** - `/phase-review` and `/release` Claude Code commands; CLAUDE.md §5 blocking rule requiring audit before release PRs (PR #107)
+- `RELEASING.md` - maintainer-facing release process documentation covering audit gate, versioning, hotfixes (PR #108)
+- **Docker deployment guide** - `docs/mkdocs/guides/docker-deployment.md` covering `docker run`, Compose, cron scheduling, version pinning (PR #113)
+- **PyPI release workflow** - `.github/workflows/release.yml` with OIDC trusted publishing on tag push (PR #95)
+- **Docker image build and push** - `.github/workflows/docker.yml` with multi-arch (`amd64`+`arm64`) dual-registry push to GHCR and Docker Hub (PR #96)
+- **Changelog validation** - `changelog` CI job blocks PRs to `main` that don't update `CHANGELOG.md` (PR #94)
+- ADR-0008 (PyPI OIDC publishing strategy) and ADR-0009 (dual-registry container strategy)
+- `syrupy>=5.1.0` and `mypy>=1.20.1` dev dependencies
+
+### Changed
+- `pyproject.toml` metadata verified complete for PyPI (name, version, authors, classifiers, URLs) (PR #93)
+- `/pr` command now requires `--closes <issue>` for `feat`/`fix` PRs to maintain audit trail
+
+### Fixed
+- 6 mypy type errors resolved: `config.py` no-any-return, `rss.py` datetime kwarg, `claude.py` and `openai.py` SDK call-overload, `pipeline.py` union-attr (PR #109)
+- Replaced `assert delivery is not None` with explicit guard in `pipeline.py` (Bandit B101) (PR #109)
+
+### Dependencies
+- Bumped: `ruff>=0.15.10`, `bandit>=1.9.4`, `mkdocs-material>=9.7.6`
+- Bumped GitHub Actions: `actions/checkout` v6, `astral-sh/setup-uv` v7, `actions/upload-artifact` v7, `actions/download-artifact` v8, `docker/metadata-action` v6, `docker/setup-qemu-action` v4, `docker/build-push-action` v7
+
+---
+
+## [0.3.0] - 2026-04-01 - Phase 6: Security & Compliance
+
+### Added
+- `SECURITY.md` - vulnerability reporting policy via email (`security@vedoma.tech`) and GitHub Security Advisories; response timeline and scope definitions
+- `.github/dependabot.yml` - automated weekly dependency updates for pip and GitHub Actions ecosystems, targeting `develop` branch with minor/patch grouping
 - Bandit SAST scanning as a parallel CI job in `.github/workflows/ci.yml`
 - `bandit>=1.7.0` dev dependency with `[tool.bandit]` configuration in `pyproject.toml`
 - SPDX license headers (`SPDX-FileCopyrightText` + `SPDX-License-Identifier: Apache-2.0`) on all 38 Python source and test files
@@ -21,91 +54,95 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.2.1] — 2026-03-20 — Phase 5 Documentation
+## [0.2.1] - 2026-03-20 - Phase 5: Documentation
 
 ### Added
-- **Documentation site** — MkDocs Material scaffold with GitHub Pages deployment workflow (`docs.yml`)
-- `docs/getting-started/quickstart.md` — 5-minute getting started guide with troubleshooting table
-- `docs/reference/configuration.md` — complete config reference: all keys, tabbed LLM/delivery examples, model routing, user context, env vars, feed sources
-- `docs/reference/cli.md` — CLI reference with flags, exit codes, CI/cron examples (including GitHub Actions workflow)
-- `docs/guides/custom-llm-adapter.md` — step-by-step tutorial for building a custom LLM adapter
-- `docs/guides/custom-delivery-adapter.md` — step-by-step tutorial for building a custom delivery adapter
-- `docs/guides/custom-source-adapter.md` — step-by-step tutorial for building a custom source adapter
-- `docs/adr/0007-documentation-tooling.md` — ADR: MkDocs Material over Astro Starlight
-- `docs/adr/index.md` — ADR listing page for the docs site
+- **Documentation site** - MkDocs Material scaffold with GitHub Pages deployment workflow (`docs.yml`)
+- `docs/getting-started/quickstart.md` - 5-minute getting started guide with troubleshooting table
+- `docs/reference/configuration.md` - complete config reference: all keys, tabbed LLM/delivery examples, model routing, user context, env vars, feed sources
+- `docs/reference/cli.md` - CLI reference with flags, exit codes, CI/cron examples (including GitHub Actions workflow)
+- `docs/guides/custom-llm-adapter.md` - step-by-step tutorial for building a custom LLM adapter
+- `docs/guides/custom-delivery-adapter.md` - step-by-step tutorial for building a custom delivery adapter
+- `docs/guides/custom-source-adapter.md` - step-by-step tutorial for building a custom source adapter
+- `docs/adr/0007-documentation-tooling.md` - ADR: MkDocs Material over Astro Starlight
+- `docs/adr/index.md` - ADR listing page for the docs site
 - Google-style docstrings (Args, Returns, Raises) on all public functions and classes across 18 Python source files
-- `pyproject.toml` `[dependency-groups] docs` — `mkdocs-material>=9.0`, `mkdocstrings[python]>=0.24`
-- `pyproject.toml` `[project.urls] Documentation` — links to `https://vedoma.github.io/dailyscout/`
-- `.gitignore` — excludes `site/` (MkDocs build output)
+- `pyproject.toml` `[dependency-groups] docs` - `mkdocs-material>=9.0`, `mkdocstrings[python]>=0.24`
+- `pyproject.toml` `[project.urls] Documentation` - links to `https://vedoma.github.io/dailyscout/`
+- `.gitignore` - excludes `site/` (MkDocs build output)
 
 ---
 
-## [0.2.0] — Phase 3: Click CLI + Phase 4: LLM Improvements
+## [0.2.0] - 2026-03-16 - Phase 3: Click CLI & Phase 4: LLM Improvements
 
 ### Added
-- `src/dailyscout/cli.py` — Click CLI with two commands:
-  - `dailyscout run` — executes the full pipeline; flags: `--config PATH`, `--dry-run`, `--verbose`
-  - `dailyscout init` — scaffolds `config.json` in the current directory; idempotent (skips if file already exists)
-- `pyproject.toml` `[project.scripts]` — `dailyscout = "dailyscout.cli:cli"` entry point (install via `uv sync`)
-- `tests/test_cli.py` — 9 tests via Click `CliRunner` covering all flags, `DAILYSCOUT_CONFIG` env var fallback, exit-code propagation, and `init` file creation/skip logic
-- `model_filter` and `model_summarize` config keys — per-task model routing; fallback chain: task key → `model` → adapter default (~60-70% cost reduction on filtering)
-- `user_context` config block — injects `industry`, `region`, and `focus` into system prompts for domain-specific curation; falls back to default European tech prompts if omitted
-- `batch_sleep_seconds` config key (default `1.0`) — replaces hardcoded `time.sleep(1)` across all four adapters; set `0.0` for local Ollama, `2.0` for free-tier APIs (Groq, Together AI)
-- `docs/adr/0005-click-cli-entry-point.md` — ADR documenting Click over argparse/Typer and JSON over TOML
-- `docs/adr/0006-per-task-model-routing.md` — ADR documenting per-task model routing and the fallback chain
-- LiteLLM adapter docstring — ready-to-use zero-cost config examples: local Ollama and free Groq cloud tier
-- ADR-first rule in `CLAUDE.md` — ADRs required before implementation PRs for new interfaces, config key contracts, or non-obvious technology choices
+- `src/dailyscout/cli.py` - Click CLI with two commands:
+  - `dailyscout run` - executes the full pipeline; flags: `--config PATH`, `--dry-run`, `--verbose`
+  - `dailyscout init` - scaffolds `config.json` in the current directory; idempotent (skips if file already exists)
+- `pyproject.toml` `[project.scripts]` - `dailyscout = "dailyscout.cli:cli"` entry point (install via `uv sync`)
+- `tests/test_cli.py` - 9 tests via Click `CliRunner` covering all flags, `DAILYSCOUT_CONFIG` env var fallback, exit-code propagation, and `init` file creation/skip logic
+- `model_filter` and `model_summarize` config keys - per-task model routing; fallback chain: task key → `model` → adapter default (~60-70% cost reduction on filtering)
+- `user_context` config block - injects `industry`, `region`, and `focus` into system prompts for domain-specific curation; falls back to default European tech prompts if omitted
+- `batch_sleep_seconds` config key (default `1.0`) - replaces hardcoded `time.sleep(1)` across all four adapters; set `0.0` for local Ollama, `2.0` for free-tier APIs (Groq, Together AI)
+- `docs/adr/0005-click-cli-entry-point.md` - ADR documenting Click over argparse/Typer and JSON over TOML
+- `docs/adr/0006-per-task-model-routing.md` - ADR documenting per-task model routing and the fallback chain
+- LiteLLM adapter docstring - ready-to-use zero-cost config examples: local Ollama and free Groq cloud tier
+- ADR-first rule in `CLAUDE.md` - ADRs required before implementation PRs for new interfaces, config key contracts, or non-obvious technology choices
 
 ### Changed
-- `pipeline.main()` — now accepts `config_path`, `dry_run`, and `verbose` parameters (backward-compatible)
-- `pyproject.toml` — added `click>=8.1.0` to runtime dependencies
-- `src/dailyscout/llm/_shared.py` — `build_filter_system` and `build_summarize_system` now accept `config` and inject `user_context` when present
-- All four LLM adapters — updated to read `model_filter`/`model_summarize` and `batch_sleep_seconds` from config
-- `config.example.json` — documents `model_filter`, `model_summarize`, `user_context`, `batch_sleep_seconds`, and LiteLLM free-model options
-- `GeminiAdapter` — now includes inter-batch sleep (previously missing)
+- `pipeline.main()` - now accepts `config_path`, `dry_run`, and `verbose` parameters (backward-compatible)
+- `pyproject.toml` - added `click>=8.1.0` to runtime dependencies
+- `src/dailyscout/llm/_shared.py` - `build_filter_system` and `build_summarize_system` now accept `config` and inject `user_context` when present
+- All four LLM adapters - updated to read `model_filter`/`model_summarize` and `batch_sleep_seconds` from config
+- `config.example.json` - documents `model_filter`, `model_summarize`, `user_context`, `batch_sleep_seconds`, and LiteLLM free-model options
+- `GeminiAdapter` - now includes inter-batch sleep (previously missing)
 
 ### Removed
-- `runner.py` — legacy shim replaced by the `dailyscout` CLI entry point
+- `runner.py` - legacy shim replaced by the `dailyscout` CLI entry point
 
 ---
 
-## [0.1.0] — Phase 0: Foundation + Phase 1: Multi-LLM + Phase 2: Multi-Platform Delivery
+## [0.1.0] - 2026-03-13 - Phase 0: Foundation & Phase 1: Multi-LLM & Phase 2: Multi-Platform Delivery
 
-### Added (Phase 2 — Multi-Platform Delivery)
-- `src/dailyscout/delivery/teams.py` — `TeamsAdapter` using Adaptive Cards webhook format; groups articles by category
-- `src/dailyscout/delivery/email.py` — `EmailAdapter` using `smtplib`/`email.mime` (stdlib); plain text + HTML parts; zero new deps
-- `src/dailyscout/delivery/googlechat.py` — `GoogleChatAdapter` using simple webhook format
-- `pipeline._build_delivery_adapter()` — delivery platform dispatch reading `delivery_platform` from config (default `"slack"`)
-- `config["delivery_platform"]` key — set to `"teams"`, `"googlechat"`, or `"email"` to switch platforms
-- `docs/adr/0004-delivery-adapter-pattern.md` — ADR documenting config-based delivery platform dispatch
-- `tests/test_delivery_slack.py`, `test_delivery_teams.py`, `test_delivery_email.py`, `test_delivery_googlechat.py` — unit tests for all delivery adapters
-- `.github/workflows/ci.yml` — GitHub Actions CI; matrix Python 3.11 + 3.12; lint, format check, and tests on push/PR to `main` and `develop`
-- `pyproject.toml` — `authors`, `keywords`, `classifiers`, and `[project.urls]` for PyPI readiness
-- `README.md` — all four delivery platforms documented with env vars; architecture diagram updated
-
-### Added (Phase 1 — Multi-LLM Support)
-- `src/dailyscout/llm/gemini.py` — `GeminiAdapter` using `google-genai` SDK; default model `gemini-2.0-flash`; optional extra `gemini`
-- `src/dailyscout/llm/litellm.py` — `LiteLLMAdapter` supporting 100+ providers via unified interface; optional extra `litellm`
-- `src/dailyscout/llm/openai.py` — `OpenAIAdapter` using Chat Completions function calling; default model `gpt-4o`; optional extra `openai`
-- `src/dailyscout/llm/_shared.py` — shared prompts, article formatters, and post-processing helpers used by all adapters
-- `pipeline._build_llm_adapter()` — provider dispatch reading `llm_provider` from config
-- `docs/adr/0003-llm-adapter-pattern.md` — ADR documenting hybrid multi-LLM strategy
-- `tests/test_llm_gemini.py`, `test_llm_litellm.py`, `test_llm_openai.py` — unit tests for all new adapters
-
-### Added (Phase 0 — Foundation)
-- `pyproject.toml` — installable package with hatchling build backend; runtime deps: `anthropic`, `feedparser`, `requests`
-- `src/dailyscout/models.py` — `NewsArticle` dataclass
-- `src/dailyscout/helpers.py` — `strip_html`, `_call_with_retry` with exponential backoff
-- `src/dailyscout/config.py` — `load_config`, `load_feed_sources`
-- `src/dailyscout/llm/base.py` — `LLMAdapter` abstract base class
-- `src/dailyscout/llm/claude.py` — `ClaudeAdapter` (filter + categorize + summarize via tool use)
-- `src/dailyscout/delivery/base.py` — `DeliveryAdapter` abstract base class
-- `src/dailyscout/delivery/slack.py` — `SlackAdapter` (Block Kit formatting + webhook delivery)
-- `src/dailyscout/sources/base.py` — `SourceAdapter` abstract base class
-- `src/dailyscout/sources/rss.py` — `RSSSource` (multi-feed fetch, dedup by URL and normalised title)
-- `src/dailyscout/pipeline.py` — main orchestration wiring all adapters together
-- `tests/` — 20 unit tests for models, helpers, and config
+### Added
+- `src/dailyscout/delivery/teams.py` - `TeamsAdapter` using Adaptive Cards webhook format; groups articles by category
+- `src/dailyscout/delivery/email.py` - `EmailAdapter` using `smtplib`/`email.mime` (stdlib); plain text + HTML parts; zero new deps
+- `src/dailyscout/delivery/googlechat.py` - `GoogleChatAdapter` using simple webhook format
+- `pipeline._build_delivery_adapter()` - delivery platform dispatch reading `delivery_platform` from config (default `"slack"`)
+- `config["delivery_platform"]` key - set to `"teams"`, `"googlechat"`, or `"email"` to switch platforms
+- `docs/adr/0004-delivery-adapter-pattern.md` - ADR documenting config-based delivery platform dispatch
+- `tests/test_delivery_slack.py`, `test_delivery_teams.py`, `test_delivery_email.py`, `test_delivery_googlechat.py` - unit tests for all delivery adapters
+- `.github/workflows/ci.yml` - GitHub Actions CI; matrix Python 3.11 + 3.12; lint, format check, and tests on push/PR to `main` and `develop`
+- `pyproject.toml` - `authors`, `keywords`, `classifiers`, and `[project.urls]` for PyPI readiness
+- `README.md` - all four delivery platforms documented with env vars; architecture diagram updated
+- `src/dailyscout/llm/gemini.py` - `GeminiAdapter` using `google-genai` SDK; default model `gemini-2.0-flash`; optional extra `gemini`
+- `src/dailyscout/llm/litellm.py` - `LiteLLMAdapter` supporting 100+ providers via unified interface; optional extra `litellm`
+- `src/dailyscout/llm/openai.py` - `OpenAIAdapter` using Chat Completions function calling; default model `gpt-4o`; optional extra `openai`
+- `src/dailyscout/llm/_shared.py` - shared prompts, article formatters, and post-processing helpers used by all adapters
+- `pipeline._build_llm_adapter()` - provider dispatch reading `llm_provider` from config
+- `docs/adr/0003-llm-adapter-pattern.md` - ADR documenting hybrid multi-LLM strategy
+- `tests/test_llm_gemini.py`, `test_llm_litellm.py`, `test_llm_openai.py` - unit tests for all new adapters
+- `pyproject.toml` - installable package with hatchling build backend; runtime deps: `anthropic`, `feedparser`, `requests`
+- `src/dailyscout/models.py` - `NewsArticle` dataclass
+- `src/dailyscout/helpers.py` - `strip_html`, `_call_with_retry` with exponential backoff
+- `src/dailyscout/config.py` - `load_config`, `load_feed_sources`
+- `src/dailyscout/llm/base.py` - `LLMAdapter` abstract base class
+- `src/dailyscout/llm/claude.py` - `ClaudeAdapter` (filter + categorize + summarize via tool use)
+- `src/dailyscout/delivery/base.py` - `DeliveryAdapter` abstract base class
+- `src/dailyscout/delivery/slack.py` - `SlackAdapter` (Block Kit formatting + webhook delivery)
+- `src/dailyscout/sources/base.py` - `SourceAdapter` abstract base class
+- `src/dailyscout/sources/rss.py` - `RSSSource` (multi-feed fetch, dedup by URL and normalised title)
+- `src/dailyscout/pipeline.py` - main orchestration wiring all adapters together
+- `tests/` - 20 unit tests for models, helpers, and config
 - uv adopted for dependency management; `[dependency-groups]` in `pyproject.toml` (PEP 735)
 
-### Changed (Phase 0)
-- `docs/adr/0003-llm-adapter-pattern.md` — updated to document hybrid multi-LLM strategy with dedicated adapters and LiteLLM catch-all
+### Changed
+- `docs/adr/0003-llm-adapter-pattern.md` - updated to document hybrid multi-LLM strategy with dedicated adapters and LiteLLM catch-all
+
+---
+
+[0.4.0]: https://github.com/Vedoma/dailyscout/compare/v0.3.0...v0.4.0
+[0.3.0]: https://github.com/Vedoma/dailyscout/compare/v0.2.1...v0.3.0
+[0.2.1]: https://github.com/Vedoma/dailyscout/compare/v0.2.0...v0.2.1
+[0.2.0]: https://github.com/Vedoma/dailyscout/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/Vedoma/dailyscout/releases/tag/v0.1.0
