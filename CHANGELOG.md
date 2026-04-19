@@ -6,7 +6,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
-## [0.4.0] — 2026-04-19 — Phase 7: Testing
+## [0.4.0] — 2026-04-19 — Phase 7: Testing & Phase 8: Release
 
 ### Added
 - **E2E dry-run pipeline test** — `tests/e2e/test_dry_run.py` exercises the full fetch → filter → print path with mocked sources and LLM (PR #91)
