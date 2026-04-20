@@ -1,6 +1,11 @@
 <img width="1928" height="542" alt="daily_scout_primary_logo_readme" src="https://github.com/user-attachments/assets/6262a4fd-9a98-4f1d-be22-3da76b12b561" />
 
-![CI](https://github.com/Vedoma/dailyscout/actions/workflows/ci.yml/badge.svg?branch=develop) ![License](https://img.shields.io/github/license/Vedoma/dailyscout) ![Python](https://img.shields.io/badge/python-3.11%2B-blue) ![PyPI](https://img.shields.io/pypi/v/dailyscout)
+<p align="center">
+  <img src="https://github.com/Vedoma/dailyscout/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI">
+  <img src="https://img.shields.io/github/license/Vedoma/dailyscout" alt="License">
+  <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python">
+  <img src="https://img.shields.io/pypi/v/dailyscout" alt="PyPI">
+</p>
 
 # Daily Scout
 
