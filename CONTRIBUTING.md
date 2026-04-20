@@ -48,9 +48,13 @@ uv run pytest tests/ -v --cov=src/dailyscout --cov-fail-under=80  # tests + cove
 ### Code Style
 
 - Follow PEP 8
-- Use type hints on all public functions
+- Use type hints
 - Write docstrings for public functions and classes
-- Auto-format with `uv run ruff format src/`
+- Run linting before committing:
+  ```bash
+  uv run ruff check src/
+  uv run ruff format src/
+  ```
 
 ### Testing
 
