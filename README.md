@@ -1,5 +1,6 @@
 <img width="1928" height="542" alt="daily_scout_primary_logo_readme" src="https://github.com/user-attachments/assets/6262a4fd-9a98-4f1d-be22-3da76b12b561" />
 
+<br>
 
 <p align="center">
   <img src="https://github.com/Vedoma/dailyscout/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI">
