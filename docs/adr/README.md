@@ -22,10 +22,25 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 ## Creating a New ADR
 
 1. Copy `0000-template.md` to `NNNN-title.md`
-2. Fill in the template
+2. Fill in the template, keeping the YAML front matter
 3. Set status to `proposed`
-4. Submit PR for discussion
-5. Update status after decision
+4. Add a row to the Index above — `spec-lint` fails if an ADR has no registry row
+5. Submit PR for discussion (one ADR per PR)
+6. A maintainer comments `/adr accept` on the PR to record the decision
+
+## Status format
+
+Two formats coexist, deliberately:
+
+- **ADR-0001..0009** use a plain `## Status` section. They were accepted before the
+  SDD scaffold was adopted and are immutable (constitution C4), so they are **not**
+  migrated — rewriting a settled decision to suit tooling is exactly what C4 forbids.
+- **ADR-0010 onward** use YAML front matter plus a `## Status history` log. This is
+  what the `/adr accept|reject|deprecate` PR-comment automation
+  (`.github/workflows/adr-status.yml`) reads and updates.
+
+Filenames use the `NNNN-title.md` form throughout; `spec-lint` and the automation are
+adapted to it rather than the ADRs being renamed.
 
 ## Lifecycle
 
