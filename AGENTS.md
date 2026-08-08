@@ -1,5 +1,66 @@
 # AGENTS.md - Daily Scout Agent Definitions
 
+This file defines **who does what** (agent roles, below) and **how the work is sequenced**
+(the SDD lifecycle, immediately following). The **normative** rules — the principles your
+output must satisfy — live in [`constitution.md`](./constitution.md); read it first, it is
+binding. The **operational** rules — branches, commits, PRs, HITL, the Phase Completion
+Gate — live in [`CLAUDE.md`](./CLAUDE.md).
+
+---
+
+## The SDD lifecycle
+
+Daily Scout runs in **change-based sustain** mode: the product shipped at v0.4.0 before SDD
+was adopted, so there is no greenfield bootstrap to perform.
+
+| Mode | When | Command | Produces |
+| --- | --- | --- | --- |
+| Baseline | Once, describing what already exists | `/spec` | `docs/spec/technical-spec.md`, `data-model.md`, `api-contracts.md` |
+| Framing | Once, and on strategy shifts | `/brief`, `/prd` | `docs/product/brief.md`, `prd.md` |
+| Planning | Per release train | `/plan` | `docs/plan/milestones.md`, `backlog.md` |
+| **Sustain** | **Every subsequent change** | `/change` | `docs/changes/CHANGE-NNNN/` |
+| Behaviour | Before building user-facing behaviour | `/discover`, `/acceptance` | `docs/spec/behavior/*.feature` |
+| Decisions | Before a new contract or pattern | `/adr` | `docs/adr/NNNN-*.md` |
+| Build | Per task | `/implement TASK-XXX` | `src/`, `tests/` |
+
+**Do not edit the accepted spec ad hoc** (constitution C3). Every change is a delta —
+`ADDED` / `MODIFIED` / `REMOVED` — that folds into the living spec on delivery and is then
+archived to `docs/changes/archive/`, with a `SPEC_VERSION.md` bump.
+
+Commands are defined in [`.claude/commands/`](./.claude/commands/) and back onto the
+tool-agnostic prompt bodies in [`prompts/`](./prompts/); a non-Claude agent reads the
+`prompts/` file directly.
+
+## How to write (provenance rule)
+
+You are drafting artifacts a human will accept, edit, or reject — never silently commit
+your guesses as fact. In every generated document:
+
+- Preserve what the author actually stated.
+- Mark anything you inferred with `[INFERRED - CONFIRM]`.
+- Mark any gap you cannot fill with `[OPEN - REQUIRES INPUT]` — never invent a plausible
+  answer to make the document look finished.
+
+**Ask, don't guess.** If a phase's inputs are missing or contradictory, ask clarifying
+questions before drafting.
+
+## What is actually enforced
+
+Run `node scripts/spec-lint.mjs` before proposing a commit; each finding names the clause it
+enforces. **Read the `Status` column in `constitution.md` before assuming a rule is
+machine-checked** — C3 and C6 name mechanisms that do not exist, and C1's Spec Reference
+check verifies presence, not that the reference resolves. Those clauses still bind you; they
+are enforced by you and the reviewer rather than by CI.
+
+Two traps worth knowing:
+
+- While `docs/spec/technical-spec.md` contains the template placeholder, the linter is in
+  **scaffold mode** and skips the project-level checks.
+- A backlog task's `**Spec Reference**` value must not contain a `[` character, and each
+  task needs at least two `- [ ]` acceptance-criteria checkboxes, or the check fails.
+
+---
+
 ## Philosophy
 
 Each agent has:
