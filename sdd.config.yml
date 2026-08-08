@@ -1,0 +1,39 @@
+# SDD configuration for Daily Scout.
+#
+# Read by scripts/spec-lint.mjs to decide which documents are mandatory.
+# See docs/profiles.md for how these axes resolve to required documents.
+#
+# Values must be literally `true` or `false` — the linter parses this file
+# line-by-line, not as full YAML.
+
+capabilities:
+  # No web UI in the OSS core: Daily Scout is a CLI/batch tool. A UI lives
+  # outside this repository, so no design system is required here.
+  ui: false
+
+  # The adapter ABCs (llm/, delivery/, sources/), the plugin entry-point
+  # contract and the JSON config schema are a public, versioned API that
+  # third-party packages compile against. That is what api-contracts.md
+  # documents here — not an HTTP surface.
+  api: true
+
+  # Article/run persistence is the core of the next milestone, so the
+  # entity model is a first-class spec artifact.
+  data: true
+
+  # Digest and report output is user-facing behaviour worth pinning to
+  # accepted examples before it is built (constitution C10).
+  behavior: true
+
+process:
+  # The product framing is substantial enough to warrant a PRD rather than
+  # driving straight from the brief.
+  prd: true
+
+  # Delivery is already organised in phases; milestones make that explicit.
+  milestones: true
+
+overrides:
+  # Path-keyed exceptions to the resolved set, e.g.
+  #   docs/design/design.md: required
+  #   docs/product/prd.md: optional
