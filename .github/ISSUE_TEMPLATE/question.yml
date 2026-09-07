@@ -1,0 +1,32 @@
+name: Question
+description: Ask a question about setup, usage, or configuration
+labels: ["type:question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Before opening a question, check the [documentation](https://vedoma.github.io/dailyscout/) - your answer might already be there.
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Question
+      description: What would you like to know?
+    validations:
+      required: true
+
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Any docs you've read, configs you've attempted, or errors you've seen.
+    validations:
+      required: false
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Config snippets, environment details, or anything else that helps.
+    validations:
+      required: false

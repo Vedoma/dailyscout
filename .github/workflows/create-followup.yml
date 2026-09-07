@@ -41,7 +41,7 @@ jobs:
 
       - name: Checkout (for the script)
         if: steps.auth.outputs.ok == 'true'
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
 
       - name: Set up Node
         if: steps.auth.outputs.ok == 'true'
