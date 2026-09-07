@@ -6,6 +6,14 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **Default feeds now ship in the wheel** - `feeds/default.json` moved into the package and resolved via `importlib.resources`. Previously the wheel packaged `src/dailyscout` only, so an installed `dailyscout` raised `FileNotFoundError` on first fetch; the container had the mirror-image problem, with feeds at `/app/feeds/` against a lookup path under site-packages (#129)
+- **Package version corrected to 0.4.0** - `pyproject.toml` and `__init__.py` both declared `0.1.0`, including at the `v0.4.0` tag, so a release would have published under the wrong version. The version is now single-sourced from `__init__.py` via `[tool.hatch.version]`, so the two cannot drift apart again (#130)
+
+---
+
 ## [0.4.0] - 2026-04-19 - Phase 7: Testing & Phase 8: Release
 
 ### Added
