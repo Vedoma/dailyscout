@@ -90,3 +90,87 @@ class TestFromEnv:
         assert a._smtp_host == "smtp.test.com"
         assert a._smtp_port == 465
         assert a._to_addrs == ["a@test.com", "b@test.com"]
+
+
+class TestHtmlEscaping:
+    """Regression tests for #131.
+
+    Article fields come from RSS feeds, or from LLM output derived from them —
+    untrusted in both cases. The HTML part previously interpolated them raw.
+    """
+
+    @staticmethod
+    def _html_part(msg: MIMEMultipart) -> str:
+        html_parts = [
+            p.get_payload(decode=True).decode()
+            for p in msg.walk()
+            if p.get_content_type() == "text/html"
+        ]
+        assert html_parts, "no text/html part found"
+        return html_parts[0]
+
+    def test_markup_in_title_is_escaped(self, adapter: EmailAdapter) -> None:
+        article = _make_article("Normal")
+        article.title = "<script>alert('xss')</script>"
+
+        body = self._html_part(adapter.format_message([article]))
+
+        assert "<script>" not in body
+        assert "&lt;script&gt;" in body
+
+    def test_markup_in_summary_and_source_is_escaped(
+        self, adapter: EmailAdapter
+    ) -> None:
+        article = _make_article("Normal")
+        article.summary = "<img src=x onerror=alert(1)>"
+        article.source = "<b>Evil</b>"
+
+        body = self._html_part(adapter.format_message([article]))
+
+        assert "<img" not in body
+        assert "<b>Evil</b>" not in body
+        assert "&lt;img" in body
+
+    def test_quotes_in_title_cannot_break_out_of_the_link(
+        self, adapter: EmailAdapter
+    ) -> None:
+        article = _make_article("Normal")
+        article.title = 'x"><script>alert(1)</script>'
+
+        body = self._html_part(adapter.format_message([article]))
+
+        assert "<script>" not in body
+        assert '"><script>' not in body
+
+    def test_javascript_url_is_not_used_as_href(self, adapter: EmailAdapter) -> None:
+        article = _make_article("Normal")
+        article.link = "javascript:alert(1)"
+
+        body = self._html_part(adapter.format_message([article]))
+
+        assert "javascript:" not in body
+        assert 'href="#"' in body
+
+    def test_ordinary_https_link_is_preserved(self, adapter: EmailAdapter) -> None:
+        article = _make_article("Normal")
+        article.link = "https://example.com/story?a=1&b=2"
+
+        body = self._html_part(adapter.format_message([article]))
+
+        # Escaped for the attribute context, but still the real destination.
+        assert "https://example.com/story?a=1&amp;b=2" in body
+        assert 'href="#"' not in body
+
+    def test_plain_text_part_is_unchanged(self, adapter: EmailAdapter) -> None:
+        article = _make_article("Normal")
+        article.title = "Plain & Simple"
+
+        plain = [
+            p.get_payload(decode=True).decode()
+            for p in adapter.format_message([article]).walk()
+            if p.get_content_type() == "text/plain"
+        ][0]
+
+        # The text/plain part must NOT be HTML-escaped.
+        assert "Plain & Simple" in plain
+        assert "&amp;" not in plain
