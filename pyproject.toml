@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dailyscout"
-version = "0.1.0"
+dynamic = ["version"]
 description = "AI-powered news curation platform — fetch, filter, score, summarise, deliver"
 readme = "README.md"
 license = {file = "LICENSE"}
@@ -60,8 +60,16 @@ Repository = "https://github.com/Vedoma/dailyscout"
 "Bug Tracker" = "https://github.com/Vedoma/dailyscout/issues"
 Changelog = "https://github.com/Vedoma/dailyscout/blob/main/CHANGELOG.md"
 
+[tool.hatch.version]
+# Single source of truth: the package itself. Prevents pyproject and
+# __init__ drifting apart, which shipped v0.4.0 declaring 0.1.0.
+path = "src/dailyscout/__init__.py"
+
 [tool.hatch.build.targets.wheel]
 packages = ["src/dailyscout"]
+# feeds/default.json is package data and must ship in the wheel; without
+# it an installed dailyscout cannot fetch anything.
+artifacts = ["src/dailyscout/feeds/*.json"]
 
 [tool.ruff]
 line-length = 88
