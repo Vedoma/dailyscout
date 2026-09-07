@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation
+    url: https://vedoma.github.io/dailyscout/
+    about: Check the docs before opening an issue - your answer might already be there.
+  - name: Security vulnerabilities
+    url: https://github.com/Vedoma/dailyscout/security/advisories/new
+    about: Report security issues privately via GitHub Security Advisories. Do not open a public issue.
