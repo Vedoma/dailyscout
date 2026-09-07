@@ -9,8 +9,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Fixed
-- **Default feeds now ship in the wheel** - `feeds/default.json` moved into the package and resolved via `importlib.resources`. Previously the wheel packaged `src/dailyscout` only, so an installed `dailyscout` raised `FileNotFoundError` on first fetch; the container had the mirror-image problem, with feeds at `/app/feeds/` against a lookup path under site-packages (#129)
-- **Package version corrected to 0.4.0** - `pyproject.toml` and `__init__.py` both declared `0.1.0`, including at the `v0.4.0` tag, so a release would have published under the wrong version. The version is now single-sourced from `__init__.py` via `[tool.hatch.version]`, so the two cannot drift apart again (#130)
+- **Email HTML output is now escaped** - `title`, `summary`, `source`, and `link` originate in untrusted RSS content (or LLM output derived from it) and were interpolated into the HTML part unescaped. All four are now escaped, and `href` is restricted to `http`/`https` so a `javascript:` URL cannot be rendered as a live link. The plain-text part is deliberately unchanged. Slack, Teams, and Google Chat are unaffected - they send structured JSON rather than markup (#131)
 
 ---
 
