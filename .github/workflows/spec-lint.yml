@@ -1,0 +1,47 @@
+name: spec-lint
+
+# Enforces the constitution mechanically: a non-compliant PR cannot merge.
+# The check runs against the active tree (archives are ignored) and maps each
+# finding to a constitution.md clause. See scripts/spec-lint.mjs.
+#
+# While docs/spec/technical-spec.md still contains its template placeholder the
+# linter runs in scaffold mode and skips the project-level checks.
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  spec-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The PR-body check and the push path are split deliberately. A single
+      # step with `PR_BODY: ${{ github.event.pull_request.body }}` resolves to
+      # an *empty string* on push events, not to an unset variable, and the
+      # linter's guard (`process.env.PR_BODY != null`) treats "" as present —
+      # so every push to main would fail with "the PR body has no filled Spec
+      # Reference". Setting the variable only on pull_request avoids that.
+      - name: Run spec-lint (pull request)
+        if: github.event_name == 'pull_request'
+        env:
+          # Passed via env (never inline) so the Spec Reference check runs
+          # without shell interpolation of untrusted PR text.
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: node scripts/spec-lint.mjs
+
+      - name: Run spec-lint (push)
+        if: github.event_name != 'pull_request'
+        run: node scripts/spec-lint.mjs
