@@ -14,6 +14,7 @@ document significant architectural decisions.
 | [0007](0007-documentation-tooling.md) | MkDocs Material as Documentation Tooling | accepted |
 | [0008](0008-pypi-publishing-strategy.md) | PyPI Publishing via OIDC Trusted Publishers | accepted |
 | [0009](0009-container-strategy.md) | Dual-Registry Container Strategy with Multi-Arch Builds | accepted |
+| [0010](0010-plugin-registry.md) | Lazy Plugin Registry with Entry-Point Discovery | proposed |
 
 ## Lifecycle
 
