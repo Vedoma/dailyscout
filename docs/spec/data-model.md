@@ -1,156 +1,111 @@
-# Data Model: [Product Name]
+# Data Model: Daily Scout
 
-<!--
-PHASE 3 — DATA MODEL
-Instructions: Define every entity, its fields, relationships, and constraints.
-This document is the authoritative reference for database schema.
-All migration files must match this document exactly.
+**Version:** 1.0 | **Status:** Draft | **Last Updated:** 2026-09-07
+**Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
-If this document and the actual schema diverge, this document wins — update the schema.
--->
-
-**Version:** 1.0 | **Status:** Draft | **Last Updated:** YYYY-MM-DD  
-**Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)  
-**Spec Owner:** [Name]
-
----
+> **Brownfield baseline.** Records the model as it exists at v0.4.0.
+>
+> **There is no persistence layer.** No database, no ORM, no migrations, no cache, no file
+> store. The single entity below lives in memory for the duration of one CLI invocation and
+> is discarded on exit. This document therefore has no schema, indexing or migration
+> section — writing one would describe a system that does not exist.
 
 ## 1. Entity Relationship Diagram
 
-<!-- Paste your ERD as a Mermaid erDiagram block. It renders natively on GitHub. -->
+One entity, no relationships.
 
 ```mermaid
 erDiagram
-    USER {
-        uuid id PK
-        string email UK
-        string password_hash
-        string role
-        timestamp created_at
-        timestamp updated_at
+    NEWSARTICLE {
+        str  title           "from feed"
+        str  link            "from feed; dedup key"
+        str  description     "html-stripped, truncated to 500"
+        str  published       "raw feed string, unparsed"
+        str  source          "feed name"
+        str  region          "feed file grouping key"
+        int  relevance_score "LLM, default 0"
+        str  category        "LLM, nullable"
+        str  reasoning       "LLM, nullable"
+        str  summary         "LLM, nullable"
     }
-
-    RESOURCE {
-        uuid id PK
-        uuid owner_id FK
-        string title
-        string status
-        timestamp created_at
-        timestamp updated_at
-    }
-
-    USER ||--o{ RESOURCE : "owns"
 ```
-
----
 
 ## 2. Entity Definitions
 
-<!--
-One subsection per entity. Define every field — no implicit fields.
--->
+### 2.1 Entity: NewsArticle
 
-### 2.1 [Entity: USER]
+`src/dailyscout/models.py` — a plain `@dataclass`. Not frozen, no `__slots__`, no
+validators, no `__post_init__`.
 
-**Table name:** `users`  
-**Description:** Represents an authenticated user of the system.
+| Field | Type | Default | Written by | Notes |
+|---|---|---|---|---|
+| `title` | `str` | — | source | Also the secondary dedup key, lowercased and stripped |
+| `link` | `str` | — | source | Primary dedup key; `""` when the feed entry has none |
+| `description` | `str` | — | source | HTML stripped, then truncated to 500 characters |
+| `published` | `str` | — | source | Raw feed string, or `"Unknown"`; never parsed into a datetime |
+| `source` | `str` | — | source | Feed `name` from the feed file |
+| `region` | `str` | — | source | Top-level key in the feed file (`APAC`, `EMEA`, `US/NORAM`) |
+| `relevance_score` | `int` | `0` | LLM filter | Tool schema constrains `0..10`; runtime does not |
+| `category` | `Optional[str]` | `None` | LLM filter | Documented `Tech \| Business \| Skip`; unconstrained at runtime |
+| `reasoning` | `Optional[str]` | `None` | LLM filter | Never rendered in any delivery payload |
+| `summary` | `Optional[str]` | `None` | LLM summarise | Falls back to `description[:200] + "…"` |
 
-| Field | Type | Constraints | Default | Description |
-|-------|------|-------------|---------|-------------|
-| `id` | UUID | PRIMARY KEY | `gen_random_uuid()` | Stable unique identifier |
-| `email` | VARCHAR(255) | NOT NULL, UNIQUE | — | User's login email address |
-| `password_hash` | TEXT | NOT NULL | — | bcrypt hash of password |
-| `role` | ENUM('admin','editor','viewer') | NOT NULL | `'viewer'` | RBAC role |
-| `created_at` | TIMESTAMPTZ | NOT NULL | `now()` | Record creation time |
-| `updated_at` | TIMESTAMPTZ | NOT NULL | `now()` | Last update time |
+**Two distinct timestamps are conflated.** `published` retains the feed's raw string for
+display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple,
+which is never stored on the entity. An article kept because it had no `published_parsed`
+therefore carries no evidence of that in the model.
 
-**Indexes:**
-- `PRIMARY KEY (id)`
-- `UNIQUE INDEX ON (email)`
+### 2.2 Lifecycle
 
-**Business rules:**
-- Email must be validated against RFC 5321 format at application layer before insert
-- `updated_at` must be updated via trigger or ORM hook on every write
+```
+RSSSource.fetch()            → NewsArticle(source fields set, LLM fields default)
+LLMAdapter.filter_and_categorize() → relevance_score, category, reasoning set in place;
+                               list filtered, sorted desc by score, truncated to top_n
+LLMAdapter.generate_summaries()    → summary set in place (guaranteed non-None on return)
+DeliveryAdapter.format_message()   → read-only projection into a platform payload
+```
 
----
+Every mutation is **in place** on the same objects; no stage copies or reconstructs.
 
-### 2.2 [Entity: RESOURCE]
+## 3. Key Invariants
 
-<!-- Repeat pattern for each entity -->
-
-**Table name:** `resources`  
-**Description:** [What this entity represents]
-
-| Field | Type | Constraints | Default | Description |
-|-------|------|-------------|---------|-------------|
-| `id` | UUID | PRIMARY KEY | `gen_random_uuid()` | |
-| `owner_id` | UUID | NOT NULL, FK → users.id | — | |
-| `title` | VARCHAR(500) | NOT NULL | — | |
-| `status` | ENUM('draft','published','archived') | NOT NULL | `'draft'` | |
-| `created_at` | TIMESTAMPTZ | NOT NULL | `now()` | |
-| `updated_at` | TIMESTAMPTZ | NOT NULL | `now()` | |
-
-**Indexes:**
-- `PRIMARY KEY (id)`
-- `INDEX ON (owner_id)`
-
-**Business rules:**
-- [Rule 1]
-
----
-
-## 3. Relationship Matrix
-
-| Entity A | Cardinality | Entity B | Foreign Key | Cascade Rule |
-|----------|------------|----------|-------------|--------------|
-| USER | 1 : Many | RESOURCE | `resources.owner_id → users.id` | ON DELETE RESTRICT |
-
----
+1. Source fields are always populated; LLM fields are populated only after their stage runs.
+2. After `filter_and_categorize`: every returned article has `category != "Skip"` and
+   `relevance_score >= min_relevance_score`, and the list is sorted descending and no longer
+   than `top_n_stories`.
+3. After `generate_summaries`: `summary is not None` for every returned article.
+4. Uniqueness by `link`, then by normalised `title`, holds **within a single invocation
+   only**. There is no cross-run identity, so the same article recurs across overlapping
+   windows.
+5. Rendering recognises only `Tech` and `Business`; anything else is dropped from the body.
 
 ## 4. Enum Definitions
 
-| Enum Name | Values | Used In |
-|-----------|--------|---------|
-| `user_role` | `admin`, `editor`, `viewer` | `users.role` |
-| `resource_status` | `draft`, `published`, `archived` | `resources.status` |
+`category` is the only enum-like field, and it is **not an enum in code** — a bare
+`Optional[str]`. The constraint `["Tech", "Business", "Skip"]` is declared in each LLM
+adapter's tool schema (and omitted from Gemini's bounds for `score`), and is enforced
+nowhere at runtime.
 
----
+[ADR CANDIDATE: promote `category` to a real enum, or accept the string contract explicitly.]
 
 ## 5. Soft Delete Strategy
 
-<!-- Choose one and document it. Consistency across entities is mandatory. -->
-
-- **Strategy:** [Hard delete / Soft delete with `deleted_at` timestamp / Archive pattern]
-- **Applies to:** [List entities]
-- **Cascading behaviour:** [Describe what happens to child records]
-
----
+Not applicable — nothing is stored.
 
 ## 6. Migration Strategy
 
-- **Tool:** [e.g., Flyway, Alembic, Prisma Migrate, Rails Migrations]
-- **Naming convention:** `V[YYYYMMDD][SEQ]__[description].sql` (e.g., `V20260101001__create_users.sql`)
-- **Baseline:** All migrations are applied sequentially; never modify a committed migration file
-- **Rollback policy:** [Forward-only / Rollback scripts provided per migration]
-
----
+Not applicable at v0.4.0. **Any future persistence introduces this section**, and the schema
+plus its migration approach would be an ADR-level decision rather than a spec detail.
 
 ## 7. Data Validation Rules
 
-<!--
-Field-level and cross-entity constraints enforced at the application layer
-(in addition to database constraints above).
--->
-
-| Rule ID | Entity | Field(s) | Rule | Error Message |
-|---------|--------|----------|------|---------------|
-| DV-001 | USER | `email` | Must match RFC 5321 pattern | "Invalid email format" |
-| DV-002 | RESOURCE | `title` | Min 3 chars, max 500 chars | "Title must be between 3 and 500 characters" |
-
----
+**There are none.** No field is validated at construction, and config values that bound the
+model (`min_relevance_score`, `top_n_stories`) are neither range-checked nor type-checked.
+The only effective constraints are the LLM tool schemas, which are advisory: a
+non-conforming model response is caught by a broad `except` that skips the batch.
 
 ## 8. Revision History
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | YYYY-MM-DD | [Name] | Initial draft |
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
