@@ -6,6 +6,13 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
+## [Unreleased]
+
+### Fixed
+- **Email HTML output is now escaped** - `title`, `summary`, `source`, and `link` originate in untrusted RSS content (or LLM output derived from it) and were interpolated into the HTML part unescaped. All four are now escaped, and `href` is restricted to `http`/`https` so a `javascript:` URL cannot be rendered as a live link. The plain-text part is deliberately unchanged. Slack, Teams, and Google Chat are unaffected - they send structured JSON rather than markup (#131)
+
+---
+
 ## [0.4.0] - 2026-04-19 - Phase 7: Testing & Phase 8: Release
 
 ### Added

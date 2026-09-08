@@ -7,12 +7,14 @@ Sends digests as multipart emails with both plain-text and HTML
 renderings.  Uses only stdlib modules — no extra dependencies.
 """
 
+import html
 import logging
 import os
 import smtplib
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
+from urllib.parse import urlparse
 
 from ..models import NewsArticle
 from .base import DeliveryAdapter
@@ -157,17 +159,36 @@ class EmailAdapter(DeliveryAdapter):
         return "\n".join(lines)
 
     @staticmethod
+    def _safe_href(link: str) -> str:
+        """Return ``link`` if it is a safe http(s) URL, else ``"#"``.
+
+        Article links come from untrusted feed content, so a ``javascript:``
+        or ``data:`` URL must never reach an ``href``.
+        """
+        scheme = urlparse(link).scheme.lower()
+        return link if scheme in ("http", "https") else "#"
+
+    @staticmethod
     def _html(
         tech: list[NewsArticle], business: list[NewsArticle], date_str: str
     ) -> str:
-        def section(heading: str, articles: list[NewsArticle]) -> str:
-            rows = "".join(
+        def row(a: NewsArticle) -> str:
+            # Every interpolated value originates in feed content or in LLM
+            # output derived from it; escape all of them. quote=True matters
+            # for the href, which is an attribute context.
+            href = html.escape(EmailAdapter._safe_href(a.link), quote=True)
+            title = html.escape(a.title or "")
+            summary = html.escape(a.summary or "")
+            source = html.escape(a.source or "")
+            return (
                 f"<tr><td><strong>{a.relevance_score}</strong></td>"
-                f'<td><a href="{a.link}">{a.title}</a></td>'
-                f"<td>{a.summary}</td>"
-                f"<td><em>{a.source}</em></td></tr>"
-                for a in articles
+                f'<td><a href="{href}">{title}</a></td>'
+                f"<td>{summary}</td>"
+                f"<td><em>{source}</em></td></tr>"
             )
+
+        def section(heading: str, articles: list[NewsArticle]) -> str:
+            rows = "".join(row(a) for a in articles)
             return (
                 f"<h2>{heading}</h2>"
                 f'<table border="0" cellpadding="6">'
@@ -175,7 +196,7 @@ class EmailAdapter(DeliveryAdapter):
                 f"{rows}</table>"
             )
 
-        body = f"<h1>Daily Tech &amp; Business Digest — {date_str}</h1>"
+        body = f"<h1>Daily Tech &amp; Business Digest — {html.escape(date_str)}</h1>"
         if tech:
             body += section("🔧 Tech News", tech)
         if business:
