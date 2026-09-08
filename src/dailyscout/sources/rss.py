@@ -24,7 +24,8 @@ logger = logging.getLogger(__name__)
 class RSSSource(SourceAdapter):
     """Fetch articles from a collection of RSS feeds defined in a JSON file.
 
-    Feed sources are loaded from a JSON file (default ``feeds/default.json``)
+    Feed sources are loaded from a JSON file (default: the ``default.json``
+    bundled with the package)
     that maps region names to lists of feed descriptors.
     """
 
@@ -33,7 +34,7 @@ class RSSSource(SourceAdapter):
 
         Args:
             feed_path: Path to the feed sources JSON file.  When ``None``,
-                defaults to ``feeds/default.json`` in the project root.
+                defaults to the feed file bundled with the package.
         """
         self._feed_path = feed_path
 

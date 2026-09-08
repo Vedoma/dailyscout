@@ -9,6 +9,7 @@ merging user overrides onto built-in defaults.
 
 import json
 import os
+from importlib import resources
 from typing import Any
 
 _DEFAULT_CONFIG: dict[str, Any] = {
@@ -59,8 +60,8 @@ def load_feed_sources(feed_path: str | None = None) -> dict[str, list[dict]]:
     """Load RSS feed sources from a JSON file.
 
     Args:
-        feed_path: Path to feed JSON file.  When ``None``, defaults to
-            ``feeds/default.json`` in the project root.
+        feed_path: Path to feed JSON file.  When ``None``, the feed file
+            bundled with the installed package is used.
 
     Returns:
         Dictionary mapping region names (e.g. ``"EMEA"``) to lists of feed
@@ -71,7 +72,12 @@ def load_feed_sources(feed_path: str | None = None) -> dict[str, list[dict]]:
         json.JSONDecodeError: If the feed file contains invalid JSON.
     """
     if feed_path is None:
-        feed_path = os.path.join(_PROJECT_ROOT, "feeds", "default.json")
+        # Read from package data rather than a path relative to the source tree,
+        # so this resolves identically for a source checkout, an installed wheel
+        # and the container image.
+        source = resources.files("dailyscout").joinpath("feeds/default.json")
+        feeds: dict[str, list[dict]] = json.loads(source.read_text(encoding="utf-8"))
+        return feeds
     with open(feed_path) as f:
-        feeds: dict[str, list[dict]] = json.load(f)
-    return feeds
+        loaded: dict[str, list[dict]] = json.load(f)
+    return loaded

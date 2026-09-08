@@ -45,7 +45,7 @@ class TestLoadFeedSources:
             load_feed_sources(feed_path=str(tmp_path / "nonexistent.json"))
 
     def test_default_feed_file_exists(self):
-        """feeds/default.json must exist and parse correctly."""
+        """The bundled default feed file must exist and parse correctly."""
         result = load_feed_sources()
         assert isinstance(result, dict)
         assert len(result) > 0
@@ -53,3 +53,41 @@ class TestLoadFeedSources:
         for region, feeds in result.items():
             assert isinstance(feeds, list)
             assert all("name" in f and "url" in f for f in feeds)
+
+
+class TestPackaging:
+    """Regression tests for defects that shipped in v0.4.0.
+
+    Both were invisible from a source checkout and only appeared once the
+    package was built: the wheel omitted the feed file (#129) and declared
+    version 0.1.0 (#130).
+    """
+
+    def test_default_feeds_ship_as_package_data(self):
+        """The feed file must resolve through the package, not the source tree.
+
+        Guards #129: resolving relative to the repository layout worked in a
+        checkout but produced FileNotFoundError from an installed wheel.
+        """
+        from importlib import resources
+
+        source = resources.files("dailyscout").joinpath("feeds/default.json")
+        assert source.is_file(), "feeds/default.json is not packaged with dailyscout"
+        assert json.loads(source.read_text(encoding="utf-8"))
+
+    def test_declared_version_matches_package_version(self):
+        """Distribution metadata and __version__ must agree.
+
+        Guards #130: pyproject declared 0.1.0 while the project was tagged
+        v0.4.0, so a release would have published under the wrong version.
+        Skipped when the distribution is not installed (plain source run).
+        """
+        from importlib import metadata
+
+        import dailyscout
+
+        try:
+            installed = metadata.version("dailyscout")
+        except metadata.PackageNotFoundError:  # pragma: no cover
+            pytest.skip("dailyscout is not installed in this environment")
+        assert installed == dailyscout.__version__
