@@ -10,7 +10,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 |-----|-------|--------|
 | [0000](0000-template.md) | Template | - |
 | [0001](0001-apache2-licensing.md) | Apache 2.0 Licensing with Separate Premium Repository | accepted |
-| [0002](0002-plugin-architecture.md) | Plugin Architecture for Extensibility | accepted |
+| [0002](0002-plugin-architecture.md) | Plugin Architecture for Extensibility | superseded by ADR-0010 |
 | [0003](0003-llm-adapter-pattern.md) | LLM Adapter Pattern and Provider Selection | accepted |
 | [0004](0004-delivery-adapter-pattern.md) | Delivery Adapter Pattern and Platform Selection | accepted |
 | [0005](0005-click-cli-entry-point.md) | Click CLI as the Package Entry Point and JSON as the Config Format | accepted |
@@ -18,7 +18,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0007](0007-documentation-tooling.md) | MkDocs Material as Documentation Tooling | accepted |
 | [0008](0008-pypi-publishing-strategy.md) | PyPI Publishing via OIDC Trusted Publishers | accepted |
 | [0009](0009-container-strategy.md) | Dual-Registry Container Strategy with Multi-Arch Builds | accepted |
-| [0010](0010-plugin-registry.md) | Lazy Plugin Registry with Entry-Point Discovery | proposed |
+| [0010](0010-plugin-registry.md) | Lazy Plugin Registry with Entry-Point Discovery | accepted |
 
 ## Creating a New ADR
 

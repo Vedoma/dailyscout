@@ -1,6 +1,6 @@
 ---
-status: 'proposed'
-date: 2026-09-07
+status: 'accepted'
+date: 2026-09-08
 decision-makers: [akei9]
 ---
 
@@ -9,6 +9,7 @@ decision-makers: [akei9]
 ## Status history
 
 - 2026-09-07 - proposed by @akei9
+- 2026-09-08 - accepted by @akei9 (#136), supersedes ADR-0002
 
 ## Context
 
@@ -165,8 +166,8 @@ therefore does not forbid.
       describe the registry instead of recording its absence
 - [ ] Enforcement mechanism: tests asserting an unknown name raises and lists valid names;
       a test asserting a lazily-registered adapter's module is not imported until selected
-- [ ] `docs/adr/README.md` registry row added
-- [ ] ADR-0002 marked `superseded by ADR-0010` **on acceptance of this ADR, not before**
+- [x] `docs/adr/README.md` registry row added
+- [x] ADR-0002 marked `superseded by ADR-0010` **on acceptance of this ADR, not before**
 - [ ] Changelog entry for the unknown-name behaviour change
 
 ## References
