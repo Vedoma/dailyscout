@@ -1,158 +1,202 @@
-# Product Requirements Document: [Product Name]
+# Product Requirements Document: Daily Scout
 
-<!--
-PHASE 2 — REQUIREMENTS DEFINITION
-Instructions: This document is derived from docs/product/brief.md.
-Every requirement here must trace back to a Brief outcome or open question resolution.
-Mark inferred requirements with [INFERRED - CONFIRM] and open gaps with [OPEN - REQUIRES INPUT].
--->
+**Version:** 1.0 | **Status:** Draft | **Last Updated:** 2026-09-08
+**Brief Reference:** [docs/product/brief.md](./brief.md) | **Author:** Vedoma
 
-**Version:** 1.0 | **Status:** Draft | **Last Updated:** YYYY-MM-DD  
-**Brief Reference:** [docs/product/brief.md](./brief.md) | **Author:** [Name]
-
----
+> **Scope (C11).** The Apache 2.0 core only. Hosting, multi-tenancy and commercial
+> extensions are out of scope for this repository.
+>
+> **Brownfield.** Requirements marked **SHIPPED** already exist at v0.4.0 and are specified
+> in [`technical-spec.md`](../spec/technical-spec.md); they are restated here so the PRD is
+> a complete picture rather than a diff. Everything else is new work, delivered as
+> `CHANGE-NNNN` deltas.
+>
+> The brief carries five open questions. Requirements that depend on them are marked
+> `[OPEN - REQUIRES INPUT]` rather than resolved by assumption.
 
 ## 1. Objectives & Success Metrics
 
 | Objective | KPI | Target | Measurement Method |
-|-----------|-----|--------|--------------------|
-| | | | |
-| | | | |
-| | | | |
-
----
+| --- | --- | --- | --- |
+| Stop re-delivering known articles | Duplicate rate across consecutive overlapping runs | 0 | Automated test over two runs sharing a window |
+| Make a period reportable | Report over an arbitrary past window without re-fetching | Supported | Acceptance scenario |
+| Tie relevance to the reader | Relevance improvement against a stated context | [OPEN - REQUIRES INPUT] | Brief Q1 — no method agreed |
+| Keep claims checkable | Delivered assertions carrying a source link | 100% | Snapshot + unit tests over rendered output |
+| Stay self-hostable | Install → first digest without editing source | Achievable | Manual walkthrough on a clean environment |
+| Stay extensible | Adapter added from a separate package | Supported | Integration test using an out-of-tree package |
 
 ## 2. User Personas
 
-### 2.1 [Primary Persona Name]
+### 2.1 The sector watcher (primary)
 
-- **Role:** [Job title / context]
-- **Goals:** [What they are trying to achieve]
-- **Frustrations:** [What currently blocks them]
-- **Technical proficiency:** [Novice / Intermediate / Expert]
-- **Key quote:** "[A real or representative quote capturing their pain]"
+Accountable for knowing a defined area. Runs the tool themselves, supplies their own LLM
+credentials, curates their own sources. Technical enough for a CLI and a JSON config.
+Values verifiability: wants to click through to the source, not trust a summary.
 
-### 2.2 [Secondary Persona Name] *(if applicable)*
+### 2.2 The small team (secondary)
 
-- **Role:**
-- **Goals:**
-- **Frustrations:**
-- **Technical proficiency:**
-
----
+Several people sharing a sector interest, consuming output in an existing channel. Want a
+shared accumulating picture rather than personal feeds. No dedicated analyst.
+[INFERRED - CONFIRM] — see brief Q4.
 
 ## 3. Functional Requirements
 
-<!--
-Group requirements by feature area. Each FR must be:
-- Written in present tense with the system as subject ("The system shall...")
-- Unambiguous — testable by a QA engineer
-- Traceable to a Brief outcome (add outcome # in parentheses)
--->
-
-### 3.1 [Feature Area Name]
-
-**FR-001:** [Requirement statement] *(Brief Outcome #X)*
+### 3.1 Source ingestion
 
 #### User Stories
 
-| ID | Story | Priority |
-|----|-------|----------|
-| US-001 | As a [persona], I want [action] so that [outcome] | Must Have |
-| US-002 | As a [persona], I want [action] so that [outcome] | Should Have |
+- **US-001** — As a sector watcher, I want to collect articles from sources I choose, so
+  that coverage reflects my judgement about what matters. **SHIPPED**
+- **US-002** — As a sector watcher, I want to add a source type the project does not ship,
+  without forking it.
 
 #### Acceptance Criteria — US-001
-
-- **Given** [system/user state precondition]
-- **When** [user action or system event]
-- **Then** [expected observable result]
-- **And** [additional expected result, if needed]
+- Sources are declared in configuration, not in code.
+- A source that fails does not abort the run; remaining sources are still collected.
+- Articles duplicated across sources within a run are collected once.
+- **Gap at v0.4.0:** the source *type* is hard-coded. Selecting one requires editing
+  `pipeline.py` (technical-spec §2.3). ADR-0010 resolves this.
 
 #### Acceptance Criteria — US-002
+- A separate installable package can contribute a source adapter through the documented
+  entry point (ADR-0010).
+- An unknown source name fails with an error naming the valid options, rather than silently
+  falling back to a default.
 
-- **Given**
-- **When**
-- **Then**
+### 3.2 Relevance and interpretation
 
----
+#### User Stories
 
-### 3.2 [Feature Area Name]
+- **US-003** — As a sector watcher, I want articles scored and filtered, so that I read a
+  shortlist rather than everything. **SHIPPED**
+- **US-004** — As a sector watcher, I want to describe my situation once, so that output is
+  judged against *my* context rather than general interest.
+- **US-005** — As a sector watcher, I want to know why something was surfaced, so that I can
+  calibrate my trust in the ranking.
 
-**FR-002:** [Requirement statement]
+#### Acceptance Criteria — US-003
+- Each article receives a score and a category; those below a configured threshold are
+  excluded. `@AC-digest-2`
+- Output is capped at a configured maximum and ordered by descending relevance.
+  `@AC-digest-3`
 
-<!-- Repeat pattern above for each feature area -->
+#### Acceptance Criteria — US-004
+- The user can supply a persistent description of their situation.
+- That description demonstrably changes scoring for the same input article set.
+- The described situation is versioned with the configuration, so a change in output can be
+  traced to a change in context.
+- [OPEN - REQUIRES INPUT] Whether relevance quality is measured, and how (brief Q1).
 
----
+#### Acceptance Criteria — US-005
+- The reasoning behind a selection is retained. **Partially shipped:** `NewsArticle.reasoning`
+  is populated but never rendered (data-model §2.1).
+- [OPEN - REQUIRES INPUT] Whether reasoning should be surfaced in delivered output or held
+  for inspection only.
+
+### 3.3 Memory
+
+#### User Stories
+
+- **US-006** — As a sector watcher, I want the tool to remember what it has already shown me,
+  so that I am not shown it again.
+- **US-007** — As a sector watcher, I want to ask what happened over a past period, so that I
+  can see change rather than only the last day.
+
+#### Acceptance Criteria — US-006
+- An article delivered in one run is not delivered again in a later run whose window
+  overlaps. This directly changes pinned behaviour `@AC-digest-8`, which currently records
+  the opposite as accepted.
+- Retention is bounded and the bound is configurable.
+  [OPEN - REQUIRES INPUT] Default retention (brief Q3).
+
+#### Acceptance Criteria — US-007
+- A report can be produced over an arbitrary past window from stored data alone, with no
+  re-fetching.
+- The report is reproducible: the same window over unchanged data yields the same content.
+- Producing a report never mutates stored articles.
+
+### 3.4 Delivery
+
+#### User Stories
+
+- **US-008** — As a team member, I want output in a channel we already use. **SHIPPED**
+- **US-009** — As a reader, I want every claim to link its source, so that I can verify it.
+  **SHIPPED**
+
+#### Acceptance Criteria — US-008
+- At least one chat destination and one email destination are supported. **SHIPPED**
+- A delivery failure is reported as a failed run, not a silent success. **SHIPPED**
+- **Gap at v0.4.0:** an article whose category is unrecognised is dropped from the rendered
+  body while still counted in the Slack footer (technical-spec §9.10).
+
+#### Acceptance Criteria — US-009
+- Every delivered article links its source in every delivery format. `@AC-digest-4`
+  **SHIPPED**
+- Rendered output is legible without colour or rich formatting (C6), and untrusted content
+  is escaped before rendering (fixed in #131).
+
+### 3.5 Operation
+
+#### User Stories
+
+- **US-010** — As a self-hoster, I want to preview a run without delivering it. **SHIPPED**
+  (`@AC-digest-5`)
+- **US-011** — As a self-hoster, I want a misconfiguration to fail immediately and say what
+  is wrong.
+
+#### Acceptance Criteria — US-011
+- An unrecognised adapter name fails with the valid options listed, rather than silently
+  using a default (ADR-0010; currently a silent fallback, technical-spec §2.4).
+- Configuration is validated before any network call, and errors name the offending key
+  (issues #66, #67).
+- A missing credential fails before fetching rather than after. **SHIPPED**
 
 ## 4. Non-Functional Requirements
 
-<!--
-Every NFR must have a specific, testable acceptance threshold.
-No vague terms: "fast", "secure", "reliable" are not acceptable without thresholds.
--->
-
-| ID | Category | Requirement | Acceptance Threshold | Test Method |
-|----|----------|-------------|---------------------|-------------|
-| NFR-001 | Performance | API response time (read operations) | p95 < 200ms | Load test with k6 |
-| NFR-002 | Performance | Page initial load | LCP < 2.5s | Lighthouse CI |
-| NFR-003 | Security | Authentication | OAuth 2.0 + PKCE | Security audit |
-| NFR-004 | Security | Data at rest | AES-256 encryption | Audit |
-| NFR-005 | Availability | Uptime SLA | 99.9% monthly | Uptime monitoring |
-| NFR-006 | Accessibility | Standard | WCAG 2.1 AA | axe-core automated + manual audit |
-| NFR-007 | Scalability | Concurrent users | [N] users without degradation | Load test |
-
----
+| ID | Requirement | Measurement |
+| --- | --- | --- |
+| NFR-001 | A run must not be able to hang indefinitely on an unresponsive source | Network calls carry timeouts (gap: technical-spec §9.15) |
+| NFR-002 | Credentials come only from the environment, never from config or code | C7; Bandit in CI |
+| NFR-003 | Untrusted source content must not be rendered unescaped | Tests over rendered output |
+| NFR-004 | Installing the package must be sufficient to run it | Wheel install test (fixed in #129) |
+| NFR-005 | Selecting one LLM provider must not require another provider's SDK | Lazy registration (ADR-0010) |
+| NFR-006 | Test coverage stays at or above 80% | CI gate |
+| NFR-007 | Stored data remains inspectable and portable, not locked in an opaque format | C9; format decided by ADR |
+| NFR-008 | [OPEN - REQUIRES INPUT] Acceptable runtime and per-run LLM cost | technical-spec §6 — never specified |
 
 ## 5. Constraints & Assumptions
 
 ### Constraints
 
-- **Technical:** [e.g., Must integrate with existing PostgreSQL instance]
-- **Business:** [e.g., GDPR compliance required — EU users only in v1]
-- **Regulatory:** [e.g., PCI-DSS if handling payments]
-- **Budget:** [e.g., Infrastructure cost cap of $X/month]
+- Apache 2.0; no dependency incompatible with it (ADR-0001).
+- Python ≥ 3.11; single-tenant; CLI-first.
+- LLM access is user-supplied — the project ships no keys and assumes no provider.
+- Additional runtime dependencies need justification; artifacts stay plain and portable (C9).
+- Accepted ADRs are immutable; changed decisions supersede (C4).
 
 ### Assumptions
 
-- [e.g., Users have access to a modern browser (Chrome 110+, Firefox 120+)]
-- [e.g., Mobile is secondary — desktop-first in v1]
-- [Add all assumptions that, if wrong, would invalidate requirements]
-
----
+- Users will describe their context once to get better output. [INFERRED - CONFIRM]
+- Self-hosting is a preference, not merely a cost decision. [INFERRED - CONFIRM]
+- RSS remains a sufficient primary source type for the near term. [INFERRED - CONFIRM] —
+  brief Q5.
 
 ## 6. Dependencies
 
-| Dependency | Type | Owner | Status | Risk if Unavailable |
-|------------|------|-------|--------|---------------------|
-| [Third-party service] | External API | [Vendor] | Confirmed | High — core feature blocked |
-| [Internal service] | Internal | [Team] | TBC | Medium |
-
----
+- LLM provider APIs (Anthropic core; OpenAI, Gemini, LiteLLM optional).
+- Destination platforms: Slack, Teams, Google Chat webhooks; SMTP.
+- Public RSS feeds — outside the project's control, and a source of both instability and
+  untrusted input.
+- ADR-0010's registry is a prerequisite for US-002 and US-011.
 
 ## 7. Out of Scope
 
-<!--
-Reiterate from Brief + add any new scope boundaries surfaced during PRD writing.
-Be precise — ambiguous out-of-scope statements cause disputes.
--->
-
-The following are explicitly excluded from this product version:
-
-- [Item 1 — with brief explanation of why it's deferred]
-- [Item 2]
-- [Item 3]
-
----
+As the brief: no general assistant capabilities, no hosted service, no multi-tenancy, no web
+UI, no crawling beyond declared sources, no autonomous action on the user's behalf. Nothing
+here describes or plans a commercial product built on this core (C11).
 
 ## 8. Revision History
 
-| Version | Date | Author | Changes |
-|---------|------|--------|---------|
-| 1.0 | YYYY-MM-DD | [Name] | Initial draft |
-
----
-
-<!--
-NEXT STEP: When PRD is reviewed and accepted by stakeholders, generate the Technical Specification.
-Use Master Prompt MP-03 with this document as input to generate docs/spec/technical-spec.md
--->
+| Version | Date | Change |
+| --- | --- | --- |
+| 1.0 | 2026-09-08 | Initial PRD. Restates shipped behaviour and frames the memory and interpretation work. Five brief-level open questions remain unresolved and are marked rather than assumed. |
