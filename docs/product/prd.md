@@ -11,8 +11,10 @@
 > a complete picture rather than a diff. Everything else is new work, delivered as
 > `CHANGE-NNNN` deltas.
 >
-> The brief carries five open questions. Requirements that depend on them are marked
-> `[OPEN - REQUIRES INPUT]` rather than resolved by assumption.
+> Four of the brief's five open questions were resolved on 2026-09-08 and are folded in
+> below. The one that remains — how relevance improvement is measured — still gates
+> Objective 3 and US-004, which stay marked `[OPEN - REQUIRES INPUT]` rather than resolved
+> by assumption.
 
 ## 1. Objectives & Success Metrics
 
@@ -37,7 +39,11 @@ Values verifiability: wants to click through to the source, not trust a summary.
 
 Several people sharing a sector interest, consuming output in an existing channel. Want a
 shared accumulating picture rather than personal feeds. No dedicated analyst.
-[INFERRED - CONFIRM] — see brief Q4.
+
+**Bounded to shared delivery.** One configuration, one stated context, one digest reaching
+everyone. The core holds no per-user state, accounts, or per-member preferences — that is
+the boundary the shipped chat adapters already describe, and requirements below must not
+assume more.
 
 ## 3. Functional Requirements
 
@@ -62,6 +68,10 @@ shared accumulating picture rather than personal feeds. No dedicated analyst.
   entry point (ADR-0010).
 - An unknown source name fails with an error naming the valid options, rather than silently
   falling back to a default.
+- **No additional first-party source type is committed to at this stage.** The registry is
+  the deliverable; which adapter follows is left to demonstrated demand, and may come from
+  a contributor rather than from this project. Full-article fetching is tracked separately
+  as a quality concern (§3.2), not as a source type.
 
 ### 3.2 Relevance and interpretation
 
@@ -106,8 +116,10 @@ shared accumulating picture rather than personal feeds. No dedicated analyst.
 - An article delivered in one run is not delivered again in a later run whose window
   overlaps. This directly changes pinned behaviour `@AC-digest-8`, which currently records
   the opposite as accepted.
-- Retention is bounded and the bound is configurable.
-  [OPEN - REQUIRES INPUT] Default retention (brief Q3).
+- Retention is bounded, defaulting to **90 days**, and the bound is user-configurable.
+  Chosen to cover monthly and quarterly reporting while keeping a self-hosted store small;
+  a shorter default would undercut the trend reporting that motivates memory in the first
+  place.
 
 #### Acceptance Criteria — US-007
 - A report can be produced over an arbitrary past window from stored data alone, with no
@@ -151,6 +163,16 @@ shared accumulating picture rather than personal feeds. No dedicated analyst.
   (issues #66, #67).
 - A missing credential fails before fetching rather than after. **SHIPPED**
 
+### 3.6 Deliberately deferred
+
+- **US-012 (deferred)** — As a sector watcher, I want to be notified when something
+  individually significant happens, rather than waiting for the next report.
+
+  Deferred, not rejected. It requires a defensible definition of "significant" and enough
+  retained history to calibrate one, so it cannot be specified honestly before memory
+  (§3.3) exists. Recorded here so the sequencing is a decision on the record rather than an
+  omission a later reader has to infer.
+
 ## 4. Non-Functional Requirements
 
 | ID | Requirement | Measurement |
@@ -163,6 +185,7 @@ shared accumulating picture rather than personal feeds. No dedicated analyst.
 | NFR-006 | Test coverage stays at or above 80% | CI gate |
 | NFR-007 | Stored data remains inspectable and portable, not locked in an opaque format | C9; format decided by ADR |
 | NFR-008 | [OPEN - REQUIRES INPUT] Acceptable runtime and per-run LLM cost | technical-spec §6 — never specified |
+| NFR-009 | Stored history is pruned to the retention bound automatically, so an unattended install does not grow without limit | Test over a store containing records older than the bound |
 
 ## 5. Constraints & Assumptions
 
@@ -178,8 +201,8 @@ shared accumulating picture rather than personal feeds. No dedicated analyst.
 
 - Users will describe their context once to get better output. [INFERRED - CONFIRM]
 - Self-hosting is a preference, not merely a cost decision. [INFERRED - CONFIRM]
-- RSS remains a sufficient primary source type for the near term. [INFERRED - CONFIRM] —
-  brief Q5.
+- RSS remains a sufficient primary source type for the near term. **Confirmed 2026-09-08**:
+  the registry ships first and demand decides the next adapter.
 
 ## 6. Dependencies
 
@@ -192,11 +215,13 @@ shared accumulating picture rather than personal feeds. No dedicated analyst.
 ## 7. Out of Scope
 
 As the brief: no general assistant capabilities, no hosted service, no multi-tenancy, no web
-UI, no crawling beyond declared sources, no autonomous action on the user's behalf. Nothing
-here describes or plans a commercial product built on this core (C11).
+UI, no crawling beyond declared sources, no autonomous action on the user's behalf, and no
+per-user state — teams share one configuration. Interruptive alerting is deferred rather than
+excluded (§3.6). Nothing here describes or plans a commercial product built on this core
+(C11).
 
 ## 8. Revision History
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 1.0 | 2026-09-08 | Initial PRD. Restates shipped behaviour and frames the memory and interpretation work. Five brief-level open questions remain unresolved and are marked rather than assumed. |
+| 1.0 | 2026-09-08 | Initial PRD. Restates shipped behaviour and frames the memory and interpretation work. Four brief-level questions resolved (team persona bounded to shared delivery, report before alerts, 90-day retention default, registry before new source types); relevance measurement remains open. |

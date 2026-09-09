@@ -48,8 +48,13 @@ their sources, and their reading, stay on their own infrastructure.
 A handful of people sharing one sector interest, receiving output in a channel they already
 use. They want a shared, accumulating picture rather than a personal feed. They do **not**
 have an analyst whose job this is — which is what rules out the enterprise tools that assume
-one. [INFERRED - CONFIRM] — reasonable given the Slack/Teams/Chat delivery adapters already
-shipped, but no team user has been interviewed.
+one.
+
+This persona is **real but deliberately bounded**: the team is served by *shared delivery* —
+one configuration, one context, one digest reaching everyone — and nothing more. The core
+holds no per-user state, no accounts and no per-member preferences. That boundary is what
+the already-shipped chat adapters actually support, and drawing it here keeps the core from
+drifting into multi-user territory that belongs elsewhere (C11).
 
 **User context.** Both run the tool themselves — locally, in a container, or on a schedule —
 and supply their own LLM credentials. Both are willing to describe their situation once in
@@ -73,12 +78,17 @@ Three properties carry that claim, and each is a deliberate commitment rather th
   category where a 2025 BBC/EBU study found significant errors in a large share of
   AI-generated news answers, verifiability is the product, not a nicety.
 
+The unit of output is a **report the reader chooses to read**, not an interruption. Alerting
+on individually significant events is a plausible later capability, but it is deliberately
+deferred: it needs a defensible definition of "significant" and enough retained history to
+calibrate one, neither of which exists before memory does.
+
 ## Success Outcomes
 
 | # | Outcome | Measurable Signal |
 | --- | --- | --- |
 | 1 | The tool stops repeating itself | An article delivered once is not delivered again in a later run over an overlapping window |
-| 2 | A period can be reported on, not just a day | A report covering an arbitrary past window can be produced without re-fetching |
+| 2 | A period can be reported on, not just a day | A report covering an arbitrary past window (within a 90-day default retention) can be produced without re-fetching |
 | 3 | Output is specific to the reader | Users supply a context description and report that relevance improved against it [OPEN - REQUIRES INPUT] — no measurement method agreed |
 | 4 | Claims are checkable | Every delivered assertion links its source; verified by tests over rendered output |
 | 5 | It is genuinely self-hostable | A new user goes from install to a first useful digest without editing source code |
@@ -93,7 +103,10 @@ success criterion rather than an aspiration.
 - **Being a general assistant.** Daily Scout watches sources and reports on them. Email,
   calendars, and task management are not in scope for this repository.
 - **A hosted service, multi-tenancy, accounts, or billing.** The core is single-tenant and
-  runs where its user runs it (C11).
+  runs where its user runs it (C11). Teams share one configuration; there is no per-user
+  state.
+- **Interruptive alerting**, for now. The output is a report, not a notification stream —
+  see the value proposition above for why this is sequenced rather than rejected.
 - **A web interface.** The surfaces are the CLI and the delivery adapters.
 - **Being a search engine over the whole web.** Sources are chosen by the user, deliberately.
 - **Replacing the reader's judgement.** The tool ranks, summarises and links; the human
@@ -104,8 +117,13 @@ success criterion rather than an aspiration.
 
 | # | Question | Owner | Due Date |
 | --- | --- | --- | --- |
-| 1 | How is "relevance improved" measured for outcome 3 — user rating, feedback signal, or nothing formal at this stage? | Vedoma | [OPEN] |
-| 2 | Does the primary persona want a *report* they read, or *alerts* when something significant happens? Both were assumed useful in prior discussion; only the report is framed here. | Vedoma | [OPEN] |
-| 3 | How far back should history be retained by default, and does the user need to control it? | Vedoma | [OPEN] |
-| 4 | Is the secondary (team) persona real for the OSS core, or is the core genuinely single-user with teams served elsewhere? The delivery adapters imply teams; no team user has been interviewed. | Vedoma | [OPEN] |
-| 5 | Do users want to bring their own sources beyond RSS at this stage, or is a curated feed set sufficient? | Vedoma | [OPEN] |
+| 1 | How is "relevance improved" measured for outcome 3 — user rating, a feedback signal, or nothing formal at this stage? | Vedoma | [OPEN] |
+
+### Resolved
+
+| Question | Decision | Date |
+| --- | --- | --- |
+| Report or alerts? | Report first; alerting deferred until memory can calibrate significance | 2026-09-08 |
+| How long is history retained? | 90 days by default, user-configurable | 2026-09-08 |
+| Is the team persona real for the OSS core? | Yes, bounded to shared delivery — no per-user state | 2026-09-08 |
+| More source types now? | No — ship the ADR-0010 registry first and let demand choose the next adapter | 2026-09-08 |
