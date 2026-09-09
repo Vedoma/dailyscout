@@ -1,208 +1,431 @@
-# Implementation Backlog: [Product Name]
+# Implementation Backlog: Daily Scout
 
-<!--
-PHASE 5 — IMPLEMENTATION BACKLOG
-Instructions: Decompose each milestone into granular tasks.
-Each task must be completable in a single focused session (1–4 hours).
+**Spec Version:** 1.0 | **Last Updated:** 2026-09-09
+**Milestones:** [docs/plan/milestones.md](./milestones.md)
 
-Rules:
-- Every task MUST have a Spec Reference to the exact spec section it implements
-- Every task MUST have 2–5 verifiable acceptance criteria (binary checkboxes)
-- Tasks for AI-assisted implementation MUST include "Do Not" constraints
-- BLOCKING tasks must be completed before their dependents can start
-- Task IDs are sequential and never reused; closed tasks stay in the backlog
--->
-
-**Spec Version:** [x.x] | **Last Updated:** YYYY-MM-DD
+> **Decomposed to the horizon that is real.** M0 and M1 are broken into tasks below. M2 and
+> M3 are not: their shape depends on what M0 and M1 reveal, and inventing tasks for them now
+> would produce detail nobody can act on. They are decomposed when they are next.
+>
+> Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
+> The next free id is **TASK-014**.
+>
+> Tasks map to existing GitHub issues where one exists; the issue is the tracking surface,
+> this file is the ordering and the acceptance bar.
 
 ---
 
-## Milestone 0 — Foundation
+## Milestone 0 — Extensibility and honest failure
 
----
-
-### TASK-001: Initialise Repository Structure
+### TASK-001: Add the plugin registry
 
 | Field | Value |
 |-------|-------|
-| **Spec Reference** | §1.2 (Tech Stack), §7 (Environment Config) |
-| **ADR Reference** | ADR-0001 (if stack choice is decided) |
-| **Milestone** | 0 |
-| **Priority** | P0 |
-| **Effort** | S (< 1 hour) |
-| **Blocked By** | — |
-| **Assigned To** | [Name / AI] |
-| **Status** | To Do |
-
-**Context:**
-Set up the canonical folder structure so all subsequent tasks have a consistent home. This task has no feature logic — it is purely structural scaffolding.
-
-**Implementation Instructions:**
-1. Create folder structure per `README.md` (src/, tests/, docs/ are already present in this repo)
-2. Add language-appropriate `.gitignore`
-3. Create `src/` and `tests/` directories with `.gitkeep` placeholders
-4. Verify the structure matches `docs/spec/technical-spec.md §1.1`
-
-**Acceptance Criteria:**
-- [ ] All folders defined in the spec exist in the repo
-- [ ] `.gitignore` excludes build artifacts, secrets files (`.env`), and OS files
-- [ ] `README.md` setup instructions are accurate and tested
-
-**Do Not:**
-- Add any application code in this task
-- Install dependencies in this task (that is TASK-002)
-
----
-
-### TASK-002: Configure CI/CD Pipeline
-
-| Field | Value |
-|-------|-------|
-| **Spec Reference** | §1.2 (CI/CD row in tech stack table) |
-| **ADR Reference** | — |
-| **Milestone** | 0 |
-| **Priority** | P0 |
-| **Effort** | M (2–3 hours) |
-| **Blocked By** | TASK-001 |
-| **Assigned To** | [Name] |
-| **Status** | To Do |
-
-**Context:**
-A passing CI pipeline is the exit criterion for M0. No feature code is merged until this is green on a clean branch.
-
-**Implementation Instructions:**
-1. Create `.github/workflows/ci.yml` (or equivalent for your CI provider)
-2. Configure jobs: lint → unit tests → integration tests → security scan → build check
-3. Ensure the pipeline runs on: push to `main`, all pull requests
-4. Configure branch protection: PRs require passing CI before merge
-
-**Acceptance Criteria:**
-- [ ] CI pipeline runs automatically on PR creation
-- [ ] CI fails if any lint error, test failure, or build error exists
-- [ ] CI passes on a clean repository with placeholder tests
-- [ ] Branch protection rules are active on `main`
-- [ ] Pipeline runtime < 5 minutes on a typical PR
-
-**Do Not:**
-- Configure deployment in this task (staging deployment is TASK-003)
-- Add environment secrets to the pipeline yet — use placeholder values
-
----
-
-### TASK-003: Provision Staging Environment
-
-<!-- Copy and fill in TASK-001 block structure for each new task -->
-
-| Field | Value |
-|-------|-------|
-| **Spec Reference** | §7 (Environment Configuration), §8 (Third-Party Integrations) |
-| **ADR Reference** | — |
+| **Spec Reference** | §3.4 (Registration), ADR-0010 |
+| **ADR Reference** | ADR-0010 |
 | **Milestone** | 0 |
 | **Priority** | P0 |
 | **Effort** | M |
-| **Blocked By** | TASK-002 |
-| **Assigned To** | [Name] |
+| **Blocked By** | — |
+| **Issue** | #62 |
 | **Status** | To Do |
 
-**Context:**
-All integration tests and QA work happens in staging. Staging must mirror production configuration as closely as possible.
+**Context:** `pipeline.py` selects adapters through three hard-coded `if/elif` chains, so no
+third party can add one without editing core. ADR-0010 records the design.
 
 **Implementation Instructions:**
-1. Provision staging infrastructure per §7 environment variables
-2. Configure all third-party services for staging (use test/sandbox credentials)
-3. Apply baseline database migration to staging
-4. Verify each environment variable in `.env.example` is set in staging
-5. Add automated health check endpoint to confirm staging is live
+1. Add `src/dailyscout/plugins.py` with a `Registry` supporting lazy registration by import path.
+2. Add entry-point discovery for the groups named in ADR-0010, resolved on first lookup.
+3. Make a name collision between a plugin and a built-in an error, not a silent override.
 
 **Acceptance Criteria:**
-- [ ] All environment variables from `.env.example` are configured in staging
-- [ ] Database migrations run successfully against staging database
-- [ ] Health check endpoint (`GET /health`) returns `200 OK` in staging
-- [ ] Deployment to staging is triggered automatically on merge to `main`
+- [ ] A built-in registered lazily is importable by name, and its module is **not** imported until it is selected
+- [ ] An adapter contributed by a separate installed package is resolvable by name
+- [ ] An unknown name raises an error whose message lists the registered names
+- [ ] A plugin whose name collides with a built-in raises rather than overriding it
 
-**Do Not:**
-- Use production credentials in staging
-- Expose staging to the public internet without auth protection
-
----
-
-## Milestone 1 — [Name]
-
-<!-- 
-Add tasks below following the same TASK-XXX pattern.
-Increment task numbers sequentially across all milestones.
--->
+**Do Not:** import adapter modules eagerly — that breaks optional extras, which is the whole
+reason ADR-0002 was never implementable. Do not change any ABC method signature.
 
 ---
 
-### TASK-004: [Task Title]
-
-<!--
-TEMPLATE BLOCK - copy it for each real task, then DELETE this one.
-
-Deleting it matters more than it looks: spec-lint skips the task checks for this WHOLE
-FILE while the "[Task Title]" placeholder appears anywhere in it, and it does so
-silently. Leave this block in place and your real tasks are not checked for a Spec
-Reference or for acceptance criteria, while spec-lint still reports "passed".
--->
-
+### TASK-002: Resolve LLM adapters through the registry
 
 | Field | Value |
 |-------|-------|
-| **Spec Reference** | §[x.x] |
-| **ADR Reference** | ADR-[XXXX] (if applicable) |
-| **Milestone** | 1 |
-| **Priority** | P0 / P1 / P2 |
-| **Effort** | S / M / L / XL |
-| **Blocked By** | TASK-[XXX] (or —) |
-| **Assigned To** | [Name / AI] |
+| **Spec Reference** | §2.4 (LLM adapters), §3.4 |
+| **ADR Reference** | ADR-0010 |
+| **Milestone** | 0 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-001 |
+| **Issue** | #62 |
 | **Status** | To Do |
 
-**Context:**
-[2–3 sentences explaining the purpose of this task and how it fits the broader system. Reference the spec section.]
+**Context:** `_build_llm_adapter` dispatches on `llm_provider` and knows each provider's
+credential variable. Both responsibilities move.
 
 **Implementation Instructions:**
-1. [Step 1 — specific, referencing the spec where relevant]
-2. [Step 2]
-3. [Step 3]
+1. Register the four built-in LLM adapters lazily.
+2. Replace `_build_llm_adapter` with `create_llm(config)`.
+3. Move each adapter's credential check into the adapter itself.
 
 **Acceptance Criteria:**
-- [ ] [Criterion 1 — binary, verifiable without interpretation]
-- [ ] [Criterion 2]
-- [ ] [Criterion 3]
+- [ ] All four providers are selectable and behave as before
+- [ ] An unrecognised `llm_provider` raises instead of silently selecting Claude
+- [ ] Selecting Claude does not import the OpenAI, Gemini or LiteLLM SDKs
+- [ ] A missing credential still fails before any fetch, with the variable named
 
-**Acceptance Scenarios** *(when `capabilities.behavior` is on):*
-- The `@AC-…` scenarios in `docs/spec/behavior/` this task must make pass — e.g.
-  `@AC-login-2`, `@AC-login-3`. These are authored in Phase 3; a task cites them, it does
-  not invent them. `/implement` makes exactly these green and never weakens them.
+**Do Not:** preserve the silent fallback to Claude. Removing it is intentional and is a
+breaking change that needs a changelog entry.
 
-**Do Not:**
-- [Anti-pattern or constraint — what should NOT be done in this task]
+---
+
+### TASK-003: Resolve delivery adapters through the registry
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §2.5 (Delivery adapters), §3.4 |
+| **ADR Reference** | ADR-0010 |
+| **Milestone** | 0 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-001 |
+| **Issue** | #63 |
+| **Status** | To Do |
+
+**Context:** Same pattern as TASK-002 for `delivery_platform`, which silently falls back to
+Slack today.
+
+**Implementation Instructions:**
+1. Register the four delivery adapters lazily.
+2. Replace `_build_delivery_adapter` with `create_delivery(config)`.
+3. Make `EmailAdapter.from_env` fail consistently with the others rather than raising `KeyError`.
+
+**Acceptance Criteria:**
+- [ ] All four destinations are selectable and behave as before
+- [ ] An unrecognised `delivery_platform` raises instead of silently selecting Slack
+- [ ] A missing email variable produces the same class of failure as a missing webhook URL
+- [ ] Existing delivery snapshots are unchanged
+
+**Do Not:** alter any rendered payload — the snapshots must not need regenerating. This is a
+wiring change.
+
+---
+
+### TASK-004: Make the source adapter selectable
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §2.3 (Source adapter), §3.4 |
+| **ADR Reference** | ADR-0010 |
+| **Milestone** | 0 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-001 |
+| **Issue** | #64 |
+| **Status** | To Do |
+
+**Context:** `pipeline.py` constructs `RSSSource()` directly. There is no factory and no
+config key, so the source type cannot be chosen at all — the gap PRD US-002 names.
+
+**Implementation Instructions:**
+1. Register `RSSSource` and add `create_source(config)`.
+2. Add a `source` config key defaulting to `"rss"`.
+3. Expose the feed file path through configuration rather than leaving it constructor-only.
+
+**Acceptance Criteria:**
+- [ ] `source` selects the adapter, defaulting to `rss` when absent
+- [ ] An unrecognised source name raises and lists valid names
+- [ ] A custom feed path is settable from config
+- [ ] Existing runs behave identically when `source` is not set
+
+**Do Not:** add a second first-party source type here. The registry is the deliverable;
+which adapter follows is left to demand (PRD §3.1).
+
+---
+
+### TASK-005: Remove dispatch from the pipeline
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §2.6 (Orchestration), §3.4 |
+| **ADR Reference** | ADR-0010 |
+| **Milestone** | 0 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-002, TASK-003, TASK-004 |
+| **Issue** | #65 |
+| **Status** | To Do |
+
+**Context:** Once all three factories exist, roughly 90 lines of dispatch in `pipeline.py`
+become dead. The module should no longer know any provider name.
+
+**Acceptance Criteria:**
+- [ ] No adapter name appears as a string literal in `pipeline.py`
+- [ ] `main()` reads end to end as fetch, filter, summarise, deliver
+- [ ] Existing end-to-end tests pass without modification
+- [ ] Coverage does not regress below the gate
+
+**Do Not:** change pipeline behaviour, exit codes, or log messages while moving this code.
+
+---
+
+### TASK-006: Add typed configuration with validation
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §2.2 (Configuration) |
+| **ADR Reference** | N/A |
+| **Milestone** | 0 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Issue** | #66 |
+| **Status** | To Do |
+
+**Context:** Config is a shallow dict merge with no validation. Unknown keys, wrong types and
+out-of-range values are all accepted silently, including the underscore-prefixed
+documentation keys in `config.example.json`.
+
+**Implementation Instructions:**
+1. Model the documented keys with types, defaults and ranges.
+2. Validate before any adapter is constructed.
+3. Decide explicitly whether unknown keys warn or fail, and record which.
+
+**Acceptance Criteria:**
+- [ ] Every key in the spec's configuration table has a declared type and default
+- [ ] An out-of-range or wrongly typed value fails with the key named, before any network call
+- [ ] Underscore-prefixed documentation keys no longer reach the runtime config
+- [ ] Absent config still yields working defaults
+
+**Do Not:** change any default value. This task makes the existing contract enforceable, it
+does not renegotiate it.
+
+---
+
+### TASK-007: Add a config check command
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §2.1 (CLI) |
+| **ADR Reference** | N/A |
+| **Milestone** | 0 |
+| **Priority** | P2 |
+| **Effort** | S |
+| **Blocked By** | TASK-006 |
+| **Issue** | #67 |
+| **Status** | To Do |
+
+**Context:** A user cannot check a config without a full run that costs LLM calls.
+
+**Acceptance Criteria:**
+- [ ] A command validates a config file and reports problems without making a network call
+- [ ] It exits non-zero on an invalid config and zero on a valid one
+- [ ] It reports which credentials the resolved config will require
+- [ ] It names every problem found, not just the first
+
+**Do Not:** contact any provider or read any credential value — report which variables are
+needed, never their contents.
+
+---
+
+## Milestone 1 — Memory
+
+### TASK-008: Author acceptance scenarios for memory
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §4 (Data Model), PRD §3.3 |
+| **ADR Reference** | N/A |
+| **Milestone** | 1 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** C10 requires behaviour to be specified before it is built. This task exists as a
+task so that ordering is structural rather than a matter of discipline — it must be closed
+before TASK-010 opens.
+
+**Implementation Instructions:**
+1. Write scenarios for: an article not repeating across overlapping runs; history surviving a
+   run; pruning at the retention bound.
+2. Give each a stable `@AC-` id that later tasks cite.
+3. Revise `@AC-digest-8`, which currently pins cross-run repetition as accepted behaviour.
+
+**Acceptance Criteria:**
+- [ ] New scenarios exist under `docs/spec/behavior/` carrying `@AC-` ids
+- [ ] `@AC-digest-8` is revised, and the change is called out in review rather than slipped in
+- [ ] Every scenario is a human-readable example, not a restatement of an implementation
+
+**Do Not:** write these after the store exists, or derive them from the implementation. That
+inverts C5 and C10 and makes the scenarios worthless as a check.
+
+---
+
+### TASK-009: Record the storage decision as an ADR
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §4 (Data Model), §9.1 |
+| **ADR Reference** | new |
+| **Milestone** | 1 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** Storage is the decision a new contributor would most want explained, and the
+most expensive to reverse once data exists. The ADR-first rule applies.
+
+**Implementation Instructions:**
+1. Decide the engine, weighing dependency cost against query needs.
+2. Define the schema and the retention mechanism.
+3. Define the interface that keeps the backend replaceable.
+
+**Acceptance Criteria:**
+- [ ] The ADR names the engine, the schema and the retention mechanism
+- [ ] It defines a store interface, so the engine is not welded to the pipeline
+- [ ] It states its enforcement mechanism in the Compliance section
+- [ ] It is referenced from §4 of the technical spec
+
+**Do Not:** begin the implementation before this is accepted. Accepting an ADR is a
+maintainer action.
+
+---
+
+### TASK-010: Persist each run's articles
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §4 (Data Model) |
+| **ADR Reference** | TASK-009 |
+| **Milestone** | 1 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | TASK-008, TASK-009 |
+| **Status** | To Do |
+
+**Context:** Nothing survives a run today. This is the pivot the rest of the plan reads from.
+
+**Acceptance Criteria:**
+- [ ] Fetched articles, their scores and their summaries persist across runs
+- [ ] The store is created on first use without a manual setup step
+- [ ] The location is configurable and defaults somewhere sensible for a self-hoster
+- [ ] A store failure fails the run loudly rather than silently degrading to statelessness
+
+**Do Not:** let persistence become a hidden dependency of filtering or delivery. Those stages
+keep working on lists in memory; the store is written alongside, not threaded through.
+
+---
+
+### TASK-011: Deduplicate across runs
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §2.3 (Source adapter), §4 |
+| **ADR Reference** | TASK-009 |
+| **Milestone** | 1 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-010 |
+| **Status** | To Do |
+
+**Context:** Deduplication is per-invocation, so overlapping windows re-deliver the same
+article — pinned today as `@AC-digest-8` and contradicted by PRD US-006.
+
+**Acceptance Criteria:**
+- [ ] An article delivered in one run is not delivered again in a later overlapping run
+- [ ] Within-run deduplication still holds, so `@AC-digest-7` continues to pass
+- [ ] The revised `@AC-digest-8` from TASK-008 passes
+- [ ] A first run on an empty store behaves exactly as today
+
+**Do Not:** silently suppress an article that was fetched but never delivered — "seen" must
+mean delivered, or the tool loses stories nobody ever read.
+
+---
+
+### TASK-012: Prune to the retention bound
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §4, PRD NFR-009 |
+| **ADR Reference** | TASK-009 |
+| **Milestone** | 1 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-010 |
+| **Status** | To Do |
+
+**Context:** A 90-day default means nothing unless something enforces it. An unattended
+install must not grow without limit.
+
+**Acceptance Criteria:**
+- [ ] Records older than the bound are removed without user intervention
+- [ ] The bound is configurable and defaults to 90 days
+- [ ] Pruning cannot delete anything inside the bound
+- [ ] A pruning failure does not abort an otherwise successful run
+
+**Do Not:** prune on every run if that is expensive; prefer a cheap check. And never prune
+before the run's own writes have committed.
+
+---
+
+### TASK-013: Ship a scheduled-run recipe
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | §2.1 (CLI), §9.1 |
+| **ADR Reference** | N/A |
+| **Milestone** | 1 |
+| **Priority** | P2 |
+| **Effort** | S |
+| **Blocked By** | TASK-010 |
+| **Status** | To Do |
+
+**Context:** Scheduling is documented as an example but nothing ships. With a store, a
+scheduled run also has to keep its data between invocations — which is the part users get
+wrong.
+
+**Acceptance Criteria:**
+- [ ] A working scheduled configuration ships, not merely a documentation snippet
+- [ ] It persists the store between runs, and says how
+- [ ] The documented approach works for a container deployment as well as a checkout
+- [ ] Credentials come from the environment, never from a committed file
+
+**Do Not:** commit any credential, and do not make scheduling a hard requirement — a manual
+run must remain first-class.
 
 ---
 
 ## Dependency Graph
 
-<!--
-Update this diagram as tasks are added. Blockers must be listed above their dependents.
--->
-
 ```mermaid
 graph TD
-    T001["TASK-001\nInit Repo"] --> T002["TASK-002\nCI/CD"]
-    T002 --> T003["TASK-003\nStaging"]
-    T003 --> T004["TASK-004\n[M1 First Task]"]
+    T001["TASK-001<br/>Registry"] --> T002["TASK-002<br/>LLM"]
+    T001 --> T003["TASK-003<br/>Delivery"]
+    T001 --> T004["TASK-004<br/>Source"]
+    T002 --> T005["TASK-005<br/>Drop dispatch"]
+    T003 --> T005
+    T004 --> T005
+    T006["TASK-006<br/>Typed config"] --> T007["TASK-007<br/>Check command"]
+    T008["TASK-008<br/>Scenarios"] --> T010["TASK-010<br/>Persist"]
+    T009["TASK-009<br/>Storage ADR"] --> T010
+    T010 --> T011["TASK-011<br/>Cross-run dedup"]
+    T010 --> T012["TASK-012<br/>Prune"]
+    T010 --> T013["TASK-013<br/>Scheduling"]
 ```
 
----
+TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
+TASK-008 and TASK-009 have no blockers at all and can start immediately — both are
+prerequisites the ADR-first and behaviour-first rules impose, not consequences of code.
 
 ## Backlog Status Summary
 
 | Status | Count |
-|--------|-------|
-| To Do | 4 |
+| --- | --- |
+| To Do | 13 |
 | In Progress | 0 |
 | Done | 0 |
 | Blocked | 0 |
-
-<!-- Update this table manually or via a script as task statuses change -->
