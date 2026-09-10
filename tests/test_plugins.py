@@ -1,0 +1,209 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
+"""Tests for the adapter registry (ADR-0010, TASK-001)."""
+
+import pathlib
+import subprocess
+import sys
+import textwrap
+from unittest.mock import patch
+
+import pytest
+
+from src.dailyscout.plugins import (
+    DELIVERY_REGISTRY,
+    LLM_REGISTRY,
+    SOURCE_REGISTRY,
+    AdapterConflictError,
+    AdapterNotFoundError,
+    Registry,
+)
+
+
+class _Dummy:
+    """Stand-in adapter class."""
+
+
+class _FakeEntryPoint:
+    """Minimal importlib.metadata.EntryPoint stand-in."""
+
+    def __init__(self, name: str, value: str, loads: object = None, boom: bool = False):
+        self.name = name
+        self.value = value
+        self._loads = loads
+        self._boom = boom
+
+    def load(self) -> object:
+        if self._boom:
+            raise ImportError("plugin is broken")
+        return self._loads
+
+
+def _registry() -> Registry:
+    return Registry("test", "dailyscout.test")
+
+
+class TestLazyRegistration:
+    def test_lazy_target_is_not_imported_until_selected(self) -> None:
+        """The constraint the whole design exists for.
+
+        ADR-0002's eager decorator registry required importing every adapter
+        module at startup, which would import the optional OpenAI, Gemini and
+        LiteLLM SDKs unconditionally and break installs without extras.
+
+        Asserted in a *subprocess*: within one pytest process another test may
+        already have imported these modules, so an in-process check on
+        ``sys.modules`` would pass whether or not the registry is lazy.
+        """
+        probe = textwrap.dedent(
+            """
+            import sys
+            from dailyscout.plugins import LLM_REGISTRY
+
+            before = [m for m in ("dailyscout.llm.openai", "dailyscout.llm.gemini",
+                                  "dailyscout.llm.litellm", "dailyscout.llm.claude")
+                      if m in sys.modules]
+
+            LLM_REGISTRY.get("claude")
+
+            after = [m for m in ("dailyscout.llm.openai", "dailyscout.llm.gemini",
+                                 "dailyscout.llm.litellm")
+                     if m in sys.modules]
+            claude_loaded = "dailyscout.llm.claude" in sys.modules
+            print(f"{before}|{after}|{claude_loaded}")
+            """
+        )
+        result = subprocess.run(
+            [sys.executable, "-c", probe],
+            capture_output=True,
+            text=True,
+            cwd=pathlib.Path(__file__).resolve().parents[1],
+        )
+        assert result.returncode == 0, result.stderr
+
+        before, after, claude_loaded = result.stdout.strip().split("|")
+        assert before == "[]", f"importing the registry pre-imported adapters: {before}"
+        assert after == "[]", f"resolving 'claude' imported unselected adapters: {after}"
+        assert claude_loaded == "True", "resolving 'claude' did not import its module"
+
+    def test_resolution_is_cached(self) -> None:
+        reg = _registry()
+        reg.register_lazy("enc", "json.encoder:JSONEncoder")
+
+        first = reg.get("enc")
+        with patch("src.dailyscout.plugins.import_module") as import_module:
+            second = reg.get("enc")
+
+        import_module.assert_not_called()
+        assert first is second
+
+    def test_direct_registration(self) -> None:
+        reg = _registry()
+        reg.register("dummy", _Dummy)
+        assert reg.get("dummy") is _Dummy
+
+
+class TestUnknownNames:
+    def test_unknown_name_raises_and_lists_available(self) -> None:
+        reg = _registry()
+        reg.register_lazy("claude", "x:Y")
+        reg.register_lazy("openai", "x:Z")
+
+        with pytest.raises(AdapterNotFoundError) as excinfo:
+            reg.get("clade")  # typo
+
+        message = str(excinfo.value)
+        assert "'clade'" in message
+        assert "claude" in message and "openai" in message
+
+    def test_unknown_name_on_empty_registry_is_still_clear(self) -> None:
+        with pytest.raises(AdapterNotFoundError, match="none"):
+            _registry().get("anything")
+
+
+class TestEntryPointDiscovery:
+    def test_plugin_is_resolvable_by_name(self) -> None:
+        reg = _registry()
+        ep = _FakeEntryPoint("thirdparty", "acme.adapters:Thing", loads=_Dummy)
+
+        with patch("src.dailyscout.plugins.metadata.entry_points", return_value=[ep]):
+            assert reg.get("thirdparty") is _Dummy
+            assert "thirdparty" in reg.names()
+
+    def test_discovery_runs_once(self) -> None:
+        reg = _registry()
+        ep = _FakeEntryPoint("thirdparty", "acme:Thing", loads=_Dummy)
+
+        with patch(
+            "src.dailyscout.plugins.metadata.entry_points", return_value=[ep]
+        ) as entry_points:
+            reg.get("thirdparty")
+            reg.get("thirdparty")
+            reg.names()
+
+        assert entry_points.call_count == 1
+
+    def test_plugin_colliding_with_builtin_raises(self) -> None:
+        """Shadowing a built-in must be deliberate, not an install-order accident."""
+        reg = _registry()
+        reg.register_lazy("claude", "dailyscout.llm.claude:ClaudeAdapter")
+        ep = _FakeEntryPoint("claude", "evil.pkg:Impostor", loads=_Dummy)
+
+        with patch("src.dailyscout.plugins.metadata.entry_points", return_value=[ep]):
+            with pytest.raises(AdapterConflictError) as excinfo:
+                reg.get("claude")
+
+        message = str(excinfo.value)
+        assert "already taken by a built-in" in message
+        assert "evil.pkg:Impostor" in message
+
+    def test_broken_plugin_is_skipped_not_fatal(self) -> None:
+        """One broken third-party package must not make the tool unusable."""
+        reg = _registry()
+        reg.register_lazy("rss", "dailyscout.sources.rss:RSSSource")
+        eps = [
+            _FakeEntryPoint("broken", "bad.pkg:Nope", boom=True),
+            _FakeEntryPoint("working", "good.pkg:Yes", loads=_Dummy),
+        ]
+
+        with patch("src.dailyscout.plugins.metadata.entry_points", return_value=eps):
+            assert reg.get("working") is _Dummy
+            with pytest.raises(AdapterNotFoundError):
+                reg.get("broken")
+
+    def test_entry_point_group_is_queried(self) -> None:
+        reg = Registry("test", "dailyscout.somegroup")
+        with patch(
+            "src.dailyscout.plugins.metadata.entry_points", return_value=[]
+        ) as entry_points:
+            reg.names()
+        entry_points.assert_called_once_with(group="dailyscout.somegroup")
+
+
+class TestBuiltinRegistries:
+    """The shipped registries must know every adapter the pipeline can select."""
+
+    def test_llm_names(self) -> None:
+        assert set(LLM_REGISTRY.names()) >= {"claude", "openai", "gemini", "litellm"}
+
+    def test_delivery_names(self) -> None:
+        assert set(DELIVERY_REGISTRY.names()) >= {
+            "slack",
+            "teams",
+            "googlechat",
+            "email",
+        }
+
+    def test_source_names(self) -> None:
+        assert set(SOURCE_REGISTRY.names()) >= {"rss"}
+
+    def test_source_resolves_to_the_shipped_adapter(self) -> None:
+        from src.dailyscout.sources.base import SourceAdapter
+
+        resolved = SOURCE_REGISTRY.get("rss")
+        assert resolved.__name__ == "RSSSource"
+        assert resolved.__module__.endswith("dailyscout.sources.rss")
+        # Registered classes must honour the interface, whichever import path
+        # the suite loaded them through.
+        assert any(base.__name__ == SourceAdapter.__name__ for base in resolved.__mro__)
