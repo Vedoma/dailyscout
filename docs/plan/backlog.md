@@ -8,7 +8,8 @@
 > would produce detail nobody can act on. They are decomposed when they are next.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-014**.
+> The next free id is **TASK-015**. TASK-014 is defined in
+> `docs/changes/CHANGE-0001-plugin-registry/tasks.md`.
 >
 > Tasks map to existing GitHub issues where one exists; the issue is the tracking surface,
 > this file is the ordering and the acceptance bar.
@@ -425,7 +426,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 13 |
+| To Do | 14 |
 | In Progress | 0 |
 | Done | 0 |
 | Blocked | 0 |
