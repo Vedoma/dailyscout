@@ -29,7 +29,7 @@
 | **Effort** | M |
 | **Blocked By** | — |
 | **Issue** | #62 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** `pipeline.py` selects adapters through three hard-coded `if/elif` chains, so no
 third party can add one without editing core. ADR-0010 records the design.
@@ -426,7 +426,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 14 |
+| To Do | 13 |
 | In Progress | 0 |
-| Done | 0 |
+| Done | 1 |
 | Blocked | 0 |
