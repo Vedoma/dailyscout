@@ -61,7 +61,7 @@ reason ADR-0002 was never implementable. Do not change any ABC method signature.
 | **Effort** | M |
 | **Blocked By** | TASK-001 |
 | **Issue** | #62 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** `_build_llm_adapter` dispatches on `llm_provider` and knows each provider's
 credential variable. Both responsibilities move.
@@ -426,7 +426,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 13 |
+| To Do | 12 |
 | In Progress | 0 |
-| Done | 1 |
+| Done | 2 |
 | Blocked | 0 |

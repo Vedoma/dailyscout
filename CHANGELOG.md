@@ -8,6 +8,12 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Changed
+- **BREAKING: an unrecognised `llm_provider` now fails instead of falling back to Claude.** Selection goes through the adapter registry (ADR-0010), and an unknown name raises an error listing the registered providers. Previously any unrecognised value — including a typo — silently ran against Claude, so a misconfigured run looked like a working one. If you relied on that fallback, set `llm_provider` explicitly (#62)
+
+### Added
+- **Adapter registry** - `dailyscout.plugins` resolves LLM, delivery, and source adapters by name. Built-ins register lazily by import path, so an unselected provider's SDK is never imported; third-party packages contribute adapters through the `dailyscout.llm`, `dailyscout.delivery`, and `dailyscout.sources` entry-point groups, meaning an adapter can now be added without editing this project (ADR-0010, #62)
+
 ### Fixed
 - **Default feeds now ship in the wheel** - `feeds/default.json` moved into the package and resolved via `importlib.resources`. Previously the wheel packaged `src/dailyscout` only, so an installed `dailyscout` raised `FileNotFoundError` on first fetch; the container had the mirror-image problem, with feeds at `/app/feeds/` against a lookup path resolved under site-packages (#129)
 - **Package version corrected to 0.4.0** - `pyproject.toml` and `__init__.py` both declared `0.1.0`, including at the `v0.4.0` tag, so a release would have published under the wrong version. The version is now single-sourced from `__init__.py` via `[tool.hatch.version]`, so the two cannot drift apart again (#130)
