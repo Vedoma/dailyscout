@@ -207,3 +207,79 @@ class TestBuiltinRegistries:
         # Registered classes must honour the interface, whichever import path
         # the suite loaded them through.
         assert any(base.__name__ == SourceAdapter.__name__ for base in resolved.__mro__)
+
+
+class TestCreateLLM:
+    """TASK-002: the pipeline selects LLM adapters through the registry."""
+
+    def test_each_builtin_provider_is_selectable(self) -> None:
+        from src.dailyscout.plugins import create_llm
+
+        expected = {
+            "claude": ("ClaudeAdapter", {"ANTHROPIC_API_KEY": "k"}),
+            "openai": ("OpenAIAdapter", {"OPENAI_API_KEY": "k"}),
+            "gemini": ("GeminiAdapter", {"GOOGLE_API_KEY": "k"}),
+            "litellm": ("LiteLLMAdapter", {}),
+        }
+        for provider, (classname, env) in expected.items():
+            with patch.dict("os.environ", env, clear=False):
+                adapter = create_llm({"llm_provider": provider})
+            assert type(adapter).__name__ == classname
+
+    def test_default_provider_is_claude(self) -> None:
+        from src.dailyscout.plugins import create_llm
+
+        with patch.dict("os.environ", {"ANTHROPIC_API_KEY": "k"}, clear=False):
+            assert type(create_llm({})).__name__ == "ClaudeAdapter"
+
+    def test_unknown_provider_raises_instead_of_defaulting_to_claude(self) -> None:
+        """The behaviour change: a typo must not run against the wrong provider."""
+        from src.dailyscout.plugins import create_llm
+
+        with patch.dict("os.environ", {"ANTHROPIC_API_KEY": "k"}, clear=False):
+            with pytest.raises(AdapterNotFoundError) as excinfo:
+                create_llm({"llm_provider": "claud"})  # typo
+
+        message = str(excinfo.value)
+        assert "'claud'" in message
+        assert "claude" in message
+
+    def test_missing_credential_names_the_variable(self) -> None:
+        from src.dailyscout.plugins import MissingCredentialError, create_llm
+
+        with patch.dict("os.environ", {"ANTHROPIC_API_KEY": ""}, clear=False):
+            with pytest.raises(MissingCredentialError, match="ANTHROPIC_API_KEY"):
+                create_llm({"llm_provider": "claude"})
+
+    def test_litellm_needs_no_credential_of_its_own(self) -> None:
+        """LiteLLM resolves provider credentials internally, so it inherits the default."""
+        from src.dailyscout.plugins import create_llm
+
+        with patch.dict("os.environ", {}, clear=True):
+            assert type(create_llm({"llm_provider": "litellm"})).__name__ == (
+                "LiteLLMAdapter"
+            )
+
+
+class TestRelativeTargetResolution:
+    """Regression: built-ins must resolve under whichever name the package was imported.
+
+    Absolute targets made a built-in resolve to a *different module object* than
+    the one the test suite imported, so patches silently missed and the e2e
+    tests reached the real Anthropic API instead of their mock.
+    """
+
+    def test_builtin_targets_are_package_relative(self) -> None:
+        for registry in (LLM_REGISTRY, DELIVERY_REGISTRY, SOURCE_REGISTRY):
+            for name, target in registry._lazy.items():
+                assert target.startswith("."), (
+                    f"{name} -> {target} is absolute; it will resolve to a different "
+                    "module object than the caller's import path"
+                )
+
+    def test_resolves_within_the_importing_package(self) -> None:
+        resolved = LLM_REGISTRY.get("claude")
+        assert resolved.__module__ == "src.dailyscout.llm.claude", (
+            f"resolved to {resolved.__module__}; the suite imports via src.dailyscout, "
+            "so a mismatch means patch targets will miss"
+        )
