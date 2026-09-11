@@ -9,6 +9,8 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Changed
+- **BREAKING: an unrecognised `delivery_platform` now fails instead of falling back to Slack.** Same change as `llm_provider` below, for delivery: a typo previously delivered the digest to Slack rather than the platform you configured. If you relied on that fallback, set `delivery_platform` explicitly (#63)
+- **Email delivery now fails like every other adapter.** A missing `EMAIL_*` variable raises `MissingCredentialError` naming the variable, where it previously raised `KeyError` and escaped as an unhandled traceback rather than a clean exit code (#63)
 - **BREAKING: an unrecognised `llm_provider` now fails instead of falling back to Claude.** Selection goes through the adapter registry (ADR-0010), and an unknown name raises an error listing the registered providers. Previously any unrecognised value — including a typo — silently ran against Claude, so a misconfigured run looked like a working one. If you relied on that fallback, set `llm_provider` explicitly (#62)
 
 ### Added
