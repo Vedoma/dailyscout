@@ -283,3 +283,76 @@ class TestRelativeTargetResolution:
             f"resolved to {resolved.__module__}; the suite imports via src.dailyscout, "
             "so a mismatch means patch targets will miss"
         )
+
+
+class TestCreateDelivery:
+    """TASK-003: the pipeline selects delivery adapters through the registry."""
+
+    _ENV = {
+        "slack": ("SlackAdapter", {"SLACK_WEBHOOK_URL": "https://hooks.example/x"}),
+        "teams": ("TeamsAdapter", {"TEAMS_WEBHOOK_URL": "https://hooks.example/x"}),
+        "googlechat": (
+            "GoogleChatAdapter",
+            {"GOOGLE_CHAT_WEBHOOK_URL": "https://hooks.example/x"},
+        ),
+        "email": (
+            "EmailAdapter",
+            {
+                "EMAIL_SMTP_HOST": "smtp.example.com",
+                "EMAIL_USERNAME": "u",
+                "EMAIL_PASSWORD": "p",
+                "EMAIL_FROM": "from@example.com",
+                "EMAIL_TO": "to@example.com",
+            },
+        ),
+    }
+
+    def test_each_destination_is_selectable(self) -> None:
+        from src.dailyscout.plugins import create_delivery
+
+        for platform, (classname, env) in self._ENV.items():
+            with patch.dict("os.environ", env, clear=False):
+                adapter = create_delivery({"delivery_platform": platform})
+            assert type(adapter).__name__ == classname
+
+    def test_default_platform_is_slack(self) -> None:
+        from src.dailyscout.plugins import create_delivery
+
+        with patch.dict(
+            "os.environ", {"SLACK_WEBHOOK_URL": "https://hooks.example/x"}, clear=False
+        ):
+            assert type(create_delivery({})).__name__ == "SlackAdapter"
+
+    def test_unknown_platform_raises_instead_of_defaulting_to_slack(self) -> None:
+        from src.dailyscout.plugins import create_delivery
+
+        with patch.dict(
+            "os.environ", {"SLACK_WEBHOOK_URL": "https://hooks.example/x"}, clear=False
+        ):
+            with pytest.raises(AdapterNotFoundError) as excinfo:
+                create_delivery({"delivery_platform": "slak"})  # typo
+
+        message = str(excinfo.value)
+        assert "'slak'" in message
+        assert "slack" in message
+
+    def test_email_fails_the_same_way_as_a_webhook(self) -> None:
+        """Previously email raised KeyError while webhooks returned a build failure.
+
+        TASK-003 acceptance criterion: one class of failure for every adapter.
+        """
+        from src.dailyscout.plugins import MissingCredentialError, create_delivery
+
+        with patch.dict("os.environ", {}, clear=True):
+            with pytest.raises(MissingCredentialError, match="SLACK_WEBHOOK_URL"):
+                create_delivery({"delivery_platform": "slack"})
+            with pytest.raises(MissingCredentialError, match="EMAIL_SMTP_HOST"):
+                create_delivery({"delivery_platform": "email"})
+
+    def test_email_port_remains_optional(self) -> None:
+        from src.dailyscout.plugins import create_delivery
+
+        env = dict(self._ENV["email"][1])
+        with patch.dict("os.environ", env, clear=True):
+            adapter = create_delivery({"delivery_platform": "email"})
+        assert adapter._smtp_port == 587
