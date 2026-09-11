@@ -28,6 +28,13 @@ class SlackAdapter(DeliveryAdapter):
     Business categories, region emoji indicators, and a footer context block.
     """
 
+    @classmethod
+    def from_env(cls) -> "SlackAdapter":
+        """Build from ``SLACK_WEBHOOK_URL``."""
+        from ..plugins import require_env
+
+        return cls(webhook_url=require_env("SLACK_WEBHOOK_URL", "Slack"))
+
     def __init__(self, webhook_url: str) -> None:
         """Initialize with a Slack Incoming Webhook URL.
 

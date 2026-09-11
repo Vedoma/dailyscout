@@ -71,15 +71,19 @@ class EmailAdapter(DeliveryAdapter):
             A configured :class:`EmailAdapter` instance.
 
         Raises:
-            KeyError: If any required environment variable is missing.
+            MissingCredentialError: If a required environment variable is
+                missing.  Previously this raised ``KeyError``, which meant the
+                email path failed differently from every other adapter.
         """
+        from ..plugins import require_env
+
         return cls(
-            smtp_host=os.environ["EMAIL_SMTP_HOST"],
+            smtp_host=require_env("EMAIL_SMTP_HOST", "email"),
             smtp_port=int(os.environ.get("EMAIL_SMTP_PORT", "587")),
-            username=os.environ["EMAIL_USERNAME"],
-            password=os.environ["EMAIL_PASSWORD"],
-            from_addr=os.environ["EMAIL_FROM"],
-            to_addrs=[a.strip() for a in os.environ["EMAIL_TO"].split(",")],
+            username=require_env("EMAIL_USERNAME", "email"),
+            password=require_env("EMAIL_PASSWORD", "email"),
+            from_addr=require_env("EMAIL_FROM", "email"),
+            to_addrs=[a.strip() for a in require_env("EMAIL_TO", "email").split(",")],
         )
 
     def format_message(self, articles: list[NewsArticle]) -> MIMEMultipart:

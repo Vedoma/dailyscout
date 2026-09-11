@@ -4,7 +4,6 @@
 """Core pipeline orchestration for Daily Scout."""
 
 import logging
-import os
 from datetime import datetime, timezone
 
 from .config import load_config
@@ -13,6 +12,7 @@ from .llm.base import LLMAdapter
 from .plugins import (
     AdapterNotFoundError,
     MissingCredentialError,
+    create_delivery,
     create_llm,
 )
 from .sources.rss import RSSSource
@@ -121,48 +121,22 @@ def _build_llm_adapter(config: dict) -> LLMAdapter | None:
 
 
 def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
-    """Instantiate the delivery adapter requested in ``config["delivery_platform"]``.
+    """Resolve the delivery adapter named by ``config["delivery_platform"]``.
 
-    Imports are deferred so that platform-specific code is only loaded when
-    the platform is selected.
+    Selection goes through the registry (ADR-0010); this function only turns a
+    configuration error into the pipeline's ``None`` result so ``main`` can
+    return exit code 1 rather than raising a traceback at the user.
 
     Args:
         config: Pipeline configuration dictionary.
 
     Returns:
         A :class:`~dailyscout.delivery.base.DeliveryAdapter` instance, or
-        ``None`` if the required environment variable is missing.
+        ``None`` if the platform is unknown or its credentials are missing.
     """
-    platform = config.get("delivery_platform", "slack")
-
-    if platform == "teams":
-        webhook_url = os.environ.get("TEAMS_WEBHOOK_URL")
-        if not webhook_url:
-            logger.error("TEAMS_WEBHOOK_URL not set")
-            return None
-        from .delivery.teams import TeamsAdapter
-
-        return TeamsAdapter(webhook_url=webhook_url)
-
-    if platform == "googlechat":
-        webhook_url = os.environ.get("GOOGLE_CHAT_WEBHOOK_URL")
-        if not webhook_url:
-            logger.error("GOOGLE_CHAT_WEBHOOK_URL not set")
-            return None
-        from .delivery.googlechat import GoogleChatAdapter
-
-        return GoogleChatAdapter(webhook_url=webhook_url)
-
-    if platform == "email":
-        from .delivery.email import EmailAdapter
-
-        return EmailAdapter.from_env()
-
-    # default: slack
-    webhook_url = os.environ.get("SLACK_WEBHOOK_URL")
-    if not webhook_url:
-        logger.error("SLACK_WEBHOOK_URL not set")
+    try:
+        adapter: DeliveryAdapter = create_delivery(config)
+    except (AdapterNotFoundError, MissingCredentialError) as exc:
+        logger.error("%s", exc)
         return None
-    from .delivery.slack import SlackAdapter
-
-    return SlackAdapter(webhook_url=webhook_url)
+    return adapter

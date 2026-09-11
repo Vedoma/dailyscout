@@ -93,7 +93,7 @@ breaking change that needs a changelog entry.
 | **Effort** | S |
 | **Blocked By** | TASK-001 |
 | **Issue** | #63 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Same pattern as TASK-002 for `delivery_platform`, which silently falls back to
 Slack today.
@@ -426,7 +426,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 12 |
+| To Do | 11 |
 | In Progress | 0 |
-| Done | 2 |
+| Done | 3 |
 | Blocked | 0 |
