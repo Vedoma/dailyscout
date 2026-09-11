@@ -25,6 +25,7 @@ against the wrong provider is worse than a run that fails.
 from __future__ import annotations
 
 import logging
+import os
 from importlib import import_module, metadata
 from typing import Any, Generic, TypeVar
 
@@ -35,6 +36,14 @@ T = TypeVar("T")
 
 class AdapterNotFoundError(LookupError):
     """Raised when no adapter is registered under the requested name."""
+
+
+class MissingCredentialError(RuntimeError):
+    """Raised when an adapter's required credential is absent from the environment.
+
+    Carries the variable name, so the message tells the user what to set rather
+    than only that something is missing.
+    """
 
 
 class AdapterConflictError(RuntimeError):
@@ -110,9 +119,18 @@ class Registry(Generic[T]):
         return adapter
 
     def _import_target(self, target: str) -> type[T]:
-        """Import ``"module:attribute"`` and return the attribute."""
+        """Import ``"module:attribute"`` and return the attribute.
+
+        A target beginning with ``.`` is resolved relative to this package, so
+        the registry works whichever name the package was imported under —
+        ``dailyscout`` from an installed wheel, or ``src.dailyscout`` from a
+        source checkout.  Hard-coding the absolute name would make a built-in
+        resolve to a *different module object* than the one the caller
+        imported, which silently defeats patching in tests.
+        """
         module_path, _, attribute = target.partition(":")
-        module = import_module(module_path)
+        package = __package__ if module_path.startswith(".") else None
+        module = import_module(module_path, package=package)
         return getattr(module, attribute)  # type: ignore[no-any-return]
 
     def _discover(self) -> None:
@@ -148,21 +166,44 @@ class Registry(Generic[T]):
                 )
 
 
+def require_env(variable: str, adapter: str) -> str:
+    """Return an environment variable's value, or raise naming it.
+
+    Credential checks live with the adapter that needs them (ADR-0010), so a
+    third-party adapter can require credentials this project has never heard of.
+    """
+    value = os.environ.get(variable)
+    if not value:
+        raise MissingCredentialError(
+            f"{variable} is not set, and the {adapter} adapter requires it."
+        )
+    return value
+
+
 LLM_REGISTRY: Registry[Any] = Registry("LLM", "dailyscout.llm")
 DELIVERY_REGISTRY: Registry[Any] = Registry("delivery", "dailyscout.delivery")
 SOURCE_REGISTRY: Registry[Any] = Registry("source", "dailyscout.sources")
 
 # Built-ins, registered lazily so an unselected provider's SDK is never imported.
-LLM_REGISTRY.register_lazy("claude", "dailyscout.llm.claude:ClaudeAdapter")
-LLM_REGISTRY.register_lazy("openai", "dailyscout.llm.openai:OpenAIAdapter")
-LLM_REGISTRY.register_lazy("gemini", "dailyscout.llm.gemini:GeminiAdapter")
-LLM_REGISTRY.register_lazy("litellm", "dailyscout.llm.litellm:LiteLLMAdapter")
+LLM_REGISTRY.register_lazy("claude", ".llm.claude:ClaudeAdapter")
+LLM_REGISTRY.register_lazy("openai", ".llm.openai:OpenAIAdapter")
+LLM_REGISTRY.register_lazy("gemini", ".llm.gemini:GeminiAdapter")
+LLM_REGISTRY.register_lazy("litellm", ".llm.litellm:LiteLLMAdapter")
 
-DELIVERY_REGISTRY.register_lazy("slack", "dailyscout.delivery.slack:SlackAdapter")
-DELIVERY_REGISTRY.register_lazy("teams", "dailyscout.delivery.teams:TeamsAdapter")
-DELIVERY_REGISTRY.register_lazy(
-    "googlechat", "dailyscout.delivery.googlechat:GoogleChatAdapter"
-)
-DELIVERY_REGISTRY.register_lazy("email", "dailyscout.delivery.email:EmailAdapter")
+DELIVERY_REGISTRY.register_lazy("slack", ".delivery.slack:SlackAdapter")
+DELIVERY_REGISTRY.register_lazy("teams", ".delivery.teams:TeamsAdapter")
+DELIVERY_REGISTRY.register_lazy("googlechat", ".delivery.googlechat:GoogleChatAdapter")
+DELIVERY_REGISTRY.register_lazy("email", ".delivery.email:EmailAdapter")
 
-SOURCE_REGISTRY.register_lazy("rss", "dailyscout.sources.rss:RSSSource")
+SOURCE_REGISTRY.register_lazy("rss", ".sources.rss:RSSSource")
+
+
+def create_llm(config: dict[str, Any]) -> Any:
+    """Resolve and construct the configured LLM adapter.
+
+    Raises:
+        AdapterNotFoundError: If ``llm_provider`` names no registered adapter.
+        MissingCredentialError: If the adapter's credential is absent.
+    """
+    name = config.get("llm_provider", "claude")
+    return LLM_REGISTRY.get(name).from_env()

@@ -86,6 +86,13 @@ class ClaudeAdapter(LLMAdapter):
     ``config["model_filter"]`` and ``config["model_summarize"]``.
     """
 
+    @classmethod
+    def from_env(cls) -> "ClaudeAdapter":
+        """Build from ``ANTHROPIC_API_KEY``."""
+        from ..plugins import require_env
+
+        return cls(api_key=require_env("ANTHROPIC_API_KEY", "Claude"))
+
     def __init__(self, api_key: str) -> None:
         """Initialize with an Anthropic API key.
 
