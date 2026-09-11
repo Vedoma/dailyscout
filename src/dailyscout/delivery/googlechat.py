@@ -22,6 +22,13 @@ class GoogleChatAdapter(DeliveryAdapter):
     basic markup (bold with ``*text*`` and inline links).
     """
 
+    @classmethod
+    def from_env(cls) -> "GoogleChatAdapter":
+        """Build from ``GOOGLE_CHAT_WEBHOOK_URL``."""
+        from ..plugins import require_env
+
+        return cls(webhook_url=require_env("GOOGLE_CHAT_WEBHOOK_URL", "Google Chat"))
+
     def __init__(self, webhook_url: str) -> None:
         """Initialize with a Google Chat Incoming Webhook URL.
 

@@ -207,3 +207,14 @@ def create_llm(config: dict[str, Any]) -> Any:
     """
     name = config.get("llm_provider", "claude")
     return LLM_REGISTRY.get(name).from_env()
+
+
+def create_delivery(config: dict[str, Any]) -> Any:
+    """Resolve and construct the configured delivery adapter.
+
+    Raises:
+        AdapterNotFoundError: If ``delivery_platform`` names no registered adapter.
+        MissingCredentialError: If the adapter's credentials are absent.
+    """
+    name = config.get("delivery_platform", "slack")
+    return DELIVERY_REGISTRY.get(name).from_env()

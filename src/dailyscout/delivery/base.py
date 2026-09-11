@@ -20,6 +20,18 @@ class DeliveryAdapter(ABC):
     into a platform-native payload, then deliver it.
     """
 
+    @classmethod
+    def from_env(cls) -> "DeliveryAdapter":
+        """Construct the adapter from the environment.
+
+        The default assumes no credentials are needed.  Adapters that require
+        them override this and raise
+        :class:`~dailyscout.plugins.MissingCredentialError` when one is absent,
+        so the requirement lives with the adapter rather than with the pipeline
+        (ADR-0010).
+        """
+        return cls()  # type: ignore[call-arg]
+
     @abstractmethod
     def format_message(self, articles: list[NewsArticle]) -> Any:
         """Format articles into a platform-specific message payload.

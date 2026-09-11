@@ -22,6 +22,13 @@ class TeamsAdapter(DeliveryAdapter):
     headings and linked article titles.
     """
 
+    @classmethod
+    def from_env(cls) -> "TeamsAdapter":
+        """Build from ``TEAMS_WEBHOOK_URL``."""
+        from ..plugins import require_env
+
+        return cls(webhook_url=require_env("TEAMS_WEBHOOK_URL", "Teams"))
+
     def __init__(self, webhook_url: str) -> None:
         """Initialize with a Teams Incoming Webhook URL.
 
