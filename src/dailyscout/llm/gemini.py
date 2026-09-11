@@ -123,6 +123,13 @@ class GeminiAdapter(LLMAdapter):
     ``config["model_filter"]`` and ``config["model_summarize"]``.
     """
 
+    @classmethod
+    def from_env(cls) -> "GeminiAdapter":
+        """Build from ``GOOGLE_API_KEY``."""
+        from ..plugins import require_env
+
+        return cls(api_key=require_env("GOOGLE_API_KEY", "Gemini"))
+
     def __init__(self, api_key: str) -> None:
         try:
             from google import genai

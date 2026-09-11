@@ -102,6 +102,13 @@ class OpenAIAdapter(LLMAdapter):
     ``config["model_filter"]`` and ``config["model_summarize"]``.
     """
 
+    @classmethod
+    def from_env(cls) -> "OpenAIAdapter":
+        """Build from ``OPENAI_API_KEY``."""
+        from ..plugins import require_env
+
+        return cls(api_key=require_env("OPENAI_API_KEY", "OpenAI"))
+
     def __init__(self, api_key: str) -> None:
         try:
             from openai import OpenAI

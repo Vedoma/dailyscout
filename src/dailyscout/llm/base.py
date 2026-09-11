@@ -21,6 +21,18 @@ class LLMAdapter(ABC):
     configuration so they can read model names, thresholds, and user context.
     """
 
+    @classmethod
+    def from_env(cls) -> "LLMAdapter":
+        """Construct the adapter from the environment.
+
+        The default assumes no credentials are needed.  Adapters that require
+        one override this and raise
+        :class:`~dailyscout.plugins.MissingCredentialError` when it is absent,
+        so the credential requirement lives with the adapter rather than with
+        the pipeline (ADR-0010).
+        """
+        return cls()  # type: ignore[call-arg]
+
     @abstractmethod
     def filter_and_categorize(
         self,

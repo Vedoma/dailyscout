@@ -10,6 +10,11 @@ from datetime import datetime, timezone
 from .config import load_config
 from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
+from .plugins import (
+    AdapterNotFoundError,
+    MissingCredentialError,
+    create_llm,
+)
 from .sources.rss import RSSSource
 
 logger = logging.getLogger(__name__)
@@ -94,51 +99,25 @@ def main(
 
 
 def _build_llm_adapter(config: dict) -> LLMAdapter | None:
-    """Instantiate the LLM adapter requested in ``config["llm_provider"]``.
+    """Resolve the LLM adapter named by ``config["llm_provider"]``.
 
-    Imports are deferred so that provider-specific dependencies are only
-    required when actually used.
+    Selection goes through the registry (ADR-0010); this function only turns a
+    configuration error into the pipeline's ``None`` result so ``main`` can
+    return exit code 1 rather than raising a traceback at the user.
 
     Args:
         config: Pipeline configuration dictionary.
 
     Returns:
-        An :class:`~dailyscout.llm.base.LLMAdapter` instance, or ``None``
-        if the required API key environment variable is missing.
+        An :class:`~dailyscout.llm.base.LLMAdapter` instance, or ``None`` if the
+        provider is unknown or its credential is missing.
     """
-    provider = config.get("llm_provider", "claude")
-
-    if provider == "openai":
-        api_key = os.environ.get("OPENAI_API_KEY")
-        if not api_key:
-            logger.error("OPENAI_API_KEY not set")
-            return None
-        from .llm.openai import OpenAIAdapter
-
-        return OpenAIAdapter(api_key=api_key)
-
-    if provider == "gemini":
-        api_key = os.environ.get("GOOGLE_API_KEY")
-        if not api_key:
-            logger.error("GOOGLE_API_KEY not set")
-            return None
-        from .llm.gemini import GeminiAdapter
-
-        return GeminiAdapter(api_key=api_key)
-
-    if provider == "litellm":
-        from .llm.litellm import LiteLLMAdapter
-
-        return LiteLLMAdapter()
-
-    # default: claude
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        logger.error("ANTHROPIC_API_KEY not set")
+    try:
+        adapter: LLMAdapter = create_llm(config)
+    except (AdapterNotFoundError, MissingCredentialError) as exc:
+        logger.error("%s", exc)
         return None
-    from .llm.claude import ClaudeAdapter
-
-    return ClaudeAdapter(api_key=api_key)
+    return adapter
 
 
 def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
