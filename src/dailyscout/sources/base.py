@@ -23,6 +23,15 @@ class SourceAdapter(ABC):
     ``reasoning``, ``summary``) are left at their defaults.
     """
 
+    @classmethod
+    def from_env(cls) -> "SourceAdapter":
+        """Construct the adapter from the environment.
+
+        The default assumes no credentials are needed, which is true of RSS.
+        Adapters reading an authenticated API override this (ADR-0010).
+        """
+        return cls()  # type: ignore[call-arg]
+
     @abstractmethod
     def fetch(self, config: dict[str, Any]) -> list[NewsArticle]:
         """Fetch articles from this source.

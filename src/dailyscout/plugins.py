@@ -218,3 +218,14 @@ def create_delivery(config: dict[str, Any]) -> Any:
     """
     name = config.get("delivery_platform", "slack")
     return DELIVERY_REGISTRY.get(name).from_env()
+
+
+def create_source(config: dict[str, Any]) -> Any:
+    """Resolve and construct the configured source adapter.
+
+    Raises:
+        AdapterNotFoundError: If ``source`` names no registered adapter.
+        MissingCredentialError: If the adapter's credentials are absent.
+    """
+    name = config.get("source", "rss")
+    return SOURCE_REGISTRY.get(name).from_env()
