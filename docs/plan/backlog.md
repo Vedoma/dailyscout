@@ -8,7 +8,8 @@
 > would produce detail nobody can act on. They are decomposed when they are next.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-015**. TASK-014 is defined in
+> The next free id is **TASK-016**. TASK-015 is defined in
+> `docs/changes/CHANGE-0002-article-store/tasks.md`. TASK-014 is defined in
 > `docs/changes/archive/CHANGE-0001-plugin-registry/tasks.md` (archived on delivery).
 >
 > Tasks map to existing GitHub issues where one exists; the issue is the tracking surface,
@@ -251,7 +252,7 @@ needed, never their contents.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** C10 requires behaviour to be specified before it is built. This task exists as a
 task so that ordering is structural rather than a matter of discipline — it must be closed
@@ -283,7 +284,7 @@ inverts C5 and C10 and makes the scenarios worthless as a check.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done (ADR-0011 proposed) |
 
 **Context:** Storage is the decision a new contributor would most want explained, and the
 most expensive to reverse once data exists. The ADR-first rule applies.
@@ -434,7 +435,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 6 |
+| To Do | 4 |
 | In Progress | 0 |
-| Done | 8 |
+| Done | 10 |
 | Blocked | 0 |
