@@ -100,9 +100,12 @@ Keys that are **read by code but absent from the defaults**, each with a literal
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
 `model_filter` / `model_summarize` (fall back to `model`), `user_context` (`{}`).
 
-**There is no validation of any kind.** Unknown keys, wrong types and out-of-range values are
-accepted silently — including the seven `_`-prefixed documentation keys in
-`config.example.json`, which flow through the merge into the live config dict.
+Configuration is **validated against a declared schema** (`config_schema.py`) before any
+adapter is built or network call made. Wrong types, out-of-range values and empty strings are
+reported — all of them, not just the first — and `_`-prefixed documentation keys are stripped
+rather than reaching the runtime config. An unknown key warns rather than failing, so a
+config written for a newer version still loads. `dailyscout check` runs this validation
+without executing the pipeline.
 
 The default config path is derived from `__file__` (three directories above `config.py`),
 **not** from the working directory. (§9.4)
@@ -112,10 +115,12 @@ load-bearing for several defects in §9 and is already scoped as issues #66/#67.
 
 ### 2.3 Source adapter (`sources/rss.py`)
 
-`RSSSource` is the **only** source implementation. `pipeline.main()` constructs it with no
-arguments, so the feed file is always the default one; the `feed_path` constructor parameter
-is reachable only from tests. **There is no config key for the feed path**, and no factory —
-selecting a different source requires editing `pipeline.py`.
+`RSSSource` is the only source implementation shipped, registered under the name `rss`. The
+source is selected by the `source` configuration key (default `rss`) and constructed through
+`create_source(config)`. The feed file path is settable from configuration via `feed_path`;
+an explicit constructor argument still wins, then the config key, then the feed file bundled
+with the package. Selecting a different source means installing a package that registers
+one, not editing `pipeline.py`.
 
 `feeds/default.json` maps region → feed descriptors: `APAC` (6), `EMEA` (8), `US/NORAM` (11)
 = 25 feeds. Each descriptor's `description` field is read by nothing.
@@ -138,9 +143,10 @@ remaining entries. No network timeout is set.
 
 ### 2.4 LLM adapters (`llm/`)
 
-Four implementations — `claude` (default), `openai`, `gemini`, `litellm` — selected by a
-hard-coded `if/elif` on `llm_provider`. **Any unrecognised value, including a typo, silently
-falls through to Claude.** All four share prompt construction, batching, scoring and fallback
+Four implementations — `claude` (default), `openai`, `gemini`, `litellm` — resolved through
+the LLM registry by `llm_provider`. **An unrecognised value raises an error listing the
+registered provider names**; it no longer falls through to Claude. Adapter modules are
+imported only when selected, so an optional SDK is never required for a provider not in use. All four share prompt construction, batching, scoring and fallback
 logic in `llm/_shared.py`; they differ only in SDK call shape and response unwrapping.
 
 **`filter_and_categorize`** — articles are processed in batches of `batch_size`. Each batch
@@ -167,8 +173,10 @@ backoff `2·2^(n-1)` seconds, no jitter and no cap, re-raising the last failure.
 
 ### 2.5 Delivery adapters (`delivery/`)
 
-Four implementations selected by a hard-coded `if/elif` on `delivery_platform`, with the same
-silent fall-through to the default (Slack).
+Four implementations resolved through the delivery registry by `delivery_platform`. An
+unrecognised value raises an error listing the registered names. A missing credential fails
+the same way for every adapter, including email, which previously raised `KeyError` from
+`from_env` rather than producing a build failure.
 
 All four partition articles into `Tech` and `Business`. **An article whose category is
 neither — including `None` — is silently dropped from the rendered body** while still being
@@ -191,9 +199,10 @@ The email HTML part interpolates title, summary, source and link **without escap
 
 ### 2.6 Orchestration (`pipeline.py`)
 
-`main()` is a linear sequence returning `0` on success and `1` on every handled failure:
-no articles fetched, nothing surviving the filter, an adapter that could not be built, or a
-`deliver()` returning `False`.
+`main()` is a linear sequence returning `0` on success and `1` on every handled failure: no
+articles fetched, nothing surviving the filter, an adapter that could not be built, or a
+`deliver()` returning `False`. All three adapters are resolved through the factories in §3.4
+before any network work, in a single `try`/`except`; `pipeline.py` contains no adapter name.
 
 **`main()` has no `try`/`except`.** Any exception escaping an adapter — including
 `EmailAdapter.from_env()`'s `KeyError` on a missing SMTP variable, or
@@ -215,8 +224,8 @@ schema, and (c) three abstract base classes that third-party code subclasses. Fu
   settings object.
 - `NewsArticle` is the single currency passed between every stage.
 - Delivery returns a plain `bool`; no error detail reaches the caller.
-- Adapter selection is by string literal in `pipeline.py`, **not** by registry or entry
-  point. Adding an implementation requires editing `pipeline.py`.
+- Adapter selection is by **registry** (§3.4), not by string literal in `pipeline.py`.
+  Adding an implementation means registering it, not editing core.
 
 ### 3.2 Interface Index
 
@@ -228,7 +237,8 @@ schema, and (c) three abstract base classes that third-party code subclasses. Fu
 | `DeliveryAdapter` | `format_message` | `(articles: list[NewsArticle]) -> Any` |
 | `DeliveryAdapter` | `deliver` | `(message: Any) -> bool` |
 
-**ADR-0002 documents different method names and a registry that does not exist.** (§9.2)
+Adapters are resolved through registries with lazy built-in registration and entry-point
+discovery — see `api-contracts.md` §3.4. ADR-0010 records the design and supersedes ADR-0002.
 
 ## 4. Data Model
 
@@ -317,43 +327,46 @@ integration is retried at the delivery layer, and only HTTP 200 counts as succes
 
 ## 9. Open Technical Questions
 
-Defects and divergences found while writing this baseline. Each needs a decision; several
-are user-visible bugs, and the first three are the serious ones.
+Defects and divergences found while writing this baseline. Entries are renumbered as they
+are resolved, so this list always reflects what is *currently* untrue or undecided.
 
-1. **A published wheel cannot run.** The wheel packages `src/dailyscout` only, with no
-   `force-include` for `feeds/`. `pip install dailyscout` therefore ships no
-   `feeds/default.json`, and `load_feed_sources()` raises `FileNotFoundError` on first run.
-   In the Docker image feeds land at `/app/feeds/` while `_PROJECT_ROOT` resolves under
-   site-packages — the two paths never meet.
-2. **Declared version is `0.1.0`.** Both `pyproject.toml` and `__init__.py` declared `0.1.0`
-   *at the `v0.4.0` tag*, so any PyPI publish from that tag would have shipped as `0.1.0`.
-3. **ADR-0002 describes an architecture that was never built** — no registry, no
-   `register()`/`create_*()` factories, no `plugins.py`, and different method names on all
-   three ABCs. Its status is `accepted`. Because accepted ADRs are immutable (C4), this must
-   be resolved by a **superseding ADR**, not an edit.
-4. **Config path** is derived from `__file__`, while the docs promise the working directory.
-5. **`retry_max_attempts`** is documented as covering delivery; it covers LLM calls only.
-6. **`--verbose`** is documented as printing scoring detail and prompt traces; no
+1. **`CLAUDE.md` names `ScoredArticle`**, which does not exist. (`plugins.py` now does.)
+2. **Config path** is derived from `__file__`, while the docs promise the working directory.
+3. **`retry_max_attempts`** is documented as covering delivery; it covers LLM calls only.
+4. **`--verbose`** is documented as printing scoring detail and prompt traces; no
    `logger.debug()` call exists in `src/`.
-7. **`CLAUDE.md` names `ScoredArticle` and `plugins.py`**, neither of which exists.
-8. **`dailyscout init` and `config.example.json` diverge** — 8 keys versus an annotated
+5. **`dailyscout init` and `config.example.json` diverge** — 8 keys versus an annotated
    template — yet the docs present them as interchangeable.
-9. **`_`-prefixed documentation keys** in `config.example.json` reach the runtime config.
-10. **Articles with an unexpected category are silently dropped** at render time but still
-    counted in the Slack footer.
-11. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
-    article body — only the feed's truncated description.
-12. **Email HTML is not escaped**; SMTP has no implicit-TLS path and no SSL context.
-13. **`tests/test_sources_rss.py` imports `dailyscout.…`** while every other module imports
-    `src.dailyscout.…`, loading a second, distinct module object.
-14. **The dedicated `e2e` CI job injects secrets no test consumes.**
-15. **No network timeout** on `feedparser.parse`.
+6. **Articles with an unexpected category are silently dropped** at render time but still
+   counted in the Slack footer.
+7. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
+   article body — only the feed's truncated description.
+8. **SMTP has no implicit-TLS path** and passes no SSL context to `starttls()`.
+9. **`tests/test_sources_rss.py` imports `dailyscout.…`** while every other module imports
+   `src.dailyscout.…`, loading a second, distinct module object. This has now caused two
+   real incidents — see #143.
+10. **The dedicated `e2e` CI job injects secrets no test consumes.**
+11. **No network timeout** on `feedparser.parse`.
+12. **The test suite can reach real provider APIs** when a patch target drifts (#143).
 
-[OPEN - REQUIRES INPUT] Which of the above are accepted as known limitations of v0.4.0 and
-which become remediation work. Items 1, 2 and 12 are recommended for immediate issues.
+Items 1–11 in the original baseline numbering included five that have since been resolved;
+they are recorded in the revision history rather than kept here as false statements:
+
+| Resolved | How |
+| --- | --- |
+| A published wheel could not run — no feed file packaged | Fixed in #134; feeds ship as package data |
+| Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
+| Email HTML was not escaped | Fixed in #135 |
+| ADR-0002 described an architecture never built | Superseded by ADR-0010; built in CHANGE-0001 |
+| `_`-prefixed documentation keys reached the runtime config | Fixed by configuration validation (§2.2) |
+
+[OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
+which become remediation work. Item 9/12 (#143) is the highest-value: it has already cost
+work twice.
 
 ## 10. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.1 | 2026-09-12 | CHANGE-0001 folded in: adapter registry replaces hard-coded dispatch (§2.3, §2.4, §2.5, §2.6, §3.1, §3.4), configuration validation added (§2.2). Resolved open questions removed from §9. |

@@ -9,7 +9,7 @@
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
 > The next free id is **TASK-015**. TASK-014 is defined in
-> `docs/changes/CHANGE-0001-plugin-registry/tasks.md`.
+> `docs/changes/archive/CHANGE-0001-plugin-registry/tasks.md` (archived on delivery).
 >
 > Tasks map to existing GitHub issues where one exists; the issue is the tracking surface,
 > this file is the ordering and the acceptance bar.
@@ -191,7 +191,7 @@ implementation shape, not behaviour, which is the fragility recorded in #143.
 | **Effort** | M |
 | **Blocked By** | — |
 | **Issue** | #66 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Config is a shallow dict merge with no validation. Unknown keys, wrong types and
 out-of-range values are all accepted silently, including the underscore-prefixed
@@ -224,7 +224,7 @@ does not renegotiate it.
 | **Effort** | S |
 | **Blocked By** | TASK-006 |
 | **Issue** | #67 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** A user cannot check a config without a full run that costs LLM calls.
 
@@ -434,7 +434,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 9 |
+| To Do | 6 |
 | In Progress | 0 |
-| Done | 5 |
+| Done | 8 |
 | Blocked | 0 |

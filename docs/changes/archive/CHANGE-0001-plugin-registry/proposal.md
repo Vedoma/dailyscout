@@ -1,6 +1,6 @@
 # CHANGE-0001: Plugin registry replaces hard-coded adapter dispatch
 
-**Status:** Accepted
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-09-09
 
 ## Why
