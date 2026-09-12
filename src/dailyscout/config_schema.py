@@ -1,0 +1,169 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
+"""Declarative schema and validation for Daily Scout configuration.
+
+Implements TASK-006.  The configuration was previously a shallow dict merge
+with no validation at all: unknown keys, wrong types and out-of-range values
+were accepted silently, and a bad value surfaced — if at all — as a confusing
+failure much later, after network calls had already been made.
+
+Deliberately stdlib-only.  Issue #66 proposed Pydantic, which would model this
+more tersely, but adding a runtime dependency is both a HITL item under
+``CLAUDE.md`` and an ADR-bar technology choice; it is not something to decide
+while implementing a validation task.  The schema below is a plain table, so
+swapping in a library later is a contained change.
+
+Validation **collects every problem** rather than raising on the first, because
+a user fixing a config one error per run is a poor experience.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass, field
+from typing import Any
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class Field:
+    """One configuration key's contract."""
+
+    types: tuple[type, ...]
+    required: bool = False
+    minimum: float | None = None
+    maximum: float | None = None
+    choices: tuple[str, ...] | None = field(default=None)
+    note: str = ""
+
+    def describe(self) -> str:
+        names = " or ".join(t.__name__ for t in self.types)
+        if self.choices:
+            return f"{names} (one of: {', '.join(self.choices)})"
+        if self.minimum is not None and self.maximum is not None:
+            return f"{names} between {self.minimum} and {self.maximum}"
+        if self.minimum is not None:
+            return f"{names} >= {self.minimum}"
+        return names
+
+
+# The documented contract, mirroring docs/spec/api-contracts.md §2.
+# Adapter names are NOT constrained here: the registry owns that vocabulary, and
+# a third-party adapter may legitimately register a name this table cannot know.
+SCHEMA: dict[str, Field] = {
+    "top_n_stories": Field((int,), minimum=1),
+    "hours_back": Field((int,), minimum=1),
+    "min_relevance_score": Field((int,), minimum=0, maximum=10),
+    "batch_size": Field((int,), minimum=1),
+    "entries_per_feed": Field((int,), minimum=1),
+    "retry_max_attempts": Field((int,), minimum=1),
+    "batch_sleep_seconds": Field((int, float), minimum=0),
+    "source": Field((str,), note="resolved by the source registry"),
+    "llm_provider": Field((str,), note="resolved by the LLM registry"),
+    "delivery_platform": Field((str,), note="resolved by the delivery registry"),
+    "model": Field((str,)),
+    "model_filter": Field((str,)),
+    "model_summarize": Field((str,)),
+    "feed_path": Field((str,)),
+    "user_context": Field((dict,)),
+}
+
+
+def strip_documentation_keys(config: dict[str, Any]) -> dict[str, Any]:
+    """Drop ``_``-prefixed keys used for annotation in ``config.example.json``.
+
+    They previously flowed through the merge into the live configuration
+    (technical-spec §9.9).  Harmless in practice, but they made the runtime
+    config differ from the documented contract for no reason.
+    """
+    return {k: v for k, v in config.items() if not k.startswith("_")}
+
+
+def validate(config: dict[str, Any]) -> list[str]:
+    """Return a human-readable problem for each invalid entry.
+
+    An empty list means the configuration satisfies the documented contract.
+    Every problem names its key, so the user can fix them all in one pass.
+    """
+    problems: list[str] = []
+
+    for key, value in sorted(config.items()):
+        spec = SCHEMA.get(key)
+        if spec is None:
+            # A warning, not an error: an unknown key is most often a typo, but
+            # failing outright would break a config written for a newer version
+            # or carrying a third-party adapter's own settings.
+            logger.warning(
+                "Unknown configuration key %r — ignored. Expected one of: %s",
+                key,
+                ", ".join(sorted(SCHEMA)),
+            )
+            continue
+
+        # bool is an int subclass; accepting True for a count would be nonsense.
+        if isinstance(value, bool) and bool not in spec.types:
+            problems.append(f"{key}: expected {spec.describe()}, got a boolean")
+            continue
+
+        if not isinstance(value, spec.types):
+            problems.append(
+                f"{key}: expected {spec.describe()}, got {type(value).__name__}"
+            )
+            continue
+
+        if isinstance(value, (int, float)):
+            if spec.minimum is not None and value < spec.minimum:
+                problems.append(f"{key}: must be >= {spec.minimum}, got {value}")
+            if spec.maximum is not None and value > spec.maximum:
+                problems.append(f"{key}: must be <= {spec.maximum}, got {value}")
+
+        if isinstance(value, str) and not value.strip():
+            problems.append(f"{key}: must not be empty")
+
+    for key, spec in sorted(SCHEMA.items()):
+        if spec.required and key not in config:
+            problems.append(f"{key}: required but missing")
+
+    return problems
+
+
+def required_credentials(config: dict[str, Any]) -> dict[str, list[str]]:
+    """Return the environment variables the resolved configuration will need.
+
+    Names only — never values.  Reported by ``dailyscout check`` so a user can
+    see what to set without running the pipeline and paying for LLM calls.
+
+    Unknown adapter names are reported as such rather than raising: the check
+    command's job is to describe problems, not to fail on the first one.
+    """
+    wanted = {
+        "llm": (config.get("llm_provider", "claude"), _LLM_CREDENTIALS),
+        "delivery": (config.get("delivery_platform", "slack"), _DELIVERY_CREDENTIALS),
+    }
+    result: dict[str, list[str]] = {}
+    for kind, (name, table) in wanted.items():
+        result[f"{kind}:{name}"] = list(table.get(name, []))
+    return result
+
+
+_LLM_CREDENTIALS: dict[str, list[str]] = {
+    "claude": ["ANTHROPIC_API_KEY"],
+    "openai": ["OPENAI_API_KEY"],
+    "gemini": ["GOOGLE_API_KEY"],
+    "litellm": [],
+}
+
+_DELIVERY_CREDENTIALS: dict[str, list[str]] = {
+    "slack": ["SLACK_WEBHOOK_URL"],
+    "teams": ["TEAMS_WEBHOOK_URL"],
+    "googlechat": ["GOOGLE_CHAT_WEBHOOK_URL"],
+    "email": [
+        "EMAIL_SMTP_HOST",
+        "EMAIL_USERNAME",
+        "EMAIL_PASSWORD",
+        "EMAIL_FROM",
+        "EMAIL_TO",
+    ],
+}

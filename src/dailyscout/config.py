@@ -12,6 +12,8 @@ import os
 from importlib import resources
 from typing import Any
 
+from .config_schema import strip_documentation_keys, validate
+
 _DEFAULT_CONFIG: dict[str, Any] = {
     "top_n_stories": 10,
     "hours_back": 24,
@@ -23,6 +25,21 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "model": "claude-sonnet-4-20250514",
     "retry_max_attempts": 3,
 }
+
+
+class ConfigError(ValueError):
+    """Raised when a configuration file violates the documented contract.
+
+    Carries every problem found rather than only the first, so a user can fix
+    them in one pass instead of one run per mistake.
+    """
+
+    def __init__(self, path: str, problems: list[str]) -> None:
+        self.path = path
+        self.problems = problems
+        detail = "\n".join(f"  - {p}" for p in problems)
+        super().__init__(f"{len(problems)} problem(s) in {path}:\n{detail}")
+
 
 _PROJECT_ROOT = os.path.dirname(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -53,7 +70,11 @@ def load_config(config_path: str | None = None) -> dict[str, Any]:
     if os.path.exists(config_path):
         with open(config_path) as f:
             user_config = json.load(f)
-        return {**_DEFAULT_CONFIG, **user_config}
+        merged = {**_DEFAULT_CONFIG, **strip_documentation_keys(user_config)}
+        problems = validate(merged)
+        if problems:
+            raise ConfigError(config_path, problems)
+        return merged
     return _DEFAULT_CONFIG.copy()
 
 
