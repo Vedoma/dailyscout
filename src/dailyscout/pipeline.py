@@ -14,8 +14,8 @@ from .plugins import (
     MissingCredentialError,
     create_delivery,
     create_llm,
+    create_source,
 )
-from .sources.rss import RSSSource
 
 logger = logging.getLogger(__name__)
 
@@ -58,7 +58,11 @@ def main(
 
     config = load_config(config_path)
 
-    source = RSSSource()
+    try:
+        source = create_source(config)
+    except (AdapterNotFoundError, MissingCredentialError) as exc:
+        logger.error("%s", exc)
+        return 1
     llm = _build_llm_adapter(config)
     if llm is None:
         return 1

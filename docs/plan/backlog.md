@@ -125,7 +125,7 @@ wiring change.
 | **Effort** | M |
 | **Blocked By** | TASK-001 |
 | **Issue** | #64 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** `pipeline.py` constructs `RSSSource()` directly. There is no factory and no
 config key, so the source type cannot be chosen at all — the gap PRD US-002 names.
@@ -426,7 +426,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 11 |
+| To Do | 10 |
 | In Progress | 0 |
-| Done | 3 |
+| Done | 4 |
 | Blocked | 0 |

@@ -45,7 +45,9 @@ class RSSSource(SourceAdapter):
         than ``config["hours_back"]`` hours.
 
         Args:
-            config: Pipeline configuration dictionary.
+            config: Pipeline configuration dictionary.  ``config["feed_path"]``
+                selects a custom feed file when the adapter was constructed
+                without an explicit one.
 
         Returns:
             De-duplicated list of recent articles across all feeds and regions.
@@ -53,7 +55,11 @@ class RSSSource(SourceAdapter):
         hours_back: int = config.get("hours_back", 24)
         entries_per_feed: int = config.get("entries_per_feed", 20)
 
-        sources = load_feed_sources(self._feed_path)
+        # An explicit constructor argument wins, so programmatic callers and
+        # tests keep full control; otherwise the config key decides, and
+        # failing that the feed file bundled with the package is used.
+        feed_path = self._feed_path or config.get("feed_path")
+        sources = load_feed_sources(feed_path)
         return _fetch_articles(sources, hours_back, entries_per_feed)
 
 

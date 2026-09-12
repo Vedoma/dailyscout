@@ -14,6 +14,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **BREAKING: an unrecognised `llm_provider` now fails instead of falling back to Claude.** Selection goes through the adapter registry (ADR-0010), and an unknown name raises an error listing the registered providers. Previously any unrecognised value — including a typo — silently ran against Claude, so a misconfigured run looked like a working one. If you relied on that fallback, set `llm_provider` explicitly (#62)
 
 ### Added
+- **Source adapters are now selectable.** A new `source` config key (default `rss`) chooses the source adapter, and `feed_path` selects a custom feed file from configuration — previously the feed file was reachable only from the constructor and the source type could not be chosen at all. Existing configurations are unaffected (#64)
 - **Adapter registry** - `dailyscout.plugins` resolves LLM, delivery, and source adapters by name. Built-ins register lazily by import path, so an unselected provider's SDK is never imported; third-party packages contribute adapters through the `dailyscout.llm`, `dailyscout.delivery`, and `dailyscout.sources` entry-point groups, meaning an adapter can now be added without editing this project (ADR-0010, #62)
 
 ### Fixed

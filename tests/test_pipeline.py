@@ -31,11 +31,11 @@ class TestMainDryRun:
 
         with (
             patch("src.dailyscout.pipeline.load_config", return_value={}),
-            patch("src.dailyscout.pipeline.RSSSource") as mock_source_cls,
+            patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
             patch("src.dailyscout.pipeline._build_llm_adapter") as mock_llm_fn,
             patch("src.dailyscout.pipeline._build_delivery_adapter") as mock_delivery_fn,
         ):
-            mock_source_cls.return_value.fetch.return_value = [article]
+            mock_source_fn.return_value.fetch.return_value = [article]
             mock_llm = MagicMock()
             mock_llm.filter_and_categorize.return_value = [article]
             mock_llm_fn.return_value = mock_llm
@@ -55,11 +55,11 @@ class TestMainDryRun:
 
         with (
             patch("src.dailyscout.pipeline.load_config", return_value={}),
-            patch("src.dailyscout.pipeline.RSSSource") as mock_source_cls,
+            patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
             patch("src.dailyscout.pipeline._build_llm_adapter") as mock_llm_fn,
             patch("src.dailyscout.pipeline._build_delivery_adapter"),
         ):
-            mock_source_cls.return_value.fetch.return_value = [article]
+            mock_source_fn.return_value.fetch.return_value = [article]
             mock_llm = MagicMock()
             mock_llm.filter_and_categorize.return_value = []
             mock_llm_fn.return_value = mock_llm
@@ -80,10 +80,10 @@ class TestMainConfigPath:
         with patch("src.dailyscout.pipeline.load_config") as mock_load:
             mock_load.return_value = {}
             with (
-                patch("src.dailyscout.pipeline.RSSSource") as mock_source_cls,
+                patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
                 patch("src.dailyscout.pipeline._build_llm_adapter", return_value=None),
             ):
-                mock_source_cls.return_value.fetch.return_value = []
+                mock_source_fn.return_value.fetch.return_value = []
 
                 from src.dailyscout.pipeline import main
 
@@ -95,10 +95,10 @@ class TestMainConfigPath:
         with patch("src.dailyscout.pipeline.load_config") as mock_load:
             mock_load.return_value = {}
             with (
-                patch("src.dailyscout.pipeline.RSSSource") as mock_source_cls,
+                patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
                 patch("src.dailyscout.pipeline._build_llm_adapter", return_value=None),
             ):
-                mock_source_cls.return_value.fetch.return_value = []
+                mock_source_fn.return_value.fetch.return_value = []
 
                 from src.dailyscout.pipeline import main
 
@@ -113,11 +113,11 @@ class TestMainVerbose:
     def test_verbose_sets_debug_level(self):
         with (
             patch("src.dailyscout.pipeline.load_config", return_value={}),
-            patch("src.dailyscout.pipeline.RSSSource") as mock_source_cls,
+            patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
             patch("src.dailyscout.pipeline._build_llm_adapter", return_value=None),
             patch("logging.basicConfig") as mock_basic_cfg,
         ):
-            mock_source_cls.return_value.fetch.return_value = []
+            mock_source_fn.return_value.fetch.return_value = []
 
             from src.dailyscout.pipeline import main
 
@@ -130,11 +130,11 @@ class TestMainVerbose:
     def test_non_verbose_sets_info_level(self):
         with (
             patch("src.dailyscout.pipeline.load_config", return_value={}),
-            patch("src.dailyscout.pipeline.RSSSource") as mock_source_cls,
+            patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
             patch("src.dailyscout.pipeline._build_llm_adapter", return_value=None),
             patch("logging.basicConfig") as mock_basic_cfg,
         ):
-            mock_source_cls.return_value.fetch.return_value = []
+            mock_source_fn.return_value.fetch.return_value = []
 
             from src.dailyscout.pipeline import main
 

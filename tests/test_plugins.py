@@ -7,6 +7,7 @@ import pathlib
 import subprocess
 import sys
 import textwrap
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -356,3 +357,81 @@ class TestCreateDelivery:
         with patch.dict("os.environ", env, clear=True):
             adapter = create_delivery({"delivery_platform": "email"})
         assert adapter._smtp_port == 587
+
+
+class TestCreateSource:
+    """TASK-004: the source adapter becomes selectable for the first time.
+
+    Unlike the LLM and delivery chains, this closes a gap rather than
+    refactoring an existing path: the pipeline constructed ``RSSSource()``
+    directly, with no configuration key at all.
+    """
+
+    def test_default_source_is_rss(self) -> None:
+        from src.dailyscout.plugins import create_source
+
+        assert type(create_source({})).__name__ == "RSSSource"
+
+    def test_source_key_selects_the_adapter(self) -> None:
+        from src.dailyscout.plugins import create_source
+
+        assert type(create_source({"source": "rss"})).__name__ == "RSSSource"
+
+    def test_unknown_source_raises_and_lists_valid_names(self) -> None:
+        from src.dailyscout.plugins import create_source
+
+        with pytest.raises(AdapterNotFoundError) as excinfo:
+            create_source({"source": "atom"})
+
+        message = str(excinfo.value)
+        assert "'atom'" in message
+        assert "rss" in message
+
+    def test_feed_path_is_settable_from_config(self, tmp_path) -> None:
+        """The feed file was previously reachable only from the constructor."""
+        import json
+
+        from src.dailyscout.plugins import create_source
+
+        feed_file = tmp_path / "custom.json"
+        feed_file.write_text(
+            json.dumps({"CUSTOM": [{"name": "Example", "url": "https://example.com/rss"}]})
+        )
+
+        source = create_source({"source": "rss"})
+        with patch("src.dailyscout.sources.rss.feedparser.parse") as parse:
+            parse.return_value = SimpleNamespace(entries=[])
+            source.fetch({"feed_path": str(feed_file), "hours_back": 24})
+
+        parse.assert_called_once_with("https://example.com/rss")
+
+    def test_explicit_constructor_path_wins_over_config(self, tmp_path) -> None:
+        """Programmatic callers and tests keep control of the feed file."""
+        import json
+
+        from src.dailyscout.sources.rss import RSSSource
+
+        chosen = tmp_path / "chosen.json"
+        chosen.write_text(
+            json.dumps({"R": [{"name": "Chosen", "url": "https://chosen.example/rss"}]})
+        )
+        ignored = tmp_path / "ignored.json"
+        ignored.write_text(
+            json.dumps({"R": [{"name": "Ignored", "url": "https://ignored.example/rss"}]})
+        )
+
+        source = RSSSource(feed_path=str(chosen))
+        with patch("src.dailyscout.sources.rss.feedparser.parse") as parse:
+            parse.return_value = SimpleNamespace(entries=[])
+            source.fetch({"feed_path": str(ignored), "hours_back": 24})
+
+        parse.assert_called_once_with("https://chosen.example/rss")
+
+    def test_absent_source_key_behaves_as_before(self) -> None:
+        """Existing configs must be unaffected — the packaged feeds still load."""
+        from src.dailyscout.config import load_feed_sources
+        from src.dailyscout.plugins import create_source
+
+        source = create_source({})
+        assert source._feed_path is None
+        assert load_feed_sources() != {}

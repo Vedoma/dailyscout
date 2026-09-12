@@ -18,6 +18,7 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "min_relevance_score": 5,
     "batch_size": 5,
     "entries_per_feed": 20,
+    "source": "rss",
     "llm_provider": "claude",
     "model": "claude-sonnet-4-20250514",
     "retry_max_attempts": 3,
