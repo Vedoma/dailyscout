@@ -86,13 +86,21 @@ Feature: Daily digest run
     # Deduplication state is per-invocation only. Across two runs over overlapping
     # windows the same article WILL be delivered again — pinned in @AC-digest-8.
 
-  @AC-digest-8
+  @AC-digest-8 @superseded
   Scenario: Articles recur across overlapping runs
     Given a digest run has already delivered an article
+    And the tool keeps no state between runs
     When another run covers a window that still includes that article
     Then the article is delivered again
-    # Pinning a known limitation, not endorsing it: v0.4.0 keeps no state between runs.
-    # Whichever change introduces persistence must revisit this scenario deliberately.
+    # SUPERSEDED by @AC-memory-1 (TASK-008, milestone M1).
+    #
+    # This scenario was written to pin a known v0.4.0 limitation precisely so that a
+    # later change to it would have to surface in review rather than pass unnoticed.
+    # That is what happened: PRD US-006 contradicts it, and the memory work reverses it.
+    #
+    # It is kept, not deleted, with its precondition made explicit — it remains true of
+    # a build with no store, and the record of what changed is worth more than a tidy
+    # file. Once persistence ships it applies to no supported configuration.
 
   @AC-digest-9
   Scenario: One failing feed does not abort the run
