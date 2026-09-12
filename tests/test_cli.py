@@ -92,3 +92,77 @@ class TestInitCommand:
         assert result.exit_code == 0
         assert "run" in result.output
         assert "init" in result.output
+
+
+class TestCheckCommand:
+    """TASK-007: validate a config without running the pipeline."""
+
+    def test_valid_config_exits_zero(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"top_n_stories": 3}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 0
+        assert "valid" in result.output
+
+    def test_invalid_config_exits_non_zero_and_names_every_problem(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"batch_size": 0, "top_n_stories": "x"}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert "batch_size" in result.output
+        assert "top_n_stories" in result.output
+
+    def test_unknown_adapter_name_is_caught(self, tmp_path):
+        """Validated against the registry, so a plugin name is accepted too."""
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"llm_provider": "clade"}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert "clade" in result.output
+
+    def test_malformed_json_is_reported_clearly(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text("{not json")
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert "not valid JSON" in result.output
+
+    def test_reports_required_credentials_by_name(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"llm_provider": "openai", "delivery_platform": "teams"}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 0
+        assert "OPENAI_API_KEY" in result.output
+        assert "TEAMS_WEBHOOK_URL" in result.output
+
+    def test_never_prints_a_credential_value(self, tmp_path, monkeypatch):
+        """The output is meant to be safe to paste into an issue."""
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-super-secret")
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert "sk-super-secret" not in result.output
+        assert "[set]" in result.output
+
+    def test_makes_no_network_call(self, tmp_path):
+        """Checking a config must never contact a provider."""
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"llm_provider": "claude"}))
+
+        with patch("socket.socket") as sock:
+            result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 0
+        sock.assert_not_called()

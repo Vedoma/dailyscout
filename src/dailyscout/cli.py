@@ -3,8 +3,8 @@
 
 """Click CLI entry-point for Daily Scout.
 
-Provides the ``dailyscout`` console script with ``run`` and ``init``
-subcommands.  Registered via ``[project.scripts]`` in ``pyproject.toml``.
+Provides the ``dailyscout`` console script with ``run``, ``init`` and
+``check`` subcommands.  Registered via ``[project.scripts]`` in ``pyproject.toml``.
 """
 
 import json
@@ -57,3 +57,66 @@ def init() -> None:
         f.write("\n")
     click.echo(f"Created config.json at {dest}")
     click.echo("Edit it to set your llm_provider, delivery_platform, and API keys.")
+
+
+@cli.command()
+@click.option("--config", default=None, help="Path to config file.")
+def check(config: str | None) -> None:
+    """Validate a config file without running the pipeline.
+
+    Reports every problem found, not just the first, and lists the environment
+    variables the resolved configuration will require.  Makes no network call
+    and reads no credential value — only the names are reported, so this is
+    safe to run and to paste into an issue.
+    """
+    from .config import ConfigError, load_config
+    from .config_schema import required_credentials
+    from .plugins import (
+        DELIVERY_REGISTRY,
+        LLM_REGISTRY,
+        SOURCE_REGISTRY,
+        AdapterNotFoundError,
+    )
+
+    path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
+
+    try:
+        resolved = load_config(path)
+    except ConfigError as exc:
+        click.echo(f"✗ {exc}")
+        raise SystemExit(1) from None
+    except json.JSONDecodeError as exc:
+        click.echo(f"✗ {path or 'config.json'} is not valid JSON: {exc}")
+        raise SystemExit(1) from None
+
+    problems: list[str] = []
+
+    # Adapter names are validated against the registry rather than a hard-coded
+    # list, so a third-party adapter is accepted and a typo is still caught.
+    for key, registry, default in (
+        ("source", SOURCE_REGISTRY, "rss"),
+        ("llm_provider", LLM_REGISTRY, "claude"),
+        ("delivery_platform", DELIVERY_REGISTRY, "slack"),
+    ):
+        name = resolved.get(key, default)
+        try:
+            registry.get(name)
+        except AdapterNotFoundError as exc:
+            problems.append(f"{key}: {exc}")
+
+    if problems:
+        click.echo(f"✗ {len(problems)} problem(s):")
+        for problem in problems:
+            click.echo(f"  - {problem}")
+        raise SystemExit(1)
+
+    click.echo(f"✓ {path or 'defaults'} is valid.")
+    click.echo("\nEnvironment variables this configuration requires:")
+    for target, variables in required_credentials(resolved).items():
+        if variables:
+            for variable in variables:
+                state = "set" if os.environ.get(variable) else "NOT SET"
+                click.echo(f"  {target:<24} {variable:<28} [{state}]")
+        else:
+            click.echo(f"  {target:<24} (none)")
+    click.echo("\nValues are never read or displayed — only whether each name is set.")
