@@ -173,7 +173,7 @@ class TestFullPipelineWithStubDelivery:
             patch("feedparser.parse", side_effect=_mock_feedparser_parse),
             patch("src.dailyscout.llm.claude.Anthropic") as mock_anthropic_cls,
             patch(
-                "src.dailyscout.pipeline._build_delivery_adapter",
+                "src.dailyscout.pipeline.create_delivery",
                 return_value=stub_delivery,
             ),
         ):
@@ -215,7 +215,7 @@ class TestFullPipelineWithStubDelivery:
             patch("feedparser.parse") as mock_parse,
             patch("src.dailyscout.llm.claude.Anthropic") as mock_anthropic_cls,
             patch(
-                "src.dailyscout.pipeline._build_delivery_adapter",
+                "src.dailyscout.pipeline.create_delivery",
                 return_value=stub_delivery,
             ),
         ):
@@ -253,7 +253,7 @@ class TestFullPipelineWithStubDelivery:
             patch("feedparser.parse", side_effect=_mock_feedparser_parse),
             patch("src.dailyscout.llm.claude.Anthropic") as mock_anthropic_cls,
             patch(
-                "src.dailyscout.pipeline._build_delivery_adapter",
+                "src.dailyscout.pipeline.create_delivery",
                 return_value=stub_delivery,
             ),
         ):
@@ -284,7 +284,7 @@ class TestFullPipelineWithStubDelivery:
             patch("feedparser.parse", side_effect=_mock_feedparser_parse),
             patch("src.dailyscout.llm.claude.Anthropic") as mock_anthropic_cls,
             patch(
-                "src.dailyscout.pipeline._build_delivery_adapter",
+                "src.dailyscout.pipeline.create_delivery",
                 return_value=stub_delivery,
             ),
         ):
