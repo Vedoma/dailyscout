@@ -30,7 +30,7 @@ Below is the work this change owns that the backlog does not: closing the delta 
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-005 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** A delta is not delivered until it has folded into the living spec. Leaving it
 unmerged is exactly the drift the baseline spec was written to end — the spec would once
@@ -43,11 +43,11 @@ again describe a system that no longer exists.
 4. Add the changelog entry for the unknown-name behaviour change.
 
 **Acceptance Criteria:**
-- [ ] `technical-spec.md` §2.3, §2.4, §2.5 and §2.6 describe the registry, not the dispatch chains
-- [ ] `api-contracts.md` §3.4 no longer states that a registry does not exist, and documents the `source` key
-- [ ] The §9.3 open question about ADR-0002 is removed, since ADR-0010 supersedes it
-- [ ] `SPEC_VERSION.md` carries an amendment row and a bumped version
-- [ ] The change directory is under `docs/changes/archive/` and the CHANGELOG records the breaking change
+- [x] `technical-spec.md` §2.3, §2.4, §2.5 and §2.6 describe the registry, not the dispatch chains
+- [x] `api-contracts.md` §3.4 no longer states that a registry does not exist, and documents the `source` key
+- [x] The §9.3 open question about ADR-0002 is removed, since ADR-0010 supersedes it
+- [x] `SPEC_VERSION.md` carries an amendment row and a bumped version
+- [x] The change directory is under `docs/changes/archive/` and the CHANGELOG records the breaking change
 
 **Do Not:** fold the delta before TASK-005 is merged — a spec describing a registry that is
 only half wired is worse than one describing the old dispatch honestly. Do not delete the

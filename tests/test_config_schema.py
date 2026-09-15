@@ -1,0 +1,156 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
+"""Tests for configuration validation (TASK-006)."""
+
+import json
+import logging
+
+import pytest
+
+from src.dailyscout.config import ConfigError, _DEFAULT_CONFIG, load_config
+from src.dailyscout.config_schema import (
+    SCHEMA,
+    required_credentials,
+    strip_documentation_keys,
+    validate,
+)
+
+
+class TestSchemaCoverage:
+    def test_every_default_key_is_in_the_schema(self) -> None:
+        """A default with no contract is a key nothing validates."""
+        missing = set(_DEFAULT_CONFIG) - set(SCHEMA)
+        assert not missing, f"defaults absent from the schema: {sorted(missing)}"
+
+    def test_defaults_are_themselves_valid(self) -> None:
+        """The shipped defaults must satisfy the contract they define."""
+        assert validate(_DEFAULT_CONFIG) == []
+
+    def test_example_config_is_valid(self) -> None:
+        """config.example.json is what users copy; it must pass its own rules."""
+        with open("config.example.json") as handle:
+            example = json.load(handle)
+        assert validate(strip_documentation_keys(example)) == []
+
+
+class TestValidation:
+    def test_valid_config_has_no_problems(self) -> None:
+        assert validate({"top_n_stories": 5, "model": "x"}) == []
+
+    def test_wrong_type_is_reported_with_the_key(self) -> None:
+        problems = validate({"top_n_stories": "ten"})
+        assert len(problems) == 1
+        assert "top_n_stories" in problems[0] and "str" in problems[0]
+
+    def test_below_minimum_is_reported(self) -> None:
+        assert "must be >= 1" in validate({"batch_size": 0})[0]
+
+    def test_above_maximum_is_reported(self) -> None:
+        assert "must be <= 10" in validate({"min_relevance_score": 99})[0]
+
+    def test_empty_string_is_reported(self) -> None:
+        assert "must not be empty" in validate({"llm_provider": "   "})[0]
+
+    def test_boolean_is_not_accepted_as_an_int(self) -> None:
+        """bool subclasses int in Python; True as a story count is nonsense."""
+        assert "boolean" in validate({"top_n_stories": True})[0]
+
+    def test_float_is_accepted_for_batch_sleep_seconds(self) -> None:
+        assert validate({"batch_sleep_seconds": 1.5}) == []
+        assert validate({"batch_sleep_seconds": 2}) == []
+
+    def test_every_problem_is_reported_not_just_the_first(self) -> None:
+        """TASK-007 criterion: a user must be able to fix everything in one pass."""
+        problems = validate(
+            {"top_n_stories": "ten", "batch_size": 0, "min_relevance_score": 99}
+        )
+        assert len(problems) == 3
+        assert {p.split(":")[0] for p in problems} == {
+            "top_n_stories",
+            "batch_size",
+            "min_relevance_score",
+        }
+
+    def test_unknown_key_warns_rather_than_failing(self, caplog) -> None:
+        """Recorded decision: unknown keys warn, so a config for a newer
+        version or a third-party adapter's own settings still loads."""
+        with caplog.at_level(logging.WARNING):
+            problems = validate({"totally_made_up": 1})
+        assert problems == []
+        assert "totally_made_up" in caplog.text
+
+    def test_adapter_names_are_not_constrained_by_the_schema(self) -> None:
+        """The registry owns that vocabulary — a plugin may register any name."""
+        assert validate({"llm_provider": "some-third-party-adapter"}) == []
+
+
+class TestDocumentationKeys:
+    def test_underscore_keys_are_stripped(self) -> None:
+        cleaned = strip_documentation_keys({"_comment": "x", "top_n_stories": 5})
+        assert cleaned == {"top_n_stories": 5}
+
+    def test_documentation_keys_do_not_reach_the_runtime_config(
+        self, tmp_path
+    ) -> None:
+        """technical-spec §9.9: they previously flowed through the merge."""
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"_comment": "notes", "top_n_stories": 3}))
+
+        resolved = load_config(str(path))
+
+        assert resolved["top_n_stories"] == 3
+        assert not [k for k in resolved if k.startswith("_")]
+
+
+class TestLoadConfigValidation:
+    def test_invalid_config_raises_before_anything_else(self, tmp_path) -> None:
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"batch_size": -1}))
+
+        with pytest.raises(ConfigError) as excinfo:
+            load_config(str(path))
+
+        assert "batch_size" in str(excinfo.value)
+        assert str(path) in str(excinfo.value)
+
+    def test_error_carries_every_problem(self, tmp_path) -> None:
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"batch_size": -1, "top_n_stories": "x"}))
+
+        with pytest.raises(ConfigError) as excinfo:
+            load_config(str(path))
+
+        assert len(excinfo.value.problems) == 2
+
+    def test_absent_config_still_yields_working_defaults(self) -> None:
+        """TASK-006 criterion: no config must keep working exactly as before."""
+        assert load_config("/nonexistent/path/config.json") == _DEFAULT_CONFIG
+
+    def test_defaults_are_not_mutated(self) -> None:
+        before = _DEFAULT_CONFIG.copy()
+        load_config("/nonexistent/path/config.json")
+        assert _DEFAULT_CONFIG == before
+
+
+class TestRequiredCredentials:
+    def test_reports_names_for_the_resolved_adapters(self) -> None:
+        required = required_credentials(
+            {"llm_provider": "openai", "delivery_platform": "email"}
+        )
+        assert required["llm:openai"] == ["OPENAI_API_KEY"]
+        assert "EMAIL_SMTP_HOST" in required["delivery:email"]
+
+    def test_defaults_when_keys_are_absent(self) -> None:
+        required = required_credentials({})
+        assert required["llm:claude"] == ["ANTHROPIC_API_KEY"]
+        assert required["delivery:slack"] == ["SLACK_WEBHOOK_URL"]
+
+    def test_litellm_requires_nothing_of_its_own(self) -> None:
+        assert required_credentials({"llm_provider": "litellm"})["llm:litellm"] == []
+
+    def test_no_credential_value_is_ever_returned(self, monkeypatch) -> None:
+        """Only names may be reported — this output is meant to be shareable."""
+        monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-secret-value")
+        flattened = str(required_credentials({}))
+        assert "sk-secret-value" not in flattened

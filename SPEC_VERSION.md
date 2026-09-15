@@ -10,10 +10,10 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 0.1 |
+| **Spec Version** | 1.1 |
 | **Status** | Draft |
-| **Last Updated** | YYYY-MM-DD |
-| **Spec Owner** | [Name] |
+| **Last Updated** | 2026-09-12 |
+| **Spec Owner** | Vedoma |
 
 ---
 
@@ -36,7 +36,35 @@ change folds its delta into the spec and records the amendment here:
 
 | Version | Amendment ID | Date | Author | Summary | Affected Tasks |
 |---------|-------------|------|--------|---------|---------------|
-| 0.1 | — | YYYY-MM-DD | [Name] | Initial spec draft | — |
+| 1.0 | — | 2026-09-07 | Vedoma | Brownfield baseline of the shipped v0.4.0 system (#128) | — |
+| 1.1 | AMEND-2026-09-12-01 | 2026-09-12 | Vedoma | CHANGE-0001 delivered: adapter registry replaces hard-coded dispatch; configuration validation added | TASK-001 … TASK-007, TASK-014 |
+
+### AMEND-2026-09-12-01
+
+- **Version bump:** 1.0 → 1.1
+- **Changed sections:** technical-spec §2.2, §2.3, §2.4, §2.5, §2.6, §3.1, §3.4, §9;
+  api-contracts §2, §3.4
+- **Reason:** CHANGE-0001 delivered. The baseline recorded three hard-coded `if/elif`
+  dispatch chains, silent fallbacks to Claude and Slack, an unselectable source adapter, and
+  no configuration validation. All four statements are now false, so leaving them would make
+  the spec describe a system that no longer exists — the drift the baseline was written to end.
+- **Previous text:** see `docs/changes/archive/CHANGE-0001-plugin-registry/spec-delta.md`,
+  which quotes every replaced passage verbatim.
+- **New text:** as applied to `docs/spec/`; §3.4 now documents the registry, entry-point
+  groups, package-relative targets, and the raise-on-unknown-name contract.
+- **Affected backlog tasks:** TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006,
+  TASK-007, TASK-014
+- **ADR impact:** ADR-0002 superseded by ADR-0010 (already recorded; this amendment
+  implements it)
+- **Risk:** MEDIUM — two user-visible breaking changes (unknown `llm_provider` and
+  `delivery_platform` now fail instead of defaulting), both recorded in the CHANGELOG. No
+  rendered output changed; the delivery snapshots are unmodified.
+
+**Also corrected in §9** (factual corrections, not requirement changes): five entries the
+baseline listed as open defects have been resolved — the unrunnable wheel and the `0.1.0`
+version (#134), unescaped email HTML (#135), ADR-0002's unbuilt architecture, and
+documentation keys reaching the runtime config. They are recorded as resolved rather than
+deleted, and the remaining entries are renumbered 1–12.
 
 ---
 

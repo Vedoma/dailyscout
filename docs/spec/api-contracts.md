@@ -69,13 +69,20 @@ rejection of unknown keys.
 | `model_filter` | string | *(absent; falls back to `model`)* | Filter task |
 | `model_summarize` | string | *(absent; falls back to `model`)* | Summarise task |
 | `user_context` | object | *(absent; falls back to `{}`)* | Prompt personalisation |
+| `source` | string | `"rss"` | Selects the source adapter |
+| `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
 
 `user_context` accepts `industry`, `region` and `focus`; when any is present the default
 prompt persona is replaced. Because the merge is shallow, **supplying `user_context` replaces
 the whole object** — partial override is not possible.
 
-**Unrecognised values do not error.** An unknown `llm_provider` silently selects Claude; an
-unknown `delivery_platform` silently selects Slack. There is no feed-path key.
+**Unrecognised values raise.** `llm_provider`, `delivery_platform` and `source` are resolved
+through the registry; an unknown name raises `AdapterNotFoundError` listing the valid names.
+
+Configuration is **validated against a declared schema** before any adapter is built: wrong
+types, out-of-range values and empty strings are all reported, and `_`-prefixed
+documentation keys are stripped. An unknown key warns rather than failing. `dailyscout
+check` runs this validation without executing the pipeline.
 
 ## 3. Adapter Interfaces
 
@@ -124,19 +131,41 @@ adapters narrow it to `dict[str, Any]` and `EmailAdapter` to `MIMEMultipart`. `d
 returns success as a bare `bool`; **no error detail reaches the caller**. Implementations:
 `SlackAdapter`, `TeamsAdapter`, `GoogleChatAdapter`, `EmailAdapter`.
 
-### 3.4 Registration — what does *not* exist
+### 3.4 Registration
 
-There is **no plugin registry, no `register()` decorator, no `create_*()` factory and no
-entry-point group**. `pyproject.toml` declares no plugin entry points. Adapter selection is a
-hard-coded `if/elif` chain in `pipeline.py`, so **a third party cannot add an adapter without
-editing core** — subclassing the ABC is necessary but not sufficient.
+Adapters are resolved through a registry (`dailyscout.plugins`), not by hard-coded dispatch.
 
-ADR-0002 specifies this registry, along with method names (`score_articles`,
-`summarize_articles`, `format`, `send`, `fetch(hours_back, max_entries)`) that do not match
-the real signatures above. The ADR is `accepted` and therefore immutable (C4): reconciling it
-requires a **superseding ADR**, not an edit. Tracked as issues #62–#65.
+**Built-ins register lazily**, as an import path rather than an imported object, so an
+unselected provider's SDK is never imported:
 
-[ADR CANDIDATE: supersede ADR-0002 with the registry design that is actually built.]
+```python
+LLM_REGISTRY.register_lazy("openai", ".llm.openai:OpenAIAdapter")
+```
+
+Targets are **package-relative**, so a built-in resolves within whichever package name the
+caller imported — `dailyscout` from an installed wheel, `src.dailyscout` from a checkout.
+
+**Third parties register through entry points**, discovered once on first lookup:
+
+| Group | Interface |
+| --- | --- |
+| `dailyscout.llm` | `LLMAdapter` |
+| `dailyscout.delivery` | `DeliveryAdapter` |
+| `dailyscout.sources` | `SourceAdapter` |
+
+A third-party name colliding with a built-in raises `AdapterConflictError` rather than
+silently overriding it. A plugin that fails to load is logged and skipped.
+
+Selection goes through `create_llm(config)`, `create_delivery(config)` and
+`create_source(config)`. **An unrecognised name raises `AdapterNotFoundError`** listing the
+registered names — it does not fall back to a default.
+
+Each adapter constructs itself from the environment via `from_env()` and raises
+`MissingCredentialError`, naming the variable, when a credential is absent. Credential
+knowledge therefore lives with the adapter, so a third-party adapter may require credentials
+this project has never heard of.
+
+ADR-0010 records this design and supersedes ADR-0002.
 
 ## 4. Delivery Payload Contracts
 
@@ -164,3 +193,4 @@ which release.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.1 | 2026-09-12 | CHANGE-0001 folded in: §3.4 documents the registry that now exists, §2 adds `source`/`feed_path` and records that unknown names raise. |
