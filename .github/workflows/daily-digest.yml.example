@@ -1,0 +1,83 @@
+name: Daily digest
+
+# A working scheduled run. Rename to `daily-digest.yml` to activate — it ships
+# inert so that forking this repository does not start sending digests to
+# somebody's Slack.
+#
+# The part people get wrong is not the schedule, it is the store: without it
+# every run re-delivers the same articles, which is the behaviour milestone M1
+# exists to remove. See "Persistence" below for the trade-off being made.
+
+on:
+  schedule:
+    # 07:00 UTC daily. GitHub's scheduler is best-effort and can lag under load;
+    # this is a digest, so a late run is harmless.
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # Concurrent runs against one store are not supported (ADR-0011). Serialising
+  # here also stops a manual dispatch racing the scheduled run.
+  group: daily-digest
+  cancel-in-progress: false
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+
+      - name: Set up Python
+        run: uv python install 3.12
+
+      - name: Install
+        run: uv sync
+
+      # ---------------------------------------------------------------------
+      # Persistence.
+      #
+      # The store must survive between runs or memory achieves nothing. The
+      # cache is the pragmatic choice on hosted runners, with two honest
+      # caveats: an entry unused for 7 days is evicted, and a cache restored
+      # from a different key can be stale. Losing the store is not corrupting
+      # -- the next run simply re-delivers recent articles once and recovers.
+      #
+      # For a deployment where that matters, run on a self-hosted runner or a
+      # VM with a real volume, and set `store_path` to a persistent directory.
+      # ---------------------------------------------------------------------
+      - name: Restore article store
+        id: store
+        uses: actions/cache/restore@v4
+        with:
+          path: .dailyscout
+          key: dailyscout-store-${{ github.run_id }}
+          restore-keys: |
+            dailyscout-store-
+
+      - name: Validate configuration
+        # Fails before any LLM call, so a broken config costs nothing.
+        run: uv run dailyscout check --config config.json
+
+      - name: Run digest
+        env:
+          # Credentials come from the environment, never from a committed file.
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+        run: uv run dailyscout run --config config.json
+
+      - name: Save article store
+        # Always: a run that failed after delivering has still recorded articles,
+        # and discarding that would re-deliver them tomorrow.
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .dailyscout
+          key: dailyscout-store-${{ github.run_id }}

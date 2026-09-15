@@ -59,6 +59,7 @@ nav:
       - Configuration: reference/configuration.md
       - CLI Reference: reference/cli.md
   - Guides:
+      - Scheduled Runs: guides/scheduled-runs.md
       - Custom LLM Adapter: guides/custom-llm-adapter.md
       - Custom Delivery Adapter: guides/custom-delivery-adapter.md
       - Custom Source Adapter: guides/custom-source-adapter.md

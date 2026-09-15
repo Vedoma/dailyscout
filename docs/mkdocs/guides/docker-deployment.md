@@ -60,7 +60,7 @@ docker run --rm \
   ghcr.io/vedoma/dailyscout:latest
 ```
 
-Set `"feeds_path": "/app/feeds/custom.json"` in your `config.json`.
+Set `"feed_path": "/app/feeds/custom.json"` in your `config.json`.
 
 ## Scheduling with Cron
 

@@ -8,6 +8,10 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+- **Articles are remembered across runs.** Delivered articles are recorded in a local SQLite store, so a later run no longer re-delivers what you have already seen. The store is a single file you can copy, inspect with any SQLite tool, or delete to start over; `store_path` and `retention_days` (default 90) configure it, and history past the bound is pruned automatically (ADR-0011)
+- **A scheduled-run recipe** — `.github/workflows/daily-digest.yml.example` plus a guide covering cron, systemd timers and Docker, all of which must persist the store between runs or memory achieves nothing
+
 ### Changed
 - **BREAKING: an unrecognised `delivery_platform` now fails instead of falling back to Slack.** Same change as `llm_provider` below, for delivery: a typo previously delivered the digest to Slack rather than the platform you configured. If you relied on that fallback, set `delivery_platform` explicitly (#63)
 - **Email delivery now fails like every other adapter.** A missing `EMAIL_*` variable raises `MissingCredentialError` naming the variable, where it previously raised `KeyError` and escaped as an unhandled traceback rather than a clean exit code (#63)

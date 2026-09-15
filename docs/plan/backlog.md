@@ -315,7 +315,7 @@ maintainer action.
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-008, TASK-009 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Nothing survives a run today. This is the pivot the rest of the plan reads from.
 
@@ -340,7 +340,7 @@ keep working on lists in memory; the store is written alongside, not threaded th
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-010 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Deduplication is per-invocation, so overlapping windows re-deliver the same
 article — pinned today as `@AC-digest-8` and contradicted by PRD US-006.
@@ -366,7 +366,7 @@ mean delivered, or the tool loses stories nobody ever read.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-010 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** A 90-day default means nothing unless something enforces it. An unattended
 install must not grow without limit.
@@ -392,7 +392,7 @@ before the run's own writes have committed.
 | **Priority** | P2 |
 | **Effort** | S |
 | **Blocked By** | TASK-010 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Scheduling is documented as an example but nothing ships. With a store, a
 scheduled run also has to keep its data between invocations — which is the part users get
@@ -435,7 +435,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 10 |
+| Done | 14 |
 | Blocked | 0 |
