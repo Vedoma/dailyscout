@@ -5,10 +5,8 @@
 
 > **Brownfield baseline.** Records the model as it exists at v0.4.0.
 >
-> **There is no persistence layer.** No database, no ORM, no migrations, no cache, no file
-> store. The single entity below lives in memory for the duration of one CLI invocation and
-> is discarded on exit. This document therefore has no schema, indexing or migration
-> section — writing one would describe a system that does not exist.
+> Delivered articles are **persisted** in a SQLite store (ADR-0011, technical-spec §4.3).
+> The entity below is unchanged in shape; the store records it rather than replacing it.
 
 ## 1. Entity Relationship Diagram
 
@@ -88,14 +86,23 @@ nowhere at runtime.
 
 [ADR CANDIDATE: promote `category` to a real enum, or accept the string contract explicitly.]
 
-## 5. Soft Delete Strategy
+## 5. Retention
 
-Not applicable — nothing is stored.
+Delivered articles are retained for `retention_days` (default **90**), then hard-deleted.
+There is no soft delete: the store exists to answer "have I shown this?", and a tombstone
+would answer it just as well while growing without bound.
 
-## 6. Migration Strategy
+Pruning runs automatically after a successful delivery and removes only records strictly
+older than the bound. A run whose articles have all been pruned is removed with them.
 
-Not applicable at v0.4.0. **Any future persistence introduces this section**, and the schema
-plus its migration approach would be an ADR-level decision rather than a spec detail.
+## 6. Schema Versioning
+
+The store records a schema version from its first release. A file written by a different
+version is **refused with an error** rather than misread.
+
+No migration path exists yet, deliberately: there is no deployed earlier schema to migrate
+from, and building a migration framework before a second version exists would be speculative.
+The version marker is what makes adding one later possible.
 
 ## 7. Data Validation Rules
 
@@ -109,3 +116,4 @@ non-conforming model response is caught by a broad `except` that skips the batch
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |

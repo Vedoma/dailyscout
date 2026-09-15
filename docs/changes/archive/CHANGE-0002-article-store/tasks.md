@@ -9,7 +9,7 @@ not by preference:
 
 1. **TASK-008** — acceptance scenarios, authored before any code (C10). *Delivered.*
 2. **TASK-009** — the storage ADR, accepted before implementation begins (ADR-first).
-   *Proposed — ADR-0011.*
+   *Accepted 2026-09-16 — ADR-0011.*
 3. **TASK-010** — persist each run's articles
 4. **TASK-011** — deduplicate across runs
 5. **TASK-012** — prune to the retention bound
@@ -31,7 +31,7 @@ Below is the work this change owns that the backlog does not.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-013 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** A delta is not delivered until it folds into the living spec. CHANGE-0001
 established the pattern; skipping it here would restart the drift the baseline spec was
@@ -44,11 +44,11 @@ written to end.
 4. Add the CHANGELOG entry for the cross-run deduplication behaviour change.
 
 **Acceptance Criteria:**
-- [ ] `technical-spec.md` §4 describes the store, its retention and its failure modes
-- [ ] `data-model.md` §5 and §6 describe retention and schema versioning instead of saying nothing is stored
-- [ ] `api-contracts.md` §2 documents `store_path` and `retention_days`
-- [ ] `SPEC_VERSION.md` carries an amendment row and a bumped version
-- [ ] The change directory is under `docs/changes/archive/` and the CHANGELOG records the behaviour change
+- [x] `technical-spec.md` §4 describes the store, its retention and its failure modes
+- [x] `data-model.md` §5 and §6 describe retention and schema versioning instead of saying nothing is stored
+- [x] `api-contracts.md` §2 documents `store_path` and `retention_days`
+- [x] `SPEC_VERSION.md` carries an amendment row and a bumped version
+- [x] The change directory is under `docs/changes/archive/` and the CHANGELOG records the behaviour change
 
 **Do Not:** fold the delta before TASK-013 is merged. Do not delete the change directory;
 archive it (C8).

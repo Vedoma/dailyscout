@@ -1,6 +1,6 @@
 # CHANGE-0002: Persist articles across runs
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-09-12
 
 ## Why

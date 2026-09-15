@@ -137,7 +137,9 @@ Per entry, in order:
    normalisation, no fuzzy matching.
 4. Construct `NewsArticle` with `description = strip_html(raw)[:500]`.
 
-Dedup sets are **per-invocation only**. A failing feed is caught per-feed and logged at
+Within a run, articles are deduplicated by URL and normalised title. **Across runs**, an
+article already delivered is excluded using the article store (§4.3), so overlapping
+windows no longer re-deliver the same story. A failing feed is caught per-feed and logged at
 WARNING, so one bad feed cannot abort a run — but an error mid-loop abandons that feed's
 remaining entries. No network timeout is set.
 
@@ -244,8 +246,10 @@ discovery — see `api-contracts.md` §3.4. ADR-0010 records the design and supe
 
 ### 4.1 Entity Overview
 
-One entity, `NewsArticle` — a plain mutable dataclass. There is **no persistence**: no
-database, no cache, no file store. Full field detail in [`data-model.md`](./data-model.md).
+`NewsArticle` remains the single currency passed between stages, and is now also **durable**:
+delivered articles are persisted with the run that delivered them (§4.3). The entity's shape
+is unchanged — persistence records it rather than replacing it. Full field detail in
+[`data-model.md`](./data-model.md).
 
 ```mermaid
 erDiagram
@@ -273,10 +277,32 @@ erDiagram
    every article it returns.
 4. `category` is documented as `Tech | Business | Skip` but is **an unconstrained `str` at
    runtime**; the enum exists only in the LLM tool schemas.
-5. Deduplication guarantees hold **within one invocation only**. Two runs over overlapping
-   windows will re-deliver the same article.
+5. Deduplication holds **within a run and across runs**, for as long as retention keeps the
+   earlier delivery on record. Beyond the bound an article may recur; retention is therefore
+   a deliberate trade between store size and duplicate suppression.
 6. `ScoredArticle`, `ArticleSummary` and `DigestContent` — named in `CLAUDE.md` and
    ADR-0002 — **do not exist**.
+
+### 4.3 Article store
+
+Daily Scout persists what it has delivered. The store is a single SQLite file behind an
+`ArticleStore` interface (ADR-0011), created on first use with no setup step, and resolved
+through the ADR-0010 registry so an alternative backend can be supplied without forking.
+
+Recorded per run: the run itself, and each **delivered** article with its score, category and
+summary. Articles fetched but not delivered are **not** recorded as seen, so a failed
+delivery does not silently lose stories nobody read.
+
+Retention defaults to **90 days** (`retention_days`) and the location to a platform user-data
+directory (`store_path`). Pruning runs automatically after a successful delivery; a pruning
+failure is logged and does not fail the run.
+
+A store that cannot be opened or written **fails the run**, naming the store. Continuing
+statelessly would re-deliver everything and present as a deduplication bug.
+
+Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
+A schema version is recorded from the first release; a file written by a different version is
+refused rather than misread.
 
 ## 5. Security Specification
 
@@ -369,4 +395,5 @@ work twice.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.2 | 2026-09-16 | CHANGE-0002 folded in: article store added (§4.3), cross-run deduplication (§2.3), durability and retention invariants (§4.1, §4.2). |
 | 1.1 | 2026-09-12 | CHANGE-0001 folded in: adapter registry replaces hard-coded dispatch (§2.3, §2.4, §2.5, §2.6, §3.1, §3.4), configuration validation added (§2.2). Resolved open questions removed from §9. |
