@@ -1,6 +1,6 @@
 ---
-status: 'proposed'
-date: 2026-09-12
+status: 'accepted'
+date: 2026-09-16
 decision-makers: [akei9]
 ---
 
@@ -9,6 +9,7 @@ decision-makers: [akei9]
 ## Status history
 
 - 2026-09-12 - proposed by @akei9
+- 2026-09-16 - accepted by @akei9 (#149)
 
 ## Context
 
@@ -140,7 +141,7 @@ migrate from, and inventing a framework before the second version exists would b
 - [ ] Enforcement mechanism: tests covering `@AC-memory-1` through `@AC-memory-8`, including
       that a first run on an empty store is unchanged and that pruning failure does not fail
       a run
-- [ ] `docs/adr/README.md` registry row added
+- [x] `docs/adr/README.md` registry row added
 - [ ] Store location and retention documented as configuration keys in `api-contracts.md` §2
 - [ ] CHANGELOG entry noting that articles are no longer re-delivered across runs
 

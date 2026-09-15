@@ -284,7 +284,7 @@ inverts C5 and C10 and makes the scenarios worthless as a check.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | Done (ADR-0011 proposed) |
+| **Status** | Done |
 
 **Context:** Storage is the decision a new contributor would most want explained, and the
 most expensive to reverse once data exists. The ADR-first rule applies.
@@ -295,10 +295,10 @@ most expensive to reverse once data exists. The ADR-first rule applies.
 3. Define the interface that keeps the backend replaceable.
 
 **Acceptance Criteria:**
-- [ ] The ADR names the engine, the schema and the retention mechanism
-- [ ] It defines a store interface, so the engine is not welded to the pipeline
-- [ ] It states its enforcement mechanism in the Compliance section
-- [ ] It is referenced from §4 of the technical spec
+- [x] The ADR names the engine, the schema and the retention mechanism
+- [x] It defines a store interface, so the engine is not welded to the pipeline
+- [x] It states its enforcement mechanism in the Compliance section
+- [x] It is referenced from §4 of the technical spec
 
 **Do Not:** begin the implementation before this is accepted. Accepting an ADR is a
 maintainer action.
