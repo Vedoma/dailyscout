@@ -42,3 +42,19 @@ def frozen_now():
             mock_dt.now.return_value = FIXED_NOW
             mock_dt.side_effect = lambda *args, **kw: datetime(*args, **kw)
         yield FIXED_NOW
+
+
+@pytest.fixture(autouse=True)
+def isolated_store(tmp_path, monkeypatch):
+    """Keep every test away from the real article store.
+
+    Without this the suite writes to the user's own store at
+    ``~/.local/share/dailyscout/articles.db``: it pollutes real data, and tests
+    leak into one another — an article recorded as delivered by one test is
+    then correctly suppressed as a duplicate in the next, which presents as an
+    unrelated assertion failure.
+
+    Autouse and environment-level on purpose, so a test cannot reach the real
+    store by forgetting to opt in. Same class of hazard as #143.
+    """
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
