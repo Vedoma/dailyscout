@@ -24,6 +24,8 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "llm_provider": "claude",
     "model": "claude-sonnet-4-20250514",
     "retry_max_attempts": 3,
+    "store": "sqlite",
+    "retention_days": 90,
 }
 
 
