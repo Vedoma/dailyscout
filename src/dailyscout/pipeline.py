@@ -8,7 +8,6 @@ from datetime import datetime, timezone
 
 from .config import load_config
 from .delivery.base import DeliveryAdapter
-from .llm.base import LLMAdapter
 from .plugins import (
     AdapterNotFoundError,
     MissingCredentialError,
@@ -58,20 +57,16 @@ def main(
 
     config = load_config(config_path)
 
+    # Adapters are resolved before any network work, so a configuration error
+    # fails fast rather than after a full fetch.  Delivery is skipped entirely
+    # in a dry run, which is what lets one run without delivery credentials.
     try:
         source = create_source(config)
+        llm = create_llm(config)
+        delivery: DeliveryAdapter | None = None if dry_run else create_delivery(config)
     except (AdapterNotFoundError, MissingCredentialError) as exc:
         logger.error("%s", exc)
         return 1
-    llm = _build_llm_adapter(config)
-    if llm is None:
-        return 1
-
-    delivery: DeliveryAdapter | None = None
-    if not dry_run:
-        delivery = _build_delivery_adapter(config)
-        if delivery is None:
-            return 1
 
     articles = source.fetch(config)
     if not articles:
@@ -100,47 +95,3 @@ def main(
 
     logger.info("Done!")
     return 0
-
-
-def _build_llm_adapter(config: dict) -> LLMAdapter | None:
-    """Resolve the LLM adapter named by ``config["llm_provider"]``.
-
-    Selection goes through the registry (ADR-0010); this function only turns a
-    configuration error into the pipeline's ``None`` result so ``main`` can
-    return exit code 1 rather than raising a traceback at the user.
-
-    Args:
-        config: Pipeline configuration dictionary.
-
-    Returns:
-        An :class:`~dailyscout.llm.base.LLMAdapter` instance, or ``None`` if the
-        provider is unknown or its credential is missing.
-    """
-    try:
-        adapter: LLMAdapter = create_llm(config)
-    except (AdapterNotFoundError, MissingCredentialError) as exc:
-        logger.error("%s", exc)
-        return None
-    return adapter
-
-
-def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
-    """Resolve the delivery adapter named by ``config["delivery_platform"]``.
-
-    Selection goes through the registry (ADR-0010); this function only turns a
-    configuration error into the pipeline's ``None`` result so ``main`` can
-    return exit code 1 rather than raising a traceback at the user.
-
-    Args:
-        config: Pipeline configuration dictionary.
-
-    Returns:
-        A :class:`~dailyscout.delivery.base.DeliveryAdapter` instance, or
-        ``None`` if the platform is unknown or its credentials are missing.
-    """
-    try:
-        adapter: DeliveryAdapter = create_delivery(config)
-    except (AdapterNotFoundError, MissingCredentialError) as exc:
-        logger.error("%s", exc)
-        return None
-    return adapter

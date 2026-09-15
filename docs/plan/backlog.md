@@ -157,20 +157,28 @@ which adapter follows is left to demand (PRD §3.1).
 | **Effort** | S |
 | **Blocked By** | TASK-002, TASK-003, TASK-004 |
 | **Issue** | #65 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Once all three factories exist, roughly 90 lines of dispatch in `pipeline.py`
 become dead. The module should no longer know any provider name.
 
 **Acceptance Criteria:**
-- [ ] No adapter name appears as a string literal in `pipeline.py`
-- [ ] `main()` reads end to end as fetch, filter, summarise, deliver
-- [ ] Existing end-to-end tests pass without modification
-- [ ] Coverage does not regress below the gate
+- [x] No adapter name appears as a string literal in `pipeline.py`
+- [x] `main()` reads end to end as fetch, filter, summarise, deliver
+- [x] ~~Existing end-to-end tests pass without modification~~ — **this criterion was wrong
+  as written.** The e2e tests patch `_build_delivery_adapter`, the internal function this
+  task deletes, so it could not be met by any correct implementation. Met in spirit: the
+  patch targets moved to the factories and **no assertion changed**.
+- [x] Coverage does not regress below the gate
 
 **Do Not:** change pipeline behaviour, exit codes, or log messages while moving this code.
 
 ---
+
+**Note (2026-09-12):** the third criterion assumed the e2e tests were coupled only to
+`main()`'s behaviour. They are also coupled to its internals — they inject a stub by
+patching a private function. Tests that patch private functions are pinned to
+implementation shape, not behaviour, which is the fragility recorded in #143.
 
 ### TASK-006: Add typed configuration with validation
 
@@ -426,7 +434,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 10 |
+| To Do | 9 |
 | In Progress | 0 |
-| Done | 4 |
+| Done | 5 |
 | Blocked | 0 |

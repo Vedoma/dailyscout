@@ -7,6 +7,7 @@ import logging
 from unittest.mock import MagicMock, patch
 
 from src.dailyscout.models import NewsArticle
+from src.dailyscout.plugins import MissingCredentialError
 
 
 def _make_article(**kwargs) -> NewsArticle:
@@ -32,8 +33,8 @@ class TestMainDryRun:
         with (
             patch("src.dailyscout.pipeline.load_config", return_value={}),
             patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
-            patch("src.dailyscout.pipeline._build_llm_adapter") as mock_llm_fn,
-            patch("src.dailyscout.pipeline._build_delivery_adapter") as mock_delivery_fn,
+            patch("src.dailyscout.pipeline.create_llm") as mock_llm_fn,
+            patch("src.dailyscout.pipeline.create_delivery") as mock_delivery_fn,
         ):
             mock_source_fn.return_value.fetch.return_value = [article]
             mock_llm = MagicMock()
@@ -56,8 +57,8 @@ class TestMainDryRun:
         with (
             patch("src.dailyscout.pipeline.load_config", return_value={}),
             patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
-            patch("src.dailyscout.pipeline._build_llm_adapter") as mock_llm_fn,
-            patch("src.dailyscout.pipeline._build_delivery_adapter"),
+            patch("src.dailyscout.pipeline.create_llm") as mock_llm_fn,
+            patch("src.dailyscout.pipeline.create_delivery"),
         ):
             mock_source_fn.return_value.fetch.return_value = [article]
             mock_llm = MagicMock()
@@ -81,7 +82,10 @@ class TestMainConfigPath:
             mock_load.return_value = {}
             with (
                 patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
-                patch("src.dailyscout.pipeline._build_llm_adapter", return_value=None),
+                patch(
+                    "src.dailyscout.pipeline.create_llm",
+                    side_effect=MissingCredentialError("ANTHROPIC_API_KEY is not set"),
+                ),
             ):
                 mock_source_fn.return_value.fetch.return_value = []
 
@@ -96,7 +100,10 @@ class TestMainConfigPath:
             mock_load.return_value = {}
             with (
                 patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
-                patch("src.dailyscout.pipeline._build_llm_adapter", return_value=None),
+                patch(
+                    "src.dailyscout.pipeline.create_llm",
+                    side_effect=MissingCredentialError("ANTHROPIC_API_KEY is not set"),
+                ),
             ):
                 mock_source_fn.return_value.fetch.return_value = []
 
@@ -114,7 +121,10 @@ class TestMainVerbose:
         with (
             patch("src.dailyscout.pipeline.load_config", return_value={}),
             patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
-            patch("src.dailyscout.pipeline._build_llm_adapter", return_value=None),
+            patch(
+                    "src.dailyscout.pipeline.create_llm",
+                    side_effect=MissingCredentialError("ANTHROPIC_API_KEY is not set"),
+                ),
             patch("logging.basicConfig") as mock_basic_cfg,
         ):
             mock_source_fn.return_value.fetch.return_value = []
@@ -131,7 +141,10 @@ class TestMainVerbose:
         with (
             patch("src.dailyscout.pipeline.load_config", return_value={}),
             patch("src.dailyscout.pipeline.create_source") as mock_source_fn,
-            patch("src.dailyscout.pipeline._build_llm_adapter", return_value=None),
+            patch(
+                    "src.dailyscout.pipeline.create_llm",
+                    side_effect=MissingCredentialError("ANTHROPIC_API_KEY is not set"),
+                ),
             patch("logging.basicConfig") as mock_basic_cfg,
         ):
             mock_source_fn.return_value.fetch.return_value = []
