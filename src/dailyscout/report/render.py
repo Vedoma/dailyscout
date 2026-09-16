@@ -100,7 +100,9 @@ def _grouped(articles: list[NewsArticle]) -> list[tuple[str, list[NewsArticle]]]
     """Group by category in a fixed order, preserving input order within groups."""
     buckets: dict[str, list[NewsArticle]] = {}
     for article in articles:
-        key = article.category if article.category in _CATEGORY_ORDER else _UNCATEGORISED
+        key = (
+            article.category if article.category in _CATEGORY_ORDER else _UNCATEGORISED
+        )
         buckets.setdefault(key, []).append(article)
 
     ordered: list[tuple[str, list[NewsArticle]]] = []
