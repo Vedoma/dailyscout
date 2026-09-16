@@ -1,0 +1,141 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
+"""Markdown rendering for period reports (ADR-0012, TASK-016).
+
+A report is a document, not a notification, so it renders once to Markdown
+rather than per-platform.  ADR-0012 records why extending ``DeliveryAdapter``
+was rejected: it would break a shipped contract third parties had only just
+gained the ability to implement, make four adapters each reinvent narrative
+structure, and still hit Slack's 50-block message cap.
+
+Everything here is **pure**.  No clock is read, no store is touched, no global
+is consulted: the same articles and window produce byte-identical output.  That
+is what makes ``@AC-report-3`` (a report is reproducible) a real test rather
+than an aspiration — and reproducibility is what makes a report quotable, since
+one that shifts between runs cannot be cited in a decision.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+
+from ..models import NewsArticle
+
+# Rendered in this order when present.  Fixed rather than derived from the data,
+# so output cannot vary with dictionary iteration order.
+_CATEGORY_ORDER = ("Tech", "Business")
+_CATEGORY_HEADINGS = {"Tech": "Tech", "Business": "Business"}
+_UNCATEGORISED = "Other"
+
+
+@dataclass(frozen=True)
+class ReportPeriod:
+    """The window a report covers.
+
+    Args:
+        start: Inclusive start of the window.
+        end: Exclusive end of the window.
+        truncated_by_retention: Whether the caller asked for a window reaching
+            further back than retention kept.  Surfaced in the rendered output
+            rather than swallowed: an unflagged clamp makes a long report
+            understate its period and read as though the sector went quiet
+            (``@AC-report-9``).
+    """
+
+    start: datetime
+    end: datetime
+    truncated_by_retention: bool = False
+
+
+def render_markdown(articles: list[NewsArticle], period: ReportPeriod) -> str:
+    """Render ``articles`` as a Markdown report covering ``period``.
+
+    Pure: the same inputs always produce the same output.
+
+    Args:
+        articles: Articles to report on, in the order they should appear.
+            Ordering is the caller's -- it comes from the store query, not from
+            anything decided here.
+        period: The window being reported on.
+
+    Returns:
+        A Markdown document.  For an empty ``articles`` list this is a statement
+        that nothing was delivered, which is a successful answer rather than an
+        error (``@AC-report-5``, ``@AC-report-6``).
+    """
+    lines: list[str] = [
+        f"# Daily Scout report: {_format_date(period.start)} to {_format_date(period.end)}",
+        "",
+    ]
+
+    if period.truncated_by_retention:
+        lines += [
+            "> Earlier history was not retained, so this report covers only the period still",
+            "> stored. Increase `retention_days` to keep more.",
+            "",
+        ]
+
+    if not articles:
+        lines += ["Nothing was delivered in this period.", ""]
+        return "\n".join(lines)
+
+    lines += [
+        f"{len(articles)} article{'s' if len(articles) != 1 else ''} delivered.",
+        "",
+    ]
+
+    for category, group in _grouped(articles):
+        lines.append(f"## {category}")
+        lines.append("")
+        for article in group:
+            lines.extend(_entry(article))
+        lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _grouped(articles: list[NewsArticle]) -> list[tuple[str, list[NewsArticle]]]:
+    """Group by category in a fixed order, preserving input order within groups."""
+    buckets: dict[str, list[NewsArticle]] = {}
+    for article in articles:
+        key = (
+            article.category if article.category in _CATEGORY_ORDER else _UNCATEGORISED
+        )
+        buckets.setdefault(key, []).append(article)
+
+    ordered: list[tuple[str, list[NewsArticle]]] = []
+    for key in _CATEGORY_ORDER:
+        if key in buckets:
+            ordered.append((_CATEGORY_HEADINGS[key], buckets[key]))
+    # Anything the pipeline did not categorise is still reported.  The digest
+    # silently drops these (technical-spec §9.6); a report that did the same
+    # would quietly understate the period.
+    if _UNCATEGORISED in buckets:
+        ordered.append((_UNCATEGORISED, buckets[_UNCATEGORISED]))
+    return ordered
+
+
+def _entry(article: NewsArticle) -> list[str]:
+    """Render one article. The source link is mandatory (C12)."""
+    title = article.title or "(untitled)"
+    heading = f"- **[{title}]({article.link})**" if article.link else f"- **{title}**"
+
+    meta = [article.source] if article.source else []
+    if article.relevance_score:
+        meta.append(f"score {article.relevance_score}/10")
+    if article.region:
+        meta.append(article.region)
+
+    lines = [heading]
+    if meta:
+        lines.append(f"  {' · '.join(meta)}")
+    if article.summary:
+        lines.append(f"  {article.summary}")
+    return lines
+
+
+def _format_date(moment: datetime) -> str:
+    """Format a date deterministically, independent of locale."""
+    return moment.strftime("%Y-%m-%d")

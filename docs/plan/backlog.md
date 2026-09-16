@@ -8,7 +8,8 @@
 > now would produce detail nobody can act on. It is decomposed when it is next.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-019**. TASK-015 is defined in
+> The next free id is **TASK-020**. TASK-019 is defined in
+> `docs/changes/CHANGE-0003-period-reports/tasks.md`. TASK-015 is defined in
 > `docs/changes/CHANGE-0002-article-store/tasks.md`. TASK-014 is defined in
 > `docs/changes/archive/CHANGE-0001-plugin-registry/tasks.md` (archived on delivery).
 >
