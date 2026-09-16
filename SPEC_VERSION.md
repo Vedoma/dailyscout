@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.2 |
+| **Spec Version** | 1.3 |
 | **Status** | Draft |
 | **Last Updated** | 2026-09-16 |
 | **Spec Owner** | Vedoma |
@@ -40,6 +40,29 @@ change folds its delta into the spec and records the amendment here:
 | 1.1 | AMEND-2026-09-12-01 | 2026-09-12 | Vedoma | CHANGE-0001 delivered: adapter registry replaces hard-coded dispatch; configuration validation added | TASK-001 … TASK-007, TASK-014 |
 
 | 1.2 | AMEND-2026-09-16-01 | 2026-09-16 | Vedoma | CHANGE-0002 delivered: articles persist across runs, with retention | TASK-008 … TASK-013, TASK-015 |
+
+| 1.3 | AMEND-2026-09-16-02 | 2026-09-16 | Vedoma | CHANGE-0003 delivered: period reports over stored history | TASK-016 … TASK-019 |
+
+### AMEND-2026-09-16-02
+
+- **Version bump:** 1.2 → 1.3
+- **Changed sections:** technical-spec §2.1, §2.7 (new); api-contracts §1
+- **Reason:** CHANGE-0003 delivered. The spec described no reporting capability, and
+  `delivered_between` had no caller.
+- **Previous text:** quoted verbatim in
+  `docs/changes/archive/CHANGE-0003-period-reports/spec-delta.md`.
+- **New text:** §2.7 describes reporting; §2.1 and api-contracts §1 document the commands.
+- **Affected backlog tasks:** TASK-016, TASK-017, TASK-018, TASK-019
+- **ADR impact:** implements ADR-0012 (accepted 2026-09-16)
+- **Risk:** LOW — purely additive. No existing command changed behaviour, no rendered digest
+  payload moved, and the store gained no column. A user who never runs `report` sees nothing
+  different.
+
+**Also corrected, beyond CHANGE-0003's stated scope:** §2.1 claimed the CLI had "two
+commands" and that `init` writes "8 `_DEFAULT_CONFIG` keys". Both were falsified by earlier
+milestones — `check` shipped in M0 and was never folded into the CLI section, and the default
+config has grown to 11 keys. Recorded here as factual corrections rather than requirement
+changes, and found by auditing the spec against the running tool rather than by reading it.
 
 ### AMEND-2026-09-16-01
 
