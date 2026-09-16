@@ -49,6 +49,29 @@ keys. Prints a skip message and exits `0` if the file already exists. Never over
 
 There is no `--version` option.
 
+### `dailyscout check`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file to validate |
+
+Validates the resolved configuration and reports **every** problem, not the first. Lists the
+environment variables the configuration will require — **names only, never values**, so the
+output is safe to share. Makes no network call and constructs no adapter beyond resolving
+names against the registry. Exits `1` when the configuration is invalid.
+
+### `dailyscout report`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file to load |
+| `--since` | period | `30d` | How far back to report: `7d`, `2w`, `3m` |
+
+Prints a Markdown period report from stored history to stdout. **Contacts no source and
+constructs no delivery adapter.** Exits `0` on success — **including an empty period**, since
+"nothing was delivered" is an answer rather than a failure — and `1` when the store cannot be
+read or the period cannot be parsed.
+
 ## 2. Configuration Schema
 
 JSON object, **shallow-merged** over the defaults. No validation, no schema file, no
@@ -196,5 +219,6 @@ which release.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.3 | 2026-09-16 | CHANGE-0003: documents `check` and `report`, neither of which delivers. |
 | 1.2 | 2026-09-16 | CHANGE-0002: adds `store`, `store_path` and `retention_days`. |
 | 1.1 | 2026-09-12 | CHANGE-0001 folded in: §3.4 documents the registry that now exists, §2 adds `source`/`feed_path` and records that unknown names raise. |

@@ -65,13 +65,19 @@ rather than after a full fetch.
 
 ### 2.1 CLI (`cli.py`)
 
-Group `dailyscout` with two commands. **Exit codes are only `0` and `1`.**
+Group `dailyscout` with four commands. **Exit codes are only `0` and `1`.**
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
   (flag). Config resolution order: `--config`, then `$DAILYSCOUT_CONFIG`, then `None`.
   Delegates to `pipeline.main()` and raises `SystemExit` with its return value.
-- **`init`** — no options. Writes `config.json` into **`os.getcwd()`** using the 8
+- **`init`** — no options. Writes `config.json` into **`os.getcwd()`** using the
   `_DEFAULT_CONFIG` keys. If the file exists it prints a skip message and exits 0.
+- **`check`** — options `--config PATH`. Validates a configuration without running the
+  pipeline: reports every problem rather than the first, lists the environment variables the
+  resolved configuration requires, and makes no network call. Never reads or prints a
+  credential value — only whether each name is set.
+- **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
+  period report from stored history to stdout. See §2.7.
 
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
@@ -213,6 +219,34 @@ than becoming exit code 1.
 
 `--dry-run` skips delivery-adapter construction entirely, prints the filtered articles to
 stdout, and returns before summarisation.
+
+### 2.7 Reporting (`report/`)
+
+A **report** answers "what happened over this period" from stored history. It is distinct
+from the digest, which answers "what is new today" and delivers it.
+
+Reporting reads the article store (§4.3) over a caller-supplied window and **fetches
+nothing**: no source adapter is constructed and no feed is contacted. It is a pure read —
+producing a report leaves stored history byte-identical, so asking a question does not change
+the answer to the next one.
+
+Articles render once to **Markdown** by a renderer that is not a delivery adapter
+(ADR-0012). Rendering is deterministic: the same articles produce byte-identical output, with
+ordering fixed by the store query rather than by dictionary iteration or the clock. Each entry
+carries its source link (C12). Articles the pipeline left uncategorised are reported under
+*Other* rather than dropped — the digest drops them (§9.6), and a report doing the same would
+understate the period it claims to cover.
+
+Output goes to **stdout**, so a report pipes into a file or a pager and is inspectable
+without a webhook. **No delivery adapter is constructed on the report path**; sending a report
+to a chat platform is deliberately not part of this capability.
+
+An empty period is a **successful** answer stating that nothing was delivered, not a failure.
+A window extending past the retention bound is clamped to what is retained **and says so** —
+a silent clamp would make a long report understate the period and read as though the sector
+went quiet.
+
+Periods are written `7d`, `2w` or `3m`; a month is 30 days, stated rather than guessed.
 
 ## 3. API Contracts
 
@@ -395,5 +429,6 @@ work twice.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.3 | 2026-09-16 | CHANGE-0003 folded in: reporting added (§2.7), CLI corrected to four commands (§2.1). Also corrects two claims the earlier milestones falsified: the command count, stale since `check` shipped, and the `_DEFAULT_CONFIG` key count. |
 | 1.2 | 2026-09-16 | CHANGE-0002 folded in: article store added (§4.3), cross-run deduplication (§2.3), durability and retention invariants (§4.1, §4.2). |
 | 1.1 | 2026-09-12 | CHANGE-0001 folded in: adapter registry replaces hard-coded dispatch (§2.3, §2.4, §2.5, §2.6, §3.1, §3.4), configuration validation added (§2.2). Resolved open questions removed from §9. |
