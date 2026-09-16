@@ -166,3 +166,139 @@ class TestCheckCommand:
 
         assert result.exit_code == 0
         sock.assert_not_called()
+
+
+class TestReportCommand:
+    """TASK-018: report what was delivered over a past period."""
+
+    @staticmethod
+    def _seed(store_path, titles_and_ages):
+        """Record deliveries at chosen ages, so windows can be exercised."""
+        from datetime import datetime, timedelta, timezone
+
+        from src.dailyscout.models import NewsArticle
+        from src.dailyscout.store.sqlite import SQLiteArticleStore
+
+        store = SQLiteArticleStore(path=store_path)
+        store.open({})
+        now = datetime.now(timezone.utc)
+        for title, days in titles_and_ages:
+            article = NewsArticle(
+                title=title,
+                link=f"https://example.com/{title.lower()}",
+                description="d",
+                published="2026-09-01",
+                source="Src",
+                region="EMEA",
+                relevance_score=8,
+                category="Tech",
+                summary=f"Summary of {title}",
+            )
+            store.record_delivery([article])
+            store._require_connection().execute(
+                "UPDATE delivered_articles SET delivered_at = ? WHERE link = ?",
+                ((now - timedelta(days=days)).isoformat(), article.link),
+            )
+        store._require_connection().commit()
+        store.close()
+
+    def _config(self, tmp_path, **extra):
+        store_path = str(tmp_path / "articles.db")
+        cfg = tmp_path / "config.json"
+        cfg.write_text(json.dumps({"store_path": store_path, **extra}))
+        return str(cfg), store_path
+
+    def test_reports_articles_in_the_window(self, tmp_path):
+        """@AC-report-1."""
+        cfg, store_path = self._config(tmp_path)
+        self._seed(store_path, [("Inside", 3), ("Outside", 200)])
+
+        result = CliRunner().invoke(cli, ["report", "--config", cfg, "--since", "30d"])
+
+        assert result.exit_code == 0
+        assert "Inside" in result.output
+        assert "Outside" not in result.output
+
+    def test_period_is_selectable(self, tmp_path):
+        """@AC-report-8."""
+        cfg, store_path = self._config(tmp_path)
+        self._seed(store_path, [("Recent", 3), ("Older", 20)])
+
+        narrow = CliRunner().invoke(cli, ["report", "--config", cfg, "--since", "7d"])
+        wide = CliRunner().invoke(cli, ["report", "--config", cfg, "--since", "30d"])
+
+        assert "Older" not in narrow.output
+        assert "Older" in wide.output
+
+    def test_output_is_markdown_on_stdout(self, tmp_path):
+        """ADR-0012: stdout is the default sink."""
+        cfg, store_path = self._config(tmp_path)
+        self._seed(store_path, [("Alpha", 2)])
+
+        result = CliRunner().invoke(cli, ["report", "--config", cfg])
+
+        assert result.exit_code == 0
+        assert result.output.startswith("# Daily Scout report:")
+        assert "](https://example.com/alpha)" in result.output, "source link missing (C12)"
+
+    def test_empty_period_exits_zero_with_an_explanation(self, tmp_path):
+        """@AC-report-5, @AC-report-6 — an empty period is an answer."""
+        cfg, _ = self._config(tmp_path)
+
+        result = CliRunner().invoke(cli, ["report", "--config", cfg])
+
+        assert result.exit_code == 0
+        assert "Nothing was delivered in this period." in result.output
+
+    def test_nothing_is_delivered(self, tmp_path):
+        """@AC-report-7 — running a report must not post into a channel."""
+        cfg, store_path = self._config(tmp_path)
+        self._seed(store_path, [("Alpha", 2)])
+
+        with patch("src.dailyscout.plugins.create_delivery") as create_delivery:
+            result = CliRunner().invoke(cli, ["report", "--config", cfg])
+
+        assert result.exit_code == 0
+        create_delivery.assert_not_called()
+
+    def test_no_source_is_contacted(self, tmp_path):
+        """@AC-report-2."""
+        cfg, store_path = self._config(tmp_path)
+        self._seed(store_path, [("Alpha", 2)])
+
+        with patch("socket.socket") as sock:
+            result = CliRunner().invoke(cli, ["report", "--config", cfg])
+
+        assert result.exit_code == 0
+        sock.assert_not_called()
+
+    def test_unreadable_store_fails_naming_it(self, tmp_path):
+        """An unreadable store must not be mistaken for a quiet period."""
+        blocker = tmp_path / "blocker"
+        blocker.write_text("a file where a directory must be")
+        cfg = tmp_path / "config.json"
+        cfg.write_text(json.dumps({"store_path": str(blocker / "articles.db")}))
+
+        result = CliRunner().invoke(cli, ["report", "--config", str(cfg)])
+
+        assert result.exit_code != 0
+        assert str(blocker) in result.output
+        assert "Nothing was delivered" not in result.output
+
+    def test_unparseable_period_explains_the_forms(self, tmp_path):
+        cfg, _ = self._config(tmp_path)
+
+        result = CliRunner().invoke(cli, ["report", "--config", cfg, "--since", "ages"])
+
+        assert result.exit_code != 0
+        assert "7d" in result.output
+
+    def test_retention_truncation_is_stated(self, tmp_path):
+        """@AC-report-9 — a clamped window must not read as a quiet sector."""
+        cfg, store_path = self._config(tmp_path, retention_days=90)
+        self._seed(store_path, [("Recent", 2)])
+
+        result = CliRunner().invoke(cli, ["report", "--config", cfg, "--since", "6m"])
+
+        assert result.exit_code == 0
+        assert "Earlier history was not retained" in result.output
