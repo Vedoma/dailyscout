@@ -9,6 +9,7 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## [Unreleased]
 
 ### Added
+- **`dailyscout report`** - ask what was delivered over a past period, answered from stored history. `--since` takes `7d`, `2w` or `3m` (default `30d`). The report is Markdown on stdout, so it pipes into a file or a pager; it contacts no source, delivers no digest, and leaves stored history untouched. An empty period is a successful answer rather than an error, and a window reaching past your retention bound says so instead of silently understating the period (ADR-0012, #67)
 - **Articles are remembered across runs.** Delivered articles are recorded in a local SQLite store, so a later run no longer re-delivers what you have already seen. The store is a single file you can copy, inspect with any SQLite tool, or delete to start over; `store_path` and `retention_days` (default 90) configure it, and history past the bound is pruned automatically (ADR-0011)
 - **A scheduled-run recipe** — `.github/workflows/daily-digest.yml.example` plus a guide covering cron, systemd timers and Docker, all of which must persist the store between runs or memory achieves nothing
 
