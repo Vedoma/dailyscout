@@ -3,12 +3,12 @@
 **Spec Version:** 1.0 | **Last Updated:** 2026-09-09
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
-> **Decomposed to the horizon that is real.** M0 and M1 are broken into tasks below. M2 and
-> M3 are not: their shape depends on what M0 and M1 reveal, and inventing tasks for them now
-> would produce detail nobody can act on. They are decomposed when they are next.
+> **Decomposed to the horizon that is real.** M0, M1 and M2 are broken into tasks below. M3
+> is not: its shape depends on what the earlier milestones reveal, and inventing tasks for it
+> now would produce detail nobody can act on. It is decomposed when it is next.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-016**. TASK-015 is defined in
+> The next free id is **TASK-019**. TASK-015 is defined in
 > `docs/changes/CHANGE-0002-article-store/tasks.md`. TASK-014 is defined in
 > `docs/changes/archive/CHANGE-0001-plugin-registry/tasks.md` (archived on delivery).
 >
@@ -409,6 +409,111 @@ run must remain first-class.
 
 ---
 
+---
+
+## Milestone 2 — Period reports
+
+Decomposed after ADR-0012, per the rule in `milestones.md` that the rendering decision
+precedes decomposition: the answer changes what these tasks are. Because reports render
+once to Markdown rather than per-platform, there is no per-adapter work here.
+
+### TASK-016: Render a report to Markdown
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0012 (Decision), PRD US-007 |
+| **ADR Reference** | ADR-0012 |
+| **Milestone** | 2 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** The renderer turns the articles a window query returns into one Markdown
+document. It is a pure function, which is what makes reproducibility testable rather than
+aspirational.
+
+**Implementation Instructions:**
+1. Render a period header, a grouping, and per-article entries.
+2. Include each article's source link — C12 applies to a report exactly as to a digest.
+3. Handle the empty case as a statement, not an error.
+4. Take every input as an argument; read no clock and no global state.
+
+**Acceptance Criteria:**
+- [ ] The same articles rendered twice produce byte-identical output, per `@AC-report-3`
+- [ ] Every rendered article carries its source link
+- [ ] An empty article list renders a statement that nothing was delivered, per `@AC-report-5`
+- [ ] Ordering comes from the input list, never from dictionary iteration or the clock
+
+**Do Not:** touch `DeliveryAdapter` — ADR-0012 rejected extending it, and the existing
+adapter contract tests must pass untouched. Do not read the current time inside the renderer;
+pass the window in, or the output stops being reproducible.
+
+---
+
+### TASK-017: Build a report from stored history
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0011 (delivered_between), ADR-0012, PRD US-007 |
+| **ADR Reference** | ADR-0011, ADR-0012 |
+| **Milestone** | 2 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** Reads a window out of the store and assembles what the renderer needs. The read
+path `delivered_between` already exists, specified when the store was built so this milestone
+would not reshape it.
+
+**Implementation Instructions:**
+1. Resolve the window from a caller-supplied period.
+2. Query the store; construct no source and no delivery adapter.
+3. Detect when the requested window reaches past the retention bound and report that fact.
+
+**Acceptance Criteria:**
+- [ ] A report covers exactly the articles delivered in the window, per `@AC-report-1`
+- [ ] No source adapter is constructed and nothing is fetched, per `@AC-report-2`
+- [ ] Stored history is byte-identical before and after building a report, per `@AC-report-4`
+- [ ] A window extending past the retention bound is flagged so the report can say so, per `@AC-report-9`
+
+**Do Not:** write to the store on a read path, and do not silently clamp a window that
+exceeds retention — an unflagged clamp makes a 180-day report understate the period and read
+as though the sector went quiet.
+
+---
+
+### TASK-018: Add the report command
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0012 (Decision), technical-spec §2.1 |
+| **ADR Reference** | ADR-0012 |
+| **Milestone** | 2 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-016, TASK-017 |
+| **Status** | To Do |
+
+**Context:** The user-facing surface. ADR-0012 makes stdout the default sink, so the
+capability is useful with no configuration and pipes into a file or a pager.
+
+**Implementation Instructions:**
+1. Add a command taking a period, defaulting to something sensible.
+2. Print the rendered Markdown to stdout.
+3. Exit non-zero only on a real failure; an empty period is a successful answer.
+
+**Acceptance Criteria:**
+- [ ] A period is selectable by the caller, per `@AC-report-8`
+- [ ] Rendered Markdown goes to stdout and nothing is delivered, per `@AC-report-7`
+- [ ] An empty period exits zero with an explanation, per `@AC-report-6`
+- [ ] An unreadable store fails with a message naming it, rather than printing an empty report
+
+**Do Not:** construct a delivery adapter in this path. Sending reports to a chat platform is
+explicitly outside ADR-0012, and wiring it here would make M2 a delivery feature by accident.
+
+
 ## Dependency Graph
 
 ```mermaid
@@ -425,6 +530,8 @@ graph TD
     T010 --> T011["TASK-011<br/>Cross-run dedup"]
     T010 --> T012["TASK-012<br/>Prune"]
     T010 --> T013["TASK-013<br/>Scheduling"]
+    T016["TASK-016<br/>Renderer"] --> T018["TASK-018<br/>report command"]
+    T017["TASK-017<br/>Report builder"] --> T018
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -435,7 +542,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 3 |
 | In Progress | 0 |
 | Done | 14 |
 | Blocked | 0 |
