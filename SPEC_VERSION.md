@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.1 |
+| **Spec Version** | 1.2 |
 | **Status** | Draft |
-| **Last Updated** | 2026-09-12 |
+| **Last Updated** | 2026-09-16 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -38,6 +38,26 @@ change folds its delta into the spec and records the amendment here:
 |---------|-------------|------|--------|---------|---------------|
 | 1.0 | — | 2026-09-07 | Vedoma | Brownfield baseline of the shipped v0.4.0 system (#128) | — |
 | 1.1 | AMEND-2026-09-12-01 | 2026-09-12 | Vedoma | CHANGE-0001 delivered: adapter registry replaces hard-coded dispatch; configuration validation added | TASK-001 … TASK-007, TASK-014 |
+
+| 1.2 | AMEND-2026-09-16-01 | 2026-09-16 | Vedoma | CHANGE-0002 delivered: articles persist across runs, with retention | TASK-008 … TASK-013, TASK-015 |
+
+### AMEND-2026-09-16-01
+
+- **Version bump:** 1.1 → 1.2
+- **Changed sections:** technical-spec §2.3, §4.1, §4.2, §4.3 (new); data-model §5, §6;
+  api-contracts §2
+- **Reason:** CHANGE-0002 delivered. The spec stated that deduplication held "within one
+  invocation only" and that there was "no persistence: no database, no cache, no file store".
+  Both are now false.
+- **Previous text:** quoted verbatim in
+  `docs/changes/archive/CHANGE-0002-article-store/spec-delta.md`.
+- **New text:** §4.3 describes the store, its retention and its failure modes; data-model §5
+  and §6 become retention and schema versioning.
+- **Affected backlog tasks:** TASK-008 … TASK-013, TASK-015
+- **ADR impact:** implements ADR-0011 (accepted 2026-09-16)
+- **Risk:** MEDIUM — a user-visible behaviour change (articles are no longer re-delivered)
+  and a new failure mode (an unusable store fails the run). Both are recorded in the
+  CHANGELOG. No rendered output changed; delivery snapshots are unmodified.
 
 ### AMEND-2026-09-12-01
 

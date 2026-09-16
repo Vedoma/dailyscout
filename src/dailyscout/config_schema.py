@@ -68,6 +68,9 @@ SCHEMA: dict[str, Field] = {
     "model_summarize": Field((str,)),
     "feed_path": Field((str,)),
     "user_context": Field((dict,)),
+    "store": Field((str,), note="resolved by the store registry"),
+    "store_path": Field((str,)),
+    "retention_days": Field((int,), minimum=1),
 }
 
 

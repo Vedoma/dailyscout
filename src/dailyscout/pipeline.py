@@ -4,7 +4,8 @@
 """Core pipeline orchestration for Daily Scout."""
 
 import logging
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
+from typing import Any
 
 from .config import load_config
 from .delivery.base import DeliveryAdapter
@@ -14,7 +15,9 @@ from .plugins import (
     create_delivery,
     create_llm,
     create_source,
+    create_store,
 )
+from .store.base import StoreError
 
 logger = logging.getLogger(__name__)
 
@@ -64,13 +67,23 @@ def main(
         source = create_source(config)
         llm = create_llm(config)
         delivery: DeliveryAdapter | None = None if dry_run else create_delivery(config)
-    except (AdapterNotFoundError, MissingCredentialError) as exc:
+        store = create_store(config)
+        store.open(config)
+    except (AdapterNotFoundError, MissingCredentialError, StoreError) as exc:
         logger.error("%s", exc)
         return 1
 
     articles = source.fetch(config)
     if not articles:
         logger.warning("No articles found. Exiting.")
+        return 1
+
+    before = len(articles)
+    articles = [a for a in articles if not store.has_delivered(a.link)]
+    if before != len(articles):
+        logger.info("Skipping %d article(s) already delivered", before - len(articles))
+    if not articles:
+        logger.warning("No new articles since the last run. Exiting.")
         return 1
 
     filtered = llm.filter_and_categorize(articles, config)
@@ -93,5 +106,29 @@ def main(
     if not delivery.deliver(message):
         return 1
 
+    # Recorded only now: "seen" means delivered, never merely fetched, so a
+    # failed delivery cannot silently lose stories nobody read (@AC-memory-2).
+    store.record_delivery(summarized)
+    _prune(store, config)
+    store.close()
+
     logger.info("Done!")
     return 0
+
+
+def _prune(store: Any, config: dict) -> None:
+    """Drop history past the retention bound.
+
+    Housekeeping must never cost the user their digest (``@AC-memory-7``), so a
+    pruning failure is logged and swallowed — the digest has already been
+    delivered by this point.
+    """
+    days = config.get("retention_days", 90)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    try:
+        removed = store.prune(cutoff)
+    except Exception as exc:  # noqa: BLE001 - see docstring
+        logger.warning("Could not prune stored history: %s", exc)
+        return
+    if removed:
+        logger.info("Pruned %d record(s) older than %d days", removed, days)

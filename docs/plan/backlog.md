@@ -8,7 +8,8 @@
 > would produce detail nobody can act on. They are decomposed when they are next.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-015**. TASK-014 is defined in
+> The next free id is **TASK-016**. TASK-015 is defined in
+> `docs/changes/CHANGE-0002-article-store/tasks.md`. TASK-014 is defined in
 > `docs/changes/archive/CHANGE-0001-plugin-registry/tasks.md` (archived on delivery).
 >
 > Tasks map to existing GitHub issues where one exists; the issue is the tracking surface,
@@ -251,7 +252,7 @@ needed, never their contents.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** C10 requires behaviour to be specified before it is built. This task exists as a
 task so that ordering is structural rather than a matter of discipline — it must be closed
@@ -283,7 +284,7 @@ inverts C5 and C10 and makes the scenarios worthless as a check.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Storage is the decision a new contributor would most want explained, and the
 most expensive to reverse once data exists. The ADR-first rule applies.
@@ -294,10 +295,10 @@ most expensive to reverse once data exists. The ADR-first rule applies.
 3. Define the interface that keeps the backend replaceable.
 
 **Acceptance Criteria:**
-- [ ] The ADR names the engine, the schema and the retention mechanism
-- [ ] It defines a store interface, so the engine is not welded to the pipeline
-- [ ] It states its enforcement mechanism in the Compliance section
-- [ ] It is referenced from §4 of the technical spec
+- [x] The ADR names the engine, the schema and the retention mechanism
+- [x] It defines a store interface, so the engine is not welded to the pipeline
+- [x] It states its enforcement mechanism in the Compliance section
+- [x] It is referenced from §4 of the technical spec
 
 **Do Not:** begin the implementation before this is accepted. Accepting an ADR is a
 maintainer action.
@@ -314,7 +315,7 @@ maintainer action.
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-008, TASK-009 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Nothing survives a run today. This is the pivot the rest of the plan reads from.
 
@@ -339,7 +340,7 @@ keep working on lists in memory; the store is written alongside, not threaded th
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-010 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Deduplication is per-invocation, so overlapping windows re-deliver the same
 article — pinned today as `@AC-digest-8` and contradicted by PRD US-006.
@@ -365,7 +366,7 @@ mean delivered, or the tool loses stories nobody ever read.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-010 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** A 90-day default means nothing unless something enforces it. An unattended
 install must not grow without limit.
@@ -391,7 +392,7 @@ before the run's own writes have committed.
 | **Priority** | P2 |
 | **Effort** | S |
 | **Blocked By** | TASK-010 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Scheduling is documented as an example but nothing ships. With a store, a
 scheduled run also has to keep its data between invocations — which is the part users get
@@ -434,7 +435,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 6 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 8 |
+| Done | 14 |
 | Blocked | 0 |

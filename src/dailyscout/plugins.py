@@ -183,6 +183,7 @@ def require_env(variable: str, adapter: str) -> str:
 LLM_REGISTRY: Registry[Any] = Registry("LLM", "dailyscout.llm")
 DELIVERY_REGISTRY: Registry[Any] = Registry("delivery", "dailyscout.delivery")
 SOURCE_REGISTRY: Registry[Any] = Registry("source", "dailyscout.sources")
+STORE_REGISTRY: Registry[Any] = Registry("store", "dailyscout.stores")
 
 # Built-ins, registered lazily so an unselected provider's SDK is never imported.
 LLM_REGISTRY.register_lazy("claude", ".llm.claude:ClaudeAdapter")
@@ -196,6 +197,8 @@ DELIVERY_REGISTRY.register_lazy("googlechat", ".delivery.googlechat:GoogleChatAd
 DELIVERY_REGISTRY.register_lazy("email", ".delivery.email:EmailAdapter")
 
 SOURCE_REGISTRY.register_lazy("rss", ".sources.rss:RSSSource")
+
+STORE_REGISTRY.register_lazy("sqlite", ".store.sqlite:SQLiteArticleStore")
 
 
 def create_llm(config: dict[str, Any]) -> Any:
@@ -229,3 +232,13 @@ def create_source(config: dict[str, Any]) -> Any:
     """
     name = config.get("source", "rss")
     return SOURCE_REGISTRY.get(name).from_env()
+
+
+def create_store(config: dict[str, Any]) -> Any:
+    """Resolve and construct the configured article store.
+
+    Raises:
+        AdapterNotFoundError: If ``store`` names no registered backend.
+    """
+    name = config.get("store", "sqlite")
+    return STORE_REGISTRY.get(name).from_env()

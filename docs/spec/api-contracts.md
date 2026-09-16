@@ -71,6 +71,9 @@ rejection of unknown keys.
 | `user_context` | object | *(absent; falls back to `{}`)* | Prompt personalisation |
 | `source` | string | `"rss"` | Selects the source adapter |
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
+| `store` | string | `"sqlite"` | Selects the article store backend |
+| `store_path` | string | *(platform user-data directory)* | Article store location |
+| `retention_days` | int | `90` | History older than this is pruned |
 
 `user_context` accepts `industry`, `region` and `focus`; when any is present the default
 prompt persona is replaced. Because the merge is shallow, **supplying `user_context` replaces
@@ -193,4 +196,5 @@ which release.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.2 | 2026-09-16 | CHANGE-0002: adds `store`, `store_path` and `retention_days`. |
 | 1.1 | 2026-09-12 | CHANGE-0001 folded in: §3.4 documents the registry that now exists, §2 adds `source`/`feed_path` and records that unknown names raise. |
