@@ -3,8 +3,8 @@
 
 """Click CLI entry-point for Daily Scout.
 
-Provides the ``dailyscout`` console script with ``run``, ``init`` and
-``check`` subcommands.  Registered via ``[project.scripts]`` in ``pyproject.toml``.
+Provides the ``dailyscout`` console script with ``run``, ``init``, ``check``
+and ``report`` subcommands.  Registered via ``[project.scripts]`` in ``pyproject.toml``.
 """
 
 import json
@@ -120,3 +120,46 @@ def check(config: str | None) -> None:
         else:
             click.echo(f"  {target:<24} (none)")
     click.echo("\nValues are never read or displayed — only whether each name is set.")
+
+
+@cli.command()
+@click.option("--config", default=None, help="Path to config file.")
+@click.option(
+    "--since", default="30d", help="How far back to report: 7d, 2w, 3m. Default 30d."
+)
+def report(config: str | None, since: str) -> None:
+    """Report what was delivered over a past period.
+
+    Reads stored history only: no source is contacted and no digest is
+    delivered.  The Markdown report is printed to stdout, so it pipes into a
+    file or a pager (ADR-0012).
+
+    An empty period is a successful answer, not a failure — "nothing was
+    delivered" is information, and exiting non-zero would make an honest result
+    indistinguishable from a broken run.
+    """
+    from .config import ConfigError, load_config
+    from .report.build import InvalidPeriodError, build_report, parse_period
+    from .report.render import render_markdown
+    from .store.base import StoreError
+
+    path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
+
+    try:
+        window = parse_period(since)
+    except InvalidPeriodError as exc:
+        raise click.ClickException(str(exc)) from None
+
+    try:
+        resolved = load_config(path)
+    except ConfigError as exc:
+        raise click.ClickException(str(exc)) from None
+
+    try:
+        articles, period = build_report(resolved, window)
+    except StoreError as exc:
+        # Naming the store matters: an unreadable store must not be mistaken
+        # for a period in which nothing happened.
+        raise click.ClickException(str(exc)) from None
+
+    click.echo(render_markdown(articles, period), nl=False)

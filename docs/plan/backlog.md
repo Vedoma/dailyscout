@@ -428,7 +428,7 @@ once to Markdown rather than per-platform, there is no per-adapter work here.
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** The renderer turns the articles a window query returns into one Markdown
 document. It is a pure function, which is what makes reproducibility testable rather than
@@ -462,7 +462,7 @@ pass the window in, or the output stops being reproducible.
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Reads a window out of the store and assembles what the renderer needs. The read
 path `delivered_between` already exists, specified when the store was built so this milestone
@@ -495,7 +495,7 @@ as though the sector went quiet.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-016, TASK-017 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** The user-facing surface. ADR-0012 makes stdout the default sink, so the
 capability is useful with no configuration and pipes into a file or a pager.
@@ -543,7 +543,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 14 |
+| Done | 17 |
 | Blocked | 0 |
