@@ -16,7 +16,7 @@ document significant architectural decisions.
 | [0009](0009-container-strategy.md) | Dual-Registry Container Strategy with Multi-Arch Builds | accepted |
 | [0010](0010-plugin-registry.md) | Lazy Plugin Registry with Entry-Point Discovery | accepted |
 | [0011](0011-article-store.md) | SQLite Article Store Behind a Swappable Interface | accepted |
-| [0012](0012-report-rendering.md) | Reports Render to Markdown and Reuse Delivery Transport | proposed |
+| [0012](0012-report-rendering.md) | Reports Render to Markdown and Reuse Delivery Transport | accepted |
 
 ## Lifecycle
 

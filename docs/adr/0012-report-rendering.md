@@ -1,5 +1,5 @@
 ---
-status: 'proposed'
+status: 'accepted'
 date: 2026-09-16
 decision-makers: [akei9]
 ---
@@ -9,6 +9,7 @@ decision-makers: [akei9]
 ## Status history
 
 - 2026-09-16 - proposed by @akei9
+- 2026-09-16 - accepted by @akei9 (#152)
 
 ## Context
 
@@ -130,7 +131,7 @@ which matters for a document a reader may compare month to month.
 - [ ] Enforcement mechanism: a determinism test rendering the same articles twice and
       asserting byte-equal output; a test asserting no delivery adapter is constructed during
       a report; snapshot coverage of the rendered Markdown
-- [ ] `docs/adr/README.md` registry row added
+- [x] `docs/adr/README.md` registry row added
 - [ ] `DeliveryAdapter` is asserted unchanged — the existing adapter contract tests must pass
       untouched
 - [ ] Every article in a rendered report carries its source link (C12)
