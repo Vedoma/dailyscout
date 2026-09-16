@@ -1,6 +1,6 @@
 # CHANGE-0003: Period reports over stored history
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-09-16
 
 ## Why

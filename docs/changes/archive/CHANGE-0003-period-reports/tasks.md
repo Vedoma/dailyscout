@@ -28,7 +28,7 @@ Below is the work this change owns that the backlog does not.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-018 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** The third delta to fold. The pattern is established by TASK-014 and TASK-015;
 skipping it restarts the drift the baseline spec was written to end.
@@ -40,10 +40,10 @@ skipping it restarts the drift the baseline spec was written to end.
 4. Add the CHANGELOG entry for the new command.
 
 **Acceptance Criteria:**
-- [ ] `technical-spec.md` §2.7 describes reporting, and §2.1 lists four commands
-- [ ] `api-contracts.md` §1 documents `check` and `report`, including that neither delivers
-- [ ] `SPEC_VERSION.md` carries an amendment row and a bumped version
-- [ ] The change directory is under `docs/changes/archive/` and the CHANGELOG records the command
+- [x] `technical-spec.md` §2.7 describes reporting, and §2.1 lists four commands
+- [x] `api-contracts.md` §1 documents `check` and `report`, including that neither delivers
+- [x] `SPEC_VERSION.md` carries an amendment row and a bumped version
+- [x] The change directory is under `docs/changes/archive/` and the CHANGELOG records the command
 
 **Do Not:** fold the delta before TASK-018 is merged, and do not delete the change directory;
 archive it (C8). Check the folded text for claims the milestone has made false — the M1 fold
