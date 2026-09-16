@@ -1,13 +1,22 @@
 # Acceptance scenarios for period reports (milestone M2).
 #
-# Authored before the implementation and before the rendering decision (ADR pending),
-# which is deliberate on both counts:
+# Authored before the implementation and before the rendering decision, which was
+# deliberate on both counts:
 #
 #   - Before the code, because C10 requires it.
 #   - Before the rendering ADR, because these describe what a reader gets, not how it is
 #     formatted. A scenario that named a payload shape would have to be rewritten when the
-#     ADR lands, which would make it a description of the implementation rather than an
+#     ADR landed, which would make it a description of the implementation rather than an
 #     agreement about behaviour — and would let the decision quietly redefine the goal.
+#
+# That decision is now ADR-0012 (accepted): reports render to Markdown, printed to stdout by
+# default, without touching the DeliveryAdapter contract. It required **no change to any
+# scenario below** — which is the evidence the ordering did its job. These constrained the
+# decision; the decision did not reshape them.
+#
+# Two scenarios are the ones ADR-0012 has to satisfy rather than reinterpret: @AC-report-3
+# (a report is reproducible, which is why rendering must be deterministic) and @AC-report-7
+# (a report does not deliver a digest, which is why stdout is the default sink).
 #
 # The distinction that matters throughout: a *digest* answers "what is new today" and
 # delivers it. A *report* answers "what happened over this period" from what has already
