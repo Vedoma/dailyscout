@@ -30,7 +30,7 @@ dailyscout run  →  pipeline.main()
                 └── DeliveryAdapter (SlackAdapter | TeamsAdapter | GoogleChatAdapter | EmailAdapter)
 ```
 
-Each layer is an abstract base class — add new providers by implementing the interface and wiring them into `pipeline.py`.
+Each layer is an abstract base class resolved by name through a registry — add a provider by implementing the interface and registering it, from your own package via the `dailyscout.llm`, `dailyscout.delivery` or `dailyscout.sources` entry-point groups. No change to `pipeline.py` is needed (ADR-0010).
 
 ## Quick Start
 
