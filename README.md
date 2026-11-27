@@ -83,7 +83,9 @@ export EMAIL_PASSWORD=secret
 ### 4. Run
 
 ```bash
-uv run python runner.py
+uv run dailyscout check      # validate config.json, list the variables it needs
+uv run dailyscout run        # fetch, filter, summarise, deliver
+uv run dailyscout report     # what was delivered over the last 30 days
 ```
 
 ## Configuration
