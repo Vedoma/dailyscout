@@ -38,6 +38,7 @@ For Groq: get a free API key at https://console.groq.com and set GROQ_API_KEY.
 
 import json
 import logging
+import os
 import time
 from typing import Any
 
@@ -130,6 +131,13 @@ class LiteLLMAdapter(LLMAdapter):
     """
 
     def __init__(self) -> None:
+        # LiteLLM downloads its model cost map from raw.githubusercontent.com
+        # at import time unless told otherwise. Daily Scout uses no cost
+        # tracking, and a self-hosted tool should not make an undisclosed
+        # outbound call to a third party on every run, so the bundled copy is
+        # used instead. A user who sets the variable themselves keeps their
+        # choice - setdefault never overrides it.
+        os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
         try:
             import litellm as _litellm
 
