@@ -180,6 +180,21 @@ the adapter-level retry, and not surfaced to the caller.
 `batch_size` and `batch_sleep_seconds` do not apply. Articles the LLM omits fall back to
 `description[:200] + "…"`.
 
+**Reader profile** (ADR-0013). Articles are judged against an optional reader profile. Every
+non-empty field is stated in the filtering prompt, which asks for relevance to *this reader*;
+`ignore` and `watch` become explicit instructions, and the per-article reasoning is asked to
+explain relevance to this reader. The summarising prompt frames "why it matters" for the
+stated `role`, falling back to `sector`. Fields the reader did not supply are omitted, never
+filled with assumed values.
+
+With **no profile**, articles are judged for general interest to a professional reader, with
+**no country, region or industry assumed**. (Until M3 the unconfigured default described a
+Polish/European tech-newsletter audience and scored US-only news down.)
+
+The deprecated `user_context` is mapped onto a profile — `industry` to `sector`, `region` to
+`region`, `focus` split on commas into `interests` — with a warning, logged once per run and
+shown by `dailyscout check`. When both are set, `profile` wins.
+
 **Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` /
 `format_articles_for_summarizing` pass title, source, region and description only). The model
 therefore scores and summarises without access to the link or the full article text.
