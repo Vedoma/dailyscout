@@ -88,6 +88,11 @@ def main(
     except (AdapterNotFoundError, MissingCredentialError, StoreError) as exc:
         logger.error("%s", exc)
         return 1
+    except ImportError as exc:
+        # A provider whose optional SDK is not installed. The adapter's own
+        # message says which extra provides it.
+        logger.error("%s", exc)
+        return 1
 
     articles = source.fetch(config)
     if not articles:
