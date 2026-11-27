@@ -131,14 +131,15 @@ function adrId(file) {
   return m ? `ADR-${m[1]}` : basename(file)
 }
 
-// Keep the status column of the registry tables in step with the ADR's front
-// matter. Without this, accepting via PR comment left docs/adr/README.md (and
-// the mkdocs index) saying "proposed" for an accepted ADR. Returns the files
-// it changed; a registry with no row for this ADR is left alone.
+// Keep the status column of the registry table in step with the ADR's front
+// matter. Without this, accepting via PR comment left docs/adr/README.md saying
+// "proposed" for an accepted ADR. README.md is the only registry: the docs site
+// renders it as the ADR index. Returns the files it changed; a registry with no
+// row for this ADR is left alone.
 function syncRegistry(file, statusStr) {
   const touched = []
   const link = `](${basename(file)})`
-  for (const name of ['README.md', 'index.md']) {
+  for (const name of ['README.md']) {
     const path = join(ADR_DIR, name)
     let text
     try {
