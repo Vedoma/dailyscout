@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.13 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.14 | **Status:** Draft | **Last Updated:** 2026-11-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -138,6 +138,11 @@ rather than reaching the runtime config. An unknown key warns rather than failin
 config written for a newer version still loads. `dailyscout check` runs this validation
 without executing the pipeline.
 
+<!-- AMENDED: AMEND-2026-11-27-11 -->
+A configured `feed_path` must also name a readable JSON file. This is checked when the
+configuration loads and reported with any schema problems, so `check` catches it and `run`
+fails before any adapter is built.
+
 The default config path is `config.json` in the **current working directory** — where
 `dailyscout init` writes it. (It was previously derived from `__file__`, which resolved inside
 the Python installation once the package was installed, so a config written by `init` was
@@ -273,17 +278,14 @@ The email HTML part escapes every interpolated value and restricts `href` to `ht
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 `main()` is a linear sequence returning `0` on success and `1` on every handled failure:
 invalid configuration, an adapter or store that could not be built or opened, no articles
-fetched, no articles not already delivered, nothing surviving the filter, or a `deliver()`
+fetched, no articles not already delivered, nothing surviving the filter, a `deliver()`
 returning `False`, or a delivery that succeeded but could not be recorded — logged as an
 error naming the store and warning that those articles may be delivered again. Source, LLM,
-delivery and store are resolved through the registry
-factories (`api-contracts.md` §3.4) before any network work, in one `try`/`except`;
-`pipeline.py` contains no adapter name.
-
-Exceptions outside that handled set still propagate as an unhandled traceback (exit `1`)
-rather than a logged error (§9): `load_feed_sources()`'s `FileNotFoundError` for a configured
-`feed_path` that does not exist, and an `ImportError` for a provider whose optional SDK is
-not installed.
+delivery and store are resolved through the registry factories (`api-contracts.md` §3.4)
+before any network work, in one `try`/`except` that also reports a provider whose optional
+SDK is not installed, with the extra that provides it; `pipeline.py` contains no adapter
+name. A configured `feed_path` that names no file, or a file that is not JSON, is a
+configuration error (§2.2).
 
 `--dry-run` skips delivery-adapter construction entirely, prints the filtered articles to
 stdout, and returns before summarisation. It still opens the store and skips articles already
@@ -496,10 +498,9 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 5. **`check` does not resolve `store`**, so an unknown store name passes `check` and fails
    `run`; and it reports adapter-name problems only once the schema passes.
-6. **Some failures surface as a traceback instead of a logged error.** `run`: a configured
-   `feed_path` that does not exist, and a provider whose optional SDK is not installed.
-   `report`: a configuration file that is not valid JSON, and an unknown `store` name. All
-   still exit `1`.
+6. **Some `report` failures surface as a traceback instead of a logged error:** a
+   configuration file that is not valid JSON, and an unknown `store` name. Both still exit
+   `1`.
 
 Entries resolved since the baseline are recorded below rather than kept above as false
 statements:
@@ -519,6 +520,7 @@ statements:
 | Gemini requests had no timeout — the SDK's default is none | Fixed: the adapter sets 600 seconds, matching the Claude and OpenAI SDKs (§2.4) |
 | A named config file that did not exist silently yielded the defaults, so a mistyped path ran a default digest and passed `check` | Fixed in #188: a named path must exist |
 | A store failure while recording a delivery ended in a traceback, silent about the digest having gone out and its articles repeating next run | Fixed in #190's first PR: logged as an error naming the store, exit 1 |
+| `run` ended in a traceback for a missing or non-JSON `feed_path` file and for a provider whose optional SDK was not installed | Fixed in #190's second PR: the first is a configuration error, the second a logged error naming the extra |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
@@ -529,6 +531,7 @@ which become remediation work.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.14 | 2026-11-27 | AMEND-2026-11-27-11: `feed_path` checked at load (§2.2); a missing optional SDK is a handled failure (§2.6); §9.6 narrowed to `report`. |
 | 1.13 | 2026-11-27 | AMEND-2026-11-27-10: a delivery that cannot be recorded is reported, not a traceback (§2.6, §4.3, §9). |
 | 1.12 | 2026-11-27 | AMEND-2026-11-27-09: a named config file must exist (§2.1); §9 item resolved, later items renumbered. |
 | 1.11 | 2026-11-27 | AMEND-2026-11-27-08: accuracy pass — every section checked against the code; §9 gains items 5–7. |
