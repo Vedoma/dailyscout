@@ -98,9 +98,12 @@ wholesale; there is no deep merge. With no file present, a copy of the defaults 
 | `min_relevance_score` | `5` |
 | `batch_size` | `5` |
 | `entries_per_feed` | `20` |
+| `source` | `"rss"` |
 | `llm_provider` | `"claude"` |
 | `model` | `"claude-sonnet-4-20250514"` |
 | `retry_max_attempts` | `3` |
+| `store` | `"sqlite"` |
+| `retention_days` | `90` |
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
