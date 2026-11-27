@@ -452,6 +452,7 @@ work twice.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.7 | 2026-11-27 | CHANGE-0004 folded in: reader profile and neutral default (§2.4), profile validation (§2.2), reasoning in reports (§2.7). Also completes the §2.2 defaults table, which listed 8 of 11 keys. |
 | 1.6 | 2026-11-27 | §9: four documentation divergences resolved (#133); remaining entries renumbered. |
 | 1.5 | 2026-11-27 | §2.2: default config path is the working directory; §9 entry resolved. |
 | 1.4 | 2026-11-27 | §9: two resolved entries moved to the resolved table (test network access, dual import path); remaining entries renumbered. |
