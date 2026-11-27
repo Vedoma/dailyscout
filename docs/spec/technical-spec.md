@@ -86,7 +86,7 @@ appears. (§9.6)
 ### 2.2 Configuration (`config.py`)
 
 `load_config(path)` returns `{**_DEFAULT_CONFIG, **user_config}` — a **shallow, one-level
-merge**. A user-supplied nested object such as `user_context` replaces the default
+merge**. A user-supplied nested object such as `profile` replaces the default
 wholesale; there is no deep merge. With no file present, a copy of the defaults is returned.
 
 `_DEFAULT_CONFIG` (the complete set):
