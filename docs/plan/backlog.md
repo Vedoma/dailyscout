@@ -3,12 +3,13 @@
 **Spec Version:** 1.0 | **Last Updated:** 2026-09-09
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
-> **Decomposed to the horizon that is real.** M0, M1 and M2 are broken into tasks below. M3
-> is not: its shape depends on what the earlier milestones reveal, and inventing tasks for it
-> now would produce detail nobody can act on. It is decomposed when it is next.
+> **Decomposed to the horizon that is real.** M0–M3 are broken into tasks below. Nothing
+> beyond M3 is planned: the knowledge base the brief describes depends on how stored history
+> is actually used, and inventing tasks for it now would produce detail nobody can act on.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-020**. TASK-019 is defined in
+> The next free id is **TASK-025**. TASK-024 is defined in
+> `docs/changes/CHANGE-0004-reader-profile/tasks.md`; TASK-019 in
 > `docs/changes/CHANGE-0003-period-reports/tasks.md`. TASK-015 is defined in
 > `docs/changes/CHANGE-0002-article-store/tasks.md`. TASK-014 is defined in
 > `docs/changes/archive/CHANGE-0001-plugin-registry/tasks.md` (archived on delivery).
@@ -515,6 +516,117 @@ capability is useful with no configuration and pipes into a file or a pager.
 explicitly outside ADR-0012, and wiring it here would make M2 a delivery feature by accident.
 
 
+---
+
+## Milestone 3 — Reader context
+
+Decomposed after ADR-0013 fixed the `profile` contract. Whether a profile makes relevance
+*better* is not measured here — that is the brief's open question — so these tasks pin what
+the software controls: that the reader's situation is validated, reaches the model, and is
+explainable.
+
+### TASK-020: Validate the reader profile
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0013 (Decision), technical-spec §2.2 |
+| **ADR Reference** | ADR-0013 |
+| **Milestone** | 3 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** `profile` is a public contract users write into files they keep. A malformed
+profile must fail in `dailyscout check`, before any paid LLM call.
+
+**Acceptance Criteria:**
+- [ ] `profile` must be an object; its string fields strings, its list fields lists of non-empty strings, per `@AC-context-6`
+- [ ] An unknown field inside `profile` is an error naming it, so a misspelt `intrests` cannot be silently ignored
+- [ ] Every problem names its field in dotted form, such as `profile.watch`
+- [ ] A config with no `profile` validates exactly as before
+
+**Do Not:** make unknown *top-level* keys errors — they stay warnings. The stricter rule
+applies inside `profile` only, where a typo would silently change behaviour.
+
+---
+
+### TASK-021: Map `user_context` onto a profile
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0013 (Decision), technical-spec §2.4 |
+| **ADR Reference** | ADR-0013 |
+| **Milestone** | 3 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | TASK-020 |
+| **Status** | To Do |
+
+**Context:** Existing configurations use `user_context`. They must keep working, and their
+owners must learn the newer form exists.
+
+**Acceptance Criteria:**
+- [ ] A `user_context`-only config is mapped onto an equivalent profile, per `@AC-context-5`
+- [ ] `focus` becomes `interests`, split on commas and trimmed
+- [ ] A deprecation warning names `profile` as the replacement
+- [ ] When both are present, `profile` wins and the warning says `user_context` was ignored
+
+**Do Not:** remove `user_context` or make it an error in this milestone.
+
+---
+
+### TASK-022: Judge articles against the profile
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0013 (Decision), technical-spec §2.4 |
+| **ADR Reference** | ADR-0013 |
+| **Milestone** | 3 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-021 |
+| **Status** | To Do |
+
+**Context:** The prompts are where a profile takes effect. The unconfigured default currently
+judges every reader as a Polish/European tech-newsletter audience.
+
+**Acceptance Criteria:**
+- [ ] Every non-empty profile field reaches the filtering prompt, per `@AC-context-1`
+- [ ] `ignore` and `watch` become explicit instructions, per `@AC-context-2` and `@AC-context-3`
+- [ ] The summarising prompt frames relevance for the stated `role`
+- [ ] With no profile, the prompt names no country, region or industry, per `@AC-context-4`
+- [ ] `config.example.json` carries a profile reproducing the previous default persona
+
+**Do Not:** claim in docs or changelog that relevance has improved — nothing measures it yet.
+Do not change the shape of the LLM tool schemas or the delivery payloads.
+
+---
+
+### TASK-023: Show why each article was selected in reports
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0013 (Decision), ADR-0012, PRD US-005 |
+| **ADR Reference** | ADR-0012, ADR-0013 |
+| **Milestone** | 3 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** The filter's per-article reasoning has been produced and stored all along, and
+never shown to anyone.
+
+**Acceptance Criteria:**
+- [ ] Each article in a report shows its stored reason, per `@AC-context-7`
+- [ ] An article with no stored reason renders cleanly, with no empty label
+- [ ] Rendering stays deterministic, so `@AC-report-3` still holds
+
+**Do Not:** add reasoning to chat digests — ADR-0013 keeps that a later, opt-in change, and
+the delivery snapshots must not move.
+
+
 ## Dependency Graph
 
 ```mermaid
@@ -533,6 +645,9 @@ graph TD
     T010 --> T013["TASK-013<br/>Scheduling"]
     T016["TASK-016<br/>Renderer"] --> T018["TASK-018<br/>report command"]
     T017["TASK-017<br/>Report builder"] --> T018
+    T020["TASK-020<br/>Profile validation"] --> T021["TASK-021<br/>user_context mapping"]
+    T021 --> T022["TASK-022<br/>Prompts use profile"]
+    T023["TASK-023<br/>Reasoning in reports"]
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -543,7 +658,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 4 |
 | In Progress | 0 |
 | Done | 17 |
 | Blocked | 0 |
