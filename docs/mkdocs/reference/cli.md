@@ -40,7 +40,7 @@ Options:
 
 | Flag | Type | Description |
 |---|---|---|
-| `--config PATH` | string | Path to a `config.json` file. Overrides the default `config.json` in the project root. Also overridden by the `DAILYSCOUT_CONFIG` environment variable (see note below). |
+| `--config PATH` | string | Path to a `config.json` file. Takes precedence over the `DAILYSCOUT_CONFIG` environment variable and over `config.json` in the current working directory (see note below). |
 | `--dry-run` | flag | Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. |
 | `--verbose` | flag | Set the log level to `DEBUG`. Prints per-article scoring details, full LLM prompts/responses, and HTTP request traces. |
 | `--help` | flag | Show usage and exit. |
