@@ -131,6 +131,40 @@ function adrId(file) {
   return m ? `ADR-${m[1]}` : basename(file)
 }
 
+// Keep the status column of the registry tables in step with the ADR's front
+// matter. Without this, accepting via PR comment left docs/adr/README.md (and
+// the mkdocs index) saying "proposed" for an accepted ADR. Returns the files
+// it changed; a registry with no row for this ADR is left alone.
+function syncRegistry(file, statusStr) {
+  const touched = []
+  const link = `](${basename(file)})`
+  for (const name of ['README.md', 'index.md']) {
+    const path = join(ADR_DIR, name)
+    let text
+    try {
+      text = readFileSync(path, 'utf8')
+    } catch {
+      continue
+    }
+    const lines = text.split('\n')
+    let hit = false
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].startsWith('|') && lines[i].includes(link)) {
+        lines[i] = lines[i].replace(/\|[^|]*\|\s*$/, `| ${statusStr} |`)
+        hit = true
+      }
+    }
+    if (hit) {
+      const next = lines.join('\n')
+      if (next !== text) {
+        writeFileSync(path, next)
+        touched.push(path)
+      }
+    }
+  }
+  return touched
+}
+
 function findAdrFile(num) {
   const padded = String(num).padStart(4, '0')
   const pattern = new RegExp(`^(ADR-)?${padded}-.*\\.md$`)
