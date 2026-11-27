@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.15 |
+| **Spec Version** | 1.16 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -52,6 +52,22 @@ change folds its delta into the spec and records the amendment here:
 | 1.13 | AMEND-2026-11-27-10 | 2026-11-27 | Vedoma | A delivery that cannot be recorded is reported, not a traceback (#190) | — |
 | 1.14 | AMEND-2026-11-27-11 | 2026-11-27 | Vedoma | `feed_path` checked at load; a missing optional SDK is handled (#190) | — |
 | 1.15 | AMEND-2026-11-27-12 | 2026-11-27 | Vedoma | `report` handles invalid JSON and an unknown store; #190 complete | — |
+| 1.16 | AMEND-2026-11-27-13 | 2026-11-27 | Vedoma | `check` resolves `store` and reports every problem in one run (#189) | — |
+
+### AMEND-2026-11-27-13
+
+- **Version bump:** 1.15 → 1.16
+- **Changed sections:** technical-spec §2.1, §9; api-contracts §1 (`check`)
+- **Reason:** a defect fix (#189). `check` skipped `store`, and stopped at the first schema
+  problem before checking adapter names.
+- **Previous text:** "in two passes … only if the schema passes … **`store` is not
+  checked**" (technical-spec §2.1, api-contracts §1); §9.5.
+- **New text:** every problem in one run, `store` included; a key the schema flagged is not
+  reported twice. §9.5 moves to the resolved table, leaving four open items — the four the
+  baseline's §9 still carried before the accuracy pass.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — `check` reports more, never less; output for a valid config is unchanged.
 
 ### AMEND-2026-11-27-12
 

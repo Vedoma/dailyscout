@@ -126,6 +126,40 @@ class TestCheckCommand:
         assert result.exit_code == 1
         assert "clade" in result.output
 
+    def test_an_unknown_store_is_caught(self, tmp_path):
+        """#189: store was the one registry-resolved key check skipped."""
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"store": "postgres"}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert "store: Unknown store adapter 'postgres'" in result.output
+
+    def test_schema_and_name_problems_are_reported_in_one_run(self, tmp_path):
+        """#189: a schema problem no longer hides an unknown adapter name."""
+        path = tmp_path / "config.json"
+        path.write_text(
+            json.dumps({"top_n_stories": 0, "llm_provider": "clade", "store": "postgres"})
+        )
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert "3 problem(s)" in result.output
+        for key in ("top_n_stories:", "llm_provider:", "store:"):
+            assert key in result.output
+
+    def test_a_key_with_the_wrong_type_is_reported_once(self, tmp_path):
+        """The schema's type error stands alone; no second 'unknown adapter' line."""
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"delivery_platform": 5}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert result.output.count("delivery_platform:") == 1
+
     def test_malformed_json_is_reported_clearly(self, tmp_path):
         path = tmp_path / "config.json"
         path.write_text("{not json")

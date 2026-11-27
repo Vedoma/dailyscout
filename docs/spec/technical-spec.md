@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.15 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.16 | **Status:** Draft | **Last Updated:** 2026-11-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -82,11 +82,11 @@ Group `dailyscout` with five commands, one of them an alias. Commands exit `0` o
 - **`init`** — no options. Writes `config.json` into **`os.getcwd()`** using the
   `_DEFAULT_CONFIG` keys. If the file exists it prints a skip message and exits 0.
 - **`check`** — options `--config PATH`. Validates a configuration without running the
-  pipeline, in two passes: every schema problem, then — only if the schema passes — the
-  `source`, `llm_provider` and `delivery_platform` names against their registries. **`store`
-  is not checked** (§9). Lists the environment variables the LLM and delivery adapters
-  require, each marked set or not set; never prints a credential value. Makes no network
-  call.
+  pipeline, reporting every problem in one run: schema problems, and the `source`,
+  `llm_provider`, `delivery_platform` and `store` names against their registries, skipping a
+  key the schema already flagged. Lists the environment variables the LLM and delivery
+  adapters require, each marked set or not set; never prints a credential value. Makes no
+  network call.
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
@@ -495,9 +495,6 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
 3. **SMTP has no implicit-TLS path** — port 465 (`SMTP_SSL`) is unsupported; STARTTLS is the
    only mode.
 4. **The dedicated `e2e` CI job injects secrets no test consumes.**
-<!-- AMENDED: AMEND-2026-11-27-08 -->
-5. **`check` does not resolve `store`**, so an unknown store name passes `check` and fails
-   `run`; and it reports adapter-name problems only once the schema passes.
 
 Entries resolved since the baseline are recorded below rather than kept above as false
 statements:
@@ -519,6 +516,7 @@ statements:
 | A store failure while recording a delivery ended in a traceback, silent about the digest having gone out and its articles repeating next run | Fixed in #192: logged as an error naming the store, exit 1 |
 | `run` ended in a traceback for a missing or non-JSON `feed_path` file and for a provider whose optional SDK was not installed | Fixed in #193: the first is a configuration error, the second a logged error naming the extra |
 | `report` ended in a traceback for a config file that was not valid JSON and for an unknown `store` name | Fixed (#190): one-line errors, exit 1 |
+| `check` did not resolve `store`, and reported adapter-name problems only once the schema passed | Fixed (#189): every problem in one run, `store` included |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
@@ -529,6 +527,7 @@ which become remediation work.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.16 | 2026-11-27 | AMEND-2026-11-27-13: `check` resolves `store` and reports every problem in one run (§2.1); §9.5 resolved. |
 | 1.15 | 2026-11-27 | AMEND-2026-11-27-12: `report` handles invalid JSON and an unknown store; §9.6 resolved. |
 | 1.14 | 2026-11-27 | AMEND-2026-11-27-11: `feed_path` checked at load (§2.2); a missing optional SDK is a handled failure (§2.6); §9.6 narrowed to `report`. |
 | 1.13 | 2026-11-27 | AMEND-2026-11-27-10: a delivery that cannot be recorded is reported, not a traceback (§2.6, §4.3, §9). |
