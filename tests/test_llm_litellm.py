@@ -245,3 +245,51 @@ class TestBatchSleep:
         with patch("src.dailyscout.llm.litellm.time.sleep") as mock_sleep:
             adapter.filter_and_categorize([_make_article()], config)
         mock_sleep.assert_called_once_with(0.0)
+
+
+class TestNoNetworkOnConstruction:
+    """LiteLLM must not phone home when the adapter is built.
+
+    Unpatched, ``import litellm`` downloads a model cost map from
+    raw.githubusercontent.com. Asserted in a subprocess: litellm is cached
+    after its first import, so an in-process check would pass regardless.
+    """
+
+    _PROBE = """
+import os, socket, sys
+attempts = []
+real = socket.socket.connect
+def guard(self, address):
+    if self.family in (socket.AF_INET, socket.AF_INET6):
+        attempts.append(address)
+        raise OSError("blocked by test")
+    return real(self, address)
+socket.socket.connect = guard
+{setup}
+from dailyscout.llm.litellm import LiteLLMAdapter
+LiteLLMAdapter()
+print(f"{{len(attempts)}}|{{os.environ.get('LITELLM_LOCAL_MODEL_COST_MAP')}}")
+"""
+
+    def _run(self, setup: str = "") -> tuple[int, str]:
+        import pathlib
+        import subprocess
+        import sys
+
+        result = subprocess.run(
+            [sys.executable, "-c", self._PROBE.format(setup=setup)],
+            capture_output=True,
+            text=True,
+            cwd=pathlib.Path(__file__).resolve().parents[1],
+        )
+        assert result.returncode == 0, result.stderr
+        attempts, value = result.stdout.strip().splitlines()[-1].split("|")
+        return int(attempts), value
+
+    def test_constructing_the_adapter_makes_no_network_call(self) -> None:
+        attempts, _ = self._run()
+        assert attempts == 0, "LiteLLMAdapter reached the network on construction"
+
+    def test_a_users_own_setting_is_respected(self) -> None:
+        _, value = self._run(setup="os.environ['LITELLM_LOCAL_MODEL_COST_MAP'] = 'False'")
+        assert value == "False", "the adapter overrode an explicit user choice"
