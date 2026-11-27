@@ -57,7 +57,7 @@ rather than after a full fetch.
 | HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download, `timeout=10` |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
 | Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` extras | Lazily imported, guarded `ImportError` |
-| Email | stdlib `smtplib` / `email.mime` | STARTTLS only |
+| Email | stdlib `smtplib` / `email.mime` | STARTTLS only, `timeout=30` |
 | Build | hatchling | Wheel packages `src/dailyscout` only |
 | Quality | ruff, mypy (non-strict), bandit, pytest + syrupy | Coverage gate 80%, CI-only |
 
@@ -230,7 +230,7 @@ counted in the Slack footer total. Empty sections are omitted.
 | Slack | Block Kit `{"blocks": […]}`, header/divider/sections, footer context | webhook, `timeout=30`, only HTTP 200 is success | `<link\|Read more →>` |
 | Teams | Adaptive Card v1.4 in a `message` attachment | as above | Markdown `[title](link)` |
 | Google Chat | Plain `{"text": …}` with Chat markup | as above | `<link\|title>` |
-| Email | `MIMEMultipart("alternative")`, plain + HTML parts | `smtplib` + `starttls()` | bare URL (plain), `<a href>` (HTML) |
+| Email | `MIMEMultipart("alternative")`, plain + HTML parts | `smtplib` + `starttls()`, `timeout=30` | bare URL (plain), `<a href>` (HTML) |
 
 Every adapter emits the source URL for every article, which is what makes constitution **C12**
 (a generated claim carries its source) currently hold.
@@ -436,8 +436,9 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
    article body — only the feed's truncated description.
 3. **SMTP has no implicit-TLS path** and passes no SSL context to `starttls()`.
 4. **The dedicated `e2e` CI job injects secrets no test consumes.**
-5. **The SMTP connection has no timeout.** `smtplib.SMTP` is constructed without one, so an
-   unresponsive mail server can hang the delivery step (NFR-001).
+5. **Gemini calls have no timeout.** `genai.Client` is built without `http_options`, and the
+   SDK's default timeout is `None`, so a stalled Gemini request can hang a run (NFR-001). The
+   Claude and OpenAI SDKs default to 600 seconds and LiteLLM to 6000; Daily Scout sets none.
 
 Items 1–11 in the original baseline numbering included five that have since been resolved;
 they are recorded in the revision history rather than kept here as false statements:
@@ -452,6 +453,7 @@ they are recorded in the revision history rather than kept here as false stateme
 | Reference docs claimed behaviour the code lacks: `--verbose` output, delivery retries, `init` matching the example, a `ScoredArticle` model | Fixed in #133's PR: the docs now describe what the code does |
 | The default config path pointed inside the Python installation, so `init`'s config was never read | Fixed: the working directory is used, as `init` and the docs always assumed |
 | Feed downloads had no network timeout, so one unresponsive feed could hang a run | Fixed: each feed is bounded to 30 seconds (§2.3) |
+| The SMTP connection had no timeout, so an unresponsive mail server could hang delivery | Fixed: every SMTP socket operation times out after 30 seconds (§2.5) |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
@@ -463,6 +465,7 @@ work twice.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.9 | 2026-11-27 | §1.2, §2.5: the SMTP connection has a 30-second timeout; §9 entry resolved, and the Gemini timeout gap recorded. |
 | 1.8 | 2026-11-27 | §2.3: feed downloads are bounded; §1.2, §5, §6 and §9 updated to match. §9 gains the SMTP timeout gap. |
 | 1.7 | 2026-11-27 | CHANGE-0004 folded in: reader profile and neutral default (§2.4), profile validation (§2.2), reasoning in reports (§2.7). Also completes the §2.2 defaults table, which listed 8 of 11 keys. |
 | 1.6 | 2026-11-27 | §9: four documentation divergences resolved (#133); remaining entries renumbered. |

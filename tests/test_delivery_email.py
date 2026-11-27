@@ -10,7 +10,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from src.dailyscout.delivery.email import EmailAdapter
+from src.dailyscout.delivery.email import SMTP_TIMEOUT_SECONDS, EmailAdapter
 from src.dailyscout.models import NewsArticle
 
 
@@ -104,6 +104,23 @@ class TestTransportSecurity:
     def test_tls_is_negotiated_before_login(self, adapter: EmailAdapter) -> None:
         calls = [name for name, *_ in self._deliver(adapter).method_calls]
         assert calls.index("starttls") < calls.index("login")
+
+
+class TestTimeout:
+    """An unresponsive mail server must not hang the run (NFR-001)."""
+
+    def test_connection_is_opened_with_a_timeout(self, adapter: EmailAdapter) -> None:
+        with patch("smtplib.SMTP") as smtp_cls:
+            adapter.deliver(adapter.format_message([_make_article("Story")]))
+        assert smtp_cls.call_args.kwargs.get("timeout") == SMTP_TIMEOUT_SECONDS
+
+    def test_the_timeout_is_bounded(self) -> None:
+        assert 0 < SMTP_TIMEOUT_SECONDS <= 60
+
+    def test_a_timed_out_send_is_a_failed_delivery(self, adapter: EmailAdapter) -> None:
+        with patch("smtplib.SMTP", side_effect=TimeoutError("timed out")):
+            result = adapter.deliver(adapter.format_message([_make_article("Story")]))
+        assert result is False
 
 
 class TestFromEnv:

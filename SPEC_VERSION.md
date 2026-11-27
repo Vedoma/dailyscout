@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.8 |
+| **Spec Version** | 1.9 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -52,6 +52,24 @@ change folds its delta into the spec and records the amendment here:
 | 1.7 | AMEND-2026-11-27-04 | 2026-11-27 | Vedoma | CHANGE-0004 delivered: reader profile, neutral default, reasoning in reports | TASK-020 … TASK-024 |
 
 | 1.8 | AMEND-2026-11-27-05 | 2026-11-27 | Vedoma | Feed downloads bounded (NFR-001); SMTP timeout gap recorded | — |
+
+| 1.9 | AMEND-2026-11-27-06 | 2026-11-27 | Vedoma | SMTP connection has a timeout (NFR-001); Gemini timeout gap recorded | — |
+
+### AMEND-2026-11-27-06
+
+- **Version bump:** 1.8 → 1.9
+- **Changed sections:** technical-spec §1.2, §2.5, §9; PRD §4 (NFR-001)
+- **Reason:** a defect fix. §9 recorded that `smtplib.SMTP` was constructed with no timeout;
+  it now has 30 seconds per socket operation, like the webhooks.
+- **Previous text:** §9.5 "The SMTP connection has no timeout."; NFR-001 "gap: SMTP".
+- **New text:** §1.2 and §2.5 state the timeout; the §9 entry moves to the resolved table.
+  Checking which calls NFR-001 now covers found one more gap: the Gemini SDK's default
+  timeout is `None`. §9.5 records it and NFR-001 names it, rather than claiming the
+  requirement met.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — a mail server slower than 30 seconds per operation now fails delivery
+  instead of delaying it.
 
 ### AMEND-2026-11-27-05
 
