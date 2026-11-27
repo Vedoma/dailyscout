@@ -104,7 +104,7 @@ uv run dailyscout report     # what was delivered over the last 30 days
 | `entries_per_feed` | `20` | Max entries fetched per RSS feed |
 | `retry_max_attempts` | `3` | Retries on a failed LLM call (delivery is not retried) |
 
-Feed sources are configured in `feeds/default.json`.
+A default set of feeds ships with the package; point `feed_path` at your own JSON file to replace it. Every key is listed in the [configuration reference](https://vedoma.github.io/dailyscout/reference/configuration/), and `dailyscout check` validates a config without running anything.
 
 ## Development
 
