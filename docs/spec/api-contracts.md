@@ -44,7 +44,7 @@ article. Everything else goes to the logger on stderr.
 
 ### `dailyscout init`
 
-No options. Writes `config.json` into the **current working directory** from the 8 default
+No options. Writes `config.json` into the **current working directory** from the default
 keys. Prints a skip message and exits `0` if the file already exists. Never overwrites.
 
 There is no `--version` option.
