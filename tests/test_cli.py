@@ -371,3 +371,23 @@ class TestCheckReportsProfileProblems:
         )
         assert "Traceback" not in result.output
         create_source.assert_not_called()
+
+
+class TestCheckShowsProfile:
+    def test_legacy_config_shows_deprecation_and_mapping(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"user_context": {"industry": "fintech", "focus": "a, b"}}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 0
+        assert "deprecated" in result.output
+        assert "Reader profile: interests, sector." in result.output
+
+    def test_no_profile_says_general_interest(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert "judged for general interest" in result.output
