@@ -22,17 +22,22 @@ import pytest
 from src.dailyscout.cli import cli
 from src.dailyscout.config import _DEFAULT_CONFIG
 from src.dailyscout.config_schema import PROFILE_FIELDS, SCHEMA
+from src.dailyscout.delivery.base import DeliveryAdapter
 from src.dailyscout.llm._shared import FILTER_SYSTEM
+from src.dailyscout.llm.base import LLMAdapter
 from src.dailyscout.plugins import (
     DELIVERY_REGISTRY,
     LLM_REGISTRY,
     SOURCE_REGISTRY,
     STORE_REGISTRY,
 )
+from src.dailyscout.sources.base import SourceAdapter
+from src.dailyscout.store.base import ArticleStore
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 SPEC = (ROOT / "docs/spec/technical-spec.md").read_text()
 CONTRACTS = (ROOT / "docs/spec/api-contracts.md").read_text()
+DATA_MODEL = (ROOT / "docs/spec/data-model.md").read_text()
 
 NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
 
@@ -112,13 +117,93 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "per-invocation only",
         "does *not* exist",
         "Never rendered in any delivery payload",
+        # Falsified by fixes rather than milestones, and missed for that reason:
+        # a fix PR changed the code and nothing asked it to change the spec.
+        "no state of any kind",  # the article store (CHANGE-0002)
+        "No validation, no schema file",  # config validation (#66)
+        "raises `KeyError`",  # MissingCredentialError (#63)
+        "declares `0.1.0`",  # single-sourced version (#134)
+        "**without escaping**",  # email HTML escaped (#135)
+        "passes no SSL context",  # verified STARTTLS (#179)
+        "Exit codes are only",  # Click exits 2 on a usage error
+        "three abstract base classes",  # ArticleStore is the fourth
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
-    assert claim not in SPEC + CONTRACTS
+    assert claim not in SPEC + CONTRACTS + DATA_MODEL
 
 
 def test_the_spec_and_the_default_prompt_agree_on_neutrality():
     assert "no country, region or industry" in SPEC
     for term in ("Polish", "Europe", "US-only"):
         assert term not in FILTER_SYSTEM
+
+
+# ---------------------------------------------------------------------------
+# The extension contract: what a third party can subclass and register.
+# ---------------------------------------------------------------------------
+
+EXTENSION_BASES = [SourceAdapter, LLMAdapter, DeliveryAdapter, ArticleStore]
+
+
+@pytest.mark.parametrize("base", EXTENSION_BASES, ids=lambda b: b.__name__)
+def test_every_abstract_method_is_in_the_contract(base):
+    """api-contracts §3 omitted ArticleStore entirely for two milestones."""
+    for method in sorted(base.__abstractmethods__):
+        assert f"def {method}(" in CONTRACTS, f"{base.__name__}.{method} is undocumented"
+
+
+@pytest.mark.parametrize(
+    "registry",
+    [LLM_REGISTRY, DELIVERY_REGISTRY, SOURCE_REGISTRY, STORE_REGISTRY],
+    ids=lambda r: r._kind,
+)
+def test_every_entry_point_group_is_in_the_contract(registry):
+    """A group a third party cannot find is a group it cannot use."""
+    assert f"`{registry._entry_point_group}`" in CONTRACTS
+
+
+# ---------------------------------------------------------------------------
+# Cross-references: §9 renumbers as items resolve, and references rot with it.
+# ---------------------------------------------------------------------------
+
+
+def _open_items() -> int:
+    """How many entries §9's open list currently has."""
+    start = SPEC.index("## 9. Open Technical Questions")
+    section = SPEC[start : SPEC.index("\n| ", start)]  # the open list precedes the resolved table
+    return len(re.findall(r"^\d+\. ", section, re.M))
+
+
+def _live_text(document: str) -> str:
+    """The document without its revision history, which may cite old numbering."""
+    marker = re.search(r"^## \d+\. Revision History", document, re.M)
+    return document[: marker.start()] if marker else document
+
+
+DOCUMENTS = {"technical-spec": SPEC, "api-contracts": CONTRACTS, "data-model": DATA_MODEL}
+
+
+@pytest.mark.parametrize("name", DOCUMENTS)
+def test_section_9_references_point_at_an_open_item(name):
+    """Five of these pointed at items that had been resolved and renumbered away."""
+    count = _open_items()
+    for number in re.findall(r"§9\.(\d+)", _live_text(DOCUMENTS[name])):
+        assert 1 <= int(number) <= count, f"{name} cites §9.{number}; §9 has {count} items"
+
+
+def test_technical_spec_section_references_resolve():
+    """A bare §N.M in the technical spec must name one of its own headings.
+
+    References into api-contracts.md are written with the file name in front,
+    which is how they are told apart.
+    """
+    headings = set(re.findall(r"^#{2,3} (\d+(?:\.\d+)?)[. ]", SPEC, re.M))
+    text = _live_text(SPEC)
+    for match in re.finditer(r"§(\d+\.\d+)", text):
+        section = match.group(1)
+        if section.startswith("9."):
+            continue  # list items, checked above
+        if "api-contracts" in text[max(0, match.start() - 25) : match.start()]:
+            continue
+        assert section in headings, f"technical-spec cites §{section}, which has no heading"
