@@ -14,9 +14,9 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 `config.example.json` from the repository root for a fully annotated template.
 
 !!! note "Config file location"
-    By default Daily Scout looks for `config.json` in the project root (the directory where you
-    run the command). Pass a custom path with `--config /path/to/config.json` or set the
-    `DAILYSCOUT_CONFIG` environment variable.
+    By default Daily Scout looks for `config.json` in the current working directory — where
+    `dailyscout init` writes it. Pass a custom path with `--config /path/to/config.json` or set
+    the `DAILYSCOUT_CONFIG` environment variable.
 
 ## All configuration keys
 
