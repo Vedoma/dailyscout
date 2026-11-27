@@ -8,8 +8,8 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from dailyscout.sources.base import SourceAdapter
-from dailyscout.sources.rss import RSSSource, _fetch_articles
+from src.dailyscout.sources.base import SourceAdapter
+from src.dailyscout.sources.rss import RSSSource, _fetch_articles
 
 
 class ConcreteSource(SourceAdapter):

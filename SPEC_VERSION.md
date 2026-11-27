@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.3 |
+| **Spec Version** | 1.4 |
 | **Status** | Draft |
-| **Last Updated** | 2026-09-16 |
+| **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -42,6 +42,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.2 | AMEND-2026-09-16-01 | 2026-09-16 | Vedoma | CHANGE-0002 delivered: articles persist across runs, with retention | TASK-008 … TASK-013, TASK-015 |
 
 | 1.3 | AMEND-2026-09-16-02 | 2026-09-16 | Vedoma | CHANGE-0003 delivered: period reports over stored history | TASK-016 … TASK-019 |
+
+| 1.4 | AMEND-2026-11-27-01 | 2026-11-27 | Vedoma | Factual correction to §9: two open questions resolved by #143 | — |
+
+### AMEND-2026-11-27-01
+
+- **Version bump:** 1.3 → 1.4
+- **Changed sections:** technical-spec §9
+- **Reason:** #143 resolved two entries §9 listed as open — the test suite could reach real
+  provider APIs, and `tests/test_sources_rss.py` imported the package under a second name.
+  Leaving them would make §9 state things that are no longer true.
+- **New text:** both moved to §9's resolved table; remaining entries renumbered 1–10.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — documentation only.
 
 ### AMEND-2026-09-16-02
 
