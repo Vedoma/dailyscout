@@ -402,12 +402,8 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
 7. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
    article body — only the feed's truncated description.
 8. **SMTP has no implicit-TLS path** and passes no SSL context to `starttls()`.
-9. **`tests/test_sources_rss.py` imports `dailyscout.…`** while every other module imports
-   `src.dailyscout.…`, loading a second, distinct module object. This has now caused two
-   real incidents — see #143.
-10. **The dedicated `e2e` CI job injects secrets no test consumes.**
-11. **No network timeout** on `feedparser.parse`.
-12. **The test suite can reach real provider APIs** when a patch target drifts (#143).
+9. **The dedicated `e2e` CI job injects secrets no test consumes.**
+10. **No network timeout** on `feedparser.parse`.
 
 Items 1–11 in the original baseline numbering included five that have since been resolved;
 they are recorded in the revision history rather than kept here as false statements:
@@ -419,6 +415,7 @@ they are recorded in the revision history rather than kept here as false stateme
 | Email HTML was not escaped | Fixed in #135 |
 | ADR-0002 described an architecture never built | Superseded by ADR-0010; built in CHANGE-0001 |
 | `_`-prefixed documentation keys reached the runtime config | Fixed by configuration validation (§2.2) |
+| The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
 which become remediation work. Item 9/12 (#143) is the highest-value: it has already cost
@@ -429,6 +426,7 @@ work twice.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.4 | 2026-11-27 | §9: two resolved entries moved to the resolved table (test network access, dual import path); remaining entries renumbered. |
 | 1.3 | 2026-09-16 | CHANGE-0003 folded in: reporting added (§2.7), CLI corrected to four commands (§2.1). Also corrects two claims the earlier milestones falsified: the command count, stale since `check` shipped, and the `_DEFAULT_CONFIG` key count. |
 | 1.2 | 2026-09-16 | CHANGE-0002 folded in: article store added (§4.3), cross-run deduplication (§2.3), durability and retention invariants (§4.1, §4.2). |
 | 1.1 | 2026-09-12 | CHANGE-0001 folded in: adapter registry replaces hard-coded dispatch (§2.3, §2.4, §2.5, §2.6, §3.1, §3.4), configuration validation added (§2.2). Resolved open questions removed from §9. |
