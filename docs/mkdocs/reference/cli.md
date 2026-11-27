@@ -165,7 +165,15 @@ export DAILYSCOUT_CONFIG=/etc/dailyscout/config.json
 uv run dailyscout run
 ```
 
-GitHub Actions example (daily digest at 08:00 UTC):
+!!! warning "Persist the article store between runs"
+    Daily Scout remembers what it has delivered in a SQLite file. A CI job that starts from a
+    clean runner each day has no memory, and will re-deliver every article still inside the
+    window. The example below is the minimal shape; the shipped
+    [`daily-digest.yml.example`](https://github.com/Vedoma/dailyscout/blob/develop/.github/workflows/daily-digest.yml.example)
+    caches the store between runs, and the [scheduled runs guide](../guides/scheduled-runs.md)
+    covers cron, systemd and Docker.
+
+GitHub Actions example (daily digest at 08:00 UTC), without persistence:
 
 ```yaml
 name: Daily Digest
