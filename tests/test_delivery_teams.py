@@ -48,6 +48,27 @@ class TestFormatMessage:
         content = payload["attachments"][0]["content"]
         assert content["type"] == "AdaptiveCard"
 
+    def test_unexpected_category_is_rendered_under_other(
+        self, adapter: TeamsAdapter
+    ) -> None:
+        # An off-schema category, or none, used to drop the article from the
+        # body while it was still delivered and recorded.
+        articles = [
+            _make_article("Tech Story", category="Tech"),
+            _make_article("Science Story", category="Science"),
+            _make_article("Unlabelled Story", category=None),  # type: ignore[arg-type]
+        ]
+        text = str(adapter.format_message(articles))
+        assert "OTHER NEWS" in text
+        assert "Science Story" in text
+        assert "Unlabelled Story" in text
+
+    def test_no_other_section_when_every_category_is_known(
+        self, adapter: TeamsAdapter
+    ) -> None:
+        payload = adapter.format_message([_make_article("Tech Story")])
+        assert "OTHER NEWS" not in str(payload)
+
     def test_empty_articles(self, adapter: TeamsAdapter) -> None:
         payload = adapter.format_message([])
         assert "attachments" in payload

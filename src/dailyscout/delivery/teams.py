@@ -48,6 +48,10 @@ class TeamsAdapter(DeliveryAdapter):
         """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
+        # A category the LLM invented (or none at all) still reaches the
+        # reader: the article is delivered and recorded either way, so
+        # dropping it here would lose it for good.
+        other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
 
         body: list[dict] = [
             {
@@ -70,6 +74,13 @@ class TeamsAdapter(DeliveryAdapter):
                 {"type": "TextBlock", "weight": "Bolder", "text": "💼 BUSINESS NEWS"}
             )
             for article in business_articles:
+                body.append(self._article_block(article))
+
+        if other_articles:
+            body.append(
+                {"type": "TextBlock", "weight": "Bolder", "text": "📰 OTHER NEWS"}
+            )
+            for article in other_articles:
                 body.append(self._article_block(article))
 
         return {
