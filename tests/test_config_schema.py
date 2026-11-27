@@ -154,3 +154,63 @@ class TestRequiredCredentials:
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-secret-value")
         flattened = str(required_credentials({}))
         assert "sk-secret-value" not in flattened
+
+
+class TestProfileValidation:
+    """TASK-020, @AC-context-6 — a malformed profile fails before anything runs."""
+
+    def test_a_complete_profile_is_valid(self) -> None:
+        profile = {
+            "role": "Head of product",
+            "sector": "European fintech",
+            "region": "EMEA",
+            "interests": ["open banking"],
+            "ignore": ["crypto prices"],
+            "watch": ["Revolut"],
+        }
+        assert validate({"profile": profile}) == []
+
+    def test_every_field_is_optional(self) -> None:
+        assert validate({"profile": {}}) == []
+        assert validate({"profile": {"watch": ["Adyen"]}}) == []
+
+    def test_profile_must_be_an_object(self) -> None:
+        problems = validate({"profile": "fintech"})
+        assert problems and problems[0].startswith("profile:")
+
+    def test_unknown_field_is_an_error_not_a_warning(self) -> None:
+        """A misspelt field would otherwise silently do nothing."""
+        problems = validate({"profile": {"intrests": ["x"]}})
+        assert problems == [
+            "profile.intrests: unknown field. Expected one of: "
+            "ignore, interests, region, role, sector, watch"
+        ]
+
+    def test_string_field_given_a_list(self) -> None:
+        assert validate({"profile": {"role": ["a", "b"]}}) == [
+            "profile.role: expected a string, got list"
+        ]
+
+    def test_list_field_given_a_string(self) -> None:
+        """The most likely mistake: a comma-separated string where a list belongs."""
+        assert validate({"profile": {"watch": "Revolut, Klarna"}}) == [
+            "profile.watch: expected a list of strings, got str"
+        ]
+
+    def test_empty_and_non_string_list_items_are_named_by_index(self) -> None:
+        problems = validate({"profile": {"interests": ["ok", "", 3]}})
+        assert problems == [
+            "profile.interests[1]: expected a non-empty string, got ''",
+            "profile.interests[2]: expected a non-empty string, got 3",
+        ]
+
+    def test_every_profile_problem_is_reported_at_once(self) -> None:
+        problems = validate({"profile": {"role": 1, "watch": "x", "bogus": True}})
+        assert len(problems) == 3
+
+    def test_unknown_top_level_keys_still_only_warn(self) -> None:
+        """The stricter rule applies inside profile only."""
+        assert validate({"something_new": 1}) == []
+
+    def test_config_without_a_profile_is_unaffected(self) -> None:
+        assert validate(dict(_DEFAULT_CONFIG)) == []
