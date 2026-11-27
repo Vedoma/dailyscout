@@ -183,16 +183,17 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
     | Variable | Description |
     |---|---|
     | `EMAIL_SMTP_HOST` | SMTP server hostname |
-    | `EMAIL_SMTP_PORT` | SMTP port (optional, default `587`) |
+    | `EMAIL_SMTP_PORT` | SMTP port (optional, default `587`); `465` selects implicit TLS |
     | `EMAIL_USERNAME` | SMTP login username |
     | `EMAIL_PASSWORD` | SMTP login password |
     | `EMAIL_FROM` | Sender address |
     | `EMAIL_TO` | Recipient address(es), comma-separated for multiple |
 
-    The connection is upgraded with STARTTLS, and the server's certificate must be valid
+    On port `465` the connection is encrypted from the start (implicit TLS); on any other
+    port it is upgraded with STARTTLS. Either way the server's certificate must be valid
     for `EMAIL_SMTP_HOST` before the password is sent. A self-signed or mismatched
     certificate is refused; if that server is one you trust, add its CA to the system trust
-    store rather than disabling the check. Implicit TLS (port `465`) is not supported.
+    store rather than disabling the check.
 
 ## Model routing
 
