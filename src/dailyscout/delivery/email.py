@@ -28,11 +28,19 @@ logger = logging.getLogger(__name__)
 #: webhook adapters' 30 seconds.
 SMTP_TIMEOUT_SECONDS = 30
 
+#: The submission port on which TLS starts with the connection rather than
+#: being negotiated by STARTTLS (RFC 8314). A server listening here never
+#: speaks plaintext SMTP, so a STARTTLS client just waits for a greeting
+#: that is not coming.
+IMPLICIT_TLS_PORT = 465
+
 
 class EmailAdapter(DeliveryAdapter):
     """Deliver digests via SMTP email with plain text and HTML parts.
 
-    Connects with STARTTLS on the configured SMTP port (default 587).
+    On port 465 the connection uses implicit TLS; on any other port
+    (default 587) it is upgraded with STARTTLS. Either way the server's
+    certificate must verify before credentials are sent.
     Construct directly or use the :meth:`from_env` classmethod to read
     credentials from environment variables.
     """
@@ -50,7 +58,8 @@ class EmailAdapter(DeliveryAdapter):
 
         Args:
             smtp_host: SMTP server hostname.
-            smtp_port: SMTP server port (typically 587 for STARTTLS).
+            smtp_port: SMTP server port: 465 for implicit TLS, otherwise
+                STARTTLS (typically 587).
             username: SMTP authentication username.
             password: SMTP authentication password.
             from_addr: Sender email address.
@@ -134,7 +143,7 @@ class EmailAdapter(DeliveryAdapter):
         return msg
 
     def deliver(self, message: MIMEMultipart) -> bool:
-        """Send the email via SMTP with STARTTLS.
+        """Send the email over implicit TLS on port 465, otherwise STARTTLS.
 
         Args:
             message: The MIMEMultipart payload from :meth:`format_message`.
@@ -144,15 +153,28 @@ class EmailAdapter(DeliveryAdapter):
         """
         logger.info("Sending email digest to %s…", ", ".join(self._to_addrs))
         try:
-            with smtplib.SMTP(
-                self._smtp_host, self._smtp_port, timeout=SMTP_TIMEOUT_SECONDS
-            ) as server:
-                # An explicit verifying context. Called with no context,
-                # starttls() uses ssl._create_stdlib_context(), which checks
-                # neither the certificate nor the hostname - the session is
-                # encrypted but unauthenticated, and login() below would hand
-                # the credentials to whoever answered.
-                server.starttls(context=ssl.create_default_context())
+            # An explicit verifying context. Without one, both starttls() and
+            # SMTP_SSL use ssl._create_stdlib_context(), which checks neither
+            # the certificate nor the hostname - the session is encrypted but
+            # unauthenticated, and login() below would hand the credentials
+            # to whoever answered.
+            context = ssl.create_default_context()
+            implicit_tls = self._smtp_port == IMPLICIT_TLS_PORT
+            connection: smtplib.SMTP
+            if implicit_tls:
+                connection = smtplib.SMTP_SSL(
+                    self._smtp_host,
+                    self._smtp_port,
+                    timeout=SMTP_TIMEOUT_SECONDS,
+                    context=context,
+                )
+            else:
+                connection = smtplib.SMTP(
+                    self._smtp_host, self._smtp_port, timeout=SMTP_TIMEOUT_SECONDS
+                )
+            with connection as server:
+                if not implicit_tls:
+                    server.starttls(context=context)
                 server.login(self._username, self._password)
                 server.sendmail(self._from_addr, self._to_addrs, message.as_string())
             logger.info("Email digest sent successfully!")

@@ -8,9 +8,15 @@ import ssl
 from email.mime.multipart import MIMEMultipart
 from unittest.mock import MagicMock, patch
 
+_Mocks = tuple[MagicMock, MagicMock, MagicMock]
+
 import pytest
 
-from src.dailyscout.delivery.email import SMTP_TIMEOUT_SECONDS, EmailAdapter
+from src.dailyscout.delivery.email import (
+    IMPLICIT_TLS_PORT,
+    SMTP_TIMEOUT_SECONDS,
+    EmailAdapter,
+)
 from src.dailyscout.models import NewsArticle
 
 
@@ -138,6 +144,69 @@ class TestTransportSecurity:
         calls = [name for name, *_ in self._deliver(adapter).method_calls]
         assert calls.index("starttls") < calls.index("login")
 
+
+
+class TestImplicitTls:
+    """Port 465 starts TLS with the connection; STARTTLS would just wait there."""
+
+    @pytest.fixture()
+    def adapter_465(self) -> EmailAdapter:
+        return EmailAdapter(
+            smtp_host="smtp.example.com",
+            smtp_port=IMPLICIT_TLS_PORT,
+            username="user@example.com",
+            password="secret",
+            from_addr="digest@example.com",
+            to_addrs=["recipient@example.com"],
+        )
+
+    def _deliver(self, adapter: EmailAdapter) -> _Mocks:
+        server = MagicMock()
+        with patch("smtplib.SMTP_SSL") as ssl_cls, patch("smtplib.SMTP") as plain_cls:
+            ssl_cls.return_value.__enter__.return_value = server
+            assert adapter.deliver(adapter.format_message([_make_article("Story")]))
+        return ssl_cls, plain_cls, server
+
+    def test_port_465_is_assigned_to_implicit_tls(self) -> None:
+        assert IMPLICIT_TLS_PORT == 465
+
+    def test_port_465_connects_with_tls_from_the_start(
+        self, adapter_465: EmailAdapter
+    ) -> None:
+        ssl_cls, plain_cls, _ = self._deliver(adapter_465)
+        ssl_cls.assert_called_once()
+        plain_cls.assert_not_called()
+
+    def test_the_context_verifies_certificate_and_hostname(
+        self, adapter_465: EmailAdapter
+    ) -> None:
+        ssl_cls, _, _ = self._deliver(adapter_465)
+        context = ssl_cls.call_args.kwargs.get("context")
+        assert isinstance(context, ssl.SSLContext)
+        assert context.verify_mode == ssl.CERT_REQUIRED
+        assert context.check_hostname is True
+
+    def test_the_connection_has_a_timeout(self, adapter_465: EmailAdapter) -> None:
+        ssl_cls, _, _ = self._deliver(adapter_465)
+        assert ssl_cls.call_args.kwargs.get("timeout") == SMTP_TIMEOUT_SECONDS
+
+    def test_starttls_is_not_attempted(self, adapter_465: EmailAdapter) -> None:
+        _, _, server = self._deliver(adapter_465)
+        server.starttls.assert_not_called()
+        server.login.assert_called_once()
+
+    def test_port_587_still_uses_starttls(self, adapter: EmailAdapter) -> None:
+        ssl_cls, plain_cls, _ = self._deliver_plain(adapter)
+        ssl_cls.assert_not_called()
+        plain_cls.assert_called_once()
+
+    def _deliver_plain(self, adapter: EmailAdapter) -> _Mocks:
+        server = MagicMock()
+        with patch("smtplib.SMTP_SSL") as ssl_cls, patch("smtplib.SMTP") as plain_cls:
+            plain_cls.return_value.__enter__.return_value = server
+            assert adapter.deliver(adapter.format_message([_make_article("Story")]))
+        server.starttls.assert_called_once()
+        return ssl_cls, plain_cls, server
 
 class TestTimeout:
     """An unresponsive mail server must not hang the run (NFR-001)."""
