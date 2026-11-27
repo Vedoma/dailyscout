@@ -261,8 +261,8 @@ Secrets are always provided via environment variables — they must never be wri
 
 ## Feed sources
 
-RSS feeds are loaded from `feeds/default.json` (or a custom path). The file maps region names
-to lists of feed objects:
+RSS feeds are loaded from a feed file bundled with the package, or from your own file via
+`feed_path`. The file maps region names to lists of feed objects:
 
 ```json
 {
