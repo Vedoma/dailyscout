@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.14 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.15 | **Status:** Draft | **Last Updated:** 2026-11-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -498,9 +498,6 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 5. **`check` does not resolve `store`**, so an unknown store name passes `check` and fails
    `run`; and it reports adapter-name problems only once the schema passes.
-6. **Some `report` failures surface as a traceback instead of a logged error:** a
-   configuration file that is not valid JSON, and an unknown `store` name. Both still exit
-   `1`.
 
 Entries resolved since the baseline are recorded below rather than kept above as false
 statements:
@@ -519,8 +516,9 @@ statements:
 | The SMTP connection had no timeout, so an unresponsive mail server could hang delivery | Fixed: every SMTP socket operation times out after 30 seconds (§2.5) |
 | Gemini requests had no timeout — the SDK's default is none | Fixed: the adapter sets 600 seconds, matching the Claude and OpenAI SDKs (§2.4) |
 | A named config file that did not exist silently yielded the defaults, so a mistyped path ran a default digest and passed `check` | Fixed in #188: a named path must exist |
-| A store failure while recording a delivery ended in a traceback, silent about the digest having gone out and its articles repeating next run | Fixed in #190's first PR: logged as an error naming the store, exit 1 |
-| `run` ended in a traceback for a missing or non-JSON `feed_path` file and for a provider whose optional SDK was not installed | Fixed in #190's second PR: the first is a configuration error, the second a logged error naming the extra |
+| A store failure while recording a delivery ended in a traceback, silent about the digest having gone out and its articles repeating next run | Fixed in #192: logged as an error naming the store, exit 1 |
+| `run` ended in a traceback for a missing or non-JSON `feed_path` file and for a provider whose optional SDK was not installed | Fixed in #193: the first is a configuration error, the second a logged error naming the extra |
+| `report` ended in a traceback for a config file that was not valid JSON and for an unknown `store` name | Fixed (#190): one-line errors, exit 1 |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
@@ -531,6 +529,7 @@ which become remediation work.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.15 | 2026-11-27 | AMEND-2026-11-27-12: `report` handles invalid JSON and an unknown store; §9.6 resolved. |
 | 1.14 | 2026-11-27 | AMEND-2026-11-27-11: `feed_path` checked at load (§2.2); a missing optional SDK is a handled failure (§2.6); §9.6 narrowed to `report`. |
 | 1.13 | 2026-11-27 | AMEND-2026-11-27-10: a delivery that cannot be recorded is reported, not a traceback (§2.6, §4.3, §9). |
 | 1.12 | 2026-11-27 | AMEND-2026-11-27-09: a named config file must exist (§2.1); §9 item resolved, later items renumbered. |

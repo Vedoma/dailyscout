@@ -150,6 +150,7 @@ def report(config: str | None, since: str) -> None:
     indistinguishable from a broken run.
     """
     from .config import ConfigError, load_config
+    from .plugins import AdapterNotFoundError
     from .report.build import InvalidPeriodError, build_report, parse_period
     from .report.render import render_markdown
     from .store.base import StoreError
@@ -165,10 +166,14 @@ def report(config: str | None, since: str) -> None:
         resolved = load_config(path)
     except ConfigError as exc:
         raise click.ClickException(str(exc)) from None
+    except json.JSONDecodeError as exc:
+        raise click.ClickException(
+            f"{path or 'config.json'} is not valid JSON: {exc}"
+        ) from None
 
     try:
         articles, period = build_report(resolved, window)
-    except StoreError as exc:
+    except (StoreError, AdapterNotFoundError) as exc:
         # Naming the store matters: an unreadable store must not be mistaken
         # for a period in which nothing happened.
         raise click.ClickException(str(exc)) from None
