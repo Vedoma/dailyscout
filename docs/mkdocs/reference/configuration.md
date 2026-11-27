@@ -32,7 +32,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `min_relevance_score` | integer | `5` | Articles with a relevance score below this threshold are discarded. Range 0–10. |
 | `batch_size` | integer | `5` | Number of articles sent to the LLM per filter request. |
 | `entries_per_feed` | integer | `20` | Maximum RSS entries to fetch per feed. |
-| `retry_max_attempts` | integer | `3` | Number of retry attempts for failed LLM or delivery calls. |
+| `retry_max_attempts` | integer | `3` | Number of attempts for a failed LLM call. Delivery is not retried. |
 | `batch_sleep_seconds` | float | `1.0` | Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. `2.0` for Groq). Set to `0.0` for local Ollama. |
 | `user_context` | object | _(unset)_ | Optional personalisation object. See [User context](#user-context). |
 
