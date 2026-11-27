@@ -111,6 +111,17 @@ def check(config: str | None) -> None:
         raise SystemExit(1)
 
     click.echo(f"✓ {path or 'defaults'} is valid.")
+
+    from .profile import resolve_profile
+
+    profile, profile_warnings = resolve_profile(resolved)
+    for warning in profile_warnings:
+        click.echo(f"! {warning}")
+    if profile:
+        described = ", ".join(sorted(profile))
+        click.echo(f"\nReader profile: {described}.")
+    else:
+        click.echo("\nNo reader profile: articles are judged for general interest.")
     click.echo("\nEnvironment variables this configuration requires:")
     for target, variables in required_credentials(resolved).items():
         if variables:
