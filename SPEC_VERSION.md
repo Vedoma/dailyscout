@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.6 |
+| **Spec Version** | 1.7 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -48,6 +48,29 @@ change folds its delta into the spec and records the amendment here:
 | 1.5 | AMEND-2026-11-27-02 | 2026-11-27 | Vedoma | Default config path is the working directory; stale key count corrected | — |
 
 | 1.6 | AMEND-2026-11-27-03 | 2026-11-27 | Vedoma | §9: four documentation divergences resolved | — |
+
+| 1.7 | AMEND-2026-11-27-04 | 2026-11-27 | Vedoma | CHANGE-0004 delivered: reader profile, neutral default, reasoning in reports | TASK-020 … TASK-024 |
+
+### AMEND-2026-11-27-04
+
+- **Version bump:** 1.6 → 1.7
+- **Changed sections:** technical-spec §2.2, §2.4, §2.7; api-contracts §2; data-model §2.1;
+  PRD US-004, US-005
+- **Reason:** CHANGE-0004 delivered. The spec described `user_context` as the reader model,
+  recorded reasoning as never rendered, and the PRD left the surfacing of reasoning open.
+- **Previous text:** quoted in
+  `docs/changes/archive/CHANGE-0004-reader-profile/spec-delta.md`.
+- **New text:** §2.4 describes the profile and the neutral default; §2.2 its validation; §2.7
+  reasoning in reports; api-contracts adds `profile` and deprecates `user_context`.
+- **Affected backlog tasks:** TASK-020, TASK-021, TASK-022, TASK-023, TASK-024
+- **ADR impact:** implements ADR-0013
+- **Risk:** MEDIUM — a user-visible behaviour change: installs with no reader described are
+  now scored with a neutral prompt instead of a Polish/European persona. Recorded as BREAKING
+  in the CHANGELOG, and reversible from `config.example.json`.
+
+**Also corrected:** §2.2's `_DEFAULT_CONFIG` table, labelled the complete set, listed 8 of 11
+keys. The earlier stale-claim sweep searched for the phrase "8 keys" rather than checking the
+table against the code, so it survived two folds; the table is now generated from the code.
 
 ### AMEND-2026-11-27-03
 
