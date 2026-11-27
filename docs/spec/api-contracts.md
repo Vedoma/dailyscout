@@ -226,6 +226,7 @@ which release.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.4 | 2026-11-27 | CHANGE-0004: adds `profile`; deprecates `user_context`. |
 | 1.3 | 2026-09-16 | CHANGE-0003: documents `check` and `report`, neither of which delivers. |
 | 1.2 | 2026-09-16 | CHANGE-0002: adds `store`, `store_path` and `retention_days`. |
 | 1.1 | 2026-09-12 | CHANGE-0001 folded in: §3.4 documents the registry that now exists, §2 adds `source`/`feed_path` and records that unknown names raise. |
