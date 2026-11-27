@@ -35,6 +35,11 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `retry_max_attempts` | integer | `3` | Number of attempts for a failed LLM call. Delivery is not retried. |
 | `batch_sleep_seconds` | float | `1.0` | Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. `2.0` for Groq). Set to `0.0` for local Ollama. |
 | `user_context` | object | _(unset)_ | Optional personalisation object. See [User context](#user-context). |
+| `source` | string | `"rss"` | Source adapter. `rss` ships built in; others can be added by installing a package that registers one. |
+| `feed_path` | string | _(unset)_ | Path to a custom feed file. Defaults to the feeds bundled with the package. |
+| `store` | string | `"sqlite"` | Article store backend. |
+| `store_path` | string | _(unset)_ | Article store location. Defaults to `$XDG_DATA_HOME/dailyscout/articles.db`, or `~/.local/share/dailyscout/articles.db`. |
+| `retention_days` | integer | `90` | History older than this is pruned automatically after a successful run. Also bounds how far back `dailyscout report` can see. |
 
 ## LLM provider examples
 
