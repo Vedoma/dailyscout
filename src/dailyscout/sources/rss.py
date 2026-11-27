@@ -63,6 +63,21 @@ class RSSSource(SourceAdapter):
         return _fetch_articles(sources, hours_back, entries_per_feed)
 
 
+def _parse_feed(url: str) -> Any:
+    """Retrieve and parse one feed.
+
+    The single point where a feed is fetched, so the network behaviour of a
+    run is decided here and tests can stand in for it.
+
+    Args:
+        url: The feed URL.
+
+    Returns:
+        The parsed feed, as returned by :func:`feedparser.parse`.
+    """
+    return feedparser.parse(url)
+
+
 def _fetch_articles(
     sources: dict[str, list[dict]],
     hours_back: int,
@@ -90,7 +105,7 @@ def _fetch_articles(
         for feed_config in feeds:
             try:
                 logger.info("  - %s", feed_config["name"])
-                feed = feedparser.parse(feed_config["url"])
+                feed = _parse_feed(feed_config["url"])
 
                 for entry in feed.entries[:entries_per_feed]:
                     pub_date = None
