@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.19 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.20 | **Status:** Draft | **Last Updated:** 2026-11-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -269,8 +269,10 @@ Every adapter emits the source URL of every article it renders — the email HTM
 substitutes `#` for a non-`http(s)` link — which is what makes constitution **C12** (a
 generated claim carries its source) currently hold.
 
-The Slack footer is hard-coded to `"🤖 Curated by Claude"` regardless of the configured
-provider. The digest date in the Slack, Teams and email headers uses local-time
+<!-- AMENDED: AMEND-2026-11-27-17 -->
+The Slack footer credits Daily Scout (`"🤖 Curated by Daily Scout"`), not a model: delivery
+adapters are not told the configured provider. (Until #202 it read "Curated by Claude"
+whatever the provider.) The digest date in the Slack, Teams and email headers uses local-time
 `datetime.now()` rather than UTC.
 
 The email HTML part escapes every interpolated value and restricts `href` to `http` and
@@ -529,6 +531,7 @@ which become remediation work.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.20 | 2026-11-27 | AMEND-2026-11-27-17: the Slack footer credits Daily Scout rather than Claude (§2.5). |
 | 1.19 | 2026-11-27 | AMEND-2026-11-27-16: the redundant `e2e` CI job and its unused secrets are removed; §9.2 resolved. |
 | 1.18 | 2026-11-27 | AMEND-2026-11-27-15: SMTP uses implicit TLS on port 465 (§1.2, §2.5, §5); §9.2 resolved. |
 | 1.17 | 2026-11-27 | AMEND-2026-11-27-14: delivery adapters render unexpected categories under *Other* (§2.5, §2.7); §9.1 resolved. |
