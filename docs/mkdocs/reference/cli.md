@@ -87,6 +87,55 @@ The command writes a `config.json` populated with built-in defaults to `./config
     cp config.example.json config.json
     ```
 
+## `dailyscout check`
+
+Validate a config file without running the pipeline. `dailyscout validate` is an alias.
+
+```
+Usage: dailyscout check [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+```
+
+Reports **every** problem at once — wrong types, out-of-range values, empty strings, unknown
+adapter names — so you can fix a config in one pass. On success it lists the environment
+variables the configuration will need:
+
+```
+✓ config.json is valid.
+
+Environment variables this configuration requires:
+  llm:claude               ANTHROPIC_API_KEY            [set]
+  delivery:slack           SLACK_WEBHOOK_URL            [NOT SET]
+```
+
+It makes no network call and never reads or prints a credential value — only whether each
+name is set — so the output is safe to paste into an issue. Exits `1` if the config is invalid.
+
+## `dailyscout report`
+
+Report what was delivered over a past period, from stored history.
+
+```
+Usage: dailyscout report [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+  --since TEXT   How far back to report: 7d, 2w, 3m. Default 30d.
+```
+
+Prints a Markdown report to stdout, so it pipes into a file or a pager:
+
+```bash
+uv run dailyscout report --since 2w > report.md
+```
+
+It contacts no feed, delivers nothing, and leaves stored history untouched. A period in which
+nothing was delivered is a successful answer and exits `0`. If the window reaches further
+back than `retention_days` keeps, the report covers what is retained and says so, rather than
+silently understating the period. `m` means 30 days.
+
 ## Common use cases
 
 ### Dry run (verify setup without delivering)
