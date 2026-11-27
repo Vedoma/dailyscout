@@ -99,9 +99,15 @@ rejection of unknown keys.
 | `store_path` | string | *(platform user-data directory)* | Article store location |
 | `retention_days` | int | `90` | History older than this is pruned |
 
-`user_context` accepts `industry`, `region` and `focus`; when any is present the default
-prompt persona is replaced. Because the merge is shallow, **supplying `user_context` replaces
-the whole object** — partial override is not possible.
+`profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
+strings, and `interests`, `ignore` and `watch` lists of non-empty strings. **An unknown field
+inside `profile` is an error**, unlike an unknown top-level key. Without a profile, articles
+are judged for general interest with no country, region or industry assumed.
+
+`user_context` (`industry`, `region`, `focus`) is **deprecated**: it is mapped onto a profile
+(`industry` → `sector`, `focus` → `interests` split on commas) with a warning, and ignored when
+`profile` is also set. Because the merge is shallow, supplying either object replaces it
+whole — partial override is not possible.
 
 **Unrecognised values raise.** `llm_provider`, `delivery_platform` and `source` are resolved
 through the registry; an unknown name raises `AdapterNotFoundError` listing the valid names.
