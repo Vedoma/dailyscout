@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.12 |
+| **Spec Version** | 1.13 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -49,6 +49,22 @@ change folds its delta into the spec and records the amendment here:
 | 1.10 | AMEND-2026-11-27-07 | 2026-11-27 | Vedoma | Gemini requests have a timeout; NFR-001 met | — |
 | 1.11 | AMEND-2026-11-27-08 | 2026-11-27 | Vedoma | Accuracy pass over technical-spec, api-contracts and data-model; seven defects recorded in §9 | — |
 | 1.12 | AMEND-2026-11-27-09 | 2026-11-27 | Vedoma | A named config file must exist (#188) | — |
+| 1.13 | AMEND-2026-11-27-10 | 2026-11-27 | Vedoma | A delivery that cannot be recorded is reported, not a traceback (#190) | — |
+
+### AMEND-2026-11-27-10
+
+- **Version bump:** 1.12 → 1.13
+- **Changed sections:** technical-spec §2.6, §4.3, §9; api-contracts §1
+- **Reason:** a defect fix (#190, first of three PRs). A `StoreError` from recording a
+  delivery, after the digest was sent, ended the run in a traceback.
+- **Previous text:** §4.3 "ends the run with an unhandled `StoreError` naming the store";
+  §2.6 and §9.6 listed it among the tracebacks.
+- **New text:** it is a handled failure: logged as an error naming the store and warning that
+  the articles may be delivered again, exit 1. §9.6 keeps the remaining four tracebacks.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — satisfies ADR-0011 / `@AC-memory-8` (a store that cannot be written
+  fails the run, naming the store)
+- **Risk:** LOW — the exit code was already 1; only the report changes.
 
 ### AMEND-2026-11-27-09
 

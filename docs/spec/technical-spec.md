@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.12 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.13 | **Status:** Draft | **Last Updated:** 2026-11-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -274,15 +274,16 @@ The email HTML part escapes every interpolated value and restricts `href` to `ht
 `main()` is a linear sequence returning `0` on success and `1` on every handled failure:
 invalid configuration, an adapter or store that could not be built or opened, no articles
 fetched, no articles not already delivered, nothing surviving the filter, or a `deliver()`
-returning `False`. Source, LLM, delivery and store are resolved through the registry
+returning `False`, or a delivery that succeeded but could not be recorded — logged as an
+error naming the store and warning that those articles may be delivered again. Source, LLM,
+delivery and store are resolved through the registry
 factories (`api-contracts.md` §3.4) before any network work, in one `try`/`except`;
 `pipeline.py` contains no adapter name.
 
 Exceptions outside that handled set still propagate as an unhandled traceback (exit `1`)
 rather than a logged error (§9): `load_feed_sources()`'s `FileNotFoundError` for a configured
-`feed_path` that does not exist, an `ImportError` for a provider whose optional SDK is not
-installed, and a `StoreError` from recording a delivery — which happens **after** the digest
-was sent.
+`feed_path` that does not exist, and an `ImportError` for a provider whose optional SDK is
+not installed.
 
 `--dry-run` skips delivery-adapter construction entirely, prints the filtered articles to
 stdout, and returns before summarisation. It still opens the store and skips articles already
@@ -418,8 +419,9 @@ failure is logged and does not fail the run.
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 A store that cannot be opened **fails the run** before anything is fetched, naming the store.
 Continuing statelessly would re-deliver everything and present as a deduplication bug. A
-failure to record a delivery, which happens after the digest was sent, ends the run with an
-unhandled `StoreError` naming the store (§9).
+failure to record a delivery happens after the digest was sent, so it cannot be undone: the
+run logs an error naming the store and warning that those articles may be delivered again,
+and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
 A schema version is recorded from the first release; a file written by a different version is
@@ -495,10 +497,9 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
 5. **`check` does not resolve `store`**, so an unknown store name passes `check` and fails
    `run`; and it reports adapter-name problems only once the schema passes.
 6. **Some failures surface as a traceback instead of a logged error.** `run`: a configured
-   `feed_path` that does not exist, a provider whose optional SDK is not installed, and a
-   `StoreError` from recording a delivery — the last after the digest was sent, so it is not
-   recorded and the next run delivers it again. `report`: a configuration file that is not
-   valid JSON, and an unknown `store` name. All still exit `1`.
+   `feed_path` that does not exist, and a provider whose optional SDK is not installed.
+   `report`: a configuration file that is not valid JSON, and an unknown `store` name. All
+   still exit `1`.
 
 Entries resolved since the baseline are recorded below rather than kept above as false
 statements:
@@ -517,17 +518,18 @@ statements:
 | The SMTP connection had no timeout, so an unresponsive mail server could hang delivery | Fixed: every SMTP socket operation times out after 30 seconds (§2.5) |
 | Gemini requests had no timeout — the SDK's default is none | Fixed: the adapter sets 600 seconds, matching the Claude and OpenAI SDKs (§2.4) |
 | A named config file that did not exist silently yielded the defaults, so a mistyped path ran a default digest and passed `check` | Fixed in #188: a named path must exist |
+| A store failure while recording a delivery ended in a traceback, silent about the digest having gone out and its articles repeating next run | Fixed in #190's first PR: logged as an error naming the store, exit 1 |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
-which become remediation work. Item 6 is the highest-value: a failure to record a delivery
-re-sends the same articles on the next run.
+which become remediation work.
 
 ## 10. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.13 | 2026-11-27 | AMEND-2026-11-27-10: a delivery that cannot be recorded is reported, not a traceback (§2.6, §4.3, §9). |
 | 1.12 | 2026-11-27 | AMEND-2026-11-27-09: a named config file must exist (§2.1); §9 item resolved, later items renumbered. |
 | 1.11 | 2026-11-27 | AMEND-2026-11-27-08: accuracy pass — every section checked against the code; §9 gains items 5–7. |
 | 1.10 | 2026-11-27 | §2.4: LLM request timeouts stated; Gemini sets 600 seconds; §9 entry resolved. NFR-001 met. |

@@ -274,6 +274,37 @@ class TestMemoryAcrossRuns:
         assert code == 1
         assert str(blocker) in caplog.text
 
+    def test_a_store_that_cannot_record_fails_the_run_after_delivery(self, tmp_path, caplog):
+        """@AC-memory-8 for a write that fails after the digest was already sent.
+
+        The store opens, then refuses writes - SQLite's query_only pragma, so the
+        real StoreError path runs. The digest cannot be recalled; the run must
+        say so and fail, rather than end in a traceback.
+        """
+        import logging
+
+        from src.dailyscout.store.sqlite import SQLiteArticleStore
+
+        path = str(tmp_path / "s.db")
+        real_open = SQLiteArticleStore.open
+
+        def open_read_only(self, config):
+            real_open(self, config)
+            self._connection.execute("PRAGMA query_only = ON")
+
+        with (
+            patch.object(SQLiteArticleStore, "open", open_read_only),
+            caplog.at_level(logging.ERROR),
+        ):
+            articles = [_make_article(), _make_article(title="Two", link="https://example.com/2")]
+            code, delivery = self._run(path, articles)
+
+        assert delivery.deliver.called
+        assert code == 1
+        assert path in caplog.text  # names the store
+        assert "delivered" in caplog.text and "again" in caplog.text
+        assert "2 article(s)" in caplog.text
+
 
 class TestProfileWarnings:
     """The user_context deprecation appears exactly once per run."""
