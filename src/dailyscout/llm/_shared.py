@@ -100,22 +100,26 @@ def build_filter_system(config: dict[str, Any]) -> str:
 
 
 def build_summarize_system(config: dict[str, Any]) -> str:
-    """Return a summarize system prompt, customised by ``user_context`` if present.
+    """Return the summarising system prompt, framed for the reader profile.
 
-    Args:
-        config: Pipeline configuration.  Uses ``config["user_context"]["industry"]``
-            when available to tailor the journalist persona.
-
-    Returns:
-        A system prompt string instructing the LLM how to summarize articles.
+    With no profile the neutral default is returned. With one, "why does it
+    matter" is asked relative to the reader's stated role, or their sector when
+    no role is given.
     """
-    ctx = config.get("user_context", {})
-    if not ctx:
+    profile, _ = resolve_profile(config)
+    if not profile:
         return SUMMARIZE_SYSTEM
-    industry = ctx.get("industry", "tech")
+
+    if profile.get("role"):
+        reader = profile["role"]
+    elif profile.get("sector"):
+        reader = f"a professional in {profile['sector']}"
+    else:
+        reader = "the reader described to you"
     return (
-        f"You are a senior analyst writing for busy {industry} professionals. "
-        "Write 2-3 sentence summaries that answer: What happened? Why does it matter? Key takeaway? "
+        f"You are a senior analyst writing for: {reader}. "
+        "Write 2-3 sentence summaries that answer: What happened? "
+        "Why does it matter to this reader? Key takeaway? "
         "Be concise and factual. No fluff or marketing language."
     )
 
