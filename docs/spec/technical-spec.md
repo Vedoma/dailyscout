@@ -69,30 +69,38 @@ rather than after a full fetch.
 
 ### 2.1 CLI (`cli.py`)
 
-Group `dailyscout` with five commands, one of them an alias. **Exit codes are only `0` and `1`.**
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Group `dailyscout` with five commands, one of them an alias. Commands exit `0` on success and
+`1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
-  (flag). Config resolution order: `--config`, then `$DAILYSCOUT_CONFIG`, then `None`.
+  (flag). Config resolution order, shared by `check` and `report`: `--config`, then
+  `$DAILYSCOUT_CONFIG`, then `config.json` in the working directory, then the built-in
+  defaults. **A named file that does not exist silently yields the defaults** (§9).
   Delegates to `pipeline.main()` and raises `SystemExit` with its return value.
 - **`init`** — no options. Writes `config.json` into **`os.getcwd()`** using the
   `_DEFAULT_CONFIG` keys. If the file exists it prints a skip message and exits 0.
 - **`check`** — options `--config PATH`. Validates a configuration without running the
-  pipeline: reports every problem rather than the first, lists the environment variables the
-  resolved configuration requires, and makes no network call. Never reads or prints a
-  credential value — only whether each name is set.
+  pipeline, in two passes: every schema problem, then — only if the schema passes — the
+  `source`, `llm_provider` and `delivery_platform` names against their registries. **`store`
+  is not checked** (§9). Lists the environment variables the LLM and delivery adapters
+  require, each marked set or not set; never prints a credential value. Makes no network
+  call.
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
 
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
-appears. (§9.6)
+appears.
 
 ### 2.2 Configuration (`config.py`)
 
-`load_config(path)` returns `{**_DEFAULT_CONFIG, **user_config}` — a **shallow, one-level
-merge**. A user-supplied nested object such as `profile` replaces the default
-wholesale; there is no deep merge. With no file present, a copy of the defaults is returned.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+`load_config(path)` returns `{**_DEFAULT_CONFIG, **user_config}` with `_`-prefixed keys
+removed, then validates it — a **shallow, one-level merge**. The nested objects (`profile`,
+`user_context`) have no defaults and are taken as supplied; there is no deep merge. With no
+file present, a copy of the defaults is returned.
 
 `_DEFAULT_CONFIG` (the complete set):
 
@@ -112,8 +120,10 @@ wholesale; there is no deep merge. With no file present, a copy of the defaults 
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
-`model_filter` / `model_summarize` (fall back to `model`), `profile` (absent), and the
-deprecated `user_context` (absent).
+`model_filter` / `model_summarize` (fall back to `model`), `feed_path` (the bundled feed
+file), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
+`~/.local/share/dailyscout/articles.db`), `profile` (absent), and the deprecated
+`user_context` (absent).
 
 **`profile`** (ADR-0013) is validated field by field: `role`, `sector` and `region` must be
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. Unlike unknown
@@ -132,8 +142,8 @@ The default config path is `config.json` in the **current working directory** �
 the Python installation once the package was installed, so a config written by `init` was
 never read by any other command.)
 
-[ADR CANDIDATE: configuration schema and validation strategy — the absence of a schema is
-load-bearing for several defects in §9 and is already scoped as issues #66/#67.]
+The schema and its validation strategy were settled by CHANGE-0001 (#66, #67), which
+resolved the defects in §9 that the absence of a schema had caused.
 
 ### 2.3 Source adapter (`sources/rss.py`)
 
