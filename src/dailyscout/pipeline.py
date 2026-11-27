@@ -3,11 +3,12 @@
 
 """Core pipeline orchestration for Daily Scout."""
 
+import json
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from .config import load_config
+from .config import ConfigError, load_config
 from .delivery.base import DeliveryAdapter
 from .plugins import (
     AdapterNotFoundError,
@@ -58,7 +59,16 @@ def main(
         "Run time: %s UTC", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     )
 
-    config = load_config(config_path)
+    try:
+        config = load_config(config_path)
+    except ConfigError as exc:
+        # Every problem, named, without a stack trace: the same report
+        # `dailyscout check` gives, and nothing has been fetched yet.
+        logger.error("%s", exc)
+        return 1
+    except json.JSONDecodeError as exc:
+        logger.error("%s is not valid JSON: %s", config_path or "config.json", exc)
+        return 1
 
     # Adapters are resolved before any network work, so a configuration error
     # fails fast rather than after a full fetch.  Delivery is skipped entirely

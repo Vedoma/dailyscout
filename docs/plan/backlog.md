@@ -535,16 +535,16 @@ explainable.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** `profile` is a public contract users write into files they keep. A malformed
 profile must fail in `dailyscout check`, before any paid LLM call.
 
 **Acceptance Criteria:**
-- [ ] `profile` must be an object; its string fields strings, its list fields lists of non-empty strings, per `@AC-context-6`
-- [ ] An unknown field inside `profile` is an error naming it, so a misspelt `intrests` cannot be silently ignored
-- [ ] Every problem names its field in dotted form, such as `profile.watch`
-- [ ] A config with no `profile` validates exactly as before
+- [x] `profile` must be an object; its string fields strings, its list fields lists of non-empty strings, per `@AC-context-6`
+- [x] An unknown field inside `profile` is an error naming it, so a misspelt `intrests` cannot be silently ignored
+- [x] Every problem names its field in dotted form, such as `profile.watch`
+- [x] A config with no `profile` validates exactly as before
 
 **Do Not:** make unknown *top-level* keys errors — they stay warnings. The stricter rule
 applies inside `profile` only, where a typo would silently change behaviour.
@@ -658,7 +658,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 17 |
+| Done | 18 |
 | Blocked | 0 |

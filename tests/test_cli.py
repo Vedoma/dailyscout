@@ -344,3 +344,30 @@ class TestInitThenUse:
 
         assert result.exit_code == 1, "check ignored the config.json that init wrote"
         assert "batch_size" in result.output
+
+
+class TestCheckReportsProfileProblems:
+    """@AC-context-6 through the CLI: reported before anything is fetched or scored."""
+
+    def test_check_names_the_profile_field(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"profile": {"watch": "Revolut, Klarna"}}))
+
+        result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert "profile.watch" in result.output
+
+    def test_run_refuses_a_malformed_profile_before_fetching(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"profile": {"intrests": ["x"]}}))
+
+        with patch("src.dailyscout.pipeline.create_source") as create_source:
+            result = CliRunner().invoke(cli, ["run", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert isinstance(result.exception, SystemExit), (
+            f"run raised {type(result.exception).__name__} instead of exiting cleanly"
+        )
+        assert "Traceback" not in result.output
+        create_source.assert_not_called()
