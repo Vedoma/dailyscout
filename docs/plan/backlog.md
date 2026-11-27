@@ -586,17 +586,17 @@ owners must learn the newer form exists.
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-021 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** The prompts are where a profile takes effect. The unconfigured default currently
 judges every reader as a Polish/European tech-newsletter audience.
 
 **Acceptance Criteria:**
-- [ ] Every non-empty profile field reaches the filtering prompt, per `@AC-context-1`
-- [ ] `ignore` and `watch` become explicit instructions, per `@AC-context-2` and `@AC-context-3`
-- [ ] The summarising prompt frames relevance for the stated `role`
-- [ ] With no profile, the prompt names no country, region or industry, per `@AC-context-4`
-- [ ] `config.example.json` carries a profile reproducing the previous default persona
+- [x] Every non-empty profile field reaches the filtering prompt, per `@AC-context-1`
+- [x] `ignore` and `watch` become explicit instructions, per `@AC-context-2` and `@AC-context-3`
+- [x] The summarising prompt frames relevance for the stated `role`
+- [x] With no profile, the prompt names no country, region or industry, per `@AC-context-4`
+- [x] `config.example.json` carries a profile reproducing the previous default persona
 
 **Do Not:** claim in docs or changelog that relevance has improved — nothing measures it yet.
 Do not change the shape of the LLM tool schemas or the delivery payloads.
@@ -658,7 +658,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 19 |
+| Done | 20 |
 | Blocked | 0 |
