@@ -35,6 +35,9 @@ Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - **Package version corrected to 0.4.0** - `pyproject.toml` and `__init__.py` both declared `0.1.0`, including at the `v0.4.0` tag, so a release would have published under the wrong version. The version is now single-sourced from `__init__.py` via `[tool.hatch.version]`, so the two cannot drift apart again (#130)
 - **Email HTML output is now escaped** - `title`, `summary`, `source`, and `link` originate in untrusted RSS content (or LLM output derived from it) and were interpolated into the HTML part unescaped. All four are now escaped, and `href` is restricted to `http`/`https` so a `javascript:` URL cannot be rendered as a live link. The plain-text part is deliberately unchanged. Slack, Teams, and Google Chat are unaffected - they send structured JSON rather than markup (#131)
 
+### Security
+- **Email delivery now verifies the SMTP server's certificate.** The STARTTLS upgrade was made without a certificate check, so the connection was encrypted but the server was never authenticated, and `EMAIL_PASSWORD` was sent to whichever host answered. The certificate and hostname are now verified before logging in. A server presenting a self-signed or mismatched certificate will now be refused rather than trusted; install its CA in the system trust store if that is intended
+
 ---
 
 ## [0.4.0] - 2026-04-19 - Phase 7: Testing & Phase 8: Release
