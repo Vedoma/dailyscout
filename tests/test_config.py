@@ -91,3 +91,32 @@ class TestPackaging:
         except metadata.PackageNotFoundError:  # pragma: no cover
             pytest.skip("dailyscout is not installed in this environment")
         assert installed == dailyscout.__version__
+
+
+class TestDefaultConfigLocation:
+    """The default config is read from the working directory.
+
+    It used to be resolved three directories above config.py: the repository
+    root in a checkout, but inside the Python installation once installed - so
+    `dailyscout init` wrote a config.json that no other command read.
+    """
+
+    def test_reads_config_json_from_the_working_directory(self, tmp_path, monkeypatch):
+        (tmp_path / "config.json").write_text(json.dumps({"top_n_stories": 3}))
+        monkeypatch.chdir(tmp_path)
+
+        assert load_config()["top_n_stories"] == 3
+
+    def test_falls_back_to_defaults_when_the_working_directory_has_none(
+        self, tmp_path, monkeypatch
+    ):
+        monkeypatch.chdir(tmp_path)
+        assert load_config() == _DEFAULT_CONFIG
+
+    def test_explicit_path_still_wins(self, tmp_path, monkeypatch):
+        (tmp_path / "config.json").write_text(json.dumps({"top_n_stories": 3}))
+        other = tmp_path / "other.json"
+        other.write_text(json.dumps({"top_n_stories": 7}))
+        monkeypatch.chdir(tmp_path)
+
+        assert load_config(str(other))["top_n_stories"] == 7

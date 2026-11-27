@@ -113,8 +113,10 @@ rather than reaching the runtime config. An unknown key warns rather than failin
 config written for a newer version still loads. `dailyscout check` runs this validation
 without executing the pipeline.
 
-The default config path is derived from `__file__` (three directories above `config.py`),
-**not** from the working directory. (§9.4)
+The default config path is `config.json` in the **current working directory** — where
+`dailyscout init` writes it. (It was previously derived from `__file__`, which resolved inside
+the Python installation once the package was installed, so a config written by `init` was
+never read by any other command.)
 
 [ADR CANDIDATE: configuration schema and validation strategy — the absence of a schema is
 load-bearing for several defects in §9 and is already scoped as issues #66/#67.]
@@ -391,19 +393,18 @@ Defects and divergences found while writing this baseline. Entries are renumbere
 are resolved, so this list always reflects what is *currently* untrue or undecided.
 
 1. **`CLAUDE.md` names `ScoredArticle`**, which does not exist. (`plugins.py` now does.)
-2. **Config path** is derived from `__file__`, while the docs promise the working directory.
-3. **`retry_max_attempts`** is documented as covering delivery; it covers LLM calls only.
-4. **`--verbose`** is documented as printing scoring detail and prompt traces; no
+2. **`retry_max_attempts`** is documented as covering delivery; it covers LLM calls only.
+3. **`--verbose`** is documented as printing scoring detail and prompt traces; no
    `logger.debug()` call exists in `src/`.
-5. **`dailyscout init` and `config.example.json` diverge** — 8 keys versus an annotated
+4. **`dailyscout init` and `config.example.json` diverge** — 8 keys versus an annotated
    template — yet the docs present them as interchangeable.
-6. **Articles with an unexpected category are silently dropped** at render time but still
+5. **Articles with an unexpected category are silently dropped** at render time but still
    counted in the Slack footer.
-7. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
+6. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
    article body — only the feed's truncated description.
-8. **SMTP has no implicit-TLS path** and passes no SSL context to `starttls()`.
-9. **The dedicated `e2e` CI job injects secrets no test consumes.**
-10. **No network timeout** on `feedparser.parse`.
+7. **SMTP has no implicit-TLS path** and passes no SSL context to `starttls()`.
+8. **The dedicated `e2e` CI job injects secrets no test consumes.**
+9. **No network timeout** on `feedparser.parse`.
 
 Items 1–11 in the original baseline numbering included five that have since been resolved;
 they are recorded in the revision history rather than kept here as false statements:
@@ -415,6 +416,7 @@ they are recorded in the revision history rather than kept here as false stateme
 | Email HTML was not escaped | Fixed in #135 |
 | ADR-0002 described an architecture never built | Superseded by ADR-0010; built in CHANGE-0001 |
 | `_`-prefixed documentation keys reached the runtime config | Fixed by configuration validation (§2.2) |
+| The default config path pointed inside the Python installation, so `init`'s config was never read | Fixed: the working directory is used, as `init` and the docs always assumed |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
@@ -426,6 +428,7 @@ work twice.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.5 | 2026-11-27 | §2.2: default config path is the working directory; §9 entry resolved. |
 | 1.4 | 2026-11-27 | §9: two resolved entries moved to the resolved table (test network access, dual import path); remaining entries renumbered. |
 | 1.3 | 2026-09-16 | CHANGE-0003 folded in: reporting added (§2.7), CLI corrected to four commands (§2.1). Also corrects two claims the earlier milestones falsified: the command count, stale since `check` shipped, and the `_DEFAULT_CONFIG` key count. |
 | 1.2 | 2026-09-16 | CHANGE-0002 folded in: article store added (§4.3), cross-run deduplication (§2.3), durability and retention invariants (§4.1, §4.2). |

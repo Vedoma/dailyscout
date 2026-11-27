@@ -325,3 +325,22 @@ class TestValidateAlias:
 
         assert result.exit_code == 0
         assert "valid" in result.output
+
+
+class TestInitThenUse:
+    """The documented quickstart: `init` writes a config the other commands read."""
+
+    def test_check_reads_the_config_init_wrote(self):
+        runner = CliRunner()
+        with runner.isolated_filesystem():
+            assert runner.invoke(cli, ["init"]).exit_code == 0
+            with open("config.json") as handle:
+                config = json.load(handle)
+            config["batch_size"] = 0  # make it invalid, so being read is observable
+            with open("config.json", "w") as handle:
+                json.dump(config, handle)
+
+            result = runner.invoke(cli, ["check"])
+
+        assert result.exit_code == 1, "check ignored the config.json that init wrote"
+        assert "batch_size" in result.output
