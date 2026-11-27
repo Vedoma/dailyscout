@@ -76,8 +76,8 @@ export EMAIL_SMTP_HOST=smtp.example.com                          # Email (SMTP)
 export EMAIL_SMTP_PORT=587
 export EMAIL_FROM=digest@example.com
 export EMAIL_TO=team@example.com
-export EMAIL_SMTP_USER=digest@example.com      # optional
-export EMAIL_SMTP_PASSWORD=secret              # optional
+export EMAIL_USERNAME=digest@example.com
+export EMAIL_PASSWORD=secret
 ```
 
 ### 4. Run
