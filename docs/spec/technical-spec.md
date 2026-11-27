@@ -76,6 +76,7 @@ Group `dailyscout` with five commands, one of them an alias. **Exit codes are on
   pipeline: reports every problem rather than the first, lists the environment variables the
   resolved configuration requires, and makes no network call. Never reads or prints a
   credential value — only whether each name is set.
+- **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
 
