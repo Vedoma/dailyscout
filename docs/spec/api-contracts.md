@@ -261,8 +261,10 @@ Teams `[title](link)`, Google Chat `<link|title>`, Email a bare URL in the plain
 an escaped `<a href>` in the HTML part, where a non-`http(s)` link becomes `#`. This is what
 makes constitution **C12** hold today, and a change that dropped links would breach it.
 
-Articles are partitioned into `Tech` and `Business`; **any other category is dropped from the
-body** while still counting toward the Slack footer total.
+<!-- AMENDED: AMEND-2026-11-27-14 -->
+Articles are partitioned into `Tech` and `Business`; any other category, including `None`,
+is rendered in a final *Other* section, so every article passed to `format_message` appears
+in the message.
 
 ## 5. Compatibility Notes
 

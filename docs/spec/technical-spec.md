@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.16 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.17 | **Status:** Draft | **Last Updated:** 2026-11-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -250,9 +250,12 @@ unrecognised value raises an error listing the registered names. A missing crede
 the same way for every adapter, including email, which previously raised `KeyError` from
 `from_env` rather than producing a build failure.
 
-All four partition articles into `Tech` and `Business`. **An article whose category is
-neither — including `None` — is silently dropped from the rendered body** while still being
-counted in the Slack footer total. Empty sections are omitted.
+<!-- AMENDED: AMEND-2026-11-27-14 -->
+All four partition articles into `Tech` and `Business`, and render any other category —
+an off-schema value from the model, or `None` — in a final **Other** section. Every article
+passed to an adapter therefore appears in the message, and the Slack footer total matches
+the body. Empty sections are omitted. (Until #196 such articles were left out of the body,
+though still delivered and recorded, so they were never shown and never sent again.)
 
 | Adapter | Payload | Transport | Source links |
 |---|---|---|---|
@@ -305,8 +308,8 @@ Articles render once to **Markdown** by a renderer that is not a delivery adapte
 (ADR-0012). Rendering is deterministic: the same articles produce byte-identical output, with
 ordering fixed by the store query rather than by dictionary iteration or the clock. Each entry
 carries its source link (C12). Articles the pipeline left uncategorised are reported under
-*Other* rather than dropped — the digest drops them (§9.1), and a report doing the same would
-understate the period it claims to cover.
+*Other* rather than dropped, as the digest renders them: dropping them would understate the
+period the report claims to cover.
 
 Each entry also shows **why the article was selected**, when a reason was stored — the
 per-article reasoning the filter has produced since v0.4.0 and which was never previously
@@ -488,13 +491,11 @@ integration is retried at the delivery layer, and only HTTP 200 counts as succes
 Defects and divergences found while writing this baseline. Entries are renumbered as they
 are resolved, so this list always reflects what is *currently* untrue or undecided.
 
-1. **Articles with an unexpected category are silently dropped** at render time but still
-   counted in the Slack footer.
-2. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
+1. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
    article body — only the feed's truncated description.
-3. **SMTP has no implicit-TLS path** — port 465 (`SMTP_SSL`) is unsupported; STARTTLS is the
+2. **SMTP has no implicit-TLS path** — port 465 (`SMTP_SSL`) is unsupported; STARTTLS is the
    only mode.
-4. **The dedicated `e2e` CI job injects secrets no test consumes.**
+3. **The dedicated `e2e` CI job injects secrets no test consumes.**
 
 Entries resolved since the baseline are recorded below rather than kept above as false
 statements:
@@ -505,6 +506,7 @@ statements:
 | Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
 | Email HTML was not escaped | Fixed in #135 |
 | STARTTLS passed no SSL context, so the SMTP server's certificate was never verified | Fixed in #179 |
+| Articles with an unexpected category were dropped from the digest body, though delivered, recorded and counted in the Slack footer | Fixed in #196; rendered under *Other* (§2.5) |
 | ADR-0002 described an architecture never built | Superseded by ADR-0010; built in CHANGE-0001 |
 | `_`-prefixed documentation keys reached the runtime config | Fixed by configuration validation (§2.2) |
 | Reference docs claimed behaviour the code lacks: `--verbose` output, delivery retries, `init` matching the example, a `ScoredArticle` model | Fixed in #133's PR: the docs now describe what the code does |
@@ -527,6 +529,7 @@ which become remediation work.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.17 | 2026-11-27 | AMEND-2026-11-27-14: delivery adapters render unexpected categories under *Other* (§2.5, §2.7); §9.1 resolved. |
 | 1.16 | 2026-11-27 | AMEND-2026-11-27-13: `check` resolves `store` and reports every problem in one run (§2.1); §9.5 resolved. |
 | 1.15 | 2026-11-27 | AMEND-2026-11-27-12: `report` handles invalid JSON and an unknown store; §9.6 resolved. |
 | 1.14 | 2026-11-27 | AMEND-2026-11-27-11: `feed_path` checked at load (§2.2); a missing optional SDK is a handled failure (§2.6); §9.6 narrowed to `report`. |

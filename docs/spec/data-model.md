@@ -99,7 +99,9 @@ with missing values read back as `""` or `0`.
 4. Within a run, the source enforces uniqueness by `link`, then by normalised `title`. Across
    runs, an article whose non-empty `link` was already delivered, and not yet pruned, is
    dropped; title-only duplicates and link-less articles can still recur.
-5. Rendering recognises only `Tech` and `Business`; anything else is dropped from the body.
+5. Rendering gives `Tech` and `Business` their own sections and puts anything else,
+   including `None`, under *Other*; no article passed to a delivery adapter is left out.
+   <!-- AMENDED: AMEND-2026-11-27-14 -->
 
 ## 4. Enum Definitions
 

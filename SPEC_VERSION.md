@@ -53,6 +53,24 @@ change folds its delta into the spec and records the amendment here:
 | 1.14 | AMEND-2026-11-27-11 | 2026-11-27 | Vedoma | `feed_path` checked at load; a missing optional SDK is handled (#190) | — |
 | 1.15 | AMEND-2026-11-27-12 | 2026-11-27 | Vedoma | `report` handles invalid JSON and an unknown store; #190 complete | — |
 | 1.16 | AMEND-2026-11-27-13 | 2026-11-27 | Vedoma | `check` resolves `store` and reports every problem in one run (#189) | — |
+| 1.17 | AMEND-2026-11-27-14 | 2026-11-27 | Vedoma | Digest renders unexpected categories under *Other* (#196) | — |
+
+### AMEND-2026-11-27-14
+
+- **Version bump:** 1.16 → 1.17
+- **Changed sections:** technical-spec §2.5, §2.7, §9; api-contracts §4; data-model §3
+- **Reason:** a defect fix (#196). Delivery adapters left an article out of the message when
+  its category was neither `Tech` nor `Business`, although it was still delivered and
+  recorded — so it was never shown and, being recorded, never sent again.
+- **Previous text:** "silently dropped from the rendered body" (technical-spec §2.5); "any
+  other category is dropped from the body" (api-contracts §4); "anything else is dropped
+  from the body" (data-model §3); §9.1.
+- **New text:** such articles render in a final *Other* section in all four adapters, as the
+  period report already did. §9.1 moves to the resolved table, leaving three open items.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — output for `Tech` and `Business` articles is unchanged (snapshots pass);
+  a message only gains a section it previously lost articles from.
 
 ### AMEND-2026-11-27-13
 
