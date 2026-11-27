@@ -304,6 +304,30 @@ class TestReportCommand:
         assert "Earlier history was not retained" in result.output
 
 
+class TestReportFailsCleanly:
+    """report ends in a one-line error, never a traceback (#190)."""
+
+    def test_malformed_json_is_reported_clearly(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text("{not json")
+
+        result = CliRunner().invoke(cli, ["report", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert "not valid JSON" in result.output
+        assert result.exception is None or isinstance(result.exception, SystemExit)
+
+    def test_an_unknown_store_is_reported_clearly(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"store": "postgres"}))
+
+        result = CliRunner().invoke(cli, ["report", "--config", str(path)])
+
+        assert result.exit_code == 1
+        assert "postgres" in result.output
+        assert result.exception is None or isinstance(result.exception, SystemExit)
+
+
 class TestValidateAlias:
     """#67 asked for `dailyscout validate`; `check` shipped. Both now work."""
 
