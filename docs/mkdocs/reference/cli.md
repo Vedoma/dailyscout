@@ -42,7 +42,7 @@ Options:
 |---|---|---|
 | `--config PATH` | string | Path to a `config.json` file. Takes precedence over the `DAILYSCOUT_CONFIG` environment variable and over `config.json` in the current working directory (see note below). |
 | `--dry-run` | flag | Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. |
-| `--verbose` | flag | Set the log level to `DEBUG`. Prints per-article scoring details, full LLM prompts/responses, and HTTP request traces. |
+| `--verbose` | flag | Set the log level to `DEBUG`. Daily Scout itself emits little at that level, so the extra output comes mostly from libraries — for example HTTP client logs. It does not print scoring details or prompts. |
 | `--help` | flag | Show usage and exit. |
 
 !!! note "Config file resolution order"
