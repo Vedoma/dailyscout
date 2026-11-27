@@ -91,7 +91,8 @@ rejection of unknown keys.
 | `batch_sleep_seconds` | float | *(absent; falls back to `1.0`)* | Pause between successful batches |
 | `model_filter` | string | *(absent; falls back to `model`)* | Filter task |
 | `model_summarize` | string | *(absent; falls back to `model`)* | Summarise task |
-| `user_context` | object | *(absent; falls back to `{}`)* | Prompt personalisation |
+| `profile` | object | *(absent)* | Who is reading: `role`, `sector`, `region`, `interests`, `ignore`, `watch` (ADR-0013) |
+| `user_context` | object | *(absent)* | **Deprecated** — mapped onto `profile` with a warning |
 | `source` | string | `"rss"` | Selects the source adapter |
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
 | `store` | string | `"sqlite"` | Selects the article store backend |
