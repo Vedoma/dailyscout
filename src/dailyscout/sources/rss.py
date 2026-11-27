@@ -8,10 +8,12 @@ geographic region, using the ``feedparser`` library.
 """
 
 import logging
+import threading
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import feedparser
+import requests
 
 from ..config import load_feed_sources
 from ..helpers import strip_html
@@ -19,6 +21,14 @@ from ..models import NewsArticle
 from .base import SourceAdapter
 
 logger = logging.getLogger(__name__)
+
+#: Longest a single connect or read on a feed's socket may block.
+SOCKET_TIMEOUT_SECONDS = 10
+
+#: Longest one feed's retrieval may take in total. The socket timeout alone
+#: would not bound it: a server sending a byte every few seconds never trips a
+#: per-read timeout, and name resolution is not covered by it at all.
+FEED_DEADLINE_SECONDS = 30
 
 
 class RSSSource(SourceAdapter):
@@ -63,6 +73,69 @@ class RSSSource(SourceAdapter):
         return _fetch_articles(sources, hours_back, entries_per_feed)
 
 
+def _parse_feed(url: str) -> Any:
+    """Retrieve one feed within a deadline and parse it.
+
+    feedparser fetches URLs itself but accepts no timeout, so one
+    unresponsive feed could hang a run indefinitely. The feed is downloaded
+    on a worker thread instead, and abandoned if it has not arrived within
+    ``FEED_DEADLINE_SECONDS``. The thread is a daemon, so an abandoned
+    download can neither block the run nor keep the process alive.
+
+    Args:
+        url: The feed URL.
+
+    Returns:
+        The parsed feed, as returned by :func:`feedparser.parse`.
+
+    Raises:
+        TimeoutError: The feed did not arrive within the deadline.
+        requests.RequestException: The feed could not be retrieved, a single
+            socket operation timed out, or the server answered with an HTTP
+            error.
+    """
+    outcome: dict[str, Any] = {}
+
+    def download() -> None:
+        try:
+            outcome["feed"] = _download(url)
+        except Exception as exc:  # re-raised on the calling thread below
+            outcome["error"] = exc
+
+    worker = threading.Thread(target=download, name=f"feed {url}", daemon=True)
+    worker.start()
+    worker.join(FEED_DEADLINE_SECONDS)
+    if worker.is_alive():
+        raise TimeoutError(f"no complete response within {FEED_DEADLINE_SECONDS}s")
+    if "error" in outcome:
+        raise outcome["error"]
+    content, headers = outcome["feed"]
+    return feedparser.parse(content, response_headers=headers)
+
+
+def _download(url: str) -> tuple[bytes, dict[str, str]]:
+    """Fetch a feed's bytes, with every socket operation under a timeout.
+
+    Args:
+        url: The feed URL.
+
+    Returns:
+        The body, and the response headers feedparser uses to detect the
+        encoding and resolve relative links.
+    """
+    response = requests.get(
+        url,
+        timeout=SOCKET_TIMEOUT_SECONDS,
+        headers={"User-Agent": feedparser.USER_AGENT},
+    )
+    response.raise_for_status()
+    headers = {
+        "content-type": response.headers.get("Content-Type", ""),
+        "content-location": response.url,
+    }
+    return response.content, headers
+
+
 def _fetch_articles(
     sources: dict[str, list[dict]],
     hours_back: int,
@@ -90,7 +163,7 @@ def _fetch_articles(
         for feed_config in feeds:
             try:
                 logger.info("  - %s", feed_config["name"])
-                feed = feedparser.parse(feed_config["url"])
+                feed = _parse_feed(feed_config["url"])
 
                 for entry in feed.entries[:entries_per_feed]:
                     pub_date = None

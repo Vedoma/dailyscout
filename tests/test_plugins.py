@@ -399,7 +399,7 @@ class TestCreateSource:
         )
 
         source = create_source({"source": "rss"})
-        with patch("src.dailyscout.sources.rss.feedparser.parse") as parse:
+        with patch("src.dailyscout.sources.rss._parse_feed") as parse:
             parse.return_value = SimpleNamespace(entries=[])
             source.fetch({"feed_path": str(feed_file), "hours_back": 24})
 
@@ -421,7 +421,7 @@ class TestCreateSource:
         )
 
         source = RSSSource(feed_path=str(chosen))
-        with patch("src.dailyscout.sources.rss.feedparser.parse") as parse:
+        with patch("src.dailyscout.sources.rss._parse_feed") as parse:
             parse.return_value = SimpleNamespace(entries=[])
             source.fetch({"feed_path": str(ignored), "hours_back": 24})
 

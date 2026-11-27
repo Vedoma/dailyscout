@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.7 |
+| **Spec Version** | 1.8 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -50,6 +50,24 @@ change folds its delta into the spec and records the amendment here:
 | 1.6 | AMEND-2026-11-27-03 | 2026-11-27 | Vedoma | §9: four documentation divergences resolved | — |
 
 | 1.7 | AMEND-2026-11-27-04 | 2026-11-27 | Vedoma | CHANGE-0004 delivered: reader profile, neutral default, reasoning in reports | TASK-020 … TASK-024 |
+
+| 1.8 | AMEND-2026-11-27-05 | 2026-11-27 | Vedoma | Feed downloads bounded (NFR-001); SMTP timeout gap recorded | — |
+
+### AMEND-2026-11-27-05
+
+- **Version bump:** 1.7 → 1.8
+- **Changed sections:** technical-spec §1.2, §2.3, §5, §6, §9; PRD §4 (NFR-001)
+- **Reason:** a defect fix, not a requirement change. NFR-001 already required that no
+  source can hang a run; §9 recorded feed fetching as the gap. Feeds are now downloaded with
+  a 10-second socket timeout and a 30-second overall deadline.
+- **Previous text:** §2.3 "No network timeout is set."; §9.5 "No network timeout on
+  `feedparser.parse`."; PRD NFR-001 "gap: technical-spec §9.15" (a stale reference).
+- **New text:** §2.3 describes the bounded download; §9.5 now records the remaining gap,
+  the SMTP connection; the resolved table gains the feed timeout.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — follows the `requests`-with-timeout pattern delivery already uses
+- **Risk:** LOW — a feed slower than 30 seconds is now skipped where it previously delayed
+  the run.
 
 ### AMEND-2026-11-27-04
 

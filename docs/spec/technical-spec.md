@@ -53,8 +53,8 @@ rather than after a full fetch.
 |---|---|---|
 | Language | Python `>=3.11` | CI matrix 3.11 + 3.12 |
 | CLI | Click `>=8.1` | `[project.scripts] dailyscout = "dailyscout.cli:cli"` |
-| Feed parsing | feedparser `>=6.0` | No network timeout is passed |
-| HTTP | requests `>=2.31` | Webhook delivery, `timeout=30` |
+| Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
+| HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download, `timeout=10` |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
 | Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` extras | Lazily imported, guarded `ImportError` |
 | Email | stdlib `smtplib` / `email.mime` | STARTTLS only |
@@ -159,7 +159,15 @@ Within a run, articles are deduplicated by URL and normalised title. **Across ru
 article already delivered is excluded using the article store (§4.3), so overlapping
 windows no longer re-deliver the same story. A failing feed is caught per-feed and logged at
 WARNING, so one bad feed cannot abort a run — but an error mid-loop abandons that feed's
-remaining entries. No network timeout is set.
+remaining entries.
+
+<!-- AMENDED: AMEND-2026-11-27-05 -->
+Each feed is downloaded with `requests` rather than by feedparser, which accepts no timeout.
+Every socket operation has a 10-second timeout, and the download runs on a daemon thread
+that is abandoned after **30 seconds** in total — the bound that also covers name resolution
+and a server sending a byte at a time. A timed-out feed, or one answering with an HTTP error
+status, fails like any other feed. The body is parsed with its `Content-Type` and final URL,
+so encoding detection and relative-link resolution are unaffected.
 
 ### 2.4 LLM adapters (`llm/`)
 
@@ -378,7 +386,7 @@ refused rather than misread.
 - Webhook and SMTP transports use TLS (`https://` webhooks; SMTP `starttls()`).
 - **Known weaknesses**, carried into §9: the email HTML part does not escape interpolated
   content; SMTP has no implicit-TLS path and passes no SSL context to `starttls()`; the
-  Docker image runs as root; feed fetching has no network timeout.
+  Docker image runs as root.
 - Feed content is untrusted input that reaches an LLM prompt and then a rendered message.
   No prompt-injection mitigation exists.
 
@@ -389,8 +397,8 @@ refused rather than misread.
 **No performance target has ever been specified or measured.** Observed shape: runtime is
 dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation call, with
 `batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
-fetching is sequential across 25 feeds with no timeout, so a single hanging feed can stall a
-run indefinitely.
+fetching is sequential across 25 feeds, each bounded to 30 seconds (§2.3), so fetching can
+take at most 12.5 minutes and in practice takes seconds.
 
 [OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run LLM cost ceiling.
 
@@ -428,7 +436,8 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
    article body — only the feed's truncated description.
 3. **SMTP has no implicit-TLS path** and passes no SSL context to `starttls()`.
 4. **The dedicated `e2e` CI job injects secrets no test consumes.**
-5. **No network timeout** on `feedparser.parse`.
+5. **The SMTP connection has no timeout.** `smtplib.SMTP` is constructed without one, so an
+   unresponsive mail server can hang the delivery step (NFR-001).
 
 Items 1–11 in the original baseline numbering included five that have since been resolved;
 they are recorded in the revision history rather than kept here as false statements:
@@ -442,6 +451,7 @@ they are recorded in the revision history rather than kept here as false stateme
 | `_`-prefixed documentation keys reached the runtime config | Fixed by configuration validation (§2.2) |
 | Reference docs claimed behaviour the code lacks: `--verbose` output, delivery retries, `init` matching the example, a `ScoredArticle` model | Fixed in #133's PR: the docs now describe what the code does |
 | The default config path pointed inside the Python installation, so `init`'s config was never read | Fixed: the working directory is used, as `init` and the docs always assumed |
+| Feed downloads had no network timeout, so one unresponsive feed could hang a run | Fixed: each feed is bounded to 30 seconds (§2.3) |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
@@ -453,6 +463,7 @@ work twice.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.8 | 2026-11-27 | §2.3: feed downloads are bounded; §1.2, §5, §6 and §9 updated to match. §9 gains the SMTP timeout gap. |
 | 1.7 | 2026-11-27 | CHANGE-0004 folded in: reader profile and neutral default (§2.4), profile validation (§2.2), reasoning in reports (§2.7). Also completes the §2.2 defaults table, which listed 8 of 11 keys. |
 | 1.6 | 2026-11-27 | §9: four documentation divergences resolved (#133); remaining entries renumbered. |
 | 1.5 | 2026-11-27 | §2.2: default config path is the working directory; §9 entry resolved. |
