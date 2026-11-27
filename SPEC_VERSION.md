@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.5 |
+| **Spec Version** | 1.6 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -46,6 +46,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.4 | AMEND-2026-11-27-01 | 2026-11-27 | Vedoma | Factual correction to §9: two open questions resolved by #143 | — |
 
 | 1.5 | AMEND-2026-11-27-02 | 2026-11-27 | Vedoma | Default config path is the working directory; stale key count corrected | — |
+
+| 1.6 | AMEND-2026-11-27-03 | 2026-11-27 | Vedoma | §9: four documentation divergences resolved | — |
+
+### AMEND-2026-11-27-03
+
+- **Version bump:** 1.5 → 1.6
+- **Changed sections:** technical-spec §9
+- **Reason:** #133 corrected the user documentation that §9 recorded as diverging from the
+  code — `--verbose`, `retry_max_attempts`, `init` versus `config.example.json`, and
+  `CLAUDE.md` naming a nonexistent model. The divergences no longer exist, so listing them as
+  open would make §9 false.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — documentation only.
 
 ### AMEND-2026-11-27-02
 

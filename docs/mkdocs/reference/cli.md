@@ -12,8 +12,11 @@ Options:
   --help  Show this message and exit.
 
 Commands:
-  init  Scaffold a starter config file in the current directory.
-  run   Execute the full pipeline: fetch → filter → summarise → deliver.
+  check     Validate a config file without running the pipeline.
+  init      Scaffold a starter config.json in the current directory.
+  report    Report what was delivered over a past period.
+  run       Execute the full pipeline: fetch → filter → summarise → deliver.
+  validate  Alias for check.
 ```
 
 ## `dailyscout run`
@@ -37,9 +40,9 @@ Options:
 
 | Flag | Type | Description |
 |---|---|---|
-| `--config PATH` | string | Path to a `config.json` file. Overrides the default `config.json` in the project root. Also overridden by the `DAILYSCOUT_CONFIG` environment variable (see note below). |
+| `--config PATH` | string | Path to a `config.json` file. Takes precedence over the `DAILYSCOUT_CONFIG` environment variable and over `config.json` in the current working directory (see note below). |
 | `--dry-run` | flag | Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. |
-| `--verbose` | flag | Set the log level to `DEBUG`. Prints per-article scoring details, full LLM prompts/responses, and HTTP request traces. |
+| `--verbose` | flag | Set the log level to `DEBUG`. Daily Scout itself emits little at that level, so the extra output comes mostly from libraries — for example HTTP client logs. It does not print scoring details or prompts. |
 | `--help` | flag | Show usage and exit. |
 
 !!! note "Config file resolution order"
@@ -72,13 +75,66 @@ The command writes a `config.json` populated with built-in defaults to `./config
 `config.json` already exists the command prints a message and exits without modifying the file
 — it is safe to run multiple times.
 
-!!! tip "Annotated template"
-    For a fully annotated template with comments and examples for every key, copy
-    `config.example.json` from the repository root instead:
+!!! tip "`init` versus `config.example.json`"
+    They are not interchangeable. `init` writes only the keys that have built-in defaults, so
+    the file is minimal and every value in it is one you could have omitted.
+    `config.example.json` is an annotated template that also shows optional keys — model
+    routing, `user_context`, delivery platform — with explanatory `_`-prefixed comment keys,
+    which are ignored when the config is loaded. Start from the example if you want to see
+    what is configurable; start from `init` if you only want the defaults written down.
 
     ```bash
     cp config.example.json config.json
     ```
+
+## `dailyscout check`
+
+Validate a config file without running the pipeline. `dailyscout validate` is an alias.
+
+```
+Usage: dailyscout check [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+```
+
+Reports **every** problem at once — wrong types, out-of-range values, empty strings, unknown
+adapter names — so you can fix a config in one pass. On success it lists the environment
+variables the configuration will need:
+
+```
+✓ config.json is valid.
+
+Environment variables this configuration requires:
+  llm:claude               ANTHROPIC_API_KEY            [set]
+  delivery:slack           SLACK_WEBHOOK_URL            [NOT SET]
+```
+
+It makes no network call and never reads or prints a credential value — only whether each
+name is set — so the output is safe to paste into an issue. Exits `1` if the config is invalid.
+
+## `dailyscout report`
+
+Report what was delivered over a past period, from stored history.
+
+```
+Usage: dailyscout report [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+  --since TEXT   How far back to report: 7d, 2w, 3m. Default 30d.
+```
+
+Prints a Markdown report to stdout, so it pipes into a file or a pager:
+
+```bash
+uv run dailyscout report --since 2w > report.md
+```
+
+It contacts no feed, delivers nothing, and leaves stored history untouched. A period in which
+nothing was delivered is a successful answer and exits `0`. If the window reaches further
+back than `retention_days` keeps, the report covers what is retained and says so, rather than
+silently understating the period. `m` means 30 days.
 
 ## Common use cases
 
@@ -109,7 +165,15 @@ export DAILYSCOUT_CONFIG=/etc/dailyscout/config.json
 uv run dailyscout run
 ```
 
-GitHub Actions example (daily digest at 08:00 UTC):
+!!! warning "Persist the article store between runs"
+    Daily Scout remembers what it has delivered in a SQLite file. A CI job that starts from a
+    clean runner each day has no memory, and will re-deliver every article still inside the
+    window. The example below is the minimal shape; the shipped
+    [`daily-digest.yml.example`](https://github.com/Vedoma/dailyscout/blob/develop/.github/workflows/daily-digest.yml.example)
+    caches the store between runs, and the [scheduled runs guide](../guides/scheduled-runs.md)
+    covers cron, systemd and Docker.
+
+GitHub Actions example (daily digest at 08:00 UTC), without persistence:
 
 ```yaml
 name: Daily Digest

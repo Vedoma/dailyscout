@@ -63,42 +63,31 @@ dailyscout/
 │       └── 0002-plugin-architecture.md
 │
 ├── src/dailyscout/
-│   ├── __init__.py
-│   ├── models.py                # NewsArticle, ScoredArticle, etc.
-│   ├── pipeline.py              # Core orchestration
+│   ├── __init__.py              # __version__ (single source of the version)
+│   ├── cli.py                   # Click CLI: run, init, check/validate, report
+│   ├── models.py                # NewsArticle (the only model)
+│   ├── pipeline.py              # Core orchestration; contains no adapter names
 │   ├── config.py                # Configuration loading
-│   ├── helpers.py               # Utilities
-│   ├── plugins.py               # Plugin loading mechanism
-│   ├── llm/
-│   │   ├── __init__.py
-│   │   ├── base.py              # LLMAdapter ABC
-│   │   └── claude.py            # ClaudeAdapter
-│   ├── delivery/
-│   │   ├── __init__.py
-│   │   ├── base.py              # DeliveryAdapter ABC
-│   │   └── slack.py             # SlackAdapter
-│   └── sources/
-│       ├── __init__.py
-│       ├── base.py              # SourceAdapter ABC
-│       └── rss.py               # RSSSource
+│   ├── config_schema.py         # Declarative schema + validation
+│   ├── helpers.py               # Utilities (retry, HTML stripping)
+│   ├── plugins.py               # Registries + create_* factories (ADR-0010)
+│   ├── feeds/default.json       # Bundled RSS feeds (package data)
+│   ├── llm/                     # LLMAdapter ABC + claude, openai, gemini, litellm
+│   ├── delivery/                # DeliveryAdapter ABC + slack, teams, googlechat, email
+│   ├── sources/                 # SourceAdapter ABC + rss
+│   ├── store/                   # ArticleStore ABC + SQLite store (ADR-0011)
+│   └── report/                  # Period reports: builder + Markdown renderer (ADR-0012)
 │
-├── tests/                       # Mirror src/ structure
-│   ├── __init__.py
-│   ├── test_models.py
-│   ├── test_pipeline.py
-│   └── ...
+├── tests/                       # One module per source module, plus e2e/
 │
-├── feeds/
-│   └── default.json             # Default RSS feeds
-│
-├── runner.py                    # CLI entrypoint
-├── config.example.json          # Example configuration
+├── config.example.json          # Annotated example configuration
 ├── pyproject.toml               # Package metadata
 │
 ├── .github/
 │   ├── workflows/
 │   │   ├── ci.yml
-│   │   └── daily-digest.yml
+│   │   ├── spec-lint.yml
+│   │   └── daily-digest.yml.example   # Scheduled-run recipe (inert until renamed)
 │   ├── ISSUE_TEMPLATE/
 │   └── PULL_REQUEST_TEMPLATE.md
 │
@@ -227,7 +216,9 @@ Superseding a past decision = new ADR + mark old one as `superseded by ADR-XXXX`
 |------|---------|
 | Install / sync deps | `uv sync` |
 | Run tests | `uv run pytest tests/ -v` |
-| Run pipeline | `uv run python runner.py` |
+| Run pipeline | `uv run dailyscout run` |
+| Validate config | `uv run dailyscout check` |
+| Period report | `uv run dailyscout report --since 30d` |
 | Lint | `uv run ruff check src/` |
 | Format | `uv run ruff format src/` |
 | New feature branch | `git checkout -b feat/scope-description develop` |

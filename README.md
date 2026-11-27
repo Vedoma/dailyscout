@@ -24,13 +24,13 @@ AI-powered news curation platform — fetch articles from global RSS feeds, filt
 ## Architecture
 
 ```
-runner.py  →  pipeline.main()
+dailyscout run  →  pipeline.main()
                 ├── SourceAdapter   (RSSSource)
                 ├── LLMAdapter      (ClaudeAdapter | OpenAIAdapter | GeminiAdapter | LiteLLMAdapter)
                 └── DeliveryAdapter (SlackAdapter | TeamsAdapter | GoogleChatAdapter | EmailAdapter)
 ```
 
-Each layer is an abstract base class — add new providers by implementing the interface and wiring them into `pipeline.py`.
+Each layer is an abstract base class resolved by name through a registry — add a provider by implementing the interface and registering it, from your own package via the `dailyscout.llm`, `dailyscout.delivery` or `dailyscout.sources` entry-point groups. No change to `pipeline.py` is needed (ADR-0010).
 
 ## Quick Start
 
@@ -76,14 +76,16 @@ export EMAIL_SMTP_HOST=smtp.example.com                          # Email (SMTP)
 export EMAIL_SMTP_PORT=587
 export EMAIL_FROM=digest@example.com
 export EMAIL_TO=team@example.com
-export EMAIL_SMTP_USER=digest@example.com      # optional
-export EMAIL_SMTP_PASSWORD=secret              # optional
+export EMAIL_USERNAME=digest@example.com
+export EMAIL_PASSWORD=secret
 ```
 
 ### 4. Run
 
 ```bash
-uv run python runner.py
+uv run dailyscout check      # validate config.json, list the variables it needs
+uv run dailyscout run        # fetch, filter, summarise, deliver
+uv run dailyscout report     # what was delivered over the last 30 days
 ```
 
 ## Configuration
@@ -100,9 +102,9 @@ uv run python runner.py
 | `min_relevance_score` | `5` | Minimum score (0–10) to include |
 | `batch_size` | `5` | Articles per LLM filtering call |
 | `entries_per_feed` | `20` | Max entries fetched per RSS feed |
-| `retry_max_attempts` | `3` | Retries on API failure |
+| `retry_max_attempts` | `3` | Retries on a failed LLM call (delivery is not retried) |
 
-Feed sources are configured in `feeds/default.json`.
+A default set of feeds ships with the package; point `feed_path` at your own JSON file to replace it. Every key is listed in the [configuration reference](https://vedoma.github.io/dailyscout/reference/configuration/), and `dailyscout check` validates a config without running anything.
 
 ## Development
 

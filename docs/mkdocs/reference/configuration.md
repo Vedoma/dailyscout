@@ -14,9 +14,9 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 `config.example.json` from the repository root for a fully annotated template.
 
 !!! note "Config file location"
-    By default Daily Scout looks for `config.json` in the project root (the directory where you
-    run the command). Pass a custom path with `--config /path/to/config.json` or set the
-    `DAILYSCOUT_CONFIG` environment variable.
+    By default Daily Scout looks for `config.json` in the current working directory — where
+    `dailyscout init` writes it. Pass a custom path with `--config /path/to/config.json` or set
+    the `DAILYSCOUT_CONFIG` environment variable.
 
 ## All configuration keys
 
@@ -29,12 +29,24 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `delivery_platform` | string | `"slack"` | Delivery backend. One of: `slack`, `teams`, `googlechat`, `email`. |
 | `top_n_stories` | integer | `10` | Maximum number of articles to include in the final digest. |
 | `hours_back` | integer | `24` | Only consider articles published within this many hours. |
-| `min_relevance_score` | integer | `5` | Articles with a relevance score below this threshold are discarded. Range 1–10. |
+| `min_relevance_score` | integer | `5` | Articles with a relevance score below this threshold are discarded. Range 0–10. |
 | `batch_size` | integer | `5` | Number of articles sent to the LLM per filter request. |
 | `entries_per_feed` | integer | `20` | Maximum RSS entries to fetch per feed. |
-| `retry_max_attempts` | integer | `3` | Number of retry attempts for failed LLM or delivery calls. |
+| `retry_max_attempts` | integer | `3` | Number of attempts for a failed LLM call. Delivery is not retried. |
 | `batch_sleep_seconds` | float | `1.0` | Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. `2.0` for Groq). Set to `0.0` for local Ollama. |
 | `user_context` | object | _(unset)_ | Optional personalisation object. See [User context](#user-context). |
+| `source` | string | `"rss"` | Source adapter. `rss` ships built in; others can be added by installing a package that registers one. |
+| `feed_path` | string | _(unset)_ | Path to a custom feed file. Defaults to the feeds bundled with the package. |
+| `store` | string | `"sqlite"` | Article store backend. |
+| `store_path` | string | _(unset)_ | Article store location. Defaults to `$XDG_DATA_HOME/dailyscout/articles.db`, or `~/.local/share/dailyscout/articles.db`. |
+| `retention_days` | integer | `90` | History older than this is pruned automatically after a successful run. Also bounds how far back `dailyscout report` can see. |
+
+!!! note "Validation and unknown names"
+    The configuration is validated before anything runs. Wrong types, out-of-range values and
+    empty strings are all reported at once, and an unknown `llm_provider`, `delivery_platform`
+    or `source` is an error listing the valid names — it no longer silently falls back to the
+    default. Keys starting with `_` are ignored, so comment keys are safe. An unrecognised key
+    is a warning rather than an error. Run `dailyscout check` to validate without running.
 
 ## LLM provider examples
 
@@ -249,8 +261,8 @@ Secrets are always provided via environment variables — they must never be wri
 
 ## Feed sources
 
-RSS feeds are loaded from `feeds/default.json` (or a custom path). The file maps region names
-to lists of feed objects:
+RSS feeds are loaded from a feed file bundled with the package, or from your own file via
+`feed_path`. The file maps region names to lists of feed objects:
 
 ```json
 {
@@ -271,9 +283,10 @@ to lists of feed objects:
 }
 ```
 
-The bundled `feeds/default.json` includes feeds across three regions: **APAC**, **EMEA**, and
-**US/NORAM**. Add, remove, or replace feeds by editing this file or pointing to a custom feed
-file via the source adapter.
+The bundled feed file includes feeds across three regions: **APAC**, **EMEA**, and
+**US/NORAM**. To add, remove or replace feeds, write your own file in the same shape and set
+`feed_path` to it — the bundled file lives inside the installed package and should not be
+edited.
 
 !!! note "Region keys are arbitrary"
     Region names (e.g. `"EMEA"`, `"US/NORAM"`) are treated as labels only — they do not affect
