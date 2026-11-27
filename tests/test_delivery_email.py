@@ -4,6 +4,7 @@
 """Unit tests for EmailAdapter."""
 
 import smtplib
+import ssl
 from email.mime.multipart import MIMEMultipart
 from unittest.mock import MagicMock, patch
 
@@ -70,9 +71,39 @@ class TestDeliver:
         assert result is True
 
     def test_deliver_failure_on_exception(self, adapter: EmailAdapter) -> None:
-        with patch("smtplib.SMTP", side_effect=smtplib.SMTPException("connection failed")):
+        with patch(
+            "smtplib.SMTP", side_effect=smtplib.SMTPException("connection failed")
+        ):
             result = adapter.deliver(adapter.format_message([_make_article("Story")]))
         assert result is False
+
+
+class TestTransportSecurity:
+    """The credentials must only ever reach a server whose certificate verified."""
+
+    def _deliver(self, adapter: EmailAdapter) -> MagicMock:
+        server = MagicMock()
+        with patch("smtplib.SMTP") as smtp_cls:
+            smtp_cls.return_value.__enter__.return_value = server
+            assert adapter.deliver(adapter.format_message([_make_article("Story")]))
+        return server
+
+    def test_starttls_is_given_a_context(self, adapter: EmailAdapter) -> None:
+        server = self._deliver(adapter)
+        context = server.starttls.call_args.kwargs.get("context")
+        assert isinstance(context, ssl.SSLContext)
+
+    def test_context_requires_a_valid_certificate(self, adapter: EmailAdapter) -> None:
+        context = self._deliver(adapter).starttls.call_args.kwargs["context"]
+        assert context.verify_mode == ssl.CERT_REQUIRED
+
+    def test_context_checks_the_hostname(self, adapter: EmailAdapter) -> None:
+        context = self._deliver(adapter).starttls.call_args.kwargs["context"]
+        assert context.check_hostname is True
+
+    def test_tls_is_negotiated_before_login(self, adapter: EmailAdapter) -> None:
+        calls = [name for name, *_ in self._deliver(adapter).method_calls]
+        assert calls.index("starttls") < calls.index("login")
 
 
 class TestFromEnv:
