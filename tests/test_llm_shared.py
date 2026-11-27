@@ -70,3 +70,73 @@ class TestBuildSummarizeSystem:
     def test_empty_user_context_dict_returns_default(self):
         assert build_summarize_system({"user_context": {}}) == SUMMARIZE_SYSTEM
 
+
+PROFILE = {
+    "role": "Head of product at a 40-person B2B fintech",
+    "sector": "European fintech",
+    "region": "EMEA",
+    "interests": ["open banking regulation", "embedded finance"],
+    "ignore": ["crypto price speculation"],
+    "watch": ["Revolut", "Adyen"],
+}
+
+
+class TestNeutralDefault:
+    """@AC-context-4 — without a description, no country, region or industry is assumed."""
+
+    def test_default_filter_prompt_assumes_no_audience(self):
+        for term in ("Polish", "Europe", "US-only", "gaming", "fintech", "SaaS"):
+            assert term not in FILTER_SYSTEM, f"default prompt assumes {term!r}"
+
+    def test_default_summarize_prompt_assumes_no_audience(self):
+        assert "European" not in SUMMARIZE_SYSTEM
+
+    def test_unconfigured_config_gets_the_neutral_default(self):
+        assert build_filter_system({}) == FILTER_SYSTEM
+
+
+class TestProfilePrompts:
+    def test_every_profile_field_reaches_the_filter_prompt(self):
+        """@AC-context-1."""
+        result = build_filter_system({"profile": PROFILE})
+        for value in ("Head of product", "European fintech", "EMEA",
+                      "open banking regulation", "embedded finance"):
+            assert value in result
+
+    def test_ignore_becomes_an_instruction(self):
+        """@AC-context-2."""
+        result = build_filter_system({"profile": PROFILE})
+        assert "not relevant to this reader" in result
+        assert "crypto price speculation" in result
+
+    def test_watch_becomes_an_instruction(self):
+        """@AC-context-3."""
+        result = build_filter_system({"profile": PROFILE})
+        assert "Watch list" in result
+        assert "Revolut; Adyen" in result
+
+    def test_reasoning_is_asked_to_explain_relevance_to_this_reader(self):
+        """Feeds @AC-context-7: the stored reason is about this reader."""
+        assert "matter to this reader" in build_filter_system({"profile": PROFILE})
+
+    def test_absent_ignore_and_watch_add_no_empty_instructions(self):
+        result = build_filter_system({"profile": {"sector": "fintech"}})
+        assert "Watch list" not in result
+        assert "(category Skip)" not in result
+
+    def test_summaries_are_framed_for_the_role(self):
+        result = build_summarize_system({"profile": PROFILE})
+        assert "Head of product at a 40-person B2B fintech" in result
+        assert "matter to this reader" in result
+
+    def test_summaries_fall_back_to_the_sector(self):
+        result = build_summarize_system({"profile": {"sector": "climate tech"}})
+        assert "a professional in climate tech" in result
+
+    def test_prompt_is_deterministic(self):
+        assert build_filter_system({"profile": PROFILE}) == build_filter_system({"profile": PROFILE})
+
+    def test_user_context_still_shapes_the_prompt(self):
+        """@AC-context-5 end to end: the legacy key still reaches the model."""
+        result = build_filter_system({"user_context": {"industry": "AR hardware", "focus": "patents"}})
+        assert "AR hardware" in result and "patents" in result
