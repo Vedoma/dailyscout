@@ -331,3 +331,25 @@ class TestProfileWarnings:
             main(dry_run=True)
 
         assert sum("deprecated" in r.getMessage() for r in caplog.records) == 1
+
+
+class TestHandledConstructionFailures:
+    """Failures before any network work end in a logged error, not a traceback (#190)."""
+
+    def test_a_missing_optional_sdk_is_logged_and_exits_1(self, caplog):
+        import logging
+
+        sdk_missing = ImportError('Install it with: pip install "dailyscout[openai]"')
+        with (
+            patch("src.dailyscout.pipeline.load_config", return_value={}),
+            patch("src.dailyscout.pipeline.create_source") as source,
+            patch("src.dailyscout.pipeline.create_llm", side_effect=sdk_missing),
+            caplog.at_level(logging.ERROR),
+        ):
+            from src.dailyscout.pipeline import main
+
+            code = main()
+
+        assert code == 1
+        assert "dailyscout[openai]" in caplog.text
+        assert not source.return_value.fetch.called  # nothing fetched first

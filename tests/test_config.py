@@ -146,3 +146,34 @@ class TestNamedConfigMustExist:
     def test_no_path_and_no_file_still_yields_the_defaults(self, tmp_path, monkeypatch):
         monkeypatch.chdir(tmp_path)
         assert load_config() == _DEFAULT_CONFIG
+
+
+class TestFeedPathIsChecked:
+    """A configured feed_path is checked when the config loads (#190)."""
+
+    def _load(self, tmp_path, **config):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps(config))
+        return load_config(str(path))
+
+    def test_a_missing_feed_file_is_a_config_error(self, tmp_path):
+        with pytest.raises(ConfigError) as excinfo:
+            self._load(tmp_path, feed_path=str(tmp_path / "feds.json"))
+        assert excinfo.value.problems == [f"feed_path: no such file: {tmp_path / 'feds.json'}"]
+
+    def test_a_feed_file_that_is_not_json_is_a_config_error(self, tmp_path):
+        bad = tmp_path / "feeds.json"
+        bad.write_text("{not json")
+        with pytest.raises(ConfigError) as excinfo:
+            self._load(tmp_path, feed_path=str(bad))
+        assert "is not a readable JSON file" in excinfo.value.problems[0]
+
+    def test_it_is_reported_alongside_schema_problems(self, tmp_path):
+        with pytest.raises(ConfigError) as excinfo:
+            self._load(tmp_path, feed_path="feds.json", top_n_stories=0)
+        assert len(excinfo.value.problems) == 2
+
+    def test_a_valid_feed_file_loads(self, tmp_path):
+        good = tmp_path / "feeds.json"
+        good.write_text(json.dumps({"R": [{"name": "F", "url": "https://f.example/rss"}]}))
+        assert self._load(tmp_path, feed_path=str(good))["feed_path"] == str(good)
