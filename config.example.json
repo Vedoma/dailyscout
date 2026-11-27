@@ -54,7 +54,7 @@
     "TEAMS_WEBHOOK_URL":       "required when delivery_platform=teams",
     "GOOGLE_CHAT_WEBHOOK_URL": "required when delivery_platform=googlechat",
     "EMAIL_SMTP_HOST":         "required when delivery_platform=email",
-    "EMAIL_SMTP_PORT":         "optional, default 587",
+    "EMAIL_SMTP_PORT":         "optional, default 587 (STARTTLS); 465 uses implicit TLS",
     "EMAIL_USERNAME":          "required when delivery_platform=email",
     "EMAIL_PASSWORD":          "required when delivery_platform=email",
     "EMAIL_FROM":              "required when delivery_platform=email",

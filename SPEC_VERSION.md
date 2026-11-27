@@ -54,6 +54,23 @@ change folds its delta into the spec and records the amendment here:
 | 1.15 | AMEND-2026-11-27-12 | 2026-11-27 | Vedoma | `report` handles invalid JSON and an unknown store; #190 complete | — |
 | 1.16 | AMEND-2026-11-27-13 | 2026-11-27 | Vedoma | `check` resolves `store` and reports every problem in one run (#189) | — |
 | 1.17 | AMEND-2026-11-27-14 | 2026-11-27 | Vedoma | Digest renders unexpected categories under *Other* (#196) | — |
+| 1.18 | AMEND-2026-11-27-15 | 2026-11-27 | Vedoma | SMTP uses implicit TLS on port 465 (#198) | — |
+
+### AMEND-2026-11-27-15
+
+- **Version bump:** 1.17 → 1.18
+- **Changed sections:** technical-spec §1.2, §2.5, §5, §9
+- **Reason:** a defect fix (#198). The email adapter always connected in plaintext and
+  waited to negotiate STARTTLS, so `EMAIL_SMTP_PORT=465` — implicit TLS by assignment
+  (RFC 8314) — timed out on every run.
+- **Previous text:** "STARTTLS only" (§1.2); "`smtplib` + `starttls()`" (§2.5); "SMTP
+  upgrades with `starttls()`" and "SMTP has no implicit-TLS path" (§5); §9.2.
+- **New text:** port 465 connects with `SMTP_SSL` under the same verifying context and
+  timeout; every other port uses STARTTLS as before. Selected by port, not by a new
+  setting. §9.2 moves to the resolved table, leaving two open items.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — no new configuration key; `EMAIL_SMTP_PORT` keeps its meaning.
+- **Risk:** LOW — only port 465 changes, and it never worked before.
 
 ### AMEND-2026-11-27-14
 
