@@ -73,6 +73,24 @@ class TestFormatMessage:
         for provider in ("Claude", "OpenAI", "GPT", "Gemini", "LiteLLM"):
             assert provider not in text
 
+    @pytest.mark.parametrize(
+        "regions, expected",
+        [
+            ([], "0 stories from 0 regions"),
+            (["EMEA"], "1 story from 1 region"),
+            (["EMEA", "EMEA"], "2 stories from 1 region"),
+            (["EMEA", "APAC"], "2 stories from 2 regions"),
+        ],
+    )
+    def test_footer_counts_are_pluralised(
+        self, adapter: SlackAdapter, regions: list[str], expected: str
+    ) -> None:
+        articles = [_make_article(f"Story {i}") for i in range(len(regions))]
+        for article, region in zip(articles, regions):
+            article.region = region
+        footer = adapter.format_message(articles)["blocks"][-1]
+        assert footer["elements"][0]["text"].endswith(expected)
+
     def test_empty_articles(self, adapter: SlackAdapter) -> None:
         payload = adapter.format_message([])
         assert "blocks" in payload

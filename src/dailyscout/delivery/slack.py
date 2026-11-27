@@ -104,6 +104,10 @@ class SlackAdapter(DeliveryAdapter):
         # Attributed to Daily Scout, not to a model: the adapter is not told
         # which llm_provider produced the digest, and naming one here wrongly
         # credited Claude for digests that OpenAI, Gemini or LiteLLM wrote.
+        story_count = len(articles)
+        region_count = len({a.region for a in articles})
+        stories = "story" if story_count == 1 else "stories"
+        regions = "region" if region_count == 1 else "regions"
         blocks.append(
             {
                 "type": "context",
@@ -111,8 +115,8 @@ class SlackAdapter(DeliveryAdapter):
                     {
                         "type": "mrkdwn",
                         "text": (
-                            f"🤖 Curated by Daily Scout • {len(articles)} stories from "
-                            f"{len(set(a.region for a in articles))} regions"
+                            f"🤖 Curated by Daily Scout • {story_count} {stories} "
+                            f"from {region_count} {regions}"
                         ),
                     }
                 ],
