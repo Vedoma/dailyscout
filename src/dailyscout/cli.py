@@ -75,6 +75,7 @@ def check(config: str | None) -> None:
         DELIVERY_REGISTRY,
         LLM_REGISTRY,
         SOURCE_REGISTRY,
+        STORE_REGISTRY,
         AdapterNotFoundError,
     )
 
@@ -97,6 +98,7 @@ def check(config: str | None) -> None:
         ("source", SOURCE_REGISTRY, "rss"),
         ("llm_provider", LLM_REGISTRY, "claude"),
         ("delivery_platform", DELIVERY_REGISTRY, "slack"),
+        ("store", STORE_REGISTRY, "sqlite"),
     ):
         name = resolved.get(key, default)
         try:
