@@ -189,6 +189,11 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
     | `EMAIL_FROM` | Sender address |
     | `EMAIL_TO` | Recipient address(es), comma-separated for multiple |
 
+    The connection is upgraded with STARTTLS, and the server's certificate must be valid
+    for `EMAIL_SMTP_HOST` before the password is sent. A self-signed or mismatched
+    certificate is refused; if that server is one you trust, add its CA to the system trust
+    store rather than disabling the check. Implicit TLS (port `465`) is not supported.
+
 ## Model routing
 
 Daily Scout makes two structurally different LLM calls per run:
