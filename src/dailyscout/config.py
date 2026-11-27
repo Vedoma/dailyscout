@@ -54,15 +54,24 @@ def load_config(config_path: str | None = None) -> dict[str, Any]:
         config_path: Path to config JSON file.  When ``None``, looks for
             ``config.json`` in the current working directory — where
             ``dailyscout init`` writes it — before falling back to built-in
-            defaults.
+            defaults.  A path that is given must name an existing file.
 
     Returns:
         Merged configuration dictionary.
+
+    Raises:
+        ConfigError: *config_path* was given but names no file, or the
+            configuration fails validation.
 
     Examples:
         >>> cfg = load_config()                       # uses defaults
         >>> cfg = load_config("my_config.json")       # explicit path
     """
+    if config_path is not None and not os.path.isfile(config_path):
+        # A path the user named - with --config or $DAILYSCOUT_CONFIG - that
+        # is missing is a mistake, not a request for defaults. Falling back
+        # silently ran a default digest and let `check` call the typo valid.
+        raise ConfigError(config_path, ["no such file"])
     if config_path is None:
         # The working directory, not a path derived from __file__. The old
         # lookup resolved three directories above this module: the repository

@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.11 |
+| **Spec Version** | 1.12 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -48,6 +48,22 @@ change folds its delta into the spec and records the amendment here:
 | 1.9 | AMEND-2026-11-27-06 | 2026-11-27 | Vedoma | SMTP connection has a timeout (NFR-001); Gemini timeout gap recorded | — |
 | 1.10 | AMEND-2026-11-27-07 | 2026-11-27 | Vedoma | Gemini requests have a timeout; NFR-001 met | — |
 | 1.11 | AMEND-2026-11-27-08 | 2026-11-27 | Vedoma | Accuracy pass over technical-spec, api-contracts and data-model; seven defects recorded in §9 | — |
+| 1.12 | AMEND-2026-11-27-09 | 2026-11-27 | Vedoma | A named config file must exist (#188) | — |
+
+### AMEND-2026-11-27-09
+
+- **Version bump:** 1.11 → 1.12
+- **Changed sections:** technical-spec §2.1, §9; api-contracts §1
+- **Reason:** a defect fix (#188). A path named by `--config` or `$DAILYSCOUT_CONFIG` that did
+  not exist silently yielded the defaults; it is now an error.
+- **Previous text:** "A named file that does not exist silently yields the defaults" (§2.1);
+  "is not an error: the defaults are used silently" (api-contracts §1); §9 item 5.
+- **New text:** only the implicit `config.json` may be absent; a named missing file fails with
+  exit 1. §9 item 5 moves to the resolved table; items 6–7 become 5–6.
+- **Affected backlog tasks:** none (TASK-006's "no config keeps working" still holds)
+- **ADR impact:** none
+- **Risk:** LOW — a user whose `--config` pointed at a missing file was getting the defaults;
+  they now get an error naming the path.
 
 ### AMEND-2026-11-27-08
 

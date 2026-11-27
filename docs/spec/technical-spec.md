@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.11 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.12 | **Status:** Draft | **Last Updated:** 2026-11-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -76,7 +76,8 @@ Group `dailyscout` with five commands, one of them an alias. Commands exit `0` o
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
   (flag). Config resolution order, shared by `check` and `report`: `--config`, then
   `$DAILYSCOUT_CONFIG`, then `config.json` in the working directory, then the built-in
-  defaults. **A named file that does not exist silently yields the defaults** (§9).
+  defaults. Only the implicit `config.json` may be absent: **a named file that does not
+  exist fails with exit `1`**, naming the path.
   Delegates to `pipeline.main()` and raises `SystemExit` with its return value.
 - **`init`** — no options. Writes `config.json` into **`os.getcwd()`** using the
   `_DEFAULT_CONFIG` keys. If the file exists it prints a skip message and exits 0.
@@ -491,13 +492,9 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
    only mode.
 4. **The dedicated `e2e` CI job injects secrets no test consumes.**
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-5. **A named configuration file that does not exist is silently ignored.** `run`, `check` and
-   `report` given `--config` or `$DAILYSCOUT_CONFIG` pointing at a missing file use the
-   built-in defaults, so a mistyped path delivers a default digest, and `check` calls it
-   valid.
-6. **`check` does not resolve `store`**, so an unknown store name passes `check` and fails
+5. **`check` does not resolve `store`**, so an unknown store name passes `check` and fails
    `run`; and it reports adapter-name problems only once the schema passes.
-7. **Some failures surface as a traceback instead of a logged error.** `run`: a configured
+6. **Some failures surface as a traceback instead of a logged error.** `run`: a configured
    `feed_path` that does not exist, a provider whose optional SDK is not installed, and a
    `StoreError` from recording a delivery — the last after the digest was sent, so it is not
    recorded and the next run delivers it again. `report`: a configuration file that is not
@@ -519,17 +516,19 @@ statements:
 | Feed downloads had no network timeout, so one unresponsive feed could hang a run | Fixed: each feed is bounded to 30 seconds (§2.3) |
 | The SMTP connection had no timeout, so an unresponsive mail server could hang delivery | Fixed: every SMTP socket operation times out after 30 seconds (§2.5) |
 | Gemini requests had no timeout — the SDK's default is none | Fixed: the adapter sets 600 seconds, matching the Claude and OpenAI SDKs (§2.4) |
+| A named config file that did not exist silently yielded the defaults, so a mistyped path ran a default digest and passed `check` | Fixed in #188: a named path must exist |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
-which become remediation work. Items 5 and 7 are the highest-value: each can make a run do
-the wrong thing while looking like it worked.
+which become remediation work. Item 6 is the highest-value: a failure to record a delivery
+re-sends the same articles on the next run.
 
 ## 10. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.12 | 2026-11-27 | AMEND-2026-11-27-09: a named config file must exist (§2.1); §9 item resolved, later items renumbered. |
 | 1.11 | 2026-11-27 | AMEND-2026-11-27-08: accuracy pass — every section checked against the code; §9 gains items 5–7. |
 | 1.10 | 2026-11-27 | §2.4: LLM request timeouts stated; Gemini sets 600 seconds; §9 entry resolved. NFR-001 met. |
 | 1.9 | 2026-11-27 | §1.2, §2.5: the SMTP connection has a 30-second timeout; §9 entry resolved, and the Gemini timeout gap recorded. |

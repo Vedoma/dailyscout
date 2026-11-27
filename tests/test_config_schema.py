@@ -123,13 +123,15 @@ class TestLoadConfigValidation:
 
         assert len(excinfo.value.problems) == 2
 
-    def test_absent_config_still_yields_working_defaults(self) -> None:
+    def test_absent_config_still_yields_working_defaults(self, tmp_path, monkeypatch) -> None:
         """TASK-006 criterion: no config must keep working exactly as before."""
-        assert load_config("/nonexistent/path/config.json") == _DEFAULT_CONFIG
+        monkeypatch.chdir(tmp_path)  # no config.json here, and none named
+        assert load_config() == _DEFAULT_CONFIG
 
-    def test_defaults_are_not_mutated(self) -> None:
+    def test_defaults_are_not_mutated(self, tmp_path, monkeypatch) -> None:
+        monkeypatch.chdir(tmp_path)
         before = _DEFAULT_CONFIG.copy()
-        load_config("/nonexistent/path/config.json")
+        load_config()
         assert _DEFAULT_CONFIG == before
 
 

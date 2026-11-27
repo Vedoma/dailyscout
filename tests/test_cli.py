@@ -391,3 +391,30 @@ class TestCheckShowsProfile:
         result = CliRunner().invoke(cli, ["check", "--config", str(path)])
 
         assert "judged for general interest" in result.output
+
+
+class TestMistypedConfigPath:
+    """Every command that reads a config refuses a named file that is missing (#188)."""
+
+    COMMANDS = [["check"], ["validate"], ["report"], ["run", "--dry-run"]]
+
+    def test_a_mistyped_config_option_fails_and_names_the_file(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        for command in self.COMMANDS:
+            result = CliRunner().invoke(cli, [*command, "--config", "confg.json"])
+            assert result.exit_code == 1, command
+            if command[0] != "run":  # run reports through the logger
+                assert "confg.json" in result.output and "no such file" in result.output
+
+    def test_a_mistyped_environment_variable_fails_too(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.setenv("DAILYSCOUT_CONFIG", "gone.json")
+        result = CliRunner().invoke(cli, ["check"])
+        assert result.exit_code == 1
+        assert "gone.json" in result.output
+
+    def test_check_with_no_config_anywhere_still_passes(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        monkeypatch.delenv("DAILYSCOUT_CONFIG", raising=False)
+        result = CliRunner().invoke(cli, ["check"])
+        assert result.exit_code == 0, result.output

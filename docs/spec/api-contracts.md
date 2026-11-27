@@ -27,8 +27,9 @@ Console script: `dailyscout = "dailyscout.cli:cli"`.
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 Config resolution, shared by `run`, `check` and `report`: `--config` → `$DAILYSCOUT_CONFIG` →
-`config.json` in the working directory → built-in defaults. **A named file that does not
-exist is not an error: the defaults are used silently** (tech spec §9).
+`config.json` in the working directory → built-in defaults. Only that implicit
+`config.json` may be absent: **a file named by `--config` or `$DAILYSCOUT_CONFIG` that does
+not exist is an error** (exit `1`, naming the path).
 
 **Exit codes — the whole set:**
 

@@ -9,12 +9,18 @@ import tempfile
 
 import pytest
 
-from src.dailyscout.config import _DEFAULT_CONFIG, load_config, load_feed_sources
+from src.dailyscout.config import (
+    _DEFAULT_CONFIG,
+    ConfigError,
+    load_config,
+    load_feed_sources,
+)
 
 
 class TestLoadConfig:
-    def test_returns_defaults_when_no_file(self, tmp_path):
-        result = load_config(config_path=str(tmp_path / "nonexistent.json"))
+    def test_returns_defaults_when_no_file(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)  # no config.json here, and none named
+        result = load_config()
         assert result == _DEFAULT_CONFIG
 
     def test_merges_user_overrides(self, tmp_path):
@@ -26,9 +32,10 @@ class TestLoadConfig:
         # Non-overridden keys stay as defaults
         assert result["batch_size"] == _DEFAULT_CONFIG["batch_size"]
 
-    def test_does_not_mutate_defaults(self, tmp_path):
+    def test_does_not_mutate_defaults(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
         before = _DEFAULT_CONFIG.copy()
-        load_config(config_path=str(tmp_path / "nonexistent.json"))
+        load_config()
         assert _DEFAULT_CONFIG == before
 
 
@@ -120,3 +127,22 @@ class TestDefaultConfigLocation:
         monkeypatch.chdir(tmp_path)
 
         assert load_config(str(other))["top_n_stories"] == 7
+
+
+class TestNamedConfigMustExist:
+    """A path the user named is never silently replaced by the defaults (#188)."""
+
+    def test_a_missing_named_file_is_an_error(self, tmp_path):
+        missing = str(tmp_path / "confg.json")
+        with pytest.raises(ConfigError) as excinfo:
+            load_config(missing)
+        assert excinfo.value.path == missing
+        assert excinfo.value.problems == ["no such file"]
+
+    def test_a_directory_is_not_a_config_file(self, tmp_path):
+        with pytest.raises(ConfigError):
+            load_config(str(tmp_path))
+
+    def test_no_path_and_no_file_still_yields_the_defaults(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        assert load_config() == _DEFAULT_CONFIG

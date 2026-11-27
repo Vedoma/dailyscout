@@ -127,6 +127,8 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "passes no SSL context",  # verified STARTTLS (#179)
         "Exit codes are only",  # Click exits 2 on a usage error
         "three abstract base classes",  # ArticleStore is the fourth
+        "the defaults are used silently",  # a named missing config fails (#188)
+        "silently yields the defaults",  # same claim in technical-spec §2.1
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
