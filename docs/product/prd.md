@@ -101,10 +101,11 @@ assume more.
 - [OPEN - REQUIRES INPUT] Whether relevance quality is measured, and how (brief Q1).
 
 #### Acceptance Criteria — US-005
-- The reasoning behind a selection is retained. **Partially shipped:** `NewsArticle.reasoning`
-  is populated but never rendered (data-model §2.1).
-- [OPEN - REQUIRES INPUT] Whether reasoning should be surfaced in delivered output or held
-  for inspection only.
+- The reasoning behind a selection is retained, and **shown in period reports**. **SHIPPED**
+  in M3.
+- Surfaced in reports, not in chat digests — **decided** in ADR-0013: a report is read
+  deliberately, a digest is skimmed, and adding it to digests would change every delivery
+  payload. Reasoning in digests remains possible as a later, opt-in change.
 
 ### 3.3 Memory
 
