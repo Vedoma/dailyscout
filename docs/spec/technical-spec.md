@@ -516,9 +516,9 @@ statements:
 | The SMTP connection had no timeout, so an unresponsive mail server could hang delivery | Fixed: every SMTP socket operation times out after 30 seconds (§2.5) |
 | Gemini requests had no timeout — the SDK's default is none | Fixed: the adapter sets 600 seconds, matching the Claude and OpenAI SDKs (§2.4) |
 | A named config file that did not exist silently yielded the defaults, so a mistyped path ran a default digest and passed `check` | Fixed in #188: a named path must exist |
-| A store failure while recording a delivery ended in a traceback, silent about the digest having gone out and its articles repeating next run | Fixed in #190's first PR: logged as an error naming the store, exit 1 |
-| `run` ended in a traceback for a missing or non-JSON `feed_path` file and for a provider whose optional SDK was not installed | Fixed in #190's second PR: the first is a configuration error, the second a logged error naming the extra |
-| `report` ended in a traceback for a config file that was not valid JSON and for an unknown `store` name | Fixed in #190's third PR: one-line errors, exit 1 |
+| A store failure while recording a delivery ended in a traceback, silent about the digest having gone out and its articles repeating next run | Fixed in #192: logged as an error naming the store, exit 1 |
+| `run` ended in a traceback for a missing or non-JSON `feed_path` file and for a provider whose optional SDK was not installed | Fixed in #193: the first is a configuration error, the second a logged error naming the extra |
+| `report` ended in a traceback for a config file that was not valid JSON and for an unknown `store` name | Fixed (#190): one-line errors, exit 1 |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
