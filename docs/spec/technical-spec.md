@@ -1,14 +1,14 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.0 | **Status:** Draft | **Last Updated:** 2026-09-07
-**PRD Reference:** [docs/product/prd.md](../product/prd.md) *(not yet authored — see the
-brownfield note below)*
+**Version:** 1.11 | **Status:** Draft | **Last Updated:** 2026-11-27
+**PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
+see the brownfield note below)*
 **Spec Owner:** Vedoma
 
 > **Brownfield baseline.** Daily Scout shipped v0.4.0 before Spec-Driven Development was
-> adopted. This document is therefore **archaeology, not design**: it records what the code
-> at v0.4.0 actually does, so that future work can arrive as deltas under
-> [`docs/changes/`](../changes/) against a spec that is true.
+> adopted. This document began as **archaeology, not design**: a record of what the code at
+> v0.4.0 actually did. It is kept true as deltas under [`docs/changes/`](../changes/) fold in
+> and fixes land, so that future work always arrives against a spec that is true.
 >
 > **Documented deviation from `prompts/spec.md`:** that prompt requires an accepted
 > `docs/product/prd.md` as input. No PRD authored this system — it predates the process — so
@@ -25,8 +25,10 @@ brownfield note below)*
 
 Daily Scout is a **single-shot batch CLI**. One invocation fetches RSS articles, asks an LLM
 to filter and score them, asks the LLM to summarise the survivors, renders a digest, and
-posts it to one chat or email destination. The process then exits. There is no daemon, no
-scheduler, no server, and **no state of any kind between runs**.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+posts it to one chat or email destination. The process then exits. There is no daemon,
+scheduler or server; **the only state between runs is the article store** (§4.3), which
+remembers what has been delivered.
 
 ### 1.1 Architecture Diagram
 
@@ -34,14 +36,16 @@ scheduler, no server, and **no state of any kind between runs**.
 flowchart TD
     CLI["dailyscout run<br/>(cli.py)"] --> MAIN["pipeline.main()"]
     MAIN --> CFG["load_config()<br/>defaults + JSON, shallow merge"]
-    MAIN --> BUILD["_build_llm_adapter()<br/>_build_delivery_adapter()<br/>hard-coded if/elif"]
-    BUILD --> FETCH["RSSSource.fetch()<br/>feedparser, dedup, hours_back"]
-    FETCH --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
+    MAIN --> BUILD["create_source() / create_llm()<br/>create_delivery() / create_store()<br/>registry lookup"]
+    BUILD --> FETCH["RSSSource.fetch()<br/>requests download, feedparser parse,<br/>dedup, hours_back"]
+    FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
+    SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
     FILTER --> SUM["LLMAdapter.generate_summaries()<br/>single un-batched call"]
     SUM --> FMT["DeliveryAdapter.format_message()"]
     FMT --> SEND["DeliveryAdapter.deliver()<br/>HTTP 200 or SMTP"]
-    SEND --> EXIT["exit 0 / 1"]
+    SEND --> REC["ArticleStore.record_delivery()<br/>then prune()"]
+    REC --> EXIT["exit 0 / 1"]
 ```
 
 Adapters are constructed **before** any network work, so a missing credential fails fast
