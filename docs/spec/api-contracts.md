@@ -82,9 +82,8 @@ safe to share. Makes no network call and constructs no adapter. Exits `1` on any
 Prints a Markdown period report from stored history to stdout. **Contacts no source and
 constructs no delivery adapter.** Exits `0` on success — **including an empty period**, since
 "nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
-parsed, the configuration is invalid, or the store cannot be opened or read. A configuration
-file that is not valid JSON, or an unknown `store` name, is not handled: it surfaces as a
-traceback, also exit `1` (tech spec §9).
+parsed, the configuration is invalid or not valid JSON, the `store` name is unknown, or the
+store cannot be opened or read — each as a one-line error naming the cause.
 
 ## 2. Configuration Schema
 

@@ -131,6 +131,7 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "silently yields the defaults",  # same claim in technical-spec §2.1
         "unhandled `StoreError`",  # an unrecorded delivery is reported (#190)
         "`FileNotFoundError` for a configured",  # feed_path checked at load (#190)
+        "is not handled: it surfaces as a",  # report handles both cases (#190)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):

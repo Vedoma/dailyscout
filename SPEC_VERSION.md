@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.14 |
+| **Spec Version** | 1.15 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -51,6 +51,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.12 | AMEND-2026-11-27-09 | 2026-11-27 | Vedoma | A named config file must exist (#188) | — |
 | 1.13 | AMEND-2026-11-27-10 | 2026-11-27 | Vedoma | A delivery that cannot be recorded is reported, not a traceback (#190) | — |
 | 1.14 | AMEND-2026-11-27-11 | 2026-11-27 | Vedoma | `feed_path` checked at load; a missing optional SDK is handled (#190) | — |
+| 1.15 | AMEND-2026-11-27-12 | 2026-11-27 | Vedoma | `report` handles invalid JSON and an unknown store; #190 complete | — |
+
+### AMEND-2026-11-27-12
+
+- **Version bump:** 1.14 → 1.15
+- **Changed sections:** technical-spec §9; api-contracts §1 (`report`)
+- **Reason:** a defect fix (#190, last of three PRs). `report` ended in a traceback for a
+  config file that was not valid JSON and for an unknown `store` name.
+- **Previous text:** api-contracts §1 "is not handled: it surfaces as a traceback"; §9.6.
+- **New text:** both are one-line errors, exit 1. §9.6 moves to the resolved table; with it,
+  every failure #190 listed is handled.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — the exit code was already 1.
 
 ### AMEND-2026-11-27-11
 
