@@ -71,7 +71,55 @@ SCHEMA: dict[str, Field] = {
     "store": Field((str,), note="resolved by the store registry"),
     "store_path": Field((str,)),
     "retention_days": Field((int,), minimum=1),
+    "profile": Field((dict,), note="validated field by field; see PROFILE_FIELDS"),
 }
+
+# The reader profile (ADR-0013). Unlike top-level keys, an unknown field here is
+# an *error*: a misspelt `intrests` would otherwise be silently ignored, and the
+# reader would get general-interest scoring while believing they had described
+# themselves.
+PROFILE_FIELDS: dict[str, type] = {
+    "role": str,
+    "sector": str,
+    "region": str,
+    "interests": list,
+    "ignore": list,
+    "watch": list,
+}
+
+
+def validate_profile(profile: dict[str, Any]) -> list[str]:
+    """Return one problem per invalid field in a reader profile.
+
+    Problems name the field in dotted form, such as ``profile.watch``, so they
+    read unambiguously alongside top-level problems.
+    """
+    problems: list[str] = []
+    for key, value in sorted(profile.items()):
+        expected = PROFILE_FIELDS.get(key)
+        if expected is None:
+            problems.append(
+                f"profile.{key}: unknown field. Expected one of: "
+                + ", ".join(sorted(PROFILE_FIELDS))
+            )
+            continue
+        if expected is str:
+            if not isinstance(value, str):
+                problems.append(
+                    f"profile.{key}: expected a string, got {type(value).__name__}"
+                )
+            continue
+        if not isinstance(value, list):
+            problems.append(
+                f"profile.{key}: expected a list of strings, got {type(value).__name__}"
+            )
+            continue
+        for index, item in enumerate(value):
+            if not isinstance(item, str) or not item.strip():
+                problems.append(
+                    f"profile.{key}[{index}]: expected a non-empty string, got {item!r}"
+                )
+    return problems
 
 
 def strip_documentation_keys(config: dict[str, Any]) -> dict[str, Any]:
