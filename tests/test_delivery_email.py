@@ -61,6 +61,39 @@ class TestFormatMessage:
         assert "Beta Article" in decoded
 
 
+    def test_unexpected_category_is_rendered_under_other(
+        self, adapter: EmailAdapter
+    ) -> None:
+        # An off-schema category, or none, used to drop the article from both
+        # parts while it was still delivered and recorded.
+        articles = [
+            _make_article("Tech Story", category="Tech"),
+            _make_article("Science Story", category="Science"),
+            _make_article("Unlabelled Story", category=None),  # type: ignore[arg-type]
+        ]
+        msg = adapter.format_message(articles)
+        plain, html_part = (
+            part.get_payload(decode=True).decode()
+            for part in msg.walk()
+            if part.get_content_maintype() != "multipart"
+        )
+        assert "OTHER NEWS" in plain
+        assert "Other News" in html_part
+        for body in (plain, html_part):
+            assert "Science Story" in body
+            assert "Unlabelled Story" in body
+
+    def test_no_other_section_when_every_category_is_known(
+        self, adapter: EmailAdapter
+    ) -> None:
+        msg = adapter.format_message([_make_article("Tech Story")])
+        decoded = "".join(
+            part.get_payload(decode=True).decode()
+            for part in msg.walk()
+            if part.get_content_maintype() != "multipart"
+        )
+        assert "other news" not in decoded.lower()
+
 class TestDeliver:
     def test_deliver_success(self, adapter: EmailAdapter) -> None:
         mock_smtp = MagicMock()
