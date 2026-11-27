@@ -234,6 +234,7 @@ function flip(from, statusStr) {
   next = appendHistory(next, `- ${date} - ${statusStr} by @${actor} (#${pr})${suffix}`)
   writeFileSync(file, next)
   changed.push(file)
+  changed.push(...syncRegistry(file, statusStr))
 }
 
 if (action === 'accept') {
@@ -286,10 +287,11 @@ if (action === 'accept') {
     tnext = appendHistory(tnext, `- ${date} - superseded by ${thisId} (#${pr})`)
     writeFileSync(target, tnext)
     changed.push(target)
+    changed.push(...syncRegistry(target, `superseded by ${thisId}`))
   }
   emit({
     ok: 'true',
-    changed: changed.join(' '),
+    changed: [...new Set(changed)].join(' '),
     newstatus: 'accepted',
     summary: `${adrId(file)} accepted${supersedesNum ? `, ADR-${supersedesNum} superseded` : ''}`,
   })
@@ -297,7 +299,7 @@ if (action === 'accept') {
   flip('proposed', 'rejected')
   emit({
     ok: 'true',
-    changed: changed.join(' '),
+    changed: [...new Set(changed)].join(' '),
     newstatus: 'rejected',
     summary: `${adrId(file)} rejected`,
   })
@@ -305,7 +307,7 @@ if (action === 'accept') {
   flip('accepted', 'deprecated')
   emit({
     ok: 'true',
-    changed: changed.join(' '),
+    changed: [...new Set(changed)].join(' '),
     newstatus: 'deprecated',
     summary: `${adrId(file)} deprecated`,
   })
