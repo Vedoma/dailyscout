@@ -25,18 +25,22 @@ Console script: `dailyscout = "dailyscout.cli:cli"`.
 | `--dry-run` | flag | `false` | Fetch + filter only; print to stdout; skip summarise and deliver |
 | `--verbose` | flag | `false` | Root log level `DEBUG` |
 
-Config resolution: `--config` → `$DAILYSCOUT_CONFIG` → `None` (defaults only).
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Config resolution, shared by `run`, `check` and `report`: `--config` → `$DAILYSCOUT_CONFIG` →
+`config.json` in the working directory → built-in defaults. **A named file that does not
+exist is not an error: the defaults are used silently** (tech spec §9).
 
 **Exit codes — the whole set:**
 
 | Code | Meaning |
 |---|---|
 | `0` | Digest delivered, or `--dry-run` completed |
-| `1` | Adapter could not be built (missing credential), no articles fetched, nothing survived filtering, or `deliver()` returned `False` |
+| `1` | Invalid configuration or JSON; unknown adapter or store name; missing credential; store cannot be opened; no articles fetched; every fetched article already delivered; nothing survived filtering; or `deliver()` returned `False` |
+| `2` | Command-line usage error (reported by Click) |
 
-An uncaught exception is **not** exit 1 — it is an unhandled traceback (§9 of the tech
-spec). Notably `EmailAdapter.from_env()` raises `KeyError` on a missing SMTP variable rather
-than returning `None`, so the email path exits differently from every other adapter.
+An uncaught exception prints a traceback and **also** exits `1`, so the exit code alone does
+not distinguish a handled failure from a crash. A missing credential raises
+`MissingCredentialError` for every built-in adapter, including email, and is handled.
 
 **Stdout contract (dry-run only):** a header line
 `[dry-run] {n} articles passed filtering:` followed by one `  [{category}] {title}` line per
@@ -55,10 +59,15 @@ There is no `--version` option.
 |---|---|---|---|
 | `--config` | path string | `None` | Config file to validate |
 
-Validates the resolved configuration and reports **every** problem, not the first. Lists the
-environment variables the configuration will require — **names only, never values**, so the
-output is safe to share. Makes no network call and constructs no adapter beyond resolving
-names against the registry. Exits `1` when the configuration is invalid.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Validates the resolved configuration in two passes. First the schema: **every** schema
+problem is reported, not the first. Only if that passes, the `source`, `llm_provider` and
+`delivery_platform` names are resolved against their registries — **`store` is not checked**
+(tech spec §9). Then lists the environment variables the LLM and delivery adapters require,
+each marked `[set]` or `[NOT SET]`; **values are never read or displayed**, so the output is
+safe to share. Makes no network call and constructs no adapter. Exits `1` on any problem.
+
+`dailyscout validate` is an alias for `check`, with the same options and behaviour.
 
 ### `dailyscout report`
 
@@ -67,10 +76,13 @@ names against the registry. Exits `1` when the configuration is invalid.
 | `--config` | path string | `None` | Config file to load |
 | `--since` | period | `30d` | How far back to report: `7d`, `2w`, `3m` |
 
+<!-- AMENDED: AMEND-2026-11-27-08 -->
 Prints a Markdown period report from stored history to stdout. **Contacts no source and
 constructs no delivery adapter.** Exits `0` on success — **including an empty period**, since
-"nothing was delivered" is an answer rather than a failure — and `1` when the store cannot be
-read or the period cannot be parsed.
+"nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
+parsed, the configuration is invalid, or the store cannot be opened or read. A configuration
+file that is not valid JSON, or an unknown `store` name, is not handled: it surfaces as a
+traceback, also exit `1` (tech spec §9).
 
 ## 2. Configuration Schema
 
