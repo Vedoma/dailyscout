@@ -77,10 +77,6 @@ jobs:
         run: uv sync --all-extras
 
       - name: Run E2E tests
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: uv run pytest tests/e2e/ -v --tb=short
 
   changelog:
