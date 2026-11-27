@@ -613,15 +613,15 @@ Do not change the shape of the LLM tool schemas or the delivery payloads.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** The filter's per-article reasoning has been produced and stored all along, and
 never shown to anyone.
 
 **Acceptance Criteria:**
-- [ ] Each article in a report shows its stored reason, per `@AC-context-7`
-- [ ] An article with no stored reason renders cleanly, with no empty label
-- [ ] Rendering stays deterministic, so `@AC-report-3` still holds
+- [x] Each article in a report shows its stored reason, per `@AC-context-7`
+- [x] An article with no stored reason renders cleanly, with no empty label
+- [x] Rendering stays deterministic, so `@AC-report-3` still holds
 
 **Do Not:** add reasoning to chat digests — ADR-0013 keeps that a later, opt-in change, and
 the delivery snapshots must not move.
@@ -658,7 +658,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 20 |
+| Done | 21 |
 | Blocked | 0 |
