@@ -530,6 +530,7 @@ the wrong thing while looking like it worked.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.11 | 2026-11-27 | AMEND-2026-11-27-08: accuracy pass — every section checked against the code; §9 gains items 5–7. |
 | 1.10 | 2026-11-27 | §2.4: LLM request timeouts stated; Gemini sets 600 seconds; §9 entry resolved. NFR-001 met. |
 | 1.9 | 2026-11-27 | §1.2, §2.5: the SMTP connection has a 30-second timeout; §9 entry resolved, and the Gemini timeout gap recorded. |
 | 1.8 | 2026-11-27 | §2.3: feed downloads are bounded; §1.2, §5, §6 and §9 updated to match. §9 gains the SMTP timeout gap. |
