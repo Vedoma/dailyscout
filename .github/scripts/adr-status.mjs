@@ -133,7 +133,8 @@ function adrId(file) {
 
 function findAdrFile(num) {
   const padded = String(num).padStart(4, '0')
-  const files = readdirSync(ADR_DIR).filter((f) => f.startsWith(`ADR-${padded}-`) && f.endsWith('.md'))
+  const pattern = new RegExp(`^(ADR-)?${padded}-.*\\.md$`)
+  const files = readdirSync(ADR_DIR).filter((f) => pattern.test(f))
   return files.length ? join(ADR_DIR, files[0]) : null
 }
 
