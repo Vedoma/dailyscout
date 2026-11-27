@@ -38,23 +38,14 @@ change folds its delta into the spec and records the amendment here:
 |---------|-------------|------|--------|---------|---------------|
 | 1.0 | — | 2026-09-07 | Vedoma | Brownfield baseline of the shipped v0.4.0 system (#128) | — |
 | 1.1 | AMEND-2026-09-12-01 | 2026-09-12 | Vedoma | CHANGE-0001 delivered: adapter registry replaces hard-coded dispatch; configuration validation added | TASK-001 … TASK-007, TASK-014 |
-
 | 1.2 | AMEND-2026-09-16-01 | 2026-09-16 | Vedoma | CHANGE-0002 delivered: articles persist across runs, with retention | TASK-008 … TASK-013, TASK-015 |
-
 | 1.3 | AMEND-2026-09-16-02 | 2026-09-16 | Vedoma | CHANGE-0003 delivered: period reports over stored history | TASK-016 … TASK-019 |
-
 | 1.4 | AMEND-2026-11-27-01 | 2026-11-27 | Vedoma | Factual correction to §9: two open questions resolved by #143 | — |
-
 | 1.5 | AMEND-2026-11-27-02 | 2026-11-27 | Vedoma | Default config path is the working directory; stale key count corrected | — |
-
 | 1.6 | AMEND-2026-11-27-03 | 2026-11-27 | Vedoma | §9: four documentation divergences resolved | — |
-
 | 1.7 | AMEND-2026-11-27-04 | 2026-11-27 | Vedoma | CHANGE-0004 delivered: reader profile, neutral default, reasoning in reports | TASK-020 … TASK-024 |
-
 | 1.8 | AMEND-2026-11-27-05 | 2026-11-27 | Vedoma | Feed downloads bounded (NFR-001); SMTP timeout gap recorded | — |
-
 | 1.9 | AMEND-2026-11-27-06 | 2026-11-27 | Vedoma | SMTP connection has a timeout (NFR-001); Gemini timeout gap recorded | — |
-
 | 1.10 | AMEND-2026-11-27-07 | 2026-11-27 | Vedoma | Gemini requests have a timeout; NFR-001 met | — |
 
 ### AMEND-2026-11-27-07
