@@ -21,7 +21,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0010](0010-plugin-registry.md) | Lazy Plugin Registry with Entry-Point Discovery | accepted |
 | [0011](0011-article-store.md) | SQLite Article Store Behind a Swappable Interface | accepted |
 | [0012](0012-report-rendering.md) | Reports Render to Markdown and Reuse Delivery Transport | accepted |
-| [0013](0013-reader-profile.md) | A Structured Reader Profile Replaces `user_context` | proposed |
+| [0013](0013-reader-profile.md) | A Structured Reader Profile Replaces `user_context` | accepted |
 
 ## Creating a New ADR
 
