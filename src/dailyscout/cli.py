@@ -163,3 +163,17 @@ def report(config: str | None, since: str) -> None:
         raise click.ClickException(str(exc)) from None
 
     click.echo(render_markdown(articles, period), nl=False)
+
+
+@cli.command(name="validate")
+@click.option("--config", default=None, help="Path to config file.")
+@click.pass_context
+def validate(ctx: click.Context, config: str | None) -> None:
+    """Alias for ``check``.
+
+    Both names exist deliberately. ``check`` reads better in a pipeline and is
+    the documented name; ``validate`` is what a user is as likely to guess, and
+    is the name the original request asked for. One implementation, two ways in
+    — cheaper than being right about which word someone types.
+    """
+    ctx.invoke(check, config=config)

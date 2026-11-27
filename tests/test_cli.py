@@ -302,3 +302,26 @@ class TestReportCommand:
 
         assert result.exit_code == 0
         assert "Earlier history was not retained" in result.output
+
+
+class TestValidateAlias:
+    """#67 asked for `dailyscout validate`; `check` shipped. Both now work."""
+
+    def test_validate_behaves_like_check(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"batch_size": 0}))
+
+        checked = CliRunner().invoke(cli, ["check", "--config", str(path)])
+        validated = CliRunner().invoke(cli, ["validate", "--config", str(path)])
+
+        assert checked.exit_code == validated.exit_code == 1
+        assert checked.output == validated.output
+
+    def test_validate_accepts_a_good_config(self, tmp_path):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"top_n_stories": 3}))
+
+        result = CliRunner().invoke(cli, ["validate", "--config", str(path)])
+
+        assert result.exit_code == 0
+        assert "valid" in result.output
