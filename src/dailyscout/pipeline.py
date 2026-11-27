@@ -18,6 +18,7 @@ from .plugins import (
     create_source,
     create_store,
 )
+from .profile import resolve_profile
 from .store.base import StoreError
 
 logger = logging.getLogger(__name__)
@@ -69,6 +70,11 @@ def main(
     except json.JSONDecodeError as exc:
         logger.error("%s is not valid JSON: %s", config_path or "config.json", exc)
         return 1
+
+    # Resolved here only to surface warnings, once per run; the prompt builders
+    # resolve it again for themselves.
+    for warning in resolve_profile(config)[1]:
+        logger.warning("%s", warning)
 
     # Adapters are resolved before any network work, so a configuration error
     # fails fast rather than after a full fetch.  Delivery is skipped entirely
