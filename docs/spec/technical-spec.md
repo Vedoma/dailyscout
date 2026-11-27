@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.17 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.18 | **Status:** Draft | **Last Updated:** 2026-11-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -61,7 +61,7 @@ rather than after a full fetch.
 | HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download, `timeout=10` |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
 | Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` extras | Lazily imported, guarded `ImportError` |
-| Email | stdlib `smtplib` / `email.mime` | STARTTLS only, `timeout=30` |
+| Email | stdlib `smtplib` / `email.mime` | STARTTLS, or implicit TLS on port 465; `timeout=30` |
 | Build | hatchling | Wheel packages `src/dailyscout` only |
 | Quality | ruff, mypy (non-strict), bandit, pytest + syrupy | Coverage gate 80%, CI-only |
 
@@ -262,7 +262,7 @@ though still delivered and recorded, so they were never shown and never sent aga
 | Slack | Block Kit `{"blocks": […]}`, header/divider/sections, footer context | webhook, `timeout=30`, only HTTP 200 is success | `<link\|Read more →>` |
 | Teams | Adaptive Card v1.4 in a `message` attachment | as above | Markdown `[title](link)` |
 | Google Chat | Plain `{"text": …}` with Chat markup | as above | `<link\|title>` |
-| Email | `MIMEMultipart("alternative")`, plain + HTML parts | `smtplib` + `starttls()`, `timeout=30` | bare URL (plain), `<a href>` (HTML) |
+| Email | `MIMEMultipart("alternative")`, plain + HTML parts | `smtplib.SMTP` + `starttls()`, or `SMTP_SSL` on port 465; `timeout=30` | bare URL (plain), `<a href>` (HTML) |
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 Every adapter emits the source URL of every article it renders — the email HTML part
@@ -438,12 +438,13 @@ refused rather than misread.
   file. Constitution C7 holds today.
 - **Bandit** runs in CI over `src/` (not `tests/`).
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-- SMTP upgrades with `starttls()` under a verifying SSL context, so the server's certificate
-  and hostname are checked before credentials are sent. Webhooks use TLS when the configured
+<!-- AMENDED: AMEND-2026-11-27-15 -->
+- SMTP connects with implicit TLS (`SMTP_SSL`) on port 465 and otherwise upgrades with
+  `starttls()`, both under a verifying SSL context, so the server's certificate and
+  hostname are checked before credentials are sent. Webhooks use TLS when the configured
   URL is `https://`; the scheme is not checked.
 - Email HTML escapes every interpolated value and restricts `href` to `http(s)`.
-- **Known weaknesses**, carried into §9: SMTP has no implicit-TLS path; the Docker image runs
-  as root.
+- **Known weakness:** the Docker image runs as root.
 - Feed content is untrusted input that reaches an LLM prompt and then a rendered message.
   No prompt-injection mitigation exists.
 
@@ -493,9 +494,7 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
 
 1. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
    article body — only the feed's truncated description.
-2. **SMTP has no implicit-TLS path** — port 465 (`SMTP_SSL`) is unsupported; STARTTLS is the
-   only mode.
-3. **The dedicated `e2e` CI job injects secrets no test consumes.**
+2. **The dedicated `e2e` CI job injects secrets no test consumes.**
 
 Entries resolved since the baseline are recorded below rather than kept above as false
 statements:
@@ -506,6 +505,7 @@ statements:
 | Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
 | Email HTML was not escaped | Fixed in #135 |
 | STARTTLS passed no SSL context, so the SMTP server's certificate was never verified | Fixed in #179 |
+| SMTP had no implicit-TLS path, so port 465 timed out on every run | Fixed in #198; `SMTP_SSL` on port 465 (§2.5, §5) |
 | Articles with an unexpected category were dropped from the digest body, though delivered, recorded and counted in the Slack footer | Fixed in #196; rendered under *Other* (§2.5) |
 | ADR-0002 described an architecture never built | Superseded by ADR-0010; built in CHANGE-0001 |
 | `_`-prefixed documentation keys reached the runtime config | Fixed by configuration validation (§2.2) |
@@ -529,6 +529,7 @@ which become remediation work.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.18 | 2026-11-27 | AMEND-2026-11-27-15: SMTP uses implicit TLS on port 465 (§1.2, §2.5, §5); §9.2 resolved. |
 | 1.17 | 2026-11-27 | AMEND-2026-11-27-14: delivery adapters render unexpected categories under *Other* (§2.5, §2.7); §9.1 resolved. |
 | 1.16 | 2026-11-27 | AMEND-2026-11-27-13: `check` resolves `store` and reports every problem in one run (§2.1); §9.5 resolved. |
 | 1.15 | 2026-11-27 | AMEND-2026-11-27-12: `report` handles invalid JSON and an unknown store; §9.6 resolved. |

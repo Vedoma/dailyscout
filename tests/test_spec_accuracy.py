@@ -137,6 +137,8 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "any other category is dropped",  # same claim in api-contracts §4
         "anything else is dropped from the body",  # same claim in data-model
         "the digest drops them",  # technical-spec §2.7 cited the old behaviour
+        "SMTP has no implicit-TLS path",  # SMTP_SSL on port 465 (#198)
+        "STARTTLS only",  # same claim in the technology table
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
