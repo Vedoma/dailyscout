@@ -48,6 +48,10 @@ class GoogleChatAdapter(DeliveryAdapter):
         """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
+        # A category the LLM invented (or none at all) still reaches the
+        # reader: the article is delivered and recorded either way, so
+        # dropping it here would lose it for good.
+        other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
 
         lines = [
             f"*Daily Tech & Business Digest — {datetime.now().strftime('%B %d, %Y')}*",
@@ -63,6 +67,12 @@ class GoogleChatAdapter(DeliveryAdapter):
         if business_articles:
             lines.append("*💼 BUSINESS NEWS*")
             for article in business_articles:
+                lines.append(self._article_line(article))
+            lines.append("")
+
+        if other_articles:
+            lines.append("*📰 OTHER NEWS*")
+            for article in other_articles:
                 lines.append(self._article_line(article))
             lines.append("")
 
