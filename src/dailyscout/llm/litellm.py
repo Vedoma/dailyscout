@@ -145,7 +145,7 @@ class LiteLLMAdapter(LLMAdapter):
         except ImportError as exc:
             raise ImportError(
                 "litellm package is required for LiteLLMAdapter. "
-                "Install it with: uv sync --extra litellm"
+                'Install it with: pip install "dailyscout[litellm]" (in a source checkout: uv sync --extra litellm)'
             ) from exc
 
     def filter_and_categorize(

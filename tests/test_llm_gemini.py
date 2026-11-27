@@ -88,7 +88,7 @@ def test_import_error_when_google_genai_missing():
     with patch.dict(sys.modules, {"google": None, "google.genai": None}):
         import src.dailyscout.llm.gemini as mod
         reload(mod)
-        with pytest.raises(ImportError, match="uv sync --extra gemini"):
+        with pytest.raises(ImportError, match=r'pip install "dailyscout\[gemini\]"'):
             mod.GeminiAdapter(api_key="test")
 
 

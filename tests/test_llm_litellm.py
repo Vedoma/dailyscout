@@ -59,7 +59,7 @@ def test_import_error_when_litellm_missing():
     with patch.dict(sys.modules, {"litellm": None}):
         import src.dailyscout.llm.litellm as mod
         reload(mod)
-        with pytest.raises(ImportError, match="uv sync --extra litellm"):
+        with pytest.raises(ImportError, match=r'pip install "dailyscout\[litellm\]"'):
             mod.LiteLLMAdapter()
 
 

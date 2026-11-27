@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.13 |
+| **Spec Version** | 1.14 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -50,6 +50,22 @@ change folds its delta into the spec and records the amendment here:
 | 1.11 | AMEND-2026-11-27-08 | 2026-11-27 | Vedoma | Accuracy pass over technical-spec, api-contracts and data-model; seven defects recorded in §9 | — |
 | 1.12 | AMEND-2026-11-27-09 | 2026-11-27 | Vedoma | A named config file must exist (#188) | — |
 | 1.13 | AMEND-2026-11-27-10 | 2026-11-27 | Vedoma | A delivery that cannot be recorded is reported, not a traceback (#190) | — |
+| 1.14 | AMEND-2026-11-27-11 | 2026-11-27 | Vedoma | `feed_path` checked at load; a missing optional SDK is handled (#190) | — |
+
+### AMEND-2026-11-27-11
+
+- **Version bump:** 1.13 → 1.14
+- **Changed sections:** technical-spec §2.2, §2.6, §9; api-contracts §1 (`check`)
+- **Reason:** a defect fix (#190, second of three PRs). Two `run` failures ended in a
+  traceback: a configured `feed_path` naming no file, and a provider whose optional SDK is
+  not installed. A `feed_path` naming a non-JSON file did the same; §9 had not listed it.
+- **Previous text:** §2.6 "Exceptions outside that handled set still propagate as an
+  unhandled traceback … `FileNotFoundError` … `ImportError`"; §9.6 listed both.
+- **New text:** §2.2 checks `feed_path` at load, reported with schema problems; §2.6 handles a
+  missing SDK, naming the extra. §9.6 keeps only the two `report` cases.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — both already exited 1; `check` now also catches the `feed_path` case.
 
 ### AMEND-2026-11-27-10
 

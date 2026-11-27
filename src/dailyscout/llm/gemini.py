@@ -142,7 +142,7 @@ class GeminiAdapter(LLMAdapter):
         except ImportError as exc:
             raise ImportError(
                 "google-genai package is required for GeminiAdapter. "
-                "Install it with: uv sync --extra gemini"
+                'Install it with: pip install "dailyscout[gemini]" (in a source checkout: uv sync --extra gemini)'
             ) from exc
         self._genai = genai
         self._types = genai_types

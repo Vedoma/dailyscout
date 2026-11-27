@@ -83,11 +83,30 @@ def load_config(config_path: str | None = None) -> dict[str, Any]:
         with open(config_path) as f:
             user_config = json.load(f)
         merged = {**_DEFAULT_CONFIG, **strip_documentation_keys(user_config)}
-        problems = validate(merged)
+        problems = validate(merged) + _feed_file_problems(merged.get("feed_path"))
         if problems:
             raise ConfigError(config_path, problems)
         return merged
     return _DEFAULT_CONFIG.copy()
+
+
+def _feed_file_problems(feed_path: Any) -> list[str]:
+    """Check that a configured ``feed_path`` names a readable JSON file.
+
+    Checked when the configuration loads, not when feeds are fetched, so
+    ``dailyscout check`` reports it and ``run`` fails before any adapter is
+    built - rather than with a traceback from inside the source.
+    """
+    if not isinstance(feed_path, str) or not feed_path:
+        return []  # absent, or a type error validate() has already reported
+    if not os.path.isfile(feed_path):
+        return [f"feed_path: no such file: {feed_path}"]
+    try:
+        with open(feed_path) as f:
+            json.load(f)
+    except (OSError, ValueError) as exc:
+        return [f"feed_path: {feed_path} is not a readable JSON file: {exc}"]
+    return []
 
 
 def load_feed_sources(feed_path: str | None = None) -> dict[str, list[dict]]:

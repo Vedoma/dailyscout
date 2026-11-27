@@ -61,8 +61,9 @@ There is no `--version` option.
 | `--config` | path string | `None` | Config file to validate |
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-Validates the resolved configuration in two passes. First the schema: **every** schema
-problem is reported, not the first. Only if that passes, the `source`, `llm_provider` and
+Validates the resolved configuration in two passes. First the schema — including that a
+configured `feed_path` names a readable JSON file: **every** such problem is reported, not
+the first. Only if that passes, the `source`, `llm_provider` and
 `delivery_platform` names are resolved against their registries — **`store` is not checked**
 (tech spec §9). Then lists the environment variables the LLM and delivery adapters require,
 each marked `[set]` or `[NOT SET]`; **values are never read or displayed**, so the output is

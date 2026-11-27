@@ -115,7 +115,7 @@ class OpenAIAdapter(LLMAdapter):
         except ImportError as exc:
             raise ImportError(
                 "openai package is required for OpenAIAdapter. "
-                "Install it with: uv sync --extra openai"
+                'Install it with: pip install "dailyscout[openai]" (in a source checkout: uv sync --extra openai)'
             ) from exc
         self._client = OpenAI(api_key=api_key)
 
