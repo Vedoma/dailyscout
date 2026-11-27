@@ -10,6 +10,7 @@ helpers that are common across every LLM adapter implementation.
 from typing import Any
 
 from ..models import NewsArticle
+from ..profile import resolve_profile
 
 # Default prompts, used when the configuration describes no reader (ADR-0013).
 #
@@ -33,30 +34,69 @@ SUMMARIZE_SYSTEM = (
 )
 
 
+_DESCRIBED_FIELDS = (
+    ("role", "Role"),
+    ("sector", "Sector"),
+    ("region", "Region"),
+    ("interests", "Interests"),
+)
+
+
+def _describe(profile: dict[str, Any]) -> list[str]:
+    """Render the descriptive profile fields as prompt lines, in a fixed order."""
+    lines = []
+    for key, label in _DESCRIBED_FIELDS:
+        value = profile.get(key)
+        if value:
+            text = ", ".join(value) if isinstance(value, list) else value
+            lines.append(f"- {label}: {text}")
+    return lines
+
+
 def build_filter_system(config: dict[str, Any]) -> str:
-    """Return a filter system prompt, customised by ``user_context`` if present.
+    """Return the filtering system prompt, judged against the reader profile.
 
-    Args:
-        config: Pipeline configuration.  If ``config["user_context"]`` exists,
-            its ``industry``, ``region``, and ``focus`` keys are interpolated
-            into the prompt.
+    With no profile the neutral default is returned. With one, every non-empty
+    field is stated and the model is asked for relevance to *this* reader;
+    ``ignore`` and ``watch`` become explicit instructions, and the per-article
+    reasoning is asked to explain relevance to this reader (ADR-0013).
 
-    Returns:
-        A system prompt string instructing the LLM how to score articles.
+    Fields the reader did not supply are omitted rather than filled with
+    assumed values: inventing a region or a focus is exactly what the
+    neutral default exists to stop.
     """
-    ctx = config.get("user_context", {})
-    if not ctx:
+    profile, _ = resolve_profile(config)
+    if not profile:
         return FILTER_SYSTEM
-    industry = ctx.get("industry", "tech")
-    region = ctx.get("region", "global")
-    focus = ctx.get("focus", "market shifts, emerging tech, competitive signals")
-    return (
-        f"You are a news curator for a professional working in: {industry}. "
-        f"Region focus: {region}. "
-        f"Prioritise: {focus}. "
-        "Score higher for: early signals, actionable insights, direct industry relevance. "
-        "Score lower for: unrelated sectors, celebrity news, old announcements."
+
+    lines = [
+        "You are a news curator for one specific reader. Judge every article by its "
+        "relevance to this reader, not by general interest.",
+        "",
+        "The reader:",
+        *_describe(profile),
+        "",
+        "Score higher for developments that touch the reader's sector or interests, "
+        "early signals, and actionable insights. Score lower for old news, promotional "
+        "content and anything unrelated to this reader.",
+    ]
+    if profile.get("ignore"):
+        lines.append(
+            "Treat articles about any of the following as not relevant to this reader "
+            "(category Skip): " + "; ".join(profile["ignore"]) + "."
+        )
+    if profile.get("watch"):
+        lines.append(
+            "Watch list: an article that concerns any of the following organisations is "
+            "relevant to this reader, and its reasoning should name the organisation: "
+            + "; ".join(profile["watch"])
+            + "."
+        )
+    lines.append(
+        "In each article's reasoning, say why it does or does not matter to this "
+        "reader specifically."
     )
+    return "\n".join(lines)
 
 
 def build_summarize_system(config: dict[str, Any]) -> str:
