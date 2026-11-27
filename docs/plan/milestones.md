@@ -124,7 +124,7 @@ milestone with a hard upstream dependency on M1.
 | Milestone | Decision | Status |
 | --- | --- | --- |
 | M0 | Registry and entry-point design | **Decided** — ADR-0010 |
-| M1 | Storage engine, schema, retention mechanics | **Required** — ADR needed before implementation |
-| M2 | Report format and rendering for long-form output | Required before M2 tasks are decomposed |
-| M3 | Structure of the reader's stated situation — a public config contract | Required — ADR |
+| M1 | Storage engine, schema, retention mechanics | **Decided** — ADR-0011 |
+| M2 | Report format and rendering for long-form output | **Decided** — ADR-0012 |
+| M3 | Structure of the reader's stated situation — a public config contract | **Decided** — ADR-0013 |
 | M3 | How relevance improvement is measured | **Open** — PRD Objective 3 |
