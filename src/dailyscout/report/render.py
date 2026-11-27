@@ -110,7 +110,7 @@ def _grouped(articles: list[NewsArticle]) -> list[tuple[str, list[NewsArticle]]]
         if key in buckets:
             ordered.append((_CATEGORY_HEADINGS[key], buckets[key]))
     # Anything the pipeline did not categorise is still reported.  The digest
-    # silently drops these (technical-spec §9.6); a report that did the same
+    # silently drops these (technical-spec §9, "unexpected category"); a report that did the same
     # would quietly understate the period.
     if _UNCATEGORISED in buckets:
         ordered.append((_UNCATEGORISED, buckets[_UNCATEGORISED]))
