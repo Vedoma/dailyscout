@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.4 |
+| **Spec Version** | 1.5 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -44,6 +44,22 @@ change folds its delta into the spec and records the amendment here:
 | 1.3 | AMEND-2026-09-16-02 | 2026-09-16 | Vedoma | CHANGE-0003 delivered: period reports over stored history | TASK-016 … TASK-019 |
 
 | 1.4 | AMEND-2026-11-27-01 | 2026-11-27 | Vedoma | Factual correction to §9: two open questions resolved by #143 | — |
+
+| 1.5 | AMEND-2026-11-27-02 | 2026-11-27 | Vedoma | Default config path is the working directory; stale key count corrected | — |
+
+### AMEND-2026-11-27-02
+
+- **Version bump:** 1.4 → 1.5
+- **Changed sections:** technical-spec §2.2, §9; api-contracts §1 (`init`)
+- **Reason:** §2.2 recorded the default config path as derived from `__file__` — accurate,
+  but describing a bug: once installed, that path pointed inside the Python installation, so a
+  `config.json` written by `dailyscout init` was never read. The code now uses the working
+  directory, which `init` and the user documentation always assumed. Separately,
+  api-contracts still said `init` writes "the 8 default keys"; there are 11.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — a bug fix aligning code with documented behaviour
+- **Risk:** LOW — a checkout run from the repository root resolves the same file as before;
+  only installed users see a change, and for them it is the fix.
 
 ### AMEND-2026-11-27-01
 
