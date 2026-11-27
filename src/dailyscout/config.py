@@ -43,22 +43,18 @@ class ConfigError(ValueError):
         super().__init__(f"{len(problems)} problem(s) in {path}:\n{detail}")
 
 
-_PROJECT_ROOT = os.path.dirname(
-    os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-)
-
-
 def load_config(config_path: str | None = None) -> dict[str, Any]:
     """Load config from JSON file, falling back to defaults.
 
     The resolution order is: explicit *config_path* → ``config.json`` in the
-    project root → built-in ``_DEFAULT_CONFIG``.  User values are shallow-merged
+    current working directory → built-in ``_DEFAULT_CONFIG``.  User values are shallow-merged
     onto the defaults so that unspecified keys retain their default values.
 
     Args:
         config_path: Path to config JSON file.  When ``None``, looks for
-            ``config.json`` in the project root before falling back to
-            built-in defaults.
+            ``config.json`` in the current working directory — where
+            ``dailyscout init`` writes it — before falling back to built-in
+            defaults.
 
     Returns:
         Merged configuration dictionary.
@@ -68,7 +64,12 @@ def load_config(config_path: str | None = None) -> dict[str, Any]:
         >>> cfg = load_config("my_config.json")       # explicit path
     """
     if config_path is None:
-        config_path = os.path.join(_PROJECT_ROOT, "config.json")
+        # The working directory, not a path derived from __file__. The old
+        # lookup resolved three directories above this module: the repository
+        # root in a checkout, but inside the Python installation once the wheel
+        # is installed - so `dailyscout init` wrote a config.json that no other
+        # command ever read.
+        config_path = os.path.join(os.getcwd(), "config.json")
     if os.path.exists(config_path):
         with open(config_path) as f:
             user_config = json.load(f)
