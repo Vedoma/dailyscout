@@ -1,19 +1,38 @@
 # Data Model: Daily Scout
 
-**Version:** 1.0 | **Status:** Draft | **Last Updated:** 2026-09-07
+**Version:** 1.2 | **Status:** Draft | **Last Updated:** 2026-11-27
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
-> **Brownfield baseline.** Records the model as it exists at v0.4.0.
+> **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
+> persistence (§5–§6) post-dates that tag (CHANGE-0002).
 >
 > Delivered articles are **persisted** in a SQLite store (ADR-0011, technical-spec §4.3).
 > The entity below is unchanged in shape; the store records it rather than replacing it.
 
 ## 1. Entity Relationship Diagram
 
-One entity, no relationships.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+One in-memory entity, `NewsArticle`. Once delivered it is persisted as a `delivered_articles`
+row belonging to one `runs` row (deleting a run cascades to its articles), alongside a
+single-row `schema_version` table.
 
 ```mermaid
 erDiagram
+    RUNS ||--o{ DELIVERED_ARTICLES : "delivered in"
+    RUNS {
+        int  id           "primary key"
+        text delivered_at "ISO-8601"
+    }
+    DELIVERED_ARTICLES {
+        int  id           "primary key"
+        int  run_id       "runs.id, ON DELETE CASCADE"
+        text link         "NOT NULL, indexed"
+        text delivered_at "NOT NULL, indexed"
+        text other_fields "every NewsArticle field"
+    }
+    SCHEMA_VERSION {
+        int  version      "1"
+    }
     NEWSARTICLE {
         str  title           "from feed"
         str  link            "from feed; dedup key"
@@ -56,25 +75,30 @@ therefore carries no evidence of that in the model.
 ### 2.2 Lifecycle
 
 ```
-RSSSource.fetch()            → NewsArticle(source fields set, LLM fields default)
+RSSSource.fetch()                  → NewsArticle(source fields set, LLM fields default)
+ArticleStore.has_delivered()       → articles whose link was already delivered dropped
 LLMAdapter.filter_and_categorize() → relevance_score, category, reasoning set in place;
-                               list filtered, sorted desc by score, truncated to top_n
+                                     list filtered, sorted desc by score, truncated to top_n
 LLMAdapter.generate_summaries()    → summary set in place (guaranteed non-None on return)
 DeliveryAdapter.format_message()   → read-only projection into a platform payload
+ArticleStore.record_delivery()     → persisted after a successful deliver(); prune() follows
 ```
 
-Every mutation is **in place** on the same objects; no stage copies or reconstructs.
+Within a run every mutation is **in place** on the same objects. The report path is the
+exception: `ArticleStore.delivered_between()` reconstructs `NewsArticle`s from stored rows,
+with missing values read back as `""` or `0`.
 
 ## 3. Key Invariants
 
-1. Source fields are always populated; LLM fields are populated only after their stage runs.
+1. Source fields are always set, though `link` and `title` may be empty strings when a feed
+   entry lacks them; LLM fields are populated only after their stage runs.
 2. After `filter_and_categorize`: every returned article has `category != "Skip"` and
    `relevance_score >= min_relevance_score`, and the list is sorted descending and no longer
    than `top_n_stories`.
 3. After `generate_summaries`: `summary is not None` for every returned article.
-4. Uniqueness by `link`, then by normalised `title`, holds **within a single invocation
-   only**. There is no cross-run identity, so the same article recurs across overlapping
-   windows.
+4. Within a run, the source enforces uniqueness by `link`, then by normalised `title`. Across
+   runs, an article whose non-empty `link` was already delivered, and not yet pruned, is
+   dropped; title-only duplicates and link-less articles can still recur.
 5. Rendering recognises only `Tech` and `Business`; anything else is dropped from the body.
 
 ## 4. Enum Definitions
@@ -106,10 +130,12 @@ The version marker is what makes adding one later possible.
 
 ## 7. Data Validation Rules
 
-**There are none.** No field is validated at construction, and config values that bound the
-model (`min_relevance_score`, `top_n_stories`) are neither range-checked nor type-checked.
-The only effective constraints are the LLM tool schemas, which are advisory: a
-non-conforming model response is caught by a broad `except` that skips the batch.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+No field of `NewsArticle` is validated at construction. The configuration values that bound
+the model are validated when the configuration loads: `top_n_stories` must be an integer of
+at least 1 and `min_relevance_score` an integer from 0 to 10. The LLM tool schemas remain
+advisory: a non-conforming model response is caught by a broad `except` that skips the
+batch.
 
 ## 8. Revision History
 
@@ -117,3 +143,4 @@ non-conforming model response is caught by a broad `except` that skips the batch
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.2 | 2026-11-27 | AMEND-2026-11-27-08: persisted tables drawn; store stages in the lifecycle; cross-run identity, empty source fields and config validation corrected. |
