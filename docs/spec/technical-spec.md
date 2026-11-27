@@ -65,7 +65,7 @@ rather than after a full fetch.
 
 ### 2.1 CLI (`cli.py`)
 
-Group `dailyscout` with four commands. **Exit codes are only `0` and `1`.**
+Group `dailyscout` with five commands, one of them an alias. **Exit codes are only `0` and `1`.**
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
   (flag). Config resolution order: `--config`, then `$DAILYSCOUT_CONFIG`, then `None`.
