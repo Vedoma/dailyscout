@@ -124,8 +124,11 @@ function appendHistory(content, line) {
 }
 
 function adrId(file) {
-  // Filenames are ADR-NNNN-slug.md, so the number is the second dash-segment.
-  return `ADR-${basename(file).split('-')[1]}`
+  // Daily Scout names ADRs NNNN-slug.md; the upstream form is ADR-NNNN-slug.md.
+  // Taking "the second dash-segment" was right only for the upstream form, and
+  // reported 0013-reader-profile.md as "ADR-reader".
+  const m = basename(file).match(/^(?:ADR-)?(\d{4})-/)
+  return m ? `ADR-${m[1]}` : basename(file)
 }
 
 function findAdrFile(num) {
