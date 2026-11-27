@@ -39,8 +39,7 @@ def adr_dir(tmp_path):
     (d / "0011-old-store.md").write_text(_adr("0011", "Old store", "accepted"))
     (d / "0014-new-thing.md").write_text(_adr("0014", "New thing", "proposed"))
     rows = [("0011", "0011-old-store.md", "accepted"), ("0014", "0014-new-thing.md", "proposed")]
-    for name in ("README.md", "index.md"):
-        (d / name).write_text(_registry(rows))
+    (d / "README.md").write_text(_registry(rows))
     return d
 
 
@@ -75,13 +74,21 @@ def test_accept_updates_the_adr_front_matter(adr_dir):
     assert "accepted by @akei9 (#200)" in text
 
 
-def test_accept_updates_both_registry_rows(adr_dir):
+def test_accept_updates_the_registry_row(adr_dir):
     """Previously the registry kept saying 'proposed' after acceptance."""
     outputs = _run(adr_dir, "/adr accept")
-    for name in ("README.md", "index.md"):
-        row = next(l for l in (adr_dir / name).read_text().splitlines() if "0014-new-thing.md" in l)
-        assert row.endswith("| accepted |"), f"{name}: {row}"
-        assert str(adr_dir / name) in outputs["changed"]
+    readme = adr_dir / "README.md"
+    row = next(l for l in readme.read_text().splitlines() if "0014-new-thing.md" in l)
+    assert row.endswith("| accepted |"), row
+    assert str(readme) in outputs["changed"]
+
+
+def test_no_second_registry_is_written(adr_dir):
+    """README.md is the only registry; the site renders it as the ADR index."""
+    (adr_dir / "index.md").write_text(_registry([("0014", "0014-new-thing.md", "proposed")]))
+    outputs = _run(adr_dir, "/adr accept")
+    assert "| proposed |" in (adr_dir / "index.md").read_text()
+    assert "index.md" not in outputs["changed"]
 
 
 def test_registry_rows_for_other_adrs_are_untouched(adr_dir):

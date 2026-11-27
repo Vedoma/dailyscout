@@ -46,6 +46,13 @@ Two formats coexist, deliberately:
 Filenames use the `NNNN-title.md` form throughout; `spec-lint` and the automation are
 adapted to it rather than the ADRs being renamed.
 
+## On the docs site
+
+The documentation site publishes these ADRs under *Architecture → Decision Records*.
+`docs/mkdocs/adr` is a symlink to this directory, so each ADR exists once and is read by
+both GitHub and MkDocs, and this README is the site's ADR index too — there is no second
+table to keep in step. Add new ADRs here; nothing under `docs/mkdocs/` needs touching.
+
 ## Lifecycle
 
 ```
