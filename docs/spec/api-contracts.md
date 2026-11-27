@@ -36,7 +36,7 @@ not exist is an error** (exit `1`, naming the path).
 | Code | Meaning |
 |---|---|
 | `0` | Digest delivered, or `--dry-run` completed |
-| `1` | Invalid configuration or JSON; unknown adapter or store name; missing credential; store cannot be opened; no articles fetched; every fetched article already delivered; nothing survived filtering; or `deliver()` returned `False` |
+| `1` | Invalid configuration or JSON; unknown adapter or store name; missing credential; store cannot be opened; no articles fetched; every fetched article already delivered; nothing survived filtering; `deliver()` returned `False`; or the digest was delivered but could not be recorded |
 | `2` | Command-line usage error (reported by Click) |
 
 An uncaught exception prints a traceback and **also** exits `1`, so the exit code alone does
