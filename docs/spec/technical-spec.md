@@ -1,14 +1,14 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.0 | **Status:** Draft | **Last Updated:** 2026-09-07
-**PRD Reference:** [docs/product/prd.md](../product/prd.md) *(not yet authored — see the
-brownfield note below)*
+**Version:** 1.11 | **Status:** Draft | **Last Updated:** 2026-11-27
+**PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
+see the brownfield note below)*
 **Spec Owner:** Vedoma
 
 > **Brownfield baseline.** Daily Scout shipped v0.4.0 before Spec-Driven Development was
-> adopted. This document is therefore **archaeology, not design**: it records what the code
-> at v0.4.0 actually does, so that future work can arrive as deltas under
-> [`docs/changes/`](../changes/) against a spec that is true.
+> adopted. This document began as **archaeology, not design**: a record of what the code at
+> v0.4.0 actually did. It is kept true as deltas under [`docs/changes/`](../changes/) fold in
+> and fixes land, so that future work always arrives against a spec that is true.
 >
 > **Documented deviation from `prompts/spec.md`:** that prompt requires an accepted
 > `docs/product/prd.md` as input. No PRD authored this system — it predates the process — so
@@ -25,8 +25,10 @@ brownfield note below)*
 
 Daily Scout is a **single-shot batch CLI**. One invocation fetches RSS articles, asks an LLM
 to filter and score them, asks the LLM to summarise the survivors, renders a digest, and
-posts it to one chat or email destination. The process then exits. There is no daemon, no
-scheduler, no server, and **no state of any kind between runs**.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+posts it to one chat or email destination. The process then exits. There is no daemon,
+scheduler or server; **the only state between runs is the article store** (§4.3), which
+remembers what has been delivered.
 
 ### 1.1 Architecture Diagram
 
@@ -34,14 +36,16 @@ scheduler, no server, and **no state of any kind between runs**.
 flowchart TD
     CLI["dailyscout run<br/>(cli.py)"] --> MAIN["pipeline.main()"]
     MAIN --> CFG["load_config()<br/>defaults + JSON, shallow merge"]
-    MAIN --> BUILD["_build_llm_adapter()<br/>_build_delivery_adapter()<br/>hard-coded if/elif"]
-    BUILD --> FETCH["RSSSource.fetch()<br/>feedparser, dedup, hours_back"]
-    FETCH --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
+    MAIN --> BUILD["create_source() / create_llm()<br/>create_delivery() / create_store()<br/>registry lookup"]
+    BUILD --> FETCH["RSSSource.fetch()<br/>requests download, feedparser parse,<br/>dedup, hours_back"]
+    FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
+    SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
     FILTER --> SUM["LLMAdapter.generate_summaries()<br/>single un-batched call"]
     SUM --> FMT["DeliveryAdapter.format_message()"]
     FMT --> SEND["DeliveryAdapter.deliver()<br/>HTTP 200 or SMTP"]
-    SEND --> EXIT["exit 0 / 1"]
+    SEND --> REC["ArticleStore.record_delivery()<br/>then prune()"]
+    REC --> EXIT["exit 0 / 1"]
 ```
 
 Adapters are constructed **before** any network work, so a missing credential fails fast
@@ -65,30 +69,38 @@ rather than after a full fetch.
 
 ### 2.1 CLI (`cli.py`)
 
-Group `dailyscout` with five commands, one of them an alias. **Exit codes are only `0` and `1`.**
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Group `dailyscout` with five commands, one of them an alias. Commands exit `0` on success and
+`1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
-  (flag). Config resolution order: `--config`, then `$DAILYSCOUT_CONFIG`, then `None`.
+  (flag). Config resolution order, shared by `check` and `report`: `--config`, then
+  `$DAILYSCOUT_CONFIG`, then `config.json` in the working directory, then the built-in
+  defaults. **A named file that does not exist silently yields the defaults** (§9).
   Delegates to `pipeline.main()` and raises `SystemExit` with its return value.
 - **`init`** — no options. Writes `config.json` into **`os.getcwd()`** using the
   `_DEFAULT_CONFIG` keys. If the file exists it prints a skip message and exits 0.
 - **`check`** — options `--config PATH`. Validates a configuration without running the
-  pipeline: reports every problem rather than the first, lists the environment variables the
-  resolved configuration requires, and makes no network call. Never reads or prints a
-  credential value — only whether each name is set.
+  pipeline, in two passes: every schema problem, then — only if the schema passes — the
+  `source`, `llm_provider` and `delivery_platform` names against their registries. **`store`
+  is not checked** (§9). Lists the environment variables the LLM and delivery adapters
+  require, each marked set or not set; never prints a credential value. Makes no network
+  call.
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
 
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
-appears. (§9.6)
+appears.
 
 ### 2.2 Configuration (`config.py`)
 
-`load_config(path)` returns `{**_DEFAULT_CONFIG, **user_config}` — a **shallow, one-level
-merge**. A user-supplied nested object such as `profile` replaces the default
-wholesale; there is no deep merge. With no file present, a copy of the defaults is returned.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+`load_config(path)` returns `{**_DEFAULT_CONFIG, **user_config}` with `_`-prefixed keys
+removed, then validates it — a **shallow, one-level merge**. The nested objects (`profile`,
+`user_context`) have no defaults and are taken as supplied; there is no deep merge. With no
+file present, a copy of the defaults is returned.
 
 `_DEFAULT_CONFIG` (the complete set):
 
@@ -108,8 +120,10 @@ wholesale; there is no deep merge. With no file present, a copy of the defaults 
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
-`model_filter` / `model_summarize` (fall back to `model`), `profile` (absent), and the
-deprecated `user_context` (absent).
+`model_filter` / `model_summarize` (fall back to `model`), `feed_path` (the bundled feed
+file), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
+`~/.local/share/dailyscout/articles.db`), `profile` (absent), and the deprecated
+`user_context` (absent).
 
 **`profile`** (ADR-0013) is validated field by field: `role`, `sector` and `region` must be
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. Unlike unknown
@@ -128,8 +142,8 @@ The default config path is `config.json` in the **current working directory** �
 the Python installation once the package was installed, so a config written by `init` was
 never read by any other command.)
 
-[ADR CANDIDATE: configuration schema and validation strategy — the absence of a schema is
-load-bearing for several defects in §9 and is already scoped as issues #66/#67.]
+The schema and its validation strategy were settled by CHANGE-0001 (#66, #67), which
+resolved the defects in §9 that the absence of a schema had caused.
 
 ### 2.3 Source adapter (`sources/rss.py`)
 
@@ -147,8 +161,8 @@ Per entry, in order:
 
 1. **Date filter** — if `published_parsed` is truthy, drop the entry when it is older than
    `now(UTC) - hours_back`. **Entries without `published_parsed` are always kept**, so the
-   window is not enforced for them. The timestamp is treated as UTC regardless of the feed's
-   real offset.
+   window is not enforced for them. feedparser normalises `published_parsed` to UTC, and the
+   code treats it as UTC.
 2. **URL dedup** — skip if `entry.link` was already seen. The default for a missing link is
    `""`, so the first link-less entry is kept and every later one is discarded as a duplicate.
 3. **Title dedup** — case-insensitive, whitespace-trimmed exact match. No punctuation
@@ -174,8 +188,10 @@ so encoding detection and relative-link resolution are unaffected.
 Four implementations — `claude` (default), `openai`, `gemini`, `litellm` — resolved through
 the LLM registry by `llm_provider`. **An unrecognised value raises an error listing the
 registered provider names**; it no longer falls through to Claude. Adapter modules are
-imported only when selected, so an optional SDK is never required for a provider not in use. All four share prompt construction, batching, scoring and fallback
-logic in `llm/_shared.py`; they differ only in SDK call shape and response unwrapping.
+imported only when selected, so an optional SDK is never required for a provider not in use.
+All four share prompt construction, score application and summary fallback in
+`llm/_shared.py`; each implements the same batching loop itself, and they differ in SDK call
+shape, default model and response unwrapping.
 
 <!-- AMENDED: AMEND-2026-11-27-07 -->
 **Request timeouts.** Claude and OpenAI requests time out after 600 seconds — their SDKs'
@@ -210,15 +226,16 @@ The deprecated `user_context` is mapped onto a profile — `industry` to `sector
 `region`, `focus` split on commas into `interests` — with a warning, logged once per run and
 shown by `dailyscout check`. When both are set, `profile` wins.
 
-**Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` /
-`format_articles_for_summarizing` pass title, source, region and description only). The model
+**Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` passes
+title, source, region and description; `format_articles_for_summarizing` title, source and
+description). The model
 therefore scores and summarises without access to the link or the full article text.
 
 **Model routing** — `model_filter` and `model_summarize` override `model` per task.
 
 **Retry** — `helpers._call_with_retry` retries on **any** `Exception` with exponential
 backoff `2·2^(n-1)` seconds, no jitter and no cap, re-raising the last failure. Delivery has
-**no retry** despite the documentation claiming `retry_max_attempts` covers it. (§9.5)
+**no retry**; `retry_max_attempts` applies to LLM calls only.
 
 ### 2.5 Delivery adapters (`delivery/`)
 
@@ -238,28 +255,37 @@ counted in the Slack footer total. Empty sections are omitted.
 | Google Chat | Plain `{"text": …}` with Chat markup | as above | `<link\|title>` |
 | Email | `MIMEMultipart("alternative")`, plain + HTML parts | `smtplib` + `starttls()`, `timeout=30` | bare URL (plain), `<a href>` (HTML) |
 
-Every adapter emits the source URL for every article, which is what makes constitution **C12**
-(a generated claim carries its source) currently hold.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Every adapter emits the source URL of every article it renders — the email HTML part
+substitutes `#` for a non-`http(s)` link — which is what makes constitution **C12** (a
+generated claim carries its source) currently hold.
 
 The Slack footer is hard-coded to `"🤖 Curated by Claude"` regardless of the configured
-provider, and uses local-time `datetime.now()` rather than UTC.
+provider. The digest date in the Slack, Teams and email headers uses local-time
+`datetime.now()` rather than UTC.
 
-The email HTML part interpolates title, summary, source and link **without escaping**. (§9.12)
+The email HTML part escapes every interpolated value and restricts `href` to `http` and
+`https`.
 
 ### 2.6 Orchestration (`pipeline.py`)
 
-`main()` is a linear sequence returning `0` on success and `1` on every handled failure: no
-articles fetched, nothing surviving the filter, an adapter that could not be built, or a
-`deliver()` returning `False`. All three adapters are resolved through the factories in §3.4
-before any network work, in a single `try`/`except`; `pipeline.py` contains no adapter name.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+`main()` is a linear sequence returning `0` on success and `1` on every handled failure:
+invalid configuration, an adapter or store that could not be built or opened, no articles
+fetched, no articles not already delivered, nothing surviving the filter, or a `deliver()`
+returning `False`. Source, LLM, delivery and store are resolved through the registry
+factories (`api-contracts.md` §3.4) before any network work, in one `try`/`except`;
+`pipeline.py` contains no adapter name.
 
-**`main()` has no `try`/`except`.** Any exception escaping an adapter — including
-`EmailAdapter.from_env()`'s `KeyError` on a missing SMTP variable, or
-`load_feed_sources()`'s `FileNotFoundError` — propagates as an unhandled traceback rather
-than becoming exit code 1.
+Exceptions outside that handled set still propagate as an unhandled traceback (exit `1`)
+rather than a logged error (§9): `load_feed_sources()`'s `FileNotFoundError` for a configured
+`feed_path` that does not exist, an `ImportError` for a provider whose optional SDK is not
+installed, and a `StoreError` from recording a delivery — which happens **after** the digest
+was sent.
 
 `--dry-run` skips delivery-adapter construction entirely, prints the filtered articles to
-stdout, and returns before summarisation.
+stdout, and returns before summarisation. It still opens the store and skips articles already
+delivered, but records nothing.
 
 ### 2.7 Reporting (`report/`)
 
@@ -275,7 +301,7 @@ Articles render once to **Markdown** by a renderer that is not a delivery adapte
 (ADR-0012). Rendering is deterministic: the same articles produce byte-identical output, with
 ordering fixed by the store query rather than by dictionary iteration or the clock. Each entry
 carries its source link (C12). Articles the pipeline left uncategorised are reported under
-*Other* rather than dropped — the digest drops them (§9.6), and a report doing the same would
+*Other* rather than dropped — the digest drops them (§9.1), and a report doing the same would
 understate the period it claims to cover.
 
 Each entry also shows **why the article was selected**, when a reason was stored — the
@@ -297,7 +323,8 @@ Periods are written `7d`, `2w` or `3m`; a month is 30 days, stated rather than g
 ## 3. API Contracts
 
 Daily Scout exposes **no HTTP API**. Its public contract is (a) the CLI, (b) the JSON config
-schema, and (c) three abstract base classes that third-party code subclasses. Full detail in
+schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
+`DeliveryAdapter` and `ArticleStore` — that third-party code subclasses. Full detail in
 [`api-contracts.md`](./api-contracts.md).
 
 ### 3.1 Global Conventions
@@ -306,7 +333,8 @@ schema, and (c) three abstract base classes that third-party code subclasses. Fu
   settings object.
 - `NewsArticle` is the single currency passed between every stage.
 - Delivery returns a plain `bool`; no error detail reaches the caller.
-- Adapter selection is by **registry** (§3.4), not by string literal in `pipeline.py`.
+- Adapter selection is by **registry** (`api-contracts.md` §3.4), not by string literal in
+  `pipeline.py`.
   Adding an implementation means registering it, not editing core.
 
 ### 3.2 Interface Index
@@ -318,6 +346,13 @@ schema, and (c) three abstract base classes that third-party code subclasses. Fu
 | `LLMAdapter` | `generate_summaries` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
 | `DeliveryAdapter` | `format_message` | `(articles: list[NewsArticle]) -> Any` |
 | `DeliveryAdapter` | `deliver` | `(message: Any) -> bool` |
+| `ArticleStore` | `open` | `(config: dict[str, Any]) -> None` |
+| `ArticleStore` | `has_delivered` | `(link: str) -> bool` |
+| `ArticleStore` | `record_delivery` | `(articles: list[NewsArticle]) -> None` |
+| `ArticleStore` | `delivered_between` | `(start: datetime, end: datetime) -> list[NewsArticle]` |
+| `ArticleStore` | `prune` | `(older_than: datetime) -> int` |
+| `ArticleStore` | `close` | `() -> None` |
+| *each of the four* | `from_env` | classmethod `() -> Self`; default `cls()` |
 
 Adapters are resolved through registries with lazy built-in registration and entry-point
 discovery — see `api-contracts.md` §3.4. ADR-0010 records the design and supersedes ADR-0002.
@@ -358,10 +393,11 @@ erDiagram
 4. `category` is documented as `Tech | Business | Skip` but is **an unconstrained `str` at
    runtime**; the enum exists only in the LLM tool schemas.
 5. Deduplication holds **within a run and across runs**, for as long as retention keeps the
-   earlier delivery on record. Beyond the bound an article may recur; retention is therefore
+   earlier delivery on record. Across runs it is by link only; an article with no link is
+   never suppressed. Beyond the bound an article may recur; retention is therefore
    a deliberate trade between store size and duplicate suppression.
-6. `ScoredArticle`, `ArticleSummary` and `DigestContent` — named in `CLAUDE.md` and
-   ADR-0002 — **do not exist**.
+6. `ScoredArticle`, `ArticleSummary` and `DigestContent` — named in the superseded ADR-0002
+   — **do not exist**.
 
 ### 4.3 Article store
 
@@ -373,12 +409,16 @@ Recorded per run: the run itself, and each **delivered** article with its score,
 summary. Articles fetched but not delivered are **not** recorded as seen, so a failed
 delivery does not silently lose stories nobody read.
 
-Retention defaults to **90 days** (`retention_days`) and the location to a platform user-data
-directory (`store_path`). Pruning runs automatically after a successful delivery; a pruning
+Retention defaults to **90 days** (`retention_days`) and the location (`store_path`) to
+`$XDG_DATA_HOME/dailyscout/articles.db`, falling back to `~/.local/share/dailyscout/articles.db`
+on every platform. Pruning runs automatically after a successful delivery; a pruning
 failure is logged and does not fail the run.
 
-A store that cannot be opened or written **fails the run**, naming the store. Continuing
-statelessly would re-deliver everything and present as a deduplication bug.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+A store that cannot be opened **fails the run** before anything is fetched, naming the store.
+Continuing statelessly would re-deliver everything and present as a deduplication bug. A
+failure to record a delivery, which happens after the digest was sent, ends the run with an
+unhandled `StoreError` naming the store (§9).
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
 A schema version is recorded from the first release; a file written by a different version is
@@ -389,10 +429,13 @@ refused rather than misread.
 - **Credentials** come exclusively from environment variables; none are read from the config
   file. Constitution C7 holds today.
 - **Bandit** runs in CI over `src/` (not `tests/`).
-- Webhook and SMTP transports use TLS (`https://` webhooks; SMTP `starttls()`).
-- **Known weaknesses**, carried into §9: the email HTML part does not escape interpolated
-  content; SMTP has no implicit-TLS path and passes no SSL context to `starttls()`; the
-  Docker image runs as root.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+- SMTP upgrades with `starttls()` under a verifying SSL context, so the server's certificate
+  and hostname are checked before credentials are sent. Webhooks use TLS when the configured
+  URL is `https://`; the scheme is not checked.
+- Email HTML escapes every interpolated value and restricts `href` to `http(s)`.
+- **Known weaknesses**, carried into §9: SMTP has no implicit-TLS path; the Docker image runs
+  as root.
 - Feed content is untrusted input that reaches an LLM prompt and then a rendered message.
   No prompt-injection mitigation exists.
 
@@ -403,8 +446,9 @@ refused rather than misread.
 **No performance target has ever been specified or measured.** Observed shape: runtime is
 dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation call, with
 `batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
-fetching is sequential across 25 feeds, each bounded to 30 seconds (§2.3), so fetching can
-take at most 12.5 minutes and in practice takes seconds.
+fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 25 bundled feeds can
+take at most 12.5 minutes and in practice take seconds; a custom `feed_path` scales with its
+length.
 
 [OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run LLM cost ceiling.
 
@@ -412,8 +456,8 @@ take at most 12.5 minutes and in practice takes seconds.
 
 | Variable | Consumed by | Required when |
 |---|---|---|
-| `DAILYSCOUT_CONFIG` | `cli.py` | optional; `run` only |
-| `ANTHROPIC_API_KEY` | Claude adapter | default provider, or any unrecognised value |
+| `DAILYSCOUT_CONFIG` | `cli.py` | optional; `run`, `check`/`validate`, `report` |
+| `ANTHROPIC_API_KEY` | Claude adapter | `llm_provider = "claude"` (the default) |
 | `OPENAI_API_KEY` | OpenAI adapter | `llm_provider = "openai"` |
 | `GOOGLE_API_KEY` | Gemini adapter | `llm_provider = "gemini"` |
 | `SLACK_WEBHOOK_URL` | Slack adapter | default delivery |
@@ -421,8 +465,11 @@ take at most 12.5 minutes and in practice takes seconds.
 | `GOOGLE_CHAT_WEBHOOK_URL` | Google Chat adapter | `delivery_platform = "googlechat"` |
 | `EMAIL_SMTP_HOST`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`, `EMAIL_TO` | Email adapter | `delivery_platform = "email"` |
 | `EMAIL_SMTP_PORT` | Email adapter | optional, default `587` |
+| `XDG_DATA_HOME` | SQLite store | optional; base of the default `store_path` |
 
-`LiteLLMAdapter` reads no variable itself; LiteLLM resolves provider credentials internally,
+`LiteLLMAdapter` reads no credential variable itself (it only defaults
+`LITELLM_LOCAL_MODEL_COST_MAP=True`, so LiteLLM does not download its price list on import);
+LiteLLM resolves provider credentials internally,
 so **the `litellm` path performs no key check** and fails later than the others.
 
 ## 8. Third-Party Integrations
@@ -440,17 +487,31 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
    counted in the Slack footer.
 2. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
    article body — only the feed's truncated description.
-3. **SMTP has no implicit-TLS path** and passes no SSL context to `starttls()`.
+3. **SMTP has no implicit-TLS path** — port 465 (`SMTP_SSL`) is unsupported; STARTTLS is the
+   only mode.
 4. **The dedicated `e2e` CI job injects secrets no test consumes.**
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+5. **A named configuration file that does not exist is silently ignored.** `run`, `check` and
+   `report` given `--config` or `$DAILYSCOUT_CONFIG` pointing at a missing file use the
+   built-in defaults, so a mistyped path delivers a default digest, and `check` calls it
+   valid.
+6. **`check` does not resolve `store`**, so an unknown store name passes `check` and fails
+   `run`; and it reports adapter-name problems only once the schema passes.
+7. **Some failures surface as a traceback instead of a logged error.** `run`: a configured
+   `feed_path` that does not exist, a provider whose optional SDK is not installed, and a
+   `StoreError` from recording a delivery — the last after the digest was sent, so it is not
+   recorded and the next run delivers it again. `report`: a configuration file that is not
+   valid JSON, and an unknown `store` name. All still exit `1`.
 
-Items 1–11 in the original baseline numbering included five that have since been resolved;
-they are recorded in the revision history rather than kept here as false statements:
+Entries resolved since the baseline are recorded below rather than kept above as false
+statements:
 
 | Resolved | How |
 | --- | --- |
 | A published wheel could not run — no feed file packaged | Fixed in #134; feeds ship as package data |
 | Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
 | Email HTML was not escaped | Fixed in #135 |
+| STARTTLS passed no SSL context, so the SMTP server's certificate was never verified | Fixed in #179 |
 | ADR-0002 described an architecture never built | Superseded by ADR-0010; built in CHANGE-0001 |
 | `_`-prefixed documentation keys reached the runtime config | Fixed by configuration validation (§2.2) |
 | Reference docs claimed behaviour the code lacks: `--verbose` output, delivery retries, `init` matching the example, a `ScoredArticle` model | Fixed in #133's PR: the docs now describe what the code does |
@@ -461,14 +522,15 @@ they are recorded in the revision history rather than kept here as false stateme
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
-which become remediation work. Item 9/12 (#143) is the highest-value: it has already cost
-work twice.
+which become remediation work. Items 5 and 7 are the highest-value: each can make a run do
+the wrong thing while looking like it worked.
 
 ## 10. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.11 | 2026-11-27 | AMEND-2026-11-27-08: accuracy pass — every section checked against the code; §9 gains items 5–7. |
 | 1.10 | 2026-11-27 | §2.4: LLM request timeouts stated; Gemini sets 600 seconds; §9 entry resolved. NFR-001 met. |
 | 1.9 | 2026-11-27 | §1.2, §2.5: the SMTP connection has a 30-second timeout; §9 entry resolved, and the Gemini timeout gap recorded. |
 | 1.8 | 2026-11-27 | §2.3: feed downloads are bounded; §1.2, §5, §6 and §9 updated to match. §9 gains the SMTP timeout gap. |

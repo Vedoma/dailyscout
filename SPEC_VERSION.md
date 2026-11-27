@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.10 |
+| **Spec Version** | 1.11 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -47,6 +47,28 @@ change folds its delta into the spec and records the amendment here:
 | 1.8 | AMEND-2026-11-27-05 | 2026-11-27 | Vedoma | Feed downloads bounded (NFR-001); SMTP timeout gap recorded | — |
 | 1.9 | AMEND-2026-11-27-06 | 2026-11-27 | Vedoma | SMTP connection has a timeout (NFR-001); Gemini timeout gap recorded | — |
 | 1.10 | AMEND-2026-11-27-07 | 2026-11-27 | Vedoma | Gemini requests have a timeout; NFR-001 met | — |
+| 1.11 | AMEND-2026-11-27-08 | 2026-11-27 | Vedoma | Accuracy pass over technical-spec, api-contracts and data-model; seven defects recorded in §9 | — |
+
+### AMEND-2026-11-27-08
+
+- **Version bump:** 1.10 → 1.11
+- **Changed sections:** technical-spec header, §1, §2.1–§2.7, §3, §4, §5, §6, §7, §9;
+  api-contracts §1–§5 (adds §3.5 `ArticleStore`); data-model §1–§3, §7
+- **Reason:** no requirement changed. An independent audit of all three documents against the
+  code found nearly sixty claims that were false or stale. Most were falsified by fixes —
+  #63, #134, #135, #179 — whose PRs changed the code and not the spec; a few had survived
+  every fold since the baseline ("no state of any kind between runs").
+- **Previous text:** recoverable from the commits of this amendment; the denylist in
+  `tests/test_spec_accuracy.py` names the eight most consequential.
+- **New text:** each section describes the code as it runs. §9 gains three items (5–7) for
+  defects the audit found — a missing named config silently yields defaults, `check` skips
+  `store`, and five failures surface as tracebacks — rather than the spec describing intended
+  behaviour.
+- **Affected backlog tasks:** none
+- **ADR impact:** none. api-contracts §3.4 (Registration) keeps its number because ADR-0010
+  and the backlog cite it; `ArticleStore` is added as §3.5.
+- **Risk:** LOW — documentation only. `test_spec_accuracy.py` now checks the classes of drift
+  found here: extension methods and entry-point groups, §9 and section cross-references.
 
 ### AMEND-2026-11-27-07
 

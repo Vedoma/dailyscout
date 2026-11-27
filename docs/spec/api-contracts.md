@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.0 | **Status:** Draft | **Last Updated:** 2026-09-07
+**Version:** 1.5 | **Status:** Draft | **Last Updated:** 2026-11-27
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -8,7 +8,7 @@
 >
 > 1. the **CLI** (§1),
 > 2. the **JSON configuration schema** (§2),
-> 3. the three **adapter base classes** third-party code subclasses (§3).
+> 3. the four **extension base classes** third-party code subclasses (§3).
 >
 > This document specifies those. Anything not listed here is an implementation detail with
 > no compatibility guarantee.
@@ -25,18 +25,22 @@ Console script: `dailyscout = "dailyscout.cli:cli"`.
 | `--dry-run` | flag | `false` | Fetch + filter only; print to stdout; skip summarise and deliver |
 | `--verbose` | flag | `false` | Root log level `DEBUG` |
 
-Config resolution: `--config` → `$DAILYSCOUT_CONFIG` → `None` (defaults only).
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Config resolution, shared by `run`, `check` and `report`: `--config` → `$DAILYSCOUT_CONFIG` →
+`config.json` in the working directory → built-in defaults. **A named file that does not
+exist is not an error: the defaults are used silently** (tech spec §9).
 
 **Exit codes — the whole set:**
 
 | Code | Meaning |
 |---|---|
 | `0` | Digest delivered, or `--dry-run` completed |
-| `1` | Adapter could not be built (missing credential), no articles fetched, nothing survived filtering, or `deliver()` returned `False` |
+| `1` | Invalid configuration or JSON; unknown adapter or store name; missing credential; store cannot be opened; no articles fetched; every fetched article already delivered; nothing survived filtering; or `deliver()` returned `False` |
+| `2` | Command-line usage error (reported by Click) |
 
-An uncaught exception is **not** exit 1 — it is an unhandled traceback (§9 of the tech
-spec). Notably `EmailAdapter.from_env()` raises `KeyError` on a missing SMTP variable rather
-than returning `None`, so the email path exits differently from every other adapter.
+An uncaught exception prints a traceback and **also** exits `1`, so the exit code alone does
+not distinguish a handled failure from a crash. A missing credential raises
+`MissingCredentialError` for every built-in adapter, including email, and is handled.
 
 **Stdout contract (dry-run only):** a header line
 `[dry-run] {n} articles passed filtering:` followed by one `  [{category}] {title}` line per
@@ -55,10 +59,15 @@ There is no `--version` option.
 |---|---|---|---|
 | `--config` | path string | `None` | Config file to validate |
 
-Validates the resolved configuration and reports **every** problem, not the first. Lists the
-environment variables the configuration will require — **names only, never values**, so the
-output is safe to share. Makes no network call and constructs no adapter beyond resolving
-names against the registry. Exits `1` when the configuration is invalid.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Validates the resolved configuration in two passes. First the schema: **every** schema
+problem is reported, not the first. Only if that passes, the `source`, `llm_provider` and
+`delivery_platform` names are resolved against their registries — **`store` is not checked**
+(tech spec §9). Then lists the environment variables the LLM and delivery adapters require,
+each marked `[set]` or `[NOT SET]`; **values are never read or displayed**, so the output is
+safe to share. Makes no network call and constructs no adapter. Exits `1` on any problem.
+
+`dailyscout validate` is an alias for `check`, with the same options and behaviour.
 
 ### `dailyscout report`
 
@@ -67,15 +76,20 @@ names against the registry. Exits `1` when the configuration is invalid.
 | `--config` | path string | `None` | Config file to load |
 | `--since` | period | `30d` | How far back to report: `7d`, `2w`, `3m` |
 
+<!-- AMENDED: AMEND-2026-11-27-08 -->
 Prints a Markdown period report from stored history to stdout. **Contacts no source and
 constructs no delivery adapter.** Exits `0` on success — **including an empty period**, since
-"nothing was delivered" is an answer rather than a failure — and `1` when the store cannot be
-read or the period cannot be parsed.
+"nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
+parsed, the configuration is invalid, or the store cannot be opened or read. A configuration
+file that is not valid JSON, or an unknown `store` name, is not handled: it surfaces as a
+traceback, also exit `1` (tech spec §9).
 
 ## 2. Configuration Schema
 
-JSON object, **shallow-merged** over the defaults. No validation, no schema file, no
-rejection of unknown keys.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+JSON object. `_`-prefixed documentation keys are stripped, the rest **shallow-merged** over
+the defaults, and the result validated against the schema declared in `config_schema.py`.
+Unknown top-level keys warn rather than fail.
 
 | Key | Type | Default | Consumed by |
 |---|---|---|---|
@@ -96,7 +110,7 @@ rejection of unknown keys.
 | `source` | string | `"rss"` | Selects the source adapter |
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
 | `store` | string | `"sqlite"` | Selects the article store backend |
-| `store_path` | string | *(platform user-data directory)* | Article store location |
+| `store_path` | string | *(`$XDG_DATA_HOME/dailyscout/articles.db`, else `~/.local/share/dailyscout/articles.db`, on every platform)* | Article store location |
 | `retention_days` | int | `90` | History older than this is pruned |
 
 `profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
@@ -106,11 +120,12 @@ are judged for general interest with no country, region or industry assumed.
 
 `user_context` (`industry`, `region`, `focus`) is **deprecated**: it is mapped onto a profile
 (`industry` → `sector`, `focus` → `interests` split on commas) with a warning, and ignored when
-`profile` is also set. Because the merge is shallow, supplying either object replaces it
-whole — partial override is not possible.
+`profile` has at least one non-empty field. Neither object has a default value; each is taken
+as supplied.
 
-**Unrecognised values raise.** `llm_provider`, `delivery_platform` and `source` are resolved
-through the registry; an unknown name raises `AdapterNotFoundError` listing the valid names.
+**Unrecognised values raise.** `llm_provider`, `delivery_platform`, `source` and `store` are
+resolved through their registries; an unknown name raises `AdapterNotFoundError` listing the
+valid names.
 
 Configuration is **validated against a declared schema** before any adapter is built: wrong
 types, out-of-range values and empty strings are all reported, and `_`-prefixed
@@ -119,7 +134,11 @@ check` runs this validation without executing the pipeline.
 
 ## 3. Adapter Interfaces
 
-The extension contract. All three are `abc.ABC` subclasses in `src/dailyscout/{sources,llm,delivery}/base.py`.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+The extension contract. All four are `abc.ABC` subclasses in
+`src/dailyscout/{sources,llm,delivery,store}/base.py`. Each also defines a classmethod
+`from_env()`, which the registry factories call to construct it; the default returns `cls()`,
+and an adapter that needs credentials overrides it (§3.4).
 
 ### 3.1 `SourceAdapter`
 
@@ -129,7 +148,8 @@ def fetch(self, config: dict[str, Any]) -> list[NewsArticle]: ...
 ```
 
 Returns articles with source fields populated and LLM fields at their defaults. Implementors
-own their own recency filtering and deduplication. Sole implementation: `RSSSource`.
+own recency filtering and within-run deduplication; deduplication across runs is done by the
+pipeline against the article store (§3.5). Sole implementation: `RSSSource`.
 
 ### 3.2 `LLMAdapter`
 
@@ -185,12 +205,13 @@ caller imported — `dailyscout` from an installed wheel, `src.dailyscout` from 
 | `dailyscout.llm` | `LLMAdapter` |
 | `dailyscout.delivery` | `DeliveryAdapter` |
 | `dailyscout.sources` | `SourceAdapter` |
+| `dailyscout.stores` | `ArticleStore` |
 
 A third-party name colliding with a built-in raises `AdapterConflictError` rather than
 silently overriding it. A plugin that fails to load is logged and skipped.
 
-Selection goes through `create_llm(config)`, `create_delivery(config)` and
-`create_source(config)`. **An unrecognised name raises `AdapterNotFoundError`** listing the
+Selection goes through `create_llm(config)`, `create_delivery(config)`,
+`create_source(config)` and `create_store(config)`. **An unrecognised name raises `AdapterNotFoundError`** listing the
 registered names — it does not fall back to a default.
 
 Each adapter constructs itself from the environment via `from_env()` and raises
@@ -200,14 +221,41 @@ this project has never heard of.
 
 ADR-0010 records this design and supersedes ADR-0002.
 
+### 3.5 `ArticleStore`
+
+```python
+@abstractmethod
+def open(self, config: dict[str, Any]) -> None: ...
+
+@abstractmethod
+def has_delivered(self, link: str) -> bool: ...
+
+@abstractmethod
+def record_delivery(self, articles: list[NewsArticle]) -> None: ...
+
+@abstractmethod
+def delivered_between(self, start: datetime, end: datetime) -> list[NewsArticle]: ...
+
+@abstractmethod
+def prune(self, older_than: datetime) -> int: ...
+
+@abstractmethod
+def close(self) -> None: ...
+```
+
+Remembers what has been delivered (ADR-0011). `open()` and `record_delivery()` raise
+`StoreError`, naming the store; the read methods let the backend's own errors (for SQLite,
+`sqlite3.Error`) propagate. Sole implementation: `SQLiteArticleStore`.
+
 ## 4. Delivery Payload Contracts
 
 Rendered output is part of the observable contract; Slack and Teams are pinned by syrupy
 snapshots (`tests/__snapshots__/*.ambr`, five scenarios each, frozen clock
 `2026-01-01 12:00:00`). Google Chat and Email have **no snapshot coverage**.
 
-Every adapter emits each article's source URL — Slack `<link|Read more →>`, Teams
-`[title](link)`, Google Chat `<link|title>`, Email a bare URL plus `<a href>`. This is what
+Every adapter emits the source URL of each article it renders — Slack `<link|Read more →>`,
+Teams `[title](link)`, Google Chat `<link|title>`, Email a bare URL in the plain-text part plus
+an escaped `<a href>` in the HTML part, where a non-`http(s)` link becomes `#`. This is what
 makes constitution **C12** hold today, and a change that dropped links would breach it.
 
 Articles are partitioned into `Tech` and `Business`; **any other category is dropped from the
@@ -215,8 +263,11 @@ body** while still counting toward the Slack footer total.
 
 ## 5. Compatibility Notes
 
-No interface here is versioned, deprecated or guaranteed. The package declares `0.1.0` while
-the project is tagged `v0.4.0` (tech spec §9.2), so consumers have no reliable version signal.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+No interface here is versioned or guaranteed; `user_context` is the only deprecated key
+(§2). The package version is single-sourced from `dailyscout.__version__` (currently `0.4.0`)
+but has not been bumped for the store, report and profile features added since the `v0.4.0`
+tag, so it does not yet signal those additions.
 
 [OPEN - REQUIRES INPUT] Whether these three surfaces become semver-guaranteed, and from
 which release.
@@ -226,6 +277,7 @@ which release.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.5 | 2026-11-27 | AMEND-2026-11-27-08: accuracy pass — §1 config resolution, exit codes, `check`, `report`; §2 validation and `store`; §3 adds `ArticleStore` and `from_env()`; §4–§5 corrected. |
 | 1.4 | 2026-11-27 | CHANGE-0004: adds `profile`; deprecates `user_context`. |
 | 1.3 | 2026-09-16 | CHANGE-0003: documents `check` and `report`, neither of which delivers. |
 | 1.2 | 2026-09-16 | CHANGE-0002: adds `store`, `store_path` and `retention_days`. |

@@ -126,7 +126,7 @@ def strip_documentation_keys(config: dict[str, Any]) -> dict[str, Any]:
     """Drop ``_``-prefixed keys used for annotation in ``config.example.json``.
 
     They previously flowed through the merge into the live configuration
-    (technical-spec §9.9).  Harmless in practice, but they made the runtime
+    (a defect technical-spec §9 records as resolved).  Harmless in practice, but they made the runtime
     config differ from the documented contract for no reason.
     """
     return {k: v for k, v in config.items() if not k.startswith("_")}
