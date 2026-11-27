@@ -11,6 +11,7 @@ import html
 import logging
 import os
 import smtplib
+import ssl
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
@@ -128,7 +129,12 @@ class EmailAdapter(DeliveryAdapter):
         logger.info("Sending email digest to %s…", ", ".join(self._to_addrs))
         try:
             with smtplib.SMTP(self._smtp_host, self._smtp_port) as server:
-                server.starttls()
+                # An explicit verifying context. Called with no context,
+                # starttls() uses ssl._create_stdlib_context(), which checks
+                # neither the certificate nor the hostname - the session is
+                # encrypted but unauthenticated, and login() below would hand
+                # the credentials to whoever answered.
+                server.starttls(context=ssl.create_default_context())
                 server.login(self._username, self._password)
                 server.sendmail(self._from_addr, self._to_addrs, message.as_string())
             logger.info("Email digest sent successfully!")
