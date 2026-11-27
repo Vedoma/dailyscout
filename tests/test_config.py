@@ -13,8 +13,9 @@ from src.dailyscout.config import _DEFAULT_CONFIG, load_config, load_feed_source
 
 
 class TestLoadConfig:
-    def test_returns_defaults_when_no_file(self, tmp_path):
-        result = load_config(config_path=str(tmp_path / "nonexistent.json"))
+    def test_returns_defaults_when_no_file(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)  # no config.json here, and none named
+        result = load_config()
         assert result == _DEFAULT_CONFIG
 
     def test_merges_user_overrides(self, tmp_path):
@@ -26,9 +27,10 @@ class TestLoadConfig:
         # Non-overridden keys stay as defaults
         assert result["batch_size"] == _DEFAULT_CONFIG["batch_size"]
 
-    def test_does_not_mutate_defaults(self, tmp_path):
+    def test_does_not_mutate_defaults(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
         before = _DEFAULT_CONFIG.copy()
-        load_config(config_path=str(tmp_path / "nonexistent.json"))
+        load_config()
         assert _DEFAULT_CONFIG == before
 
 
