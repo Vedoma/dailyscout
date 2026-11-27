@@ -32,6 +32,11 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_MODEL = "gemini-2.0-flash"
 
+#: Longest a single Gemini request may take. The google-genai SDK's default is
+#: no timeout at all, so a stalled request could hang a run (NFR-001). 600 s
+#: matches the Anthropic and OpenAI SDK defaults the other adapters inherit.
+REQUEST_TIMEOUT_SECONDS = 600
+
 
 def _build_filter_tool(types: Any) -> Any:
     """Build the ``score_articles`` tool schema using the google-genai types.
@@ -141,7 +146,13 @@ class GeminiAdapter(LLMAdapter):
             ) from exc
         self._genai = genai
         self._types = genai_types
-        self._client = genai.Client(api_key=api_key)
+        self._client = genai.Client(
+            api_key=api_key,
+            # HttpOptions.timeout is in milliseconds.
+            http_options=genai_types.HttpOptions(
+                timeout=REQUEST_TIMEOUT_SECONDS * 1000
+            ),
+        )
 
     def filter_and_categorize(
         self,
