@@ -11,18 +11,23 @@ from typing import Any
 
 from ..models import NewsArticle
 
-# System prompts (defaults — used when no user_context is configured)
+# Default prompts, used when the configuration describes no reader (ADR-0013).
+#
+# Deliberately neutral. Until M3 the unconfigured default judged every reader as
+# "a Polish/European tech ecosystem newsletter" audience and scored "US-only
+# context" down, so a reader who never configured anything got one country's
+# priorities imposed on them. A specific audience is now expressed as a profile.
 FILTER_SYSTEM = (
-    "You are a news curator for a Polish/European tech ecosystem newsletter. "
-    "Score and categorize each article for relevance to European tech professionals. "
-    "Consider: startup funding, emerging tech, market shifts, AI/ML, SaaS, fintech, "
-    "B2B tools, EU tech policy. "
-    "Higher scores for: early signals, European relevance, actionable insights. "
-    "Lower scores for: old news, US-only context, celebrity gossip, gaming news."
+    "You are a news curator for a professional reader. "
+    "Score and categorize each article for its general interest to someone following "
+    "technology and business developments. "
+    "Higher scores for: substantive developments, early signals, actionable insights. "
+    "Lower scores for: old news, promotional content, celebrity gossip, minor product updates. "
+    "Do not favour any particular country, region or industry."
 )
 
 SUMMARIZE_SYSTEM = (
-    "You are a senior tech journalist writing for busy European tech/business professionals. "
+    "You are a senior analyst writing for busy professionals. "
     "Write 2-3 sentence summaries that answer: What happened? Why does it matter? Key takeaway? "
     "Be concise and factual. No fluff or marketing language."
 )
