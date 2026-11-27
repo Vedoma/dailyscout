@@ -173,6 +173,9 @@ def validate(config: dict[str, Any]) -> list[str]:
         if isinstance(value, str) and not value.strip():
             problems.append(f"{key}: must not be empty")
 
+        if key == "profile":
+            problems.extend(validate_profile(value))
+
     for key, spec in sorted(SCHEMA.items()):
         if spec.required and key not in config:
             problems.append(f"{key}: required but missing")
