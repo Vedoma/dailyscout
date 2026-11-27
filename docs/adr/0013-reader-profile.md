@@ -143,7 +143,7 @@ be skimmed; that remains open as a later, opt-in change.
 - [ ] Enforcement mechanism: tests asserting each profile field reaches the filtering prompt,
       the unconfigured prompt names no country or region, a `user_context`-only config maps and
       warns, malformed profiles fail validation naming the field, and reports render reasoning
-- [ ] `docs/adr/README.md` registry row added
+- [x] `docs/adr/README.md` registry row added
 - [ ] `config.example.json` carries a `profile`
 - [ ] CHANGELOG records the default-prompt change as a behaviour change
 
