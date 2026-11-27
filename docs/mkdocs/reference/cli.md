@@ -75,9 +75,13 @@ The command writes a `config.json` populated with built-in defaults to `./config
 `config.json` already exists the command prints a message and exits without modifying the file
 — it is safe to run multiple times.
 
-!!! tip "Annotated template"
-    For a fully annotated template with comments and examples for every key, copy
-    `config.example.json` from the repository root instead:
+!!! tip "`init` versus `config.example.json`"
+    They are not interchangeable. `init` writes only the keys that have built-in defaults, so
+    the file is minimal and every value in it is one you could have omitted.
+    `config.example.json` is an annotated template that also shows optional keys — model
+    routing, `user_context`, delivery platform — with explanatory `_`-prefixed comment keys,
+    which are ignored when the config is loaded. Start from the example if you want to see
+    what is configurable; start from `init` if you only want the defaults written down.
 
     ```bash
     cp config.example.json config.json
