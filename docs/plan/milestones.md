@@ -36,11 +36,11 @@ wrong; no `if/elif` dispatch remains in `pipeline.py`.
 
 ### Deliverables
 
-- [ ] Registry with lazy built-in registration and entry-point discovery (ADR-0010)
-- [ ] LLM, delivery and source adapters resolved through it
-- [ ] Source selectable by config for the first time
-- [ ] Typed configuration with validation, and a command to check a config file
-- [ ] Unknown-name failures that list the valid options
+- [x] Registry with lazy built-in registration and entry-point discovery (ADR-0010)
+- [x] LLM, delivery and source adapters resolved through it
+- [x] Source selectable by config for the first time
+- [x] Typed configuration with validation, and a command to check a config file
+- [x] Unknown-name failures that list the valid options
 
 **Why first:** every later milestone adds a component that must be selectable and
 configurable. Doing this after M1 would mean building the store against dispatch code that
@@ -56,12 +56,12 @@ bound is pruned automatically; the store's location and retention are configurab
 
 ### Deliverables
 
-- [ ] Acceptance scenarios for memory behaviour, authored **before** implementation (C10)
-- [ ] Storage decision recorded as an ADR — engine, schema, and the interface that keeps it swappable
-- [ ] Article store persisting each run
-- [ ] Cross-run deduplication replacing today's per-invocation sets
-- [ ] Retention with automatic pruning, defaulting to 90 days
-- [ ] Revision of `@AC-digest-8`, which currently pins cross-run repetition as accepted
+- [x] Acceptance scenarios for memory behaviour, authored **before** implementation (C10)
+- [x] Storage decision recorded as an ADR — engine, schema, and the interface that keeps it swappable
+- [x] Article store persisting each run
+- [x] Cross-run deduplication replacing today's per-invocation sets
+- [x] Retention with automatic pruning, defaulting to 90 days
+- [x] Revision of `@AC-digest-8`, which currently pins cross-run repetition as accepted
 
 **Why it is the pivot:** without persistence, no report can span a period and nothing
 accumulates. Everything after this milestone reads what it writes.
@@ -76,10 +76,10 @@ never mutates stored articles.
 
 ### Deliverables
 
-- [ ] Acceptance scenarios for reporting, authored before implementation
-- [ ] A reporting mode distinct from the daily digest
-- [ ] Window selection over stored data
-- [ ] Long-form rendering — existing formatters are tuned for short posts
+- [x] Acceptance scenarios for reporting, authored before implementation
+- [x] A reporting mode distinct from the daily digest
+- [x] Window selection over stored data
+- [x] Long-form rendering — existing formatters are tuned for short posts
 
 ## Milestone 3 — Reader context
 
@@ -91,10 +91,10 @@ configuration so an output change can be traced to a context change.
 
 ### Deliverables
 
-- [ ] Acceptance scenarios for context-driven relevance
-- [ ] A structured, persistent description of the reader's situation, replacing today's loose `user_context`
-- [ ] Scoring and framing that consume it
-- [ ] A decision on whether selection reasoning is surfaced in delivered output
+- [x] Acceptance scenarios for context-driven relevance
+- [x] A structured, persistent description of the reader's situation, replacing today's loose `user_context`
+- [x] Scoring and framing that consume it
+- [x] A decision on whether selection reasoning is surfaced in delivered output
 
 **Open:** how relevance improvement is measured is unresolved (PRD Objective 3, US-004).
 The milestone can ship without a metric, but its success cannot be *claimed* without one.
@@ -124,7 +124,7 @@ milestone with a hard upstream dependency on M1.
 | Milestone | Decision | Status |
 | --- | --- | --- |
 | M0 | Registry and entry-point design | **Decided** — ADR-0010 |
-| M1 | Storage engine, schema, retention mechanics | **Required** — ADR needed before implementation |
-| M2 | Report format and rendering for long-form output | Required before M2 tasks are decomposed |
-| M3 | Structure of the reader's stated situation — a public config contract | Required — ADR |
+| M1 | Storage engine, schema, retention mechanics | **Decided** — ADR-0011 |
+| M2 | Report format and rendering for long-form output | **Decided** — ADR-0012 |
+| M3 | Structure of the reader's stated situation — a public config contract | **Decided** — ADR-0013 |
 | M3 | How relevance improvement is measured | **Open** — PRD Objective 3 |

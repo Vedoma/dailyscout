@@ -21,12 +21,12 @@ The behavioural prerequisite is delivered: `docs/spec/behavior/reader-context.fe
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-022, TASK-023 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] `technical-spec.md` §2.4 describes the profile and the neutral default, and §2.2 its validation
-- [ ] `api-contracts.md` §2 documents `profile` and marks `user_context` deprecated
-- [ ] The spec is audited against the running code for claims this milestone made false
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] `technical-spec.md` §2.4 describes the profile and the neutral default, and §2.2 its validation
+- [x] `api-contracts.md` §2 documents `profile` and marks `user_context` deprecated
+- [x] The spec is audited against the running code for claims this milestone made false
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived
 
 **Do Not:** fold before TASK-022 and TASK-023 merge; do not delete the change directory (C8).

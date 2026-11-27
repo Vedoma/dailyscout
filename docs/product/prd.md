@@ -91,17 +91,21 @@ assume more.
   `@AC-digest-3`
 
 #### Acceptance Criteria — US-004
-- The user can supply a persistent description of their situation.
-- That description demonstrably changes scoring for the same input article set.
+- The user can supply a persistent description of their situation. **SHIPPED** in M3 as
+  `profile` (ADR-0013).
+- That description is what articles are judged against: every field reaches the scoring
+  prompt. **SHIPPED** and tested. Whether it *demonstrably changes scoring* for the same
+  articles is a property of the model's output, which nothing yet measures — see below.
 - The described situation is versioned with the configuration, so a change in output can be
-  traced to a change in context.
+  traced to a change in context. **SHIPPED**: the profile lives in the config file.
 - [OPEN - REQUIRES INPUT] Whether relevance quality is measured, and how (brief Q1).
 
 #### Acceptance Criteria — US-005
-- The reasoning behind a selection is retained. **Partially shipped:** `NewsArticle.reasoning`
-  is populated but never rendered (data-model §2.1).
-- [OPEN - REQUIRES INPUT] Whether reasoning should be surfaced in delivered output or held
-  for inspection only.
+- The reasoning behind a selection is retained, and **shown in period reports**. **SHIPPED**
+  in M3.
+- Surfaced in reports, not in chat digests — **decided** in ADR-0013: a report is read
+  deliberately, a digest is skimmed, and adding it to digests would change every delivery
+  payload. Reasoning in digests remains possible as a later, opt-in change.
 
 ### 3.3 Memory
 

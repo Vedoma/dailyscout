@@ -1,6 +1,6 @@
 # CHANGE-0004: Articles judged against a reader profile
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-11-27
 
 ## Why

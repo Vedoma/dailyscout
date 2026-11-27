@@ -45,7 +45,7 @@ validators, no `__post_init__`.
 | `region` | `str` | — | source | Top-level key in the feed file (`APAC`, `EMEA`, `US/NORAM`) |
 | `relevance_score` | `int` | `0` | LLM filter | Tool schema constrains `0..10`; runtime does not |
 | `category` | `Optional[str]` | `None` | LLM filter | Documented `Tech \| Business \| Skip`; unconstrained at runtime |
-| `reasoning` | `Optional[str]` | `None` | LLM filter | Never rendered in any delivery payload |
+| `reasoning` | `Optional[str]` | `None` | LLM filter | Shown in period reports; not in delivery payloads (ADR-0013) |
 | `summary` | `Optional[str]` | `None` | LLM summarise | Falls back to `description[:200] + "…"` |
 
 **Two distinct timestamps are conflated.** `published` retains the feed's raw string for

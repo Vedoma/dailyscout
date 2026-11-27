@@ -65,7 +65,7 @@ rather than after a full fetch.
 
 ### 2.1 CLI (`cli.py`)
 
-Group `dailyscout` with four commands. **Exit codes are only `0` and `1`.**
+Group `dailyscout` with five commands, one of them an alias. **Exit codes are only `0` and `1`.**
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
   (flag). Config resolution order: `--config`, then `$DAILYSCOUT_CONFIG`, then `None`.
@@ -76,6 +76,7 @@ Group `dailyscout` with four commands. **Exit codes are only `0` and `1`.**
   pipeline: reports every problem rather than the first, lists the environment variables the
   resolved configuration requires, and makes no network call. Never reads or prints a
   credential value — only whether each name is set.
+- **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
 
@@ -86,7 +87,7 @@ appears. (§9.6)
 ### 2.2 Configuration (`config.py`)
 
 `load_config(path)` returns `{**_DEFAULT_CONFIG, **user_config}` — a **shallow, one-level
-merge**. A user-supplied nested object such as `user_context` replaces the default
+merge**. A user-supplied nested object such as `profile` replaces the default
 wholesale; there is no deep merge. With no file present, a copy of the defaults is returned.
 
 `_DEFAULT_CONFIG` (the complete set):
@@ -98,13 +99,22 @@ wholesale; there is no deep merge. With no file present, a copy of the defaults 
 | `min_relevance_score` | `5` |
 | `batch_size` | `5` |
 | `entries_per_feed` | `20` |
+| `source` | `"rss"` |
 | `llm_provider` | `"claude"` |
 | `model` | `"claude-sonnet-4-20250514"` |
 | `retry_max_attempts` | `3` |
+| `store` | `"sqlite"` |
+| `retention_days` | `90` |
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
-`model_filter` / `model_summarize` (fall back to `model`), `user_context` (`{}`).
+`model_filter` / `model_summarize` (fall back to `model`), `profile` (absent), and the
+deprecated `user_context` (absent).
+
+**`profile`** (ADR-0013) is validated field by field: `role`, `sector` and `region` must be
+strings, and `interests`, `ignore` and `watch` lists of non-empty strings. Unlike unknown
+top-level keys, which warn, **an unknown field inside `profile` is an error** naming it — a
+misspelt field would otherwise silently leave the reader on general-interest scoring.
 
 Configuration is **validated against a declared schema** (`config_schema.py`) before any
 adapter is built or network call made. Wrong types, out-of-range values and empty strings are
@@ -170,6 +180,21 @@ the adapter-level retry, and not surfaced to the caller.
 **`generate_summaries`** — a **single un-batched call** carrying all top-N articles;
 `batch_size` and `batch_sleep_seconds` do not apply. Articles the LLM omits fall back to
 `description[:200] + "…"`.
+
+**Reader profile** (ADR-0013). Articles are judged against an optional reader profile. Every
+non-empty field is stated in the filtering prompt, which asks for relevance to *this reader*;
+`ignore` and `watch` become explicit instructions, and the per-article reasoning is asked to
+explain relevance to this reader. The summarising prompt frames "why it matters" for the
+stated `role`, falling back to `sector`. Fields the reader did not supply are omitted, never
+filled with assumed values.
+
+With **no profile**, articles are judged for general interest to a professional reader, with
+**no country, region or industry assumed**. (Until M3 the unconfigured default described a
+Polish/European tech-newsletter audience and scored US-only news down.)
+
+The deprecated `user_context` is mapped onto a profile — `industry` to `sector`, `region` to
+`region`, `focus` split on commas into `interests` — with a warning, logged once per run and
+shown by `dailyscout check`. When both are set, `profile` wins.
 
 **Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` /
 `format_articles_for_summarizing` pass title, source, region and description only). The model
@@ -238,6 +263,11 @@ ordering fixed by the store query rather than by dictionary iteration or the clo
 carries its source link (C12). Articles the pipeline left uncategorised are reported under
 *Other* rather than dropped — the digest drops them (§9.6), and a report doing the same would
 understate the period it claims to cover.
+
+Each entry also shows **why the article was selected**, when a reason was stored — the
+per-article reasoning the filter has produced since v0.4.0 and which was never previously
+shown. With a reader profile it explains relevance to that reader. Digests do not show it
+(ADR-0013): a report is a document read deliberately; a digest is a message skimmed.
 
 Output goes to **stdout**, so a report pipes into a file or a pager and is inspectable
 without a webhook. **No delivery adapter is constructed on the report path**; sending a report
@@ -423,6 +453,7 @@ work twice.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.7 | 2026-11-27 | CHANGE-0004 folded in: reader profile and neutral default (§2.4), profile validation (§2.2), reasoning in reports (§2.7). Also completes the §2.2 defaults table, which listed 8 of 11 keys. |
 | 1.6 | 2026-11-27 | §9: four documentation divergences resolved (#133); remaining entries renumbered. |
 | 1.5 | 2026-11-27 | §2.2: default config path is the working directory; §9 entry resolved. |
 | 1.4 | 2026-11-27 | §9: two resolved entries moved to the resolved table (test network access, dual import path); remaining entries renumbered. |

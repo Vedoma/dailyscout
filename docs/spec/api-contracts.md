@@ -91,16 +91,23 @@ rejection of unknown keys.
 | `batch_sleep_seconds` | float | *(absent; falls back to `1.0`)* | Pause between successful batches |
 | `model_filter` | string | *(absent; falls back to `model`)* | Filter task |
 | `model_summarize` | string | *(absent; falls back to `model`)* | Summarise task |
-| `user_context` | object | *(absent; falls back to `{}`)* | Prompt personalisation |
+| `profile` | object | *(absent)* | Who is reading: `role`, `sector`, `region`, `interests`, `ignore`, `watch` (ADR-0013) |
+| `user_context` | object | *(absent)* | **Deprecated** — mapped onto `profile` with a warning |
 | `source` | string | `"rss"` | Selects the source adapter |
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
 | `store` | string | `"sqlite"` | Selects the article store backend |
 | `store_path` | string | *(platform user-data directory)* | Article store location |
 | `retention_days` | int | `90` | History older than this is pruned |
 
-`user_context` accepts `industry`, `region` and `focus`; when any is present the default
-prompt persona is replaced. Because the merge is shallow, **supplying `user_context` replaces
-the whole object** — partial override is not possible.
+`profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
+strings, and `interests`, `ignore` and `watch` lists of non-empty strings. **An unknown field
+inside `profile` is an error**, unlike an unknown top-level key. Without a profile, articles
+are judged for general interest with no country, region or industry assumed.
+
+`user_context` (`industry`, `region`, `focus`) is **deprecated**: it is mapped onto a profile
+(`industry` → `sector`, `focus` → `interests` split on commas) with a warning, and ignored when
+`profile` is also set. Because the merge is shallow, supplying either object replaces it
+whole — partial override is not possible.
 
 **Unrecognised values raise.** `llm_provider`, `delivery_platform` and `source` are resolved
 through the registry; an unknown name raises `AdapterNotFoundError` listing the valid names.
@@ -219,6 +226,7 @@ which release.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.4 | 2026-11-27 | CHANGE-0004: adds `profile`; deprecates `user_context`. |
 | 1.3 | 2026-09-16 | CHANGE-0003: documents `check` and `report`, neither of which delivers. |
 | 1.2 | 2026-09-16 | CHANGE-0002: adds `store`, `store_path` and `retention_days`. |
 | 1.1 | 2026-09-12 | CHANGE-0001 folded in: §3.4 documents the registry that now exists, §2 adds `source`/`feed_path` and records that unknown names raise. |
