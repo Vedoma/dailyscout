@@ -107,7 +107,13 @@ wholesale; there is no deep merge. With no file present, a copy of the defaults 
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
-`model_filter` / `model_summarize` (fall back to `model`), `user_context` (`{}`).
+`model_filter` / `model_summarize` (fall back to `model`), `profile` (absent), and the
+deprecated `user_context` (absent).
+
+**`profile`** (ADR-0013) is validated field by field: `role`, `sector` and `region` must be
+strings, and `interests`, `ignore` and `watch` lists of non-empty strings. Unlike unknown
+top-level keys, which warn, **an unknown field inside `profile` is an error** naming it — a
+misspelt field would otherwise silently leave the reader on general-interest scoring.
 
 Configuration is **validated against a declared schema** (`config_schema.py`) before any
 adapter is built or network call made. Wrong types, out-of-range values and empty strings are
