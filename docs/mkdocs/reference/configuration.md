@@ -41,6 +41,13 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `store_path` | string | _(unset)_ | Article store location. Defaults to `$XDG_DATA_HOME/dailyscout/articles.db`, or `~/.local/share/dailyscout/articles.db`. |
 | `retention_days` | integer | `90` | History older than this is pruned automatically after a successful run. Also bounds how far back `dailyscout report` can see. |
 
+!!! note "Validation and unknown names"
+    The configuration is validated before anything runs. Wrong types, out-of-range values and
+    empty strings are all reported at once, and an unknown `llm_provider`, `delivery_platform`
+    or `source` is an error listing the valid names — it no longer silently falls back to the
+    default. Keys starting with `_` are ignored, so comment keys are safe. An unrecognised key
+    is a warning rather than an error. Run `dailyscout check` to validate without running.
+
 ## LLM provider examples
 
 === "Claude"
