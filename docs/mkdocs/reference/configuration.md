@@ -29,7 +29,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `delivery_platform` | string | `"slack"` | Delivery backend. One of: `slack`, `teams`, `googlechat`, `email`. |
 | `top_n_stories` | integer | `10` | Maximum number of articles to include in the final digest. |
 | `hours_back` | integer | `24` | Only consider articles published within this many hours. |
-| `min_relevance_score` | integer | `5` | Articles with a relevance score below this threshold are discarded. Range 1–10. |
+| `min_relevance_score` | integer | `5` | Articles with a relevance score below this threshold are discarded. Range 0–10. |
 | `batch_size` | integer | `5` | Number of articles sent to the LLM per filter request. |
 | `entries_per_feed` | integer | `20` | Maximum RSS entries to fetch per feed. |
 | `retry_max_attempts` | integer | `3` | Number of retry attempts for failed LLM or delivery calls. |
