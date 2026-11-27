@@ -133,6 +133,11 @@ def _entry(article: NewsArticle) -> list[str]:
         lines.append(f"  {' · '.join(meta)}")
     if article.summary:
         lines.append(f"  {article.summary}")
+    if article.reasoning and article.reasoning.strip():
+        # The filter has produced and stored a reason for every article since
+        # v0.4.0, and it was never shown. A report is where it belongs: a
+        # document read deliberately, not a notification skimmed (ADR-0013).
+        lines.append(f"  *Why selected:* {article.reasoning.strip()}")
     return lines
 
 
