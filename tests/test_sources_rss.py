@@ -51,7 +51,7 @@ def test_fetch_articles_deduplicates_by_url():
     feed = SimpleNamespace(entries=[entry, entry])
 
     sources = {"global": [{"name": "Test Feed", "url": "http://feed.test/rss"}]}
-    with patch("dailyscout.sources.rss.feedparser.parse", return_value=feed):
+    with patch("src.dailyscout.sources.rss._parse_feed", return_value=feed):
         result = _fetch_articles(sources, hours_back=24, entries_per_feed=10)
 
     assert len(result) == 1
@@ -62,7 +62,7 @@ def test_fetch_articles_deduplicates_by_url():
 
 def test_fetch_articles_skips_on_parse_error():
     sources = {"global": [{"name": "Bad Feed", "url": "http://bad.test/rss"}]}
-    with patch("dailyscout.sources.rss.feedparser.parse", side_effect=Exception("boom")):
+    with patch("src.dailyscout.sources.rss._parse_feed", side_effect=Exception("boom")):
         result = _fetch_articles(sources, hours_back=24, entries_per_feed=10)
     assert result == []
 
@@ -75,7 +75,7 @@ def test_rss_source_fetch_calls_underlying(tmp_path):
     mock_feed = SimpleNamespace(entries=[entry])
 
     src = RSSSource(feed_path=str(feed_file))
-    with patch("dailyscout.sources.rss.feedparser.parse", return_value=mock_feed):
+    with patch("src.dailyscout.sources.rss._parse_feed", return_value=mock_feed):
         articles = src.fetch({"hours_back": 24, "entries_per_feed": 5})
 
     assert len(articles) == 1
