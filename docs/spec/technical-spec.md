@@ -323,7 +323,8 @@ Periods are written `7d`, `2w` or `3m`; a month is 30 days, stated rather than g
 ## 3. API Contracts
 
 Daily Scout exposes **no HTTP API**. Its public contract is (a) the CLI, (b) the JSON config
-schema, and (c) three abstract base classes that third-party code subclasses. Full detail in
+schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
+`DeliveryAdapter` and `ArticleStore` — that third-party code subclasses. Full detail in
 [`api-contracts.md`](./api-contracts.md).
 
 ### 3.1 Global Conventions
@@ -332,7 +333,8 @@ schema, and (c) three abstract base classes that third-party code subclasses. Fu
   settings object.
 - `NewsArticle` is the single currency passed between every stage.
 - Delivery returns a plain `bool`; no error detail reaches the caller.
-- Adapter selection is by **registry** (§3.4), not by string literal in `pipeline.py`.
+- Adapter selection is by **registry** (`api-contracts.md` §3.4), not by string literal in
+  `pipeline.py`.
   Adding an implementation means registering it, not editing core.
 
 ### 3.2 Interface Index
@@ -344,6 +346,13 @@ schema, and (c) three abstract base classes that third-party code subclasses. Fu
 | `LLMAdapter` | `generate_summaries` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
 | `DeliveryAdapter` | `format_message` | `(articles: list[NewsArticle]) -> Any` |
 | `DeliveryAdapter` | `deliver` | `(message: Any) -> bool` |
+| `ArticleStore` | `open` | `(config: dict[str, Any]) -> None` |
+| `ArticleStore` | `has_delivered` | `(link: str) -> bool` |
+| `ArticleStore` | `record_delivery` | `(articles: list[NewsArticle]) -> None` |
+| `ArticleStore` | `delivered_between` | `(start: datetime, end: datetime) -> list[NewsArticle]` |
+| `ArticleStore` | `prune` | `(older_than: datetime) -> int` |
+| `ArticleStore` | `close` | `() -> None` |
+| *each of the four* | `from_env` | classmethod `() -> Self`; default `cls()` |
 
 Adapters are resolved through registries with lazy built-in registration and entry-point
 discovery — see `api-contracts.md` §3.4. ADR-0010 records the design and supersedes ADR-0002.
@@ -384,10 +393,11 @@ erDiagram
 4. `category` is documented as `Tech | Business | Skip` but is **an unconstrained `str` at
    runtime**; the enum exists only in the LLM tool schemas.
 5. Deduplication holds **within a run and across runs**, for as long as retention keeps the
-   earlier delivery on record. Beyond the bound an article may recur; retention is therefore
+   earlier delivery on record. Across runs it is by link only; an article with no link is
+   never suppressed. Beyond the bound an article may recur; retention is therefore
    a deliberate trade between store size and duplicate suppression.
-6. `ScoredArticle`, `ArticleSummary` and `DigestContent` — named in `CLAUDE.md` and
-   ADR-0002 — **do not exist**.
+6. `ScoredArticle`, `ArticleSummary` and `DigestContent` — named in the superseded ADR-0002
+   — **do not exist**.
 
 ### 4.3 Article store
 
@@ -399,12 +409,16 @@ Recorded per run: the run itself, and each **delivered** article with its score,
 summary. Articles fetched but not delivered are **not** recorded as seen, so a failed
 delivery does not silently lose stories nobody read.
 
-Retention defaults to **90 days** (`retention_days`) and the location to a platform user-data
-directory (`store_path`). Pruning runs automatically after a successful delivery; a pruning
+Retention defaults to **90 days** (`retention_days`) and the location (`store_path`) to
+`$XDG_DATA_HOME/dailyscout/articles.db`, falling back to `~/.local/share/dailyscout/articles.db`
+on every platform. Pruning runs automatically after a successful delivery; a pruning
 failure is logged and does not fail the run.
 
-A store that cannot be opened or written **fails the run**, naming the store. Continuing
-statelessly would re-deliver everything and present as a deduplication bug.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+A store that cannot be opened **fails the run** before anything is fetched, naming the store.
+Continuing statelessly would re-deliver everything and present as a deduplication bug. A
+failure to record a delivery, which happens after the digest was sent, ends the run with an
+unhandled `StoreError` naming the store (§9).
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
 A schema version is recorded from the first release; a file written by a different version is
@@ -415,10 +429,13 @@ refused rather than misread.
 - **Credentials** come exclusively from environment variables; none are read from the config
   file. Constitution C7 holds today.
 - **Bandit** runs in CI over `src/` (not `tests/`).
-- Webhook and SMTP transports use TLS (`https://` webhooks; SMTP `starttls()`).
-- **Known weaknesses**, carried into §9: the email HTML part does not escape interpolated
-  content; SMTP has no implicit-TLS path and passes no SSL context to `starttls()`; the
-  Docker image runs as root.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+- SMTP upgrades with `starttls()` under a verifying SSL context, so the server's certificate
+  and hostname are checked before credentials are sent. Webhooks use TLS when the configured
+  URL is `https://`; the scheme is not checked.
+- Email HTML escapes every interpolated value and restricts `href` to `http(s)`.
+- **Known weaknesses**, carried into §9: SMTP has no implicit-TLS path; the Docker image runs
+  as root.
 - Feed content is untrusted input that reaches an LLM prompt and then a rendered message.
   No prompt-injection mitigation exists.
 
@@ -429,8 +446,9 @@ refused rather than misread.
 **No performance target has ever been specified or measured.** Observed shape: runtime is
 dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation call, with
 `batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
-fetching is sequential across 25 feeds, each bounded to 30 seconds (§2.3), so fetching can
-take at most 12.5 minutes and in practice takes seconds.
+fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 25 bundled feeds can
+take at most 12.5 minutes and in practice take seconds; a custom `feed_path` scales with its
+length.
 
 [OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run LLM cost ceiling.
 
@@ -438,8 +456,8 @@ take at most 12.5 minutes and in practice takes seconds.
 
 | Variable | Consumed by | Required when |
 |---|---|---|
-| `DAILYSCOUT_CONFIG` | `cli.py` | optional; `run` only |
-| `ANTHROPIC_API_KEY` | Claude adapter | default provider, or any unrecognised value |
+| `DAILYSCOUT_CONFIG` | `cli.py` | optional; `run`, `check`/`validate`, `report` |
+| `ANTHROPIC_API_KEY` | Claude adapter | `llm_provider = "claude"` (the default) |
 | `OPENAI_API_KEY` | OpenAI adapter | `llm_provider = "openai"` |
 | `GOOGLE_API_KEY` | Gemini adapter | `llm_provider = "gemini"` |
 | `SLACK_WEBHOOK_URL` | Slack adapter | default delivery |
@@ -447,8 +465,11 @@ take at most 12.5 minutes and in practice takes seconds.
 | `GOOGLE_CHAT_WEBHOOK_URL` | Google Chat adapter | `delivery_platform = "googlechat"` |
 | `EMAIL_SMTP_HOST`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`, `EMAIL_TO` | Email adapter | `delivery_platform = "email"` |
 | `EMAIL_SMTP_PORT` | Email adapter | optional, default `587` |
+| `XDG_DATA_HOME` | SQLite store | optional; base of the default `store_path` |
 
-`LiteLLMAdapter` reads no variable itself; LiteLLM resolves provider credentials internally,
+`LiteLLMAdapter` reads no credential variable itself (it only defaults
+`LITELLM_LOCAL_MODEL_COST_MAP=True`, so LiteLLM does not download its price list on import);
+LiteLLM resolves provider credentials internally,
 so **the `litellm` path performs no key check** and fails later than the others.
 
 ## 8. Third-Party Integrations
