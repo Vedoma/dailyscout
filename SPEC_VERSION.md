@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.9 |
+| **Spec Version** | 1.10 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-27 |
 | **Spec Owner** | Vedoma |
@@ -54,6 +54,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.8 | AMEND-2026-11-27-05 | 2026-11-27 | Vedoma | Feed downloads bounded (NFR-001); SMTP timeout gap recorded | — |
 
 | 1.9 | AMEND-2026-11-27-06 | 2026-11-27 | Vedoma | SMTP connection has a timeout (NFR-001); Gemini timeout gap recorded | — |
+
+| 1.10 | AMEND-2026-11-27-07 | 2026-11-27 | Vedoma | Gemini requests have a timeout; NFR-001 met | — |
+
+### AMEND-2026-11-27-07
+
+- **Version bump:** 1.9 → 1.10
+- **Changed sections:** technical-spec §2.4, §9; PRD §4 (NFR-001)
+- **Reason:** a defect fix. §9.5 recorded that the Gemini SDK defaults to no timeout; the
+  adapter now sets 600 seconds. With it, every network call the pipeline makes is bounded.
+- **Previous text:** §9.5 "Gemini calls have no timeout."; NFR-001 "gap: Gemini".
+- **New text:** §2.4 states each provider's request timeout; the §9 entry moves to the
+  resolved table; NFR-001 lists the bound for every call.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — a Gemini request slower than 600 seconds now fails and is retried.
 
 ### AMEND-2026-11-27-06
 

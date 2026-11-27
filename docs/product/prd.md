@@ -181,7 +181,7 @@ assume more.
 
 | ID | Requirement | Measurement |
 | --- | --- | --- |
-| NFR-001 | A run must not be able to hang indefinitely on an unresponsive source | Network calls carry timeouts: met for feeds (with a 30-second overall deadline), webhooks and SMTP, and for the Claude, OpenAI and LiteLLM SDKs' own defaults; gap: Gemini (technical-spec §9) |
+| NFR-001 | A run must not be able to hang indefinitely on an unresponsive source | Every network call carries a timeout: feeds (with a 30-second overall deadline), webhooks and SMTP at 30 seconds, LLM requests at 600 (LiteLLM 6000) — technical-spec §2.3–§2.5 |
 | NFR-002 | Credentials come only from the environment, never from config or code | C7; Bandit in CI |
 | NFR-003 | Untrusted source content must not be rendered unescaped | Tests over rendered output |
 | NFR-004 | Installing the package must be sufficient to run it | Wheel install test (fixed in #129) |
