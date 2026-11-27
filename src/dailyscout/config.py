@@ -36,9 +36,17 @@ class ConfigError(ValueError):
     them in one pass instead of one run per mistake.
     """
 
-    def __init__(self, path: str, problems: list[str]) -> None:
+    def __init__(
+        self,
+        path: str,
+        problems: list[str],
+        config: dict[str, Any] | None = None,
+    ) -> None:
         self.path = path
         self.problems = problems
+        # The merged configuration that failed, when there was one, so a caller
+        # such as `check` can go on to look for further problems in it.
+        self.config = config
         detail = "\n".join(f"  - {p}" for p in problems)
         super().__init__(f"{len(problems)} problem(s) in {path}:\n{detail}")
 
@@ -85,7 +93,7 @@ def load_config(config_path: str | None = None) -> dict[str, Any]:
         merged = {**_DEFAULT_CONFIG, **strip_documentation_keys(user_config)}
         problems = validate(merged) + _feed_file_problems(merged.get("feed_path"))
         if problems:
-            raise ConfigError(config_path, problems)
+            raise ConfigError(config_path, problems, merged)
         return merged
     return _DEFAULT_CONFIG.copy()
 

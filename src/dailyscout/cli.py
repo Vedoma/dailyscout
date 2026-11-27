@@ -9,6 +9,7 @@ and ``report`` subcommands.  Registered via ``[project.scripts]`` in ``pyproject
 
 import json
 import os
+from typing import Any
 
 import click
 
@@ -81,35 +82,45 @@ def check(config: str | None) -> None:
 
     path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
 
+    problems: list[str] = []
+    resolved: dict[str, Any] | None
     try:
         resolved = load_config(path)
     except ConfigError as exc:
-        click.echo(f"✗ {exc}")
-        raise SystemExit(1) from None
+        # Keep going with the configuration that failed, so its adapter names
+        # are checked too: one run of `check` reports every problem.
+        problems.extend(exc.problems)
+        resolved = exc.config
     except json.JSONDecodeError as exc:
         click.echo(f"✗ {path or 'config.json'} is not valid JSON: {exc}")
         raise SystemExit(1) from None
 
-    problems: list[str] = []
-
     # Adapter names are validated against the registry rather than a hard-coded
     # list, so a third-party adapter is accepted and a typo is still caught.
-    for key, registry, default in (
-        ("source", SOURCE_REGISTRY, "rss"),
-        ("llm_provider", LLM_REGISTRY, "claude"),
-        ("delivery_platform", DELIVERY_REGISTRY, "slack"),
-        ("store", STORE_REGISTRY, "sqlite"),
-    ):
-        name = resolved.get(key, default)
-        try:
-            registry.get(name)
-        except AdapterNotFoundError as exc:
-            problems.append(f"{key}: {exc}")
+    if resolved is not None:
+        for key, registry, default in (
+            ("source", SOURCE_REGISTRY, "rss"),
+            ("llm_provider", LLM_REGISTRY, "claude"),
+            ("delivery_platform", DELIVERY_REGISTRY, "slack"),
+            ("store", STORE_REGISTRY, "sqlite"),
+        ):
+            if any(problem.startswith(f"{key}:") for problem in problems):
+                continue  # the schema already reported this key
+            name = resolved.get(key, default)
+            try:
+                registry.get(name)
+            except AdapterNotFoundError as exc:
+                problems.append(f"{key}: {exc}")
 
     if problems:
-        click.echo(f"✗ {len(problems)} problem(s):")
+        click.echo(f"✗ {len(problems)} problem(s) in {path or 'config.json'}:")
         for problem in problems:
             click.echo(f"  - {problem}")
+        raise SystemExit(1)
+
+    # A ConfigError without a configuration always carries a problem, so this
+    # is unreachable; it narrows the type for mypy.
+    if resolved is None:  # pragma: no cover
         raise SystemExit(1)
 
     click.echo(f"✓ {path or 'defaults'} is valid.")
