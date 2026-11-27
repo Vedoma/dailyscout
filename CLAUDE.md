@@ -216,7 +216,9 @@ Superseding a past decision = new ADR + mark old one as `superseded by ADR-XXXX`
 |------|---------|
 | Install / sync deps | `uv sync` |
 | Run tests | `uv run pytest tests/ -v` |
-| Run pipeline | `uv run python runner.py` |
+| Run pipeline | `uv run dailyscout run` |
+| Validate config | `uv run dailyscout check` |
+| Period report | `uv run dailyscout report --since 30d` |
 | Lint | `uv run ruff check src/` |
 | Format | `uv run ruff format src/` |
 | New feature branch | `git checkout -b feat/scope-description develop` |
