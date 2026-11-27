@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.18 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.19 | **Status:** Draft | **Last Updated:** 2026-11-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -494,7 +494,6 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
 
 1. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
    article body — only the feed's truncated description.
-2. **The dedicated `e2e` CI job injects secrets no test consumes.**
 
 Entries resolved since the baseline are recorded below rather than kept above as false
 statements:
@@ -505,6 +504,7 @@ statements:
 | Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
 | Email HTML was not escaped | Fixed in #135 |
 | STARTTLS passed no SSL context, so the SMTP server's certificate was never verified | Fixed in #179 |
+| A separate `e2e` CI job received provider secrets that no test read, and re-ran tests the `test` job already runs | Fixed in #200; the job is removed — `tests/e2e/` runs in `test` on every push and pull request |
 | SMTP had no implicit-TLS path, so port 465 timed out on every run | Fixed in #198; `SMTP_SSL` on port 465 (§2.5, §5) |
 | Articles with an unexpected category were dropped from the digest body, though delivered, recorded and counted in the Slack footer | Fixed in #196; rendered under *Other* (§2.5) |
 | ADR-0002 described an architecture never built | Superseded by ADR-0010; built in CHANGE-0001 |
@@ -529,6 +529,7 @@ which become remediation work.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.19 | 2026-11-27 | AMEND-2026-11-27-16: the redundant `e2e` CI job and its unused secrets are removed; §9.2 resolved. |
 | 1.18 | 2026-11-27 | AMEND-2026-11-27-15: SMTP uses implicit TLS on port 465 (§1.2, §2.5, §5); §9.2 resolved. |
 | 1.17 | 2026-11-27 | AMEND-2026-11-27-14: delivery adapters render unexpected categories under *Other* (§2.5, §2.7); §9.1 resolved. |
 | 1.16 | 2026-11-27 | AMEND-2026-11-27-13: `check` resolves `store` and reports every problem in one run (§2.1); §9.5 resolved. |

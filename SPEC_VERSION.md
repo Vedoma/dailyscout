@@ -55,6 +55,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.16 | AMEND-2026-11-27-13 | 2026-11-27 | Vedoma | `check` resolves `store` and reports every problem in one run (#189) | — |
 | 1.17 | AMEND-2026-11-27-14 | 2026-11-27 | Vedoma | Digest renders unexpected categories under *Other* (#196) | — |
 | 1.18 | AMEND-2026-11-27-15 | 2026-11-27 | Vedoma | SMTP uses implicit TLS on port 465 (#198) | — |
+| 1.19 | AMEND-2026-11-27-16 | 2026-11-27 | Vedoma | Redundant `e2e` CI job and its unused secrets removed (#200) | — |
+
+### AMEND-2026-11-27-16
+
+- **Version bump:** 1.18 → 1.19
+- **Changed sections:** technical-spec §9
+- **Reason:** a defect fix (#200). The `e2e` job exported three provider secrets that no
+  test read, and ran tests the `test` job already runs on both Python versions.
+- **Previous text:** §9.2 "The dedicated `e2e` CI job injects secrets no test consumes."
+- **New text:** §9.2 moves to the resolved table. One open item remains: prompts omit
+  article URLs, which is a product decision rather than a defect.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — the removed job was not a required check, and every test it ran still
+  runs in `test`.
 
 ### AMEND-2026-11-27-15
 
