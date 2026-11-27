@@ -23,11 +23,12 @@
   "model_filter":    "claude-haiku-4-5-20251001",
   "model_summarize": "claude-sonnet-4-20250514",
 
-  "_user_context_comment": "Optional: customise scoring/summarisation for your industry. Omit to use the default European tech newsletter prompts.",
-  "user_context": {
-    "industry": "augmented reality hardware",
-    "region":   "Europe",
-    "focus":    "competitor moves, supply chain shifts, new entrants, patent filings"
+  "_profile_comment": "Optional: describe who is reading, so articles are judged against your situation rather than general interest. Every field is optional; omit the whole object for general-interest scoring with no country, region or industry assumed. 'ignore' lists topics to treat as not relevant; 'watch' lists organisations whose appearance makes an article relevant. This example reproduces the persona that was the built-in default before profiles existed. Replaces the deprecated 'user_context'.",
+  "profile": {
+    "role": "Editor of a newsletter for the Polish and European tech ecosystem",
+    "region": "Europe",
+    "interests": ["startup funding", "emerging tech", "market shifts", "AI and machine learning", "SaaS", "fintech", "B2B tools", "EU tech policy"],
+    "ignore": ["celebrity gossip", "gaming news", "news relevant only to the US market"]
   },
 
   "delivery_platform": "slack",
