@@ -9,7 +9,12 @@ import tempfile
 
 import pytest
 
-from src.dailyscout.config import _DEFAULT_CONFIG, load_config, load_feed_sources
+from src.dailyscout.config import (
+    _DEFAULT_CONFIG,
+    ConfigError,
+    load_config,
+    load_feed_sources,
+)
 
 
 class TestLoadConfig:
@@ -122,3 +127,22 @@ class TestDefaultConfigLocation:
         monkeypatch.chdir(tmp_path)
 
         assert load_config(str(other))["top_n_stories"] == 7
+
+
+class TestNamedConfigMustExist:
+    """A path the user named is never silently replaced by the defaults (#188)."""
+
+    def test_a_missing_named_file_is_an_error(self, tmp_path):
+        missing = str(tmp_path / "confg.json")
+        with pytest.raises(ConfigError) as excinfo:
+            load_config(missing)
+        assert excinfo.value.path == missing
+        assert excinfo.value.problems == ["no such file"]
+
+    def test_a_directory_is_not_a_config_file(self, tmp_path):
+        with pytest.raises(ConfigError):
+            load_config(str(tmp_path))
+
+    def test_no_path_and_no_file_still_yields_the_defaults(self, tmp_path, monkeypatch):
+        monkeypatch.chdir(tmp_path)
+        assert load_config() == _DEFAULT_CONFIG
