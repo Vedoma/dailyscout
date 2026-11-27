@@ -45,10 +45,6 @@ markdown_extensions:
       permalink: true
   - attr_list
 
-exclude_docs: |
-  adr/README.md
-  adr/0000-template.md
-
 extra_css:
   - assets/stylesheets/extra.css
 
@@ -64,4 +60,4 @@ nav:
       - Custom Delivery Adapter: guides/custom-delivery-adapter.md
       - Custom Source Adapter: guides/custom-source-adapter.md
   - Architecture:
-      - Decision Records: adr/index.md
+      - Decision Records: adr/README.md
