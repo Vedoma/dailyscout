@@ -102,7 +102,7 @@ uv run dailyscout report     # what was delivered over the last 30 days
 | `min_relevance_score` | `5` | Minimum score (0–10) to include |
 | `batch_size` | `5` | Articles per LLM filtering call |
 | `entries_per_feed` | `20` | Max entries fetched per RSS feed |
-| `retry_max_attempts` | `3` | Retries on API failure |
+| `retry_max_attempts` | `3` | Retries on a failed LLM call (delivery is not retried) |
 
 Feed sources are configured in `feeds/default.json`.
 
