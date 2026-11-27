@@ -91,10 +91,13 @@ assume more.
   `@AC-digest-3`
 
 #### Acceptance Criteria — US-004
-- The user can supply a persistent description of their situation.
-- That description demonstrably changes scoring for the same input article set.
+- The user can supply a persistent description of their situation. **SHIPPED** in M3 as
+  `profile` (ADR-0013).
+- That description is what articles are judged against: every field reaches the scoring
+  prompt. **SHIPPED** and tested. Whether it *demonstrably changes scoring* for the same
+  articles is a property of the model's output, which nothing yet measures — see below.
 - The described situation is versioned with the configuration, so a change in output can be
-  traced to a change in context.
+  traced to a change in context. **SHIPPED**: the profile lives in the config file.
 - [OPEN - REQUIRES INPUT] Whether relevance quality is measured, and how (brief Q1).
 
 #### Acceptance Criteria — US-005
