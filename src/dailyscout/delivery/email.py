@@ -22,6 +22,12 @@ from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
 
+#: Longest any single SMTP socket operation may block. Without it smtplib
+#: falls back to the global socket default, which is no timeout at all, so
+#: an unresponsive mail server could hang the run (NFR-001). Matches the
+#: webhook adapters' 30 seconds.
+SMTP_TIMEOUT_SECONDS = 30
+
 
 class EmailAdapter(DeliveryAdapter):
     """Deliver digests via SMTP email with plain text and HTML parts.
@@ -128,7 +134,9 @@ class EmailAdapter(DeliveryAdapter):
         """
         logger.info("Sending email digest to %s…", ", ".join(self._to_addrs))
         try:
-            with smtplib.SMTP(self._smtp_host, self._smtp_port) as server:
+            with smtplib.SMTP(
+                self._smtp_host, self._smtp_port, timeout=SMTP_TIMEOUT_SECONDS
+            ) as server:
                 # An explicit verifying context. Called with no context,
                 # starttls() uses ssl._create_stdlib_context(), which checks
                 # neither the certificate nor the hostname - the session is
