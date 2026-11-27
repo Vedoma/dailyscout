@@ -54,6 +54,10 @@ class SlackAdapter(DeliveryAdapter):
         """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
+        # A category the LLM invented (or none at all) still reaches the
+        # reader: the article is delivered and recorded either way, so
+        # dropping it here would lose it for good.
+        other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
 
         blocks: list[dict] = [
             {
@@ -85,6 +89,16 @@ class SlackAdapter(DeliveryAdapter):
                 }
             )
             for idx, article in enumerate(business_articles, 1):
+                blocks.extend(self._article_blocks(idx, article))
+
+        if other_articles:
+            blocks.append(
+                {
+                    "type": "section",
+                    "text": {"type": "mrkdwn", "text": "*📰 OTHER NEWS*"},
+                }
+            )
+            for idx, article in enumerate(other_articles, 1):
                 blocks.extend(self._article_blocks(idx, article))
 
         blocks.append(

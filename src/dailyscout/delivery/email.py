@@ -105,6 +105,10 @@ class EmailAdapter(DeliveryAdapter):
         """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
+        # A category the LLM invented (or none at all) still reaches the
+        # reader: the article is delivered and recorded either way, so
+        # dropping it here would lose it for good.
+        other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
         date_str = datetime.now().strftime("%B %d, %Y")
         subject = f"Daily Tech & Business Digest — {date_str}"
 
@@ -115,11 +119,17 @@ class EmailAdapter(DeliveryAdapter):
 
         msg.attach(
             MIMEText(
-                self._plain_text(tech_articles, business_articles, date_str), "plain"
+                self._plain_text(
+                    tech_articles, business_articles, other_articles, date_str
+                ),
+                "plain",
             )
         )
         msg.attach(
-            MIMEText(self._html(tech_articles, business_articles, date_str), "html")
+            MIMEText(
+                self._html(tech_articles, business_articles, other_articles, date_str),
+                "html",
+            )
         )
         return msg
 
@@ -153,22 +163,22 @@ class EmailAdapter(DeliveryAdapter):
 
     @staticmethod
     def _plain_text(
-        tech: list[NewsArticle], business: list[NewsArticle], date_str: str
+        tech: list[NewsArticle],
+        business: list[NewsArticle],
+        other: list[NewsArticle],
+        date_str: str,
     ) -> str:
         lines = [f"Daily Tech & Business Digest — {date_str}", ""]
-        if tech:
-            lines.append("TECH NEWS")
+        for heading, group in (
+            ("TECH NEWS", tech),
+            ("BUSINESS NEWS", business),
+            ("OTHER NEWS", other),
+        ):
+            if not group:
+                continue
+            lines.append(heading)
             lines.append("-" * 40)
-            for a in tech:
-                lines.append(f"[{a.relevance_score}] {a.title}")
-                lines.append(f"  {a.summary}")
-                lines.append(f"  {a.link}")
-                lines.append(f"  Source: {a.source}")
-                lines.append("")
-        if business:
-            lines.append("BUSINESS NEWS")
-            lines.append("-" * 40)
-            for a in business:
+            for a in group:
                 lines.append(f"[{a.relevance_score}] {a.title}")
                 lines.append(f"  {a.summary}")
                 lines.append(f"  {a.link}")
@@ -188,7 +198,10 @@ class EmailAdapter(DeliveryAdapter):
 
     @staticmethod
     def _html(
-        tech: list[NewsArticle], business: list[NewsArticle], date_str: str
+        tech: list[NewsArticle],
+        business: list[NewsArticle],
+        other: list[NewsArticle],
+        date_str: str,
     ) -> str:
         def row(a: NewsArticle) -> str:
             # Every interpolated value originates in feed content or in LLM
@@ -219,4 +232,6 @@ class EmailAdapter(DeliveryAdapter):
             body += section("🔧 Tech News", tech)
         if business:
             body += section("💼 Business News", business)
+        if other:
+            body += section("📰 Other News", other)
         return f"<html><body>{body}</body></html>"

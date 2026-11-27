@@ -10,6 +10,7 @@ These tests ensure that every concrete adapter:
 
 import inspect
 import sys
+from email.mime.multipart import MIMEMultipart
 from importlib import reload
 from unittest.mock import MagicMock, patch
 
@@ -91,6 +92,26 @@ class TestDeliveryAdapterContracts:
         articles = [_make_article(), _make_article(category="Business")]
         result = adapter.format_message(articles)
         assert result is not None
+
+    @pytest.mark.parametrize("cls, init_kwargs", DELIVERY_ADAPTERS)
+    @pytest.mark.parametrize("category", ["Tech", "Business", "Science", "", None])
+    def test_every_delivered_article_is_rendered(self, cls, init_kwargs, category):
+        # Whatever is passed to format_message is delivered and then recorded
+        # as delivered, so an article missing from the message is lost for good.
+        adapter = cls(**init_kwargs)
+        article = _make_article(title="Must Appear", category=category)
+        message = adapter.format_message([article])
+        if isinstance(message, MIMEMultipart):
+            parts = [
+                part.get_payload(decode=True).decode()
+                for part in message.walk()
+                if part.get_content_maintype() != "multipart"
+            ]
+        else:
+            parts = [str(message)]
+        assert parts
+        for rendered in parts:
+            assert "Must Appear" in rendered
 
     @pytest.mark.parametrize("cls, init_kwargs", DELIVERY_ADAPTERS)
     def test_deliver_returns_bool(self, cls, init_kwargs):

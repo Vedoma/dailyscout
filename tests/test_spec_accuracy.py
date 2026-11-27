@@ -133,6 +133,10 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "`FileNotFoundError` for a configured",  # feed_path checked at load (#190)
         "is not handled: it surfaces as a",  # report handles both cases (#190)
         "only if the schema passes",  # check reports everything in one run (#189)
+        "silently dropped from the rendered body",  # rendered under Other (#196)
+        "any other category is dropped",  # same claim in api-contracts §4
+        "anything else is dropped from the body",  # same claim in data-model
+        "the digest drops them",  # technical-spec §2.7 cited the old behaviour
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
