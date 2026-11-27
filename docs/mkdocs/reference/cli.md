@@ -12,8 +12,11 @@ Options:
   --help  Show this message and exit.
 
 Commands:
-  init  Scaffold a starter config file in the current directory.
-  run   Execute the full pipeline: fetch → filter → summarise → deliver.
+  check     Validate a config file without running the pipeline.
+  init      Scaffold a starter config.json in the current directory.
+  report    Report what was delivered over a past period.
+  run       Execute the full pipeline: fetch → filter → summarise → deliver.
+  validate  Alias for check.
 ```
 
 ## `dailyscout run`
