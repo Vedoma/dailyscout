@@ -124,7 +124,19 @@ def main(
 
     # Recorded only now: "seen" means delivered, never merely fetched, so a
     # failed delivery cannot silently lose stories nobody read (@AC-memory-2).
-    store.record_delivery(summarized)
+    try:
+        store.record_delivery(summarized)
+    except StoreError as exc:
+        # The digest is already out, so this cannot be undone - only made
+        # loud. Without a record the next run will send these articles again,
+        # and the person running it should know why (@AC-memory-8).
+        logger.error(
+            "The digest was delivered, but could not be recorded: %s. "
+            "The next run may deliver these %d article(s) again.",
+            exc,
+            len(summarized),
+        )
+        return 1
     _prune(store, config)
     store.close()
 
