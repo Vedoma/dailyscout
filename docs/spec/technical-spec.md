@@ -177,6 +177,12 @@ registered provider names**; it no longer falls through to Claude. Adapter modul
 imported only when selected, so an optional SDK is never required for a provider not in use. All four share prompt construction, batching, scoring and fallback
 logic in `llm/_shared.py`; they differ only in SDK call shape and response unwrapping.
 
+<!-- AMENDED: AMEND-2026-11-27-07 -->
+**Request timeouts.** Claude and OpenAI requests time out after 600 seconds — their SDKs'
+defaults, which Daily Scout does not override — and LiteLLM after its default of 6000. The
+Gemini SDK's default is no timeout, so the Gemini adapter sets 600 seconds explicitly. A
+timed-out request fails like any other and is retried up to `retry_max_attempts`.
+
 **`filter_and_categorize`** — articles are processed in batches of `batch_size`. Each batch
 is a forced tool call (`tool_choice` pinned to the filter tool) returning, per article, a
 score `0..10`, a category `Tech | Business | Skip`, and a reason. An article survives when
@@ -436,9 +442,6 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
    article body — only the feed's truncated description.
 3. **SMTP has no implicit-TLS path** and passes no SSL context to `starttls()`.
 4. **The dedicated `e2e` CI job injects secrets no test consumes.**
-5. **Gemini calls have no timeout.** `genai.Client` is built without `http_options`, and the
-   SDK's default timeout is `None`, so a stalled Gemini request can hang a run (NFR-001). The
-   Claude and OpenAI SDKs default to 600 seconds and LiteLLM to 6000; Daily Scout sets none.
 
 Items 1–11 in the original baseline numbering included five that have since been resolved;
 they are recorded in the revision history rather than kept here as false statements:
@@ -454,6 +457,7 @@ they are recorded in the revision history rather than kept here as false stateme
 | The default config path pointed inside the Python installation, so `init`'s config was never read | Fixed: the working directory is used, as `init` and the docs always assumed |
 | Feed downloads had no network timeout, so one unresponsive feed could hang a run | Fixed: each feed is bounded to 30 seconds (§2.3) |
 | The SMTP connection had no timeout, so an unresponsive mail server could hang delivery | Fixed: every SMTP socket operation times out after 30 seconds (§2.5) |
+| Gemini requests had no timeout — the SDK's default is none | Fixed: the adapter sets 600 seconds, matching the Claude and OpenAI SDKs (§2.4) |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
@@ -465,6 +469,7 @@ work twice.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.10 | 2026-11-27 | §2.4: LLM request timeouts stated; Gemini sets 600 seconds; §9 entry resolved. NFR-001 met. |
 | 1.9 | 2026-11-27 | §1.2, §2.5: the SMTP connection has a 30-second timeout; §9 entry resolved, and the Gemini timeout gap recorded. |
 | 1.8 | 2026-11-27 | §2.3: feed downloads are bounded; §1.2, §5, §6 and §9 updated to match. §9 gains the SMTP timeout gap. |
 | 1.7 | 2026-11-27 | CHANGE-0004 folded in: reader profile and neutral default (§2.4), profile validation (§2.2), reasoning in reports (§2.7). Also completes the §2.2 defaults table, which listed 8 of 11 keys. |
