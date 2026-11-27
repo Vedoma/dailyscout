@@ -561,16 +561,16 @@ applies inside `profile` only, where a typo would silently change behaviour.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | TASK-020 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Existing configurations use `user_context`. They must keep working, and their
 owners must learn the newer form exists.
 
 **Acceptance Criteria:**
-- [ ] A `user_context`-only config is mapped onto an equivalent profile, per `@AC-context-5`
-- [ ] `focus` becomes `interests`, split on commas and trimmed
-- [ ] A deprecation warning names `profile` as the replacement
-- [ ] When both are present, `profile` wins and the warning says `user_context` was ignored
+- [x] A `user_context`-only config is mapped onto an equivalent profile, per `@AC-context-5`
+- [x] `focus` becomes `interests`, split on commas and trimmed
+- [x] A deprecation warning names `profile` as the replacement
+- [x] When both are present, `profile` wins and the warning says `user_context` was ignored
 
 **Do Not:** remove `user_context` or make it an error in this milestone.
 
@@ -658,7 +658,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 18 |
+| Done | 19 |
 | Blocked | 0 |

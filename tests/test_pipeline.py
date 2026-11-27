@@ -273,3 +273,30 @@ class TestMemoryAcrossRuns:
 
         assert code == 1
         assert str(blocker) in caplog.text
+
+
+class TestProfileWarnings:
+    """The user_context deprecation appears exactly once per run."""
+
+    def test_deprecation_is_logged_once(self, caplog):
+        import logging
+
+        article = _make_article()
+        llm = MagicMock()
+        llm.filter_and_categorize.return_value = [article]
+        with (
+            patch(
+                "src.dailyscout.pipeline.load_config",
+                return_value={"user_context": {"industry": "fintech"}},
+            ),
+            patch("src.dailyscout.pipeline.create_source") as source,
+            patch("src.dailyscout.pipeline.create_llm", return_value=llm),
+            patch("src.dailyscout.pipeline.create_delivery"),
+            caplog.at_level(logging.WARNING),
+        ):
+            source.return_value.fetch.return_value = [article]
+            from src.dailyscout.pipeline import main
+
+            main(dry_run=True)
+
+        assert sum("deprecated" in r.getMessage() for r in caplog.records) == 1
