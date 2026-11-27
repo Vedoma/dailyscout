@@ -263,6 +263,11 @@ carries its source link (C12). Articles the pipeline left uncategorised are repo
 *Other* rather than dropped — the digest drops them (§9.6), and a report doing the same would
 understate the period it claims to cover.
 
+Each entry also shows **why the article was selected**, when a reason was stored — the
+per-article reasoning the filter has produced since v0.4.0 and which was never previously
+shown. With a reader profile it explains relevance to that reader. Digests do not show it
+(ADR-0013): a report is a document read deliberately; a digest is a message skimmed.
+
 Output goes to **stdout**, so a report pipes into a file or a pager and is inspectable
 without a webhook. **No delivery adapter is constructed on the report path**; sending a report
 to a chat platform is deliberately not part of this capability.
