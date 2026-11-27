@@ -487,17 +487,31 @@ are resolved, so this list always reflects what is *currently* untrue or undecid
    counted in the Slack footer.
 2. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
    article body — only the feed's truncated description.
-3. **SMTP has no implicit-TLS path** and passes no SSL context to `starttls()`.
+3. **SMTP has no implicit-TLS path** — port 465 (`SMTP_SSL`) is unsupported; STARTTLS is the
+   only mode.
 4. **The dedicated `e2e` CI job injects secrets no test consumes.**
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+5. **A named configuration file that does not exist is silently ignored.** `run`, `check` and
+   `report` given `--config` or `$DAILYSCOUT_CONFIG` pointing at a missing file use the
+   built-in defaults, so a mistyped path delivers a default digest, and `check` calls it
+   valid.
+6. **`check` does not resolve `store`**, so an unknown store name passes `check` and fails
+   `run`; and it reports adapter-name problems only once the schema passes.
+7. **Some failures surface as a traceback instead of a logged error.** `run`: a configured
+   `feed_path` that does not exist, a provider whose optional SDK is not installed, and a
+   `StoreError` from recording a delivery — the last after the digest was sent, so it is not
+   recorded and the next run delivers it again. `report`: a configuration file that is not
+   valid JSON, and an unknown `store` name. All still exit `1`.
 
-Items 1–11 in the original baseline numbering included five that have since been resolved;
-they are recorded in the revision history rather than kept here as false statements:
+Entries resolved since the baseline are recorded below rather than kept above as false
+statements:
 
 | Resolved | How |
 | --- | --- |
 | A published wheel could not run — no feed file packaged | Fixed in #134; feeds ship as package data |
 | Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
 | Email HTML was not escaped | Fixed in #135 |
+| STARTTLS passed no SSL context, so the SMTP server's certificate was never verified | Fixed in #179 |
 | ADR-0002 described an architecture never built | Superseded by ADR-0010; built in CHANGE-0001 |
 | `_`-prefixed documentation keys reached the runtime config | Fixed by configuration validation (§2.2) |
 | Reference docs claimed behaviour the code lacks: `--verbose` output, delivery retries, `init` matching the example, a `ScoredArticle` model | Fixed in #133's PR: the docs now describe what the code does |
@@ -508,8 +522,8 @@ they are recorded in the revision history rather than kept here as false stateme
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
 [OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
-which become remediation work. Item 9/12 (#143) is the highest-value: it has already cost
-work twice.
+which become remediation work. Items 5 and 7 are the highest-value: each can make a run do
+the wrong thing while looking like it worked.
 
 ## 10. Revision History
 
