@@ -124,13 +124,51 @@ function appendHistory(content, line) {
 }
 
 function adrId(file) {
-  // Filenames are ADR-NNNN-slug.md, so the number is the second dash-segment.
-  return `ADR-${basename(file).split('-')[1]}`
+  // Daily Scout names ADRs NNNN-slug.md; the upstream form is ADR-NNNN-slug.md.
+  // Taking "the second dash-segment" was right only for the upstream form, and
+  // reported 0013-reader-profile.md as "ADR-reader".
+  const m = basename(file).match(/^(?:ADR-)?(\d{4})-/)
+  return m ? `ADR-${m[1]}` : basename(file)
+}
+
+// Keep the status column of the registry tables in step with the ADR's front
+// matter. Without this, accepting via PR comment left docs/adr/README.md (and
+// the mkdocs index) saying "proposed" for an accepted ADR. Returns the files
+// it changed; a registry with no row for this ADR is left alone.
+function syncRegistry(file, statusStr) {
+  const touched = []
+  const link = `](${basename(file)})`
+  for (const name of ['README.md', 'index.md']) {
+    const path = join(ADR_DIR, name)
+    let text
+    try {
+      text = readFileSync(path, 'utf8')
+    } catch {
+      continue
+    }
+    const lines = text.split('\n')
+    let hit = false
+    for (let i = 0; i < lines.length; i++) {
+      if (lines[i].startsWith('|') && lines[i].includes(link)) {
+        lines[i] = lines[i].replace(/\|[^|]*\|\s*$/, `| ${statusStr} |`)
+        hit = true
+      }
+    }
+    if (hit) {
+      const next = lines.join('\n')
+      if (next !== text) {
+        writeFileSync(path, next)
+        touched.push(path)
+      }
+    }
+  }
+  return touched
 }
 
 function findAdrFile(num) {
   const padded = String(num).padStart(4, '0')
-  const files = readdirSync(ADR_DIR).filter((f) => f.startsWith(`ADR-${padded}-`) && f.endsWith('.md'))
+  const pattern = new RegExp(`^(ADR-)?${padded}-.*\\.md$`)
+  const files = readdirSync(ADR_DIR).filter((f) => pattern.test(f))
   return files.length ? join(ADR_DIR, files[0]) : null
 }
 
@@ -196,6 +234,7 @@ function flip(from, statusStr) {
   next = appendHistory(next, `- ${date} - ${statusStr} by @${actor} (#${pr})${suffix}`)
   writeFileSync(file, next)
   changed.push(file)
+  changed.push(...syncRegistry(file, statusStr))
 }
 
 if (action === 'accept') {
@@ -248,10 +287,11 @@ if (action === 'accept') {
     tnext = appendHistory(tnext, `- ${date} - superseded by ${thisId} (#${pr})`)
     writeFileSync(target, tnext)
     changed.push(target)
+    changed.push(...syncRegistry(target, `superseded by ${thisId}`))
   }
   emit({
     ok: 'true',
-    changed: changed.join(' '),
+    changed: [...new Set(changed)].join(' '),
     newstatus: 'accepted',
     summary: `${adrId(file)} accepted${supersedesNum ? `, ADR-${supersedesNum} superseded` : ''}`,
   })
@@ -259,7 +299,7 @@ if (action === 'accept') {
   flip('proposed', 'rejected')
   emit({
     ok: 'true',
-    changed: changed.join(' '),
+    changed: [...new Set(changed)].join(' '),
     newstatus: 'rejected',
     summary: `${adrId(file)} rejected`,
   })
@@ -267,7 +307,7 @@ if (action === 'accept') {
   flip('accepted', 'deprecated')
   emit({
     ok: 'true',
-    changed: changed.join(' '),
+    changed: [...new Set(changed)].join(' '),
     newstatus: 'deprecated',
     summary: `${adrId(file)} deprecated`,
   })
