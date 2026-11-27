@@ -56,6 +56,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.17 | AMEND-2026-11-27-14 | 2026-11-27 | Vedoma | Digest renders unexpected categories under *Other* (#196) | — |
 | 1.18 | AMEND-2026-11-27-15 | 2026-11-27 | Vedoma | SMTP uses implicit TLS on port 465 (#198) | — |
 | 1.19 | AMEND-2026-11-27-16 | 2026-11-27 | Vedoma | Redundant `e2e` CI job and its unused secrets removed (#200) | — |
+| 1.20 | AMEND-2026-11-27-17 | 2026-11-27 | Vedoma | Slack footer credits Daily Scout, not Claude (#202) | — |
+
+### AMEND-2026-11-27-17
+
+- **Version bump:** 1.19 → 1.20
+- **Changed sections:** technical-spec §2.5
+- **Reason:** a defect fix (#202). The Slack footer credited Claude whatever `llm_provider`
+  was set.
+- **Previous text:** "The Slack footer is hard-coded to `"🤖 Curated by Claude"` regardless
+  of the configured provider."
+- **New text:** the footer credits Daily Scout; adapters are not told the provider.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — the delivery interface is unchanged.
+- **Risk:** LOW — one line of Slack output; snapshots updated for that line only.
 
 ### AMEND-2026-11-27-16
 

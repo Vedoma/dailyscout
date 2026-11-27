@@ -62,6 +62,17 @@ class TestFormatMessage:
         payload = adapter.format_message([_make_article("Tech Story")])
         assert "OTHER NEWS" not in str(payload)
 
+    def test_footer_does_not_name_a_model_provider(
+        self, adapter: SlackAdapter
+    ) -> None:
+        # The adapter cannot know which provider wrote the digest, so the
+        # footer must not claim one.
+        footer = adapter.format_message([_make_article("Tech Story")])["blocks"][-1]
+        text = footer["elements"][0]["text"]
+        assert "Daily Scout" in text
+        for provider in ("Claude", "OpenAI", "GPT", "Gemini", "LiteLLM"):
+            assert provider not in text
+
     def test_empty_articles(self, adapter: SlackAdapter) -> None:
         payload = adapter.format_message([])
         assert "blocks" in payload

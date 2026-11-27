@@ -101,6 +101,9 @@ class SlackAdapter(DeliveryAdapter):
             for idx, article in enumerate(other_articles, 1):
                 blocks.extend(self._article_blocks(idx, article))
 
+        # Attributed to Daily Scout, not to a model: the adapter is not told
+        # which llm_provider produced the digest, and naming one here wrongly
+        # credited Claude for digests that OpenAI, Gemini or LiteLLM wrote.
         blocks.append(
             {
                 "type": "context",
@@ -108,7 +111,7 @@ class SlackAdapter(DeliveryAdapter):
                     {
                         "type": "mrkdwn",
                         "text": (
-                            f"🤖 Curated by Claude • {len(articles)} stories from "
+                            f"🤖 Curated by Daily Scout • {len(articles)} stories from "
                             f"{len(set(a.region for a in articles))} regions"
                         ),
                     }
