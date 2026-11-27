@@ -129,3 +129,48 @@ class TestPurity:
         body = source.split('"""', 2)[-1]  # skip the module docstring
         assert "datetime.now" not in body
         assert "utcnow" not in body
+
+
+class TestReasoning:
+    """@AC-context-7 — a report says why each article was selected."""
+
+    def test_stored_reason_is_shown(self) -> None:
+        article = _article("Alpha", reasoning="Concerns Adyen, on the reader's watch list.")
+        out = render_markdown([article], _period())
+        assert "*Why selected:* Concerns Adyen, on the reader's watch list." in out
+
+    def test_reason_follows_its_own_article(self) -> None:
+        out = render_markdown(
+            [_article("Alpha", reasoning="reason A"), _article("Beta", reasoning="reason B")],
+            _period(),
+        )
+        assert out.index("Alpha") < out.index("reason A") < out.index("Beta") < out.index("reason B")
+
+    def test_missing_or_blank_reason_renders_no_empty_label(self) -> None:
+        for reasoning in (None, "", "   "):
+            out = render_markdown([_article("Alpha", reasoning=reasoning)], _period())
+            assert "Why selected" not in out
+
+    def test_rendering_with_reasons_is_still_deterministic(self) -> None:
+        """@AC-report-3 must keep holding."""
+        articles = [_article("Alpha", reasoning="r1"), _article("Beta", reasoning="r2")]
+        assert render_markdown(articles, _period()) == render_markdown(articles, _period())
+
+
+class TestReasoningEndToEnd:
+    """The reason survives the store round-trip into a report."""
+
+    def test_reason_recorded_at_delivery_appears_in_the_report(self, tmp_path) -> None:
+        from datetime import timedelta
+
+        from src.dailyscout.report.build import build_report
+        from src.dailyscout.store.sqlite import SQLiteArticleStore
+
+        path = str(tmp_path / "articles.db")
+        store = SQLiteArticleStore(path=path)
+        store.open({})
+        store.record_delivery([_article("Alpha", reasoning="Matters to a fintech PM.")])
+        store.close()
+
+        articles, period = build_report({"store_path": path}, timedelta(days=1))
+        assert "*Why selected:* Matters to a fintech PM." in render_markdown(articles, period)
