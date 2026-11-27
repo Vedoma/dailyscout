@@ -139,6 +139,7 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "the digest drops them",  # technical-spec §2.7 cited the old behaviour
         "SMTP has no implicit-TLS path",  # SMTP_SSL on port 465 (#198)
         "STARTTLS only",  # same claim in the technology table
+        "injects secrets no test consumes",  # e2e job removed (#200)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
