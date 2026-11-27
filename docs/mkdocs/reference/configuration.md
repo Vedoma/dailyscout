@@ -283,9 +283,10 @@ RSS feeds are loaded from a feed file bundled with the package, or from your own
 }
 ```
 
-The bundled `feeds/default.json` includes feeds across three regions: **APAC**, **EMEA**, and
-**US/NORAM**. Add, remove, or replace feeds by editing this file or pointing to a custom feed
-file via the source adapter.
+The bundled feed file includes feeds across three regions: **APAC**, **EMEA**, and
+**US/NORAM**. To add, remove or replace feeds, write your own file in the same shape and set
+`feed_path` to it — the bundled file lives inside the installed package and should not be
+edited.
 
 !!! note "Region keys are arbitrary"
     Region names (e.g. `"EMEA"`, `"US/NORAM"`) are treated as labels only — they do not affect
