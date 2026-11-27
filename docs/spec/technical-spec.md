@@ -161,8 +161,8 @@ Per entry, in order:
 
 1. **Date filter** — if `published_parsed` is truthy, drop the entry when it is older than
    `now(UTC) - hours_back`. **Entries without `published_parsed` are always kept**, so the
-   window is not enforced for them. The timestamp is treated as UTC regardless of the feed's
-   real offset.
+   window is not enforced for them. feedparser normalises `published_parsed` to UTC, and the
+   code treats it as UTC.
 2. **URL dedup** — skip if `entry.link` was already seen. The default for a missing link is
    `""`, so the first link-less entry is kept and every later one is discarded as a duplicate.
 3. **Title dedup** — case-insensitive, whitespace-trimmed exact match. No punctuation
@@ -188,8 +188,10 @@ so encoding detection and relative-link resolution are unaffected.
 Four implementations — `claude` (default), `openai`, `gemini`, `litellm` — resolved through
 the LLM registry by `llm_provider`. **An unrecognised value raises an error listing the
 registered provider names**; it no longer falls through to Claude. Adapter modules are
-imported only when selected, so an optional SDK is never required for a provider not in use. All four share prompt construction, batching, scoring and fallback
-logic in `llm/_shared.py`; they differ only in SDK call shape and response unwrapping.
+imported only when selected, so an optional SDK is never required for a provider not in use.
+All four share prompt construction, score application and summary fallback in
+`llm/_shared.py`; each implements the same batching loop itself, and they differ in SDK call
+shape, default model and response unwrapping.
 
 <!-- AMENDED: AMEND-2026-11-27-07 -->
 **Request timeouts.** Claude and OpenAI requests time out after 600 seconds — their SDKs'
@@ -224,15 +226,16 @@ The deprecated `user_context` is mapped onto a profile — `industry` to `sector
 `region`, `focus` split on commas into `interests` — with a warning, logged once per run and
 shown by `dailyscout check`. When both are set, `profile` wins.
 
-**Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` /
-`format_articles_for_summarizing` pass title, source, region and description only). The model
+**Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` passes
+title, source, region and description; `format_articles_for_summarizing` title, source and
+description). The model
 therefore scores and summarises without access to the link or the full article text.
 
 **Model routing** — `model_filter` and `model_summarize` override `model` per task.
 
 **Retry** — `helpers._call_with_retry` retries on **any** `Exception` with exponential
 backoff `2·2^(n-1)` seconds, no jitter and no cap, re-raising the last failure. Delivery has
-**no retry** despite the documentation claiming `retry_max_attempts` covers it. (§9.5)
+**no retry**; `retry_max_attempts` applies to LLM calls only.
 
 ### 2.5 Delivery adapters (`delivery/`)
 
@@ -252,28 +255,37 @@ counted in the Slack footer total. Empty sections are omitted.
 | Google Chat | Plain `{"text": …}` with Chat markup | as above | `<link\|title>` |
 | Email | `MIMEMultipart("alternative")`, plain + HTML parts | `smtplib` + `starttls()`, `timeout=30` | bare URL (plain), `<a href>` (HTML) |
 
-Every adapter emits the source URL for every article, which is what makes constitution **C12**
-(a generated claim carries its source) currently hold.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Every adapter emits the source URL of every article it renders — the email HTML part
+substitutes `#` for a non-`http(s)` link — which is what makes constitution **C12** (a
+generated claim carries its source) currently hold.
 
 The Slack footer is hard-coded to `"🤖 Curated by Claude"` regardless of the configured
-provider, and uses local-time `datetime.now()` rather than UTC.
+provider. The digest date in the Slack, Teams and email headers uses local-time
+`datetime.now()` rather than UTC.
 
-The email HTML part interpolates title, summary, source and link **without escaping**. (§9.12)
+The email HTML part escapes every interpolated value and restricts `href` to `http` and
+`https`.
 
 ### 2.6 Orchestration (`pipeline.py`)
 
-`main()` is a linear sequence returning `0` on success and `1` on every handled failure: no
-articles fetched, nothing surviving the filter, an adapter that could not be built, or a
-`deliver()` returning `False`. All three adapters are resolved through the factories in §3.4
-before any network work, in a single `try`/`except`; `pipeline.py` contains no adapter name.
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+`main()` is a linear sequence returning `0` on success and `1` on every handled failure:
+invalid configuration, an adapter or store that could not be built or opened, no articles
+fetched, no articles not already delivered, nothing surviving the filter, or a `deliver()`
+returning `False`. Source, LLM, delivery and store are resolved through the registry
+factories (`api-contracts.md` §3.4) before any network work, in one `try`/`except`;
+`pipeline.py` contains no adapter name.
 
-**`main()` has no `try`/`except`.** Any exception escaping an adapter — including
-`EmailAdapter.from_env()`'s `KeyError` on a missing SMTP variable, or
-`load_feed_sources()`'s `FileNotFoundError` — propagates as an unhandled traceback rather
-than becoming exit code 1.
+Exceptions outside that handled set still propagate as an unhandled traceback (exit `1`)
+rather than a logged error (§9): `load_feed_sources()`'s `FileNotFoundError` for a configured
+`feed_path` that does not exist, an `ImportError` for a provider whose optional SDK is not
+installed, and a `StoreError` from recording a delivery — which happens **after** the digest
+was sent.
 
 `--dry-run` skips delivery-adapter construction entirely, prints the filtered articles to
-stdout, and returns before summarisation.
+stdout, and returns before summarisation. It still opens the store and skips articles already
+delivered, but records nothing.
 
 ### 2.7 Reporting (`report/`)
 
@@ -289,7 +301,7 @@ Articles render once to **Markdown** by a renderer that is not a delivery adapte
 (ADR-0012). Rendering is deterministic: the same articles produce byte-identical output, with
 ordering fixed by the store query rather than by dictionary iteration or the clock. Each entry
 carries its source link (C12). Articles the pipeline left uncategorised are reported under
-*Other* rather than dropped — the digest drops them (§9.6), and a report doing the same would
+*Other* rather than dropped — the digest drops them (§9.1), and a report doing the same would
 understate the period it claims to cover.
 
 Each entry also shows **why the article was selected**, when a reason was stored — the
