@@ -3,9 +3,8 @@
 **Spec Version:** 1.21 | **Last Updated:** 2026-11-28
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
-> **Decomposed to the horizon that is real.** M0–M3 and M4's first deliverable are broken
-> into tasks below; the rest of M4 is decomposed after each deliverable's ADR. Nothing
-> beyond M4 is planned: the knowledge base the brief describes depends on how stored history
+> **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
+> deliverable decomposed after its ADR; all are done. Nothing beyond M4 is planned: the knowledge base the brief describes depends on how stored history
 > is actually used, and inventing tasks for it now would produce detail nobody can act on.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
@@ -14,8 +13,8 @@
 > `docs/changes/archive/CHANGE-0006-combined-sources/tasks.md`. TASK-028 is defined in
 > `docs/changes/archive/CHANGE-0005-hackernews-source/tasks.md`. TASK-024 is defined in
 > `docs/changes/archive/CHANGE-0004-reader-profile/tasks.md`; TASK-019 in
-> `docs/changes/CHANGE-0003-period-reports/tasks.md`. TASK-015 is defined in
-> `docs/changes/CHANGE-0002-article-store/tasks.md`. TASK-014 is defined in
+> `docs/changes/archive/CHANGE-0003-period-reports/tasks.md`. TASK-015 is defined in
+> `docs/changes/archive/CHANGE-0002-article-store/tasks.md`. TASK-014 is defined in
 > `docs/changes/archive/CHANGE-0001-plugin-registry/tasks.md` (archived on delivery).
 >
 > Tasks map to existing GitHub issues where one exists; the issue is the tracking surface,
