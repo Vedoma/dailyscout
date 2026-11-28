@@ -21,7 +21,7 @@
 | M1 | Memory | §4, §9.1 | Article store, cross-run dedup, retention | Two overlapping runs never repeat an article; history is queryable | — |
 | M2 | Period reports | §2.6, §4 | Reporting over a stored window | A report covers an arbitrary past window without re-fetching | — |
 | M3 | Reader context | §2.4 | Stated situation drives scoring and framing | The same articles produce different output for different stated contexts | — |
-| M4 | Breadth and depth | §2.2, §2.3, §2.4 | More source types, combined in one run; optional full-article text | A run draws on three source types; with fetching on, the model judges article text rather than a teaser | — |
+| M4 | Breadth and depth | §2.2, §2.3, §2.4 | More source types, combined in one run; optional full-article text | A run draws on several source types; with fetching on, the model judges article text rather than a teaser | — |
 
 Beyond M4 the brief describes an accumulating knowledge base. It is **deliberately not
 planned here**: it depends on what M1–M4 reveal about how the stored data is actually used,
@@ -105,8 +105,9 @@ The milestone can ship without a metric, but its success cannot be *claimed* wit
 **Spec sections:** §2.2 (Configuration), §2.3 (Source adapter), §2.4 (LLM adapters)
 **Depends on:** M0 (the registry is what makes a new source a small change); M1 for
 cross-run deduplication of sources that resurface the same story
-**Exit criteria:** one run can draw on three source types — RSS, Hacker News and Reddit —
-with each article still carrying its source link (C12); with article fetching enabled, the
+**Exit criteria:** one run can draw on several source types — the built-in RSS and Hacker
+News, and any installed third-party source — with each article still carrying its source
+link (C12); with article fetching enabled, the
 model scores and summarises from the article's text rather than the feed's teaser, and a
 page that cannot or may not be fetched falls back to the teaser instead of failing the run.
 
@@ -114,7 +115,7 @@ page that cannot or may not be fetched falls back to the teaser instead of faili
 
 - [x] A Hacker News source adapter
 - [x] Several sources combined in one run
-- [ ] A Reddit source adapter
+- [ ] ~~A Reddit source adapter~~ — dropped: Reddit's API is approval-gated (ADR-0016)
 - [ ] Optional full-article text before scoring
 
 **Why now:** M0–M3 made sources pluggable and gave articles somewhere to accumulate, but
@@ -125,8 +126,9 @@ decisions that deserve their own ADR.
 
 **Ordering within M4.** The Hacker News adapter lands first and is selectable on its own
 (`source: "hackernews"`). Combining sources is a change to the `source` contract and gets its
-own ADR; Reddit follows it, because a Reddit-only digest is of little use; article fetching
-is last and independent of the rest.
+own ADR. Reddit was to follow it, but its Data API refuses unauthenticated access and gates
+new apps behind Reddit's approval, so it is dropped rather than shipped unusable (ADR-0016).
+Article fetching is last and independent of the rest.
 
 ## Critical Path
 
@@ -162,5 +164,5 @@ milestone with a hard upstream dependency on M1.
 | M3 | How relevance improvement is measured | **Open** — PRD Objective 3 |
 | M4 | Hacker News API, selection and configuration | **Decided** — ADR-0014 |
 | M4 | How several sources combine in one run — a change to the `source` contract | **Decided** — ADR-0015 |
-| M4 | Reddit API access and terms | **Open** |
+| M4 | Reddit API access and terms | **Decided** — ADR-0016: no built-in Reddit source |
 | M4 | Article text extraction, politeness and its optional dependency | **Open** |
