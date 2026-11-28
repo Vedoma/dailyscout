@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.26 |
+| **Spec Version** | 1.27 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -63,6 +63,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.24 | AMEND-2026-11-28-04 | 2026-11-28 | Vedoma | CHANGE-0005 delivered: Hacker News as a source; spec audited | TASK-025 … TASK-028 |
 | 1.25 | AMEND-2026-11-28-05 | 2026-11-28 | Vedoma | CHANGE-0006, first slice: `source` accepts a list, validated and resolved by `check` | TASK-029 |
 | 1.26 | AMEND-2026-11-28-06 | 2026-11-28 | Vedoma | CHANGE-0006, second slice: a `source` list is served by `CombinedSource` | TASK-030 |
+| 1.27 | AMEND-2026-11-28-07 | 2026-11-28 | Vedoma | CHANGE-0006 delivered: several sources in one run; spec audited | TASK-029 … TASK-032 |
+
+### AMEND-2026-11-28-07
+
+- **Version bump:** 1.26 → 1.27
+- **Changed sections:** technical-spec §1.1, §6; data-model §2.2, §3
+- **Reason:** CHANGE-0006 delivered (ADR-0015). Its two slices were folded with the code
+  (AMEND-2026-11-28-05, -06); this is the delivery audit.
+- **Previous text:** the flow and the data-model lifecycle named `RSSSource.fetch()` alone;
+  the dedup invariant spoke of one source.
+- **New text:** a source list is merged before scoring, deduplicated across sources with the
+  first-listed winning; its fetch bounds add up (§6).
+- **Affected backlog tasks:** TASK-029 … TASK-032
+- **ADR impact:** none.
+- **Risk:** LOW — documentation only.
 
 ### AMEND-2026-11-28-06
 
