@@ -227,12 +227,22 @@ def create_delivery(config: dict[str, Any]) -> Any:
 def create_source(config: dict[str, Any]) -> Any:
     """Resolve and construct the configured source adapter.
 
+    ``source`` names one adapter, or lists several; a list is served by a
+    :class:`~dailyscout.sources.combined.CombinedSource` (ADR-0015). Every
+    listed name is resolved and constructed before anything is fetched.
+
     Raises:
         AdapterNotFoundError: If ``source`` names no registered adapter.
-        MissingCredentialError: If the adapter's credentials are absent.
+        MissingCredentialError: If an adapter's credentials are absent.
     """
-    name = config.get("source", "rss")
-    return SOURCE_REGISTRY.get(name).from_env()
+    source = config.get("source", "rss")
+    if not isinstance(source, list):
+        return SOURCE_REGISTRY.get(source).from_env()
+    from .sources.combined import CombinedSource
+
+    return CombinedSource(
+        [(name, SOURCE_REGISTRY.get(name).from_env()) for name in source]
+    )
 
 
 def create_store(config: dict[str, Any]) -> Any:
