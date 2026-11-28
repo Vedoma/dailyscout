@@ -670,18 +670,18 @@ count of zero, must fail in `dailyscout check` before any request is made.
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-025 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the adapter itself, registered as `hackernews`, so `"source": "hackernews"`
 selects it with no change to `pipeline.py`.
 
 **Acceptance Criteria:**
-- [ ] One request asks for stories within `hours_back` with at least `hn_min_points` points; results are ordered by points and capped at `hn_max_stories`, per `@AC-hn-1` and `@AC-hn-2`
-- [ ] A story links to its URL; a text post without one links its discussion page, per `@AC-hn-3`
-- [ ] The description states points and comments, then a text post's stripped text, capped at 500 characters, per `@AC-hn-4`
-- [ ] A network error, timeout, HTTP error or malformed response is logged at ERROR naming Hacker News and yields no articles, per `@AC-hn-5`
-- [ ] Socket operations time out after 10 seconds and the request is abandoned after 30 (NFR-001)
-- [ ] Every test runs without network access
+- [x] One request asks for stories within `hours_back` with at least `hn_min_points` points; results are ordered by points and capped at `hn_max_stories`, per `@AC-hn-1` and `@AC-hn-2`
+- [x] A story links to its URL; a text post without one links its discussion page, per `@AC-hn-3`
+- [x] The description states points and comments, then a text post's stripped text, capped at 500 characters, per `@AC-hn-4`
+- [x] A network error, timeout, HTTP error or malformed response is logged at ERROR naming Hacker News and yields no articles, per `@AC-hn-5`
+- [x] Socket operations time out after 10 seconds and the request is abandoned after 30 (NFR-001)
+- [x] Every test runs without network access
 
 **Do Not:** fetch comments or the linked page, or change the source contract — combining
 sources is the next deliverable's decision.
@@ -745,7 +745,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 22 |
+| Done | 23 |
 | Blocked | 0 |

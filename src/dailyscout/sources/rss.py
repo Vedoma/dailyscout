@@ -8,7 +8,6 @@ geographic region, using the ``feedparser`` library.
 """
 
 import logging
-import threading
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
@@ -16,7 +15,7 @@ import feedparser
 import requests
 
 from ..config import load_feed_sources
-from ..helpers import strip_html
+from ..helpers import run_with_deadline, strip_html
 from ..models import NewsArticle
 from .base import SourceAdapter
 
@@ -94,22 +93,9 @@ def _parse_feed(url: str) -> Any:
             socket operation timed out, or the server answered with an HTTP
             error.
     """
-    outcome: dict[str, Any] = {}
-
-    def download() -> None:
-        try:
-            outcome["feed"] = _download(url)
-        except Exception as exc:  # re-raised on the calling thread below
-            outcome["error"] = exc
-
-    worker = threading.Thread(target=download, name=f"feed {url}", daemon=True)
-    worker.start()
-    worker.join(FEED_DEADLINE_SECONDS)
-    if worker.is_alive():
-        raise TimeoutError(f"no complete response within {FEED_DEADLINE_SECONDS}s")
-    if "error" in outcome:
-        raise outcome["error"]
-    content, headers = outcome["feed"]
+    content, headers = run_with_deadline(
+        lambda: _download(url), FEED_DEADLINE_SECONDS, f"feed {url}"
+    )
     return feedparser.parse(content, response_headers=headers)
 
 

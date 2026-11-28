@@ -197,6 +197,7 @@ DELIVERY_REGISTRY.register_lazy("googlechat", ".delivery.googlechat:GoogleChatAd
 DELIVERY_REGISTRY.register_lazy("email", ".delivery.email:EmailAdapter")
 
 SOURCE_REGISTRY.register_lazy("rss", ".sources.rss:RSSSource")
+SOURCE_REGISTRY.register_lazy("hackernews", ".sources.hackernews:HackerNewsSource")
 
 STORE_REGISTRY.register_lazy("sqlite", ".store.sqlite:SQLiteArticleStore")
 

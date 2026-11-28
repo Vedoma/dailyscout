@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.22 |
+| **Spec Version** | 1.23 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -59,6 +59,19 @@ change folds its delta into the spec and records the amendment here:
 | 1.20 | AMEND-2026-11-27-17 | 2026-11-27 | Vedoma | Slack footer credits Daily Scout, not Claude (#202) | — |
 | 1.21 | AMEND-2026-11-28-01 | 2026-11-28 | Vedoma | Prompts omitting article URLs accepted as a known limitation (#210) | — |
 | 1.22 | AMEND-2026-11-28-02 | 2026-11-28 | Vedoma | CHANGE-0005, first slice: Hacker News settings in defaults and schema | TASK-025 |
+| 1.23 | AMEND-2026-11-28-03 | 2026-11-28 | Vedoma | CHANGE-0005, second slice: the `hackernews` source adapter | TASK-026 |
+
+### AMEND-2026-11-28-03
+
+- **Version bump:** 1.22 → 1.23
+- **Changed sections:** technical-spec §2.3, §8; data-model §2 (article fields); api-contracts §2
+- **Reason:** CHANGE-0005 (ADR-0014), second slice. TASK-026 ships the `hackernews` adapter.
+- **Previous text:** "`RSSSource` is the only source implementation shipped".
+- **New text:** two sources ship; §2.3 gains a Hacker News subsection (request, ordering,
+  mapping, bounds, failure).
+- **Affected backlog tasks:** TASK-026
+- **ADR impact:** none — implements ADR-0014.
+- **Risk:** LOW — a new source selected only by name; RSS is unchanged.
 
 ### AMEND-2026-11-28-02
 

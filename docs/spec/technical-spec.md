@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.22 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.23 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -157,14 +157,20 @@ never read by any other command.)
 The schema and its validation strategy were settled by CHANGE-0001 (#66, #67), which
 resolved the defects in §9 that the absence of a schema had caused.
 
-### 2.3 Source adapter (`sources/rss.py`)
+### 2.3 Source adapters (`sources/`)
 
-`RSSSource` is the only source implementation shipped, registered under the name `rss`. The
-source is selected by the `source` configuration key (default `rss`) and constructed through
-`create_source(config)`. The feed file path is settable from configuration via `feed_path`;
-an explicit constructor argument still wins, then the config key, then the feed file bundled
-with the package. Selecting a different source means installing a package that registers
+<!-- AMENDED: AMEND-2026-11-28-03 -->
+Two source implementations ship: `RSSSource`, registered as `rss`, and `HackerNewsSource`,
+registered as `hackernews` (ADR-0014). The source is selected by the `source` configuration
+key (default `rss`) and constructed through `create_source(config)`; one source serves a
+run. Selecting a different source means installing a package that registers
 one, not editing `pipeline.py`.
+
+#### RSS (`sources/rss.py`)
+
+The feed file path is settable from configuration via `feed_path`;
+an explicit constructor argument still wins, then the config key, then the feed file bundled
+with the package.
 
 `feeds/default.json` maps region → feed descriptors: `APAC` (6), `EMEA` (8), `US/NORAM` (11)
 = 25 feeds. Each descriptor's `description` field is read by nothing.
@@ -194,6 +200,26 @@ that is abandoned after **30 seconds** in total — the bound that also covers n
 and a server sending a byte at a time. A timed-out feed, or one answering with an HTTP error
 status, fails like any other feed. The body is parsed with its `Content-Type` and final URL,
 so encoding detection and relative-link resolution are unaffected.
+
+#### Hacker News (`sources/hackernews.py`)
+
+One request per run to the Algolia HN Search API (`hn.algolia.com/api/v1/search`) asks for
+stories created within `hours_back` with at least `hn_min_points` points, and at most
+`hn_max_stories` of them. The results are ordered by points, highest first, deduplicated by
+link and capped at `hn_max_stories`. Each story becomes an article:
+
+| Field | Value |
+|---|---|
+| `link` | The story's URL; for a text post without one, `https://news.ycombinator.com/item?id={id}` |
+| `description` | `"{points} points and {comments} comments on Hacker News."`, then a text post's own text with HTML stripped; capped at 500 characters |
+| `published` | The story's creation time, ISO 8601 |
+| `source` / `region` | `"Hacker News"` / `"Global"` |
+
+The request is bounded like a feed download: every socket operation times out after 10
+seconds and the request is abandoned after 30. A network error, timeout, HTTP error status
+or a response without a list of hits is logged at ERROR naming Hacker News, and the adapter
+returns no articles, so the run ends as for an empty fetch (exit 1). The model therefore
+judges a story on its title, points and comment count, never the linked page (§2.4).
 
 ### 2.4 LLM adapters (`llm/`)
 
@@ -502,7 +528,7 @@ so **the `litellm` path performs no key check** and fails later than the others.
 ## 8. Third-Party Integrations
 
 Anthropic, OpenAI, Google Gemini and LiteLLM (LLM); Slack, Microsoft Teams and Google Chat
-incoming webhooks; arbitrary SMTP; 25 public RSS feeds. All are outbound-only. No
+incoming webhooks; arbitrary SMTP; 25 public RSS feeds; the Algolia HN Search API. All are outbound-only. No
 integration is retried at the delivery layer, and only HTTP 200 counts as success.
 
 ## 9. Open Technical Questions
@@ -544,6 +570,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.23 | 2026-11-28 | AMEND-2026-11-28-03: CHANGE-0005, second slice — the `hackernews` source adapter (§2.3); §8 lists the API. |
 | 1.22 | 2026-11-28 | AMEND-2026-11-28-02: CHANGE-0005, first slice — `hn_min_points` and `hn_max_stories` in the defaults and schema (§2.2). |
 | 1.21 | 2026-11-28 | AMEND-2026-11-28-01: prompts omitting article URLs is an accepted limitation (§2.4); §9 has no open items. |
 | 1.20 | 2026-11-27 | AMEND-2026-11-27-17: the Slack footer credits Daily Scout rather than Claude (§2.5). |
