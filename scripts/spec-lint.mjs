@@ -389,6 +389,34 @@ function lintChangeRegistry() {
 }
 lintChangeRegistry()
 
+// ---- 10. Change lifecycle: a delivered change is archived and recorded (C3, C8) ------
+// Ported from sdd-starter v0.2.0 (its static half; the per-PR diff half needs the changed
+// file list in CI). Proposed -> Accepted -> Delivered. A Delivered change may not sit outside
+// archive/; an archived change must be Delivered and cited by a SPEC_VERSION.md Changelog
+// row. Every task box ticked on a change still active only warns - "Delivered" is
+// self-declared, so that is a hint, not proof.
+function lintChangeLifecycle() {
+  const changelog = tableRows(sectionBody(read('SPEC_VERSION.md') || '', /changelog/i), ['version'])
+  const cited = (id) => changelog.some((r) => new RegExp(`\\b${id}\\b`).test(Object.values(r).join(' | ')))
+  for (const c of changeDirs()) {
+    if (!CHANGE_DIR.test(c.name)) continue // section 9 reports the name
+    const id = changeId(c.name)
+    const status = docStatus(read(`${c.path}/proposal.md`))
+    if (!status) continue // section 9 reports the missing Status
+    const delivered = /^(delivered|archived)$/i.test(status)
+    const boxes = [...(read(`${c.path}/tasks.md`) || '').matchAll(/^\s*-\s*\[([ xX])\]/gm)].map((m) => m[1] !== ' ')
+    if (!c.archived && !delivered && boxes.length && boxes.every(Boolean))
+      warn('C3', `${c.path}: every task box in tasks.md is ticked, but the change is still ${status} - if it has shipped, deliver it (fold the delta, bump SPEC_VERSION.md, archive)`)
+    if (!c.archived && delivered)
+      err('C8', `${c.path} is ${status} but still sits outside docs/changes/archive/ - move it there in the PR that delivers it`)
+    if (c.archived && !delivered)
+      err('C8', `${c.path} is archived, but its proposal.md says "${status}" - only a Delivered change is archived`)
+    if (c.archived && !cited(id))
+      err('C3', `${c.path} is archived, but SPEC_VERSION.md has no Changelog row referencing ${id} - delivery records its amendment there`)
+  }
+}
+lintChangeLifecycle()
+
 // ---- report ----------------------------------------------------------------------
 if (SCAFFOLD)
   console.log(

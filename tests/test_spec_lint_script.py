@@ -129,3 +129,36 @@ class TestChangeRegistry:
             _registry([("CHANGE-0001", "Delivered"), ("CHANGE-0002", "Proposed")])
         )
         assert _c3_c8(_lint(repo)) == []
+
+
+class TestChangeLifecycle:
+    def test_a_delivered_change_outside_archive_is_an_error(self, repo):
+        _change(repo, "CHANGE-0002-reports", "Delivered")
+        (repo / "docs/changes/README.md").write_text(
+            _registry([("CHANGE-0001", "Delivered"), ("CHANGE-0002", "Delivered")])
+        )
+        assert "CHANGE-0002-reports is Delivered but still sits outside" in _lint(repo)
+
+    def test_an_archived_change_must_be_cited_in_the_changelog(self, repo):
+        (repo / "SPEC_VERSION.md").write_text(_log("1.2"))
+        assert "no Changelog row referencing CHANGE-0001" in _lint(repo)
+
+    def test_an_archived_change_must_be_delivered(self, repo):
+        (repo / "docs/changes/archive/CHANGE-0001-store/proposal.md").write_text(
+            "**Status:** Accepted\n"
+        )
+        (repo / "docs/changes/README.md").write_text(
+            _registry([("CHANGE-0001", "Accepted")])
+        )
+        assert "only a Delivered change is archived" in _lint(repo)
+
+    def test_all_tasks_ticked_on_an_active_change_only_warns(self, repo):
+        _change(repo, "CHANGE-0002-reports", "Accepted", "- [x] one\n- [x] two\n")
+        (repo / "docs/changes/README.md").write_text(
+            _registry([("CHANGE-0001", "Delivered"), ("CHANGE-0002", "Accepted")])
+        )
+        out = _lint(repo)
+        assert "warning [C3] docs/changes/CHANGE-0002-reports: every task box" in out
+        assert _c3_c8(out) == [
+            line for line in _c3_c8(out) if line.startswith("warning")
+        ]
