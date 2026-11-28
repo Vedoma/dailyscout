@@ -1,5 +1,5 @@
 ---
-status: 'proposed'
+status: 'accepted'
 date: 2026-11-28
 decision-makers: [akei9]
 ---
@@ -9,6 +9,7 @@ decision-makers: [akei9]
 ## Status history
 
 - 2026-11-28 - proposed by @akei9
+- 2026-11-28 - accepted by @akei9 (#217)
 
 ## Context
 
