@@ -2,7 +2,7 @@
   "APAC": [
     {
       "name": "Tech in Asia",
-      "url": "https://www.techinasia.com/feed",
+      "url": "https://feeds.feedburner.com/techinasia",
       "description": "Startup and tech news across Asia"
     },
     {
@@ -11,9 +11,9 @@
       "description": "Southeast Asia tech ecosystem"
     },
     {
-      "name": "KrASIA",
-      "url": "https://kr-asia.com/feed",
-      "description": "Asia tech and startup news"
+      "name": "SCMP Tech",
+      "url": "https://www.scmp.com/rss/36/feed",
+      "description": "China and Asia technology, startups and policy (South China Morning Post)"
     },
     {
       "name": "The Ken (Asia)",
@@ -53,9 +53,9 @@
       "description": "Central and Eastern European tech"
     },
     {
-      "name": "ArcticStartup",
-      "url": "https://arcticstartup.com/feed",
-      "description": "Nordic and Baltic startup news"
+      "name": "UKTN",
+      "url": "https://www.uktech.news/feed",
+      "description": "UK technology and startup news"
     },
     {
       "name": "TechCrunch Europe",
@@ -73,7 +73,7 @@
       "description": "UK tech news"
     }
   ],
-  "US/NORAM": [  
+  "US/NORAM": [
     {
       "name": "TechCrunch",
       "url": "https://techcrunch.com/feed/",
@@ -91,7 +91,7 @@
     },
     {
       "name": "VentureBeat",
-      "url": "https://venturebeat.com/feed/",
+      "url": "https://feeds.feedburner.com/venturebeat/SZYF",
       "description": "Tech news and events"
     },
     {
@@ -100,14 +100,14 @@
       "description": "Premium tech journalism"
     },
     {
-      "name": "Protocol",
-      "url": "https://www.protocol.com/feeds/feed.rss",
-      "description": "Tech industry news"
+      "name": "GeekWire",
+      "url": "https://www.geekwire.com/feed/",
+      "description": "Technology and startup news from the Pacific Northwest"
     },
     {
-      "name": "Axios Tech",
-      "url": "https://api.axios.com/feed/technology",
-      "description": "Smart tech news brevity"
+      "name": "WIRED Business",
+      "url": "https://www.wired.com/feed/category/business/latest/rss",
+      "description": "Technology business coverage from WIRED"
     },
     {
       "name": "MIT Technology Review",
@@ -118,11 +118,6 @@
       "name": "Product Hunt",
       "url": "https://www.producthunt.com/feed",
       "description": "New products and startups"
-    },
-    {
-      "name": "Indie Hackers",
-      "url": "https://www.indiehackers.com/feed",
-      "description": "Bootstrap startup stories"
     },
     {
       "name": "Y Combinator Blog",

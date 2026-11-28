@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.27 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.28 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -193,8 +193,9 @@ The feed file path is settable from configuration via `feed_path`;
 an explicit constructor argument still wins, then the config key, then the feed file bundled
 with the package.
 
-`feeds/default.json` maps region → feed descriptors: `APAC` (6), `EMEA` (8), `US/NORAM` (11)
-= 25 feeds. Each descriptor's `description` field is read by nothing.
+<!-- AMENDED: AMEND-2026-11-28-08 -->
+`feeds/default.json` maps region → feed descriptors: `APAC` (6), `EMEA` (8), `US/NORAM` (10)
+= 24 feeds. Each descriptor's `description` field is read by nothing.
 
 Per entry, in order:
 
@@ -522,8 +523,8 @@ refused rather than misread.
 **No performance target has ever been specified or measured.** Observed shape: runtime is
 dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation call, with
 `batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
-fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 25 bundled feeds can
-take at most 12.5 minutes and in practice take seconds; a custom `feed_path` scales with its
+fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 24 bundled feeds can
+take at most 12 minutes and in practice take seconds; a custom `feed_path` scales with its
 length. The Hacker News source makes one request, bounded to 30 seconds. A source list
 fetches its sources one after another, so the bounds add up, and every source's articles add
 to the filter calls.
@@ -553,7 +554,7 @@ so **the `litellm` path performs no key check** and fails later than the others.
 ## 8. Third-Party Integrations
 
 Anthropic, OpenAI, Google Gemini and LiteLLM (LLM); Slack, Microsoft Teams and Google Chat
-incoming webhooks; arbitrary SMTP; 25 public RSS feeds; the Algolia HN Search API. All are outbound-only. No
+incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search API. All are outbound-only. No
 integration is retried at the delivery layer, and only HTTP 200 counts as success.
 
 ## 9. Open Technical Questions
@@ -595,6 +596,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.28 | 2026-11-28 | AMEND-2026-11-28-08: the bundled feed file is repaired — 24 feeds, all answering (§2.3, §6, §8). |
 | 1.27 | 2026-11-28 | AMEND-2026-11-28-07: CHANGE-0006 delivered — audit of §1.1 and §6 for single-source claims; data-model lifecycle and dedup invariant. |
 | 1.26 | 2026-11-28 | AMEND-2026-11-28-06: CHANGE-0006, second slice — a `source` list is served by `CombinedSource` (§1, §2.3). |
 | 1.25 | 2026-11-28 | AMEND-2026-11-28-05: CHANGE-0006, first slice — `source` accepts a list of names, validated and resolved by `check` (§2.1, §2.2). |
