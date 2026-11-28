@@ -161,6 +161,6 @@ milestone with a hard upstream dependency on M1.
 | M3 | Structure of the reader's stated situation — a public config contract | **Decided** — ADR-0013 |
 | M3 | How relevance improvement is measured | **Open** — PRD Objective 3 |
 | M4 | Hacker News API, selection and configuration | **Decided** — ADR-0014 |
-| M4 | How several sources combine in one run — a change to the `source` contract | **Open** |
+| M4 | How several sources combine in one run — a change to the `source` contract | **Decided** — ADR-0015 |
 | M4 | Reddit API access and terms | **Open** |
 | M4 | Article text extraction, politeness and its optional dependency | **Open** |
