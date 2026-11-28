@@ -1,14 +1,16 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.0 | **Last Updated:** 2026-09-09
+**Spec Version:** 1.21 | **Last Updated:** 2026-11-28
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
-> **Decomposed to the horizon that is real.** M0–M3 are broken into tasks below. Nothing
-> beyond M3 is planned: the knowledge base the brief describes depends on how stored history
+> **Decomposed to the horizon that is real.** M0–M3 and M4's first deliverable are broken
+> into tasks below; the rest of M4 is decomposed after each deliverable's ADR. Nothing
+> beyond M4 is planned: the knowledge base the brief describes depends on how stored history
 > is actually used, and inventing tasks for it now would produce detail nobody can act on.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-025**. TASK-024 is defined in
+> The next free id is **TASK-029**. TASK-028 is defined in
+> `docs/changes/CHANGE-0005-hackernews-source/tasks.md`. TASK-024 is defined in
 > `docs/changes/archive/CHANGE-0004-reader-profile/tasks.md`; TASK-019 in
 > `docs/changes/CHANGE-0003-period-reports/tasks.md`. TASK-015 is defined in
 > `docs/changes/CHANGE-0002-article-store/tasks.md`. TASK-014 is defined in
@@ -627,6 +629,89 @@ never shown to anyone.
 the delivery snapshots must not move.
 
 
+## Milestone 4 — Breadth and depth
+
+Decomposed for the first deliverable only, after ADR-0014 fixed the Hacker News API, the
+selection rule and the two configuration keys (CHANGE-0005). Combining sources, Reddit and
+article text are decomposed after their own ADRs.
+
+### TASK-025: Validate the Hacker News settings
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0014 (Decision), technical-spec §2.2 |
+| **ADR Reference** | ADR-0014 |
+| **Milestone** | 4 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** the two keys are a public contract. A threshold given as a string, or a story
+count of zero, must fail in `dailyscout check` before any request is made.
+
+**Acceptance Criteria:**
+- [ ] `hn_min_points` is an integer ≥ 0 and `hn_max_stories` an integer from 1 to 1000, per `@AC-hn-6`
+- [ ] A wrong type or out-of-range value is reported naming the key, alongside every other problem
+- [ ] Defaults are 100 and 30, and a config without either validates exactly as before
+
+**Do Not:** reject the keys when another source is selected — they are inert there, as
+`feed_path` is for Hacker News.
+
+---
+
+### TASK-026: Fetch stories from Hacker News
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0014 (Decision), technical-spec §2.3 |
+| **ADR Reference** | ADR-0014 |
+| **Milestone** | 4 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-025 |
+| **Status** | To Do |
+
+**Context:** the adapter itself, registered as `hackernews`, so `"source": "hackernews"`
+selects it with no change to `pipeline.py`.
+
+**Acceptance Criteria:**
+- [ ] One request asks for stories within `hours_back` with at least `hn_min_points` points; results are ordered by points and capped at `hn_max_stories`, per `@AC-hn-1` and `@AC-hn-2`
+- [ ] A story links to its URL; a text post without one links its discussion page, per `@AC-hn-3`
+- [ ] The description states points and comments, then a text post's stripped text, capped at 500 characters, per `@AC-hn-4`
+- [ ] A network error, timeout, HTTP error or malformed response is logged at ERROR naming Hacker News and yields no articles, per `@AC-hn-5`
+- [ ] Socket operations time out after 10 seconds and the request is abandoned after 30 (NFR-001)
+- [ ] Every test runs without network access
+
+**Do Not:** fetch comments or the linked page, or change the source contract — combining
+sources is the next deliverable's decision.
+
+---
+
+### TASK-027: Document the Hacker News source
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0014 (Compliance) |
+| **ADR Reference** | ADR-0014 |
+| **Milestone** | 4 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-026 |
+| **Status** | To Do |
+
+**Context:** the custom-source guide walks readers through writing a Hacker News adapter;
+once one ships, the guide teaches duplicating a built-in.
+
+**Acceptance Criteria:**
+- [ ] The configuration reference and `config.example.json` document both keys and the `hackernews` source
+- [ ] The custom-source guide uses an example that is not a built-in, and mentions `hackernews`
+- [ ] CHANGELOG records the new source under *Added*
+
+**Do Not:** promise combined sources in the docs before they exist.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -648,6 +733,8 @@ graph TD
     T020["TASK-020<br/>Profile validation"] --> T021["TASK-021<br/>user_context mapping"]
     T021 --> T022["TASK-022<br/>Prompts use profile"]
     T023["TASK-023<br/>Reasoning in reports"]
+    T025["TASK-025<br/>HN settings"] --> T026["TASK-026<br/>HN adapter"]
+    T026 --> T027["TASK-027<br/>HN docs"]
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -658,7 +745,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 3 |
 | In Progress | 0 |
 | Done | 21 |
 | Blocked | 0 |

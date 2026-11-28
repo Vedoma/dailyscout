@@ -16,6 +16,7 @@ One row per change, active or archived. The Status must match the change's `prop
 | [CHANGE-0002](./archive/CHANGE-0002-article-store/) | Persist articles across runs | Delivered | Spec 1.2 |
 | [CHANGE-0003](./archive/CHANGE-0003-period-reports/) | Period reports over stored history | Delivered | Spec 1.3 |
 | [CHANGE-0004](./archive/CHANGE-0004-reader-profile/) | Articles judged against a reader profile | Delivered | Spec 1.7 |
+| [CHANGE-0005](./CHANGE-0005-hackernews-source/) | Hacker News as a source | Proposed | — |
 
 ## Lifecycle
 
