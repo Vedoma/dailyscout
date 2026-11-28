@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.25 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.26 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -23,9 +23,9 @@ see the brownfield note below)*
 
 ## 1. System Overview
 
-<!-- AMENDED: AMEND-2026-11-28-04 -->
-Daily Scout is a **single-shot batch CLI**. One invocation fetches articles from one source
-— RSS feeds or Hacker News — asks an LLM
+<!-- AMENDED: AMEND-2026-11-28-06 -->
+Daily Scout is a **single-shot batch CLI**. One invocation fetches articles from the
+configured sources — RSS feeds, Hacker News, or both — asks an LLM
 to filter and score them, asks the LLM to summarise the survivors, renders a digest, and
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 posts it to one chat or email destination. The process then exits. There is no daemon,
@@ -167,12 +167,25 @@ resolved the defects in §9 that the absence of a schema had caused.
 
 ### 2.3 Source adapters (`sources/`)
 
-<!-- AMENDED: AMEND-2026-11-28-03 -->
+<!-- AMENDED: AMEND-2026-11-28-06 -->
 Two source implementations ship: `RSSSource`, registered as `rss`, and `HackerNewsSource`,
-registered as `hackernews` (ADR-0014). The source is selected by the `source` configuration
-key (default `rss`) and constructed through `create_source(config)`; one source serves a
-run. Selecting a different source means installing a package that registers
-one, not editing `pipeline.py`.
+registered as `hackernews` (ADR-0014). The `source` configuration key (default `rss`) names
+one source or lists several, and `create_source(config)` constructs them. Adding a source
+means installing a package that registers one, not editing `pipeline.py`.
+
+#### Several sources (`sources/combined.py`)
+
+For a list, `create_source` resolves and constructs every named source, in list order,
+before anything is fetched, and returns a `CombinedSource` (ADR-0015), which is not itself
+registered. Its `fetch` calls each source with the same configuration and keeps the first
+occurrence of each story: a later article is dropped when its non-empty `link`, or its
+title lower-cased and stripped, was already seen. The first-listed source's version of a
+story therefore wins. A source that raises is logged at ERROR — `Source '<name>' failed and
+was skipped` — and contributes nothing; the others still run. A source that fails by
+returning nothing, as both built-ins do, simply contributes nothing. When no source
+contributes, the run ends as for an empty fetch (exit 1). The merged articles are scored as
+one pool, so `top_n_stories` and `min_relevance_score` apply across sources; there is no
+per-source quota.
 
 #### RSS (`sources/rss.py`)
 
@@ -579,6 +592,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.26 | 2026-11-28 | AMEND-2026-11-28-06: CHANGE-0006, second slice — a `source` list is served by `CombinedSource` (§1, §2.3). |
 | 1.25 | 2026-11-28 | AMEND-2026-11-28-05: CHANGE-0006, first slice — `source` accepts a list of names, validated and resolved by `check` (§2.1, §2.2). |
 | 1.24 | 2026-11-28 | AMEND-2026-11-28-04: CHANGE-0005 delivered — audit of §1, §1.1, §1.2, §2.4, §5 and §6 for claims that assumed RSS was the only source. |
 | 1.23 | 2026-11-28 | AMEND-2026-11-28-03: CHANGE-0005, second slice — the `hackernews` source adapter (§2.3); §8 lists the API. |

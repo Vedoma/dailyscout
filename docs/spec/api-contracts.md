@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.8 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.9 | **Status:** Draft | **Last Updated:** 2026-11-28
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -219,6 +219,11 @@ Selection goes through `create_llm(config)`, `create_delivery(config)`,
 `create_source(config)` and `create_store(config)`. **An unrecognised name raises `AdapterNotFoundError`** listing the
 registered names — it does not fall back to a default.
 
+When `source` is a list, `create_source` resolves and constructs every listed name and
+returns a `CombinedSource`, a `SourceAdapter` that merges their articles (ADR-0015). It is
+not registered and cannot be named in configuration; a third-party source combines with the
+built-ins like any other name.
+
 Each adapter constructs itself from the environment via `from_env()` and raises
 `MissingCredentialError`, naming the variable, when a credential is absent. Credential
 knowledge therefore lives with the adapter, so a third-party adapter may require credentials
@@ -284,6 +289,7 @@ which release.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.9 | 2026-11-28 | AMEND-2026-11-28-06 (CHANGE-0006): §3.4, a `source` list resolves to a `CombinedSource`. |
 | 1.8 | 2026-11-28 | AMEND-2026-11-28-05 (CHANGE-0006): §1 and §2, `source` accepts a list of names. |
 | 1.7 | 2026-11-28 | AMEND-2026-11-28-03 (CHANGE-0005): §2 lists `hackernews` as a built-in source. |
 | 1.6 | 2026-11-28 | AMEND-2026-11-28-02 (CHANGE-0005): §2 adds `hn_min_points` and `hn_max_stories`. |
