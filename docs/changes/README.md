@@ -5,6 +5,18 @@ accepted, you never edit it ad hoc** - every change is a reviewable delta that f
 into the living spec and is then archived. This keeps `docs/spec/**` the current truth and
 keeps an agent's working context small (it reads the active tree, not the change history).
 
+## Registry
+
+One row per change, active or archived. The Status must match the change's `proposal.md`
+(`spec-lint` checks both directions: every change has a row, every row has its directory).
+
+| ID | Title | Status | Delivered in |
+| --- | --- | --- | --- |
+| [CHANGE-0001](./archive/CHANGE-0001-plugin-registry/) | Plugin registry replaces hard-coded adapter dispatch | Delivered | Spec 1.1 |
+| [CHANGE-0002](./archive/CHANGE-0002-article-store/) | Persist articles across runs | Delivered | Spec 1.2 |
+| [CHANGE-0003](./archive/CHANGE-0003-period-reports/) | Period reports over stored history | Delivered | Spec 1.3 |
+| [CHANGE-0004](./archive/CHANGE-0004-reader-profile/) | Articles judged against a reader profile | Delivered | Spec 1.7 |
+
 ## Lifecycle
 
 ```
