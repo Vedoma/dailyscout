@@ -35,8 +35,10 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `retry_max_attempts` | integer | `3` | Number of attempts for a failed LLM call. Delivery is not retried. |
 | `batch_sleep_seconds` | float | `1.0` | Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. `2.0` for Groq). Set to `0.0` for local Ollama. |
 | `user_context` | object | _(unset)_ | Optional personalisation object. See [User context](#user-context). |
-| `source` | string | `"rss"` | Source adapter. `rss` ships built in; others can be added by installing a package that registers one. |
-| `feed_path` | string | _(unset)_ | Path to a custom feed file. Defaults to the feeds bundled with the package. |
+| `source` | string | `"rss"` | Source adapter. One of: `rss`, `hackernews`; others can be added by installing a package that registers one. See [Sources](#sources). |
+| `feed_path` | string | _(unset)_ | Path to a custom feed file. Defaults to the feeds bundled with the package. `rss` only. |
+| `hn_min_points` | integer | `100` | A Hacker News story needs at least this many points. `hackernews` only. |
+| `hn_max_stories` | integer | `30` | At most this many Hacker News stories per run, most popular first. Range 1–1000. `hackernews` only. |
 | `store` | string | `"sqlite"` | Article store backend. |
 | `store_path` | string | _(unset)_ | Article store location. Defaults to `$XDG_DATA_HOME/dailyscout/articles.db`, or `~/.local/share/dailyscout/articles.db`. |
 | `retention_days` | integer | `90` | History older than this is pruned automatically after a successful run. Also bounds how far back `dailyscout report` can see. |
@@ -265,7 +267,36 @@ Secrets are always provided via environment variables — they must never be wri
 | `EMAIL_TO` | `delivery_platform=email` (comma-separated for multiple recipients) |
 | `DAILYSCOUT_CONFIG` | Optional — path to config file, overrides default `config.json` location |
 
-## Feed sources
+## Sources
+
+One source serves a run, chosen by `source`.
+
+### Hacker News
+
+```json
+{
+  "source": "hackernews",
+  "hours_back": 24,
+  "hn_min_points": 150,
+  "hn_max_stories": 20
+}
+```
+
+Fetches stories posted within `hours_back` that reached `hn_min_points`, most popular first,
+at most `hn_max_stories` of them, with one request to the
+[Algolia HN Search API](https://hn.algolia.com/api). No API key is needed.
+
+- Each article links to the story's page; an *Ask HN* or other text post links to its Hacker
+  News discussion.
+- The model judges a story on its title, its points and comment count, and a text post's own
+  text. It does not read the linked page.
+- If Hacker News cannot be reached, the run logs `Could not fetch Hacker News` and ends without
+  a digest, as when no feed returns anything.
+
+Raise `hn_min_points` for a shorter, more selective digest. `top_n_stories` and
+`min_relevance_score` still apply after scoring.
+
+### RSS feeds
 
 RSS feeds are loaded from a feed file bundled with the package, or from your own file via
 `feed_path`. The file maps region names to lists of feed objects:

@@ -25,7 +25,7 @@ AI-powered news curation platform — fetch articles from global RSS feeds, filt
 
 ```
 dailyscout run  →  pipeline.main()
-                ├── SourceAdapter   (RSSSource)
+                ├── SourceAdapter   (RSSSource | HackerNewsSource)
                 ├── LLMAdapter      (ClaudeAdapter | OpenAIAdapter | GeminiAdapter | LiteLLMAdapter)
                 └── DeliveryAdapter (SlackAdapter | TeamsAdapter | GoogleChatAdapter | EmailAdapter)
 ```

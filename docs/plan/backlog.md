@@ -698,15 +698,15 @@ sources is the next deliverable's decision.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-026 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the custom-source guide walks readers through writing a Hacker News adapter;
 once one ships, the guide teaches duplicating a built-in.
 
 **Acceptance Criteria:**
-- [ ] The configuration reference and `config.example.json` document both keys and the `hackernews` source
-- [ ] The custom-source guide uses an example that is not a built-in, and mentions `hackernews`
-- [ ] CHANGELOG records the new source under *Added*
+- [x] The configuration reference and `config.example.json` document both keys and the `hackernews` source
+- [x] The custom-source guide uses an example that is not a built-in, and mentions `hackernews`
+- [x] CHANGELOG records the new source under *Added*
 
 **Do Not:** promise combined sources in the docs before they exist.
 
@@ -745,7 +745,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 23 |
+| Done | 24 |
 | Blocked | 0 |

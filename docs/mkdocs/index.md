@@ -29,12 +29,12 @@ See the [Quickstart guide](getting-started/quickstart.md) for a detailed walkthr
 ## Architecture
 
 ```
-RSS feeds → Fetch → Filter & Score (LLM) → Summarise (LLM) → Deliver
+RSS feeds or Hacker News → Fetch → Filter & Score (LLM) → Summarise (LLM) → Deliver
 ```
 
 The pipeline is built on an adapter pattern:
 
-- **Source adapters** fetch articles (currently RSS; extensible to HackerNews, Reddit, etc.)
+- **Source adapters** fetch articles (RSS, Hacker News; extensible through your own package)
 - **LLM adapters** score and summarise articles (Claude, OpenAI, Gemini, LiteLLM)
 - **Delivery adapters** format and send the digest (Slack, Teams, Google Chat, Email)
 
