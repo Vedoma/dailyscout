@@ -1,6 +1,6 @@
 # CHANGE-0005: Hacker News as a source
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-11-28
 
 ## Why

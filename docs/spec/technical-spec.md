@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.23 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.24 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -23,7 +23,9 @@ see the brownfield note below)*
 
 ## 1. System Overview
 
-Daily Scout is a **single-shot batch CLI**. One invocation fetches RSS articles, asks an LLM
+<!-- AMENDED: AMEND-2026-11-28-04 -->
+Daily Scout is a **single-shot batch CLI**. One invocation fetches articles from one source
+— RSS feeds or Hacker News — asks an LLM
 to filter and score them, asks the LLM to summarise the survivors, renders a digest, and
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 posts it to one chat or email destination. The process then exits. There is no daemon,
@@ -37,7 +39,7 @@ flowchart TD
     CLI["dailyscout run<br/>(cli.py)"] --> MAIN["pipeline.main()"]
     MAIN --> CFG["load_config()<br/>defaults + JSON, shallow merge"]
     MAIN --> BUILD["create_source() / create_llm()<br/>create_delivery() / create_store()<br/>registry lookup"]
-    BUILD --> FETCH["RSSSource.fetch()<br/>requests download, feedparser parse,<br/>dedup, hours_back"]
+    BUILD --> FETCH["SourceAdapter.fetch()<br/>RSS feeds or Hacker News,<br/>dedup, hours_back"]
     FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
     SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
@@ -58,7 +60,7 @@ rather than after a full fetch.
 | Language | Python `>=3.11` | CI matrix 3.11 + 3.12 |
 | CLI | Click `>=8.1` | `[project.scripts] dailyscout = "dailyscout.cli:cli"` |
 | Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
-| HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download, `timeout=10` |
+| HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download and the Hacker News API, `timeout=10` |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
 | Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` extras | Lazily imported, guarded `ImportError` |
 | Email | stdlib `smtplib` / `email.mime` | STARTTLS, or implicit TLS on port 465; `timeout=30` |
@@ -267,8 +269,9 @@ shown by `dailyscout check`. When both are set, `profile` wins.
 <!-- AMENDED: AMEND-2026-11-28-01 -->
 **Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` passes
 title, source, region and description; `format_articles_for_summarizing` title, source and
-description). The model therefore scores and summarises from the feed's description — at
-most 500 characters (§2.3) — without the link or the full article text. This is an
+description). The model therefore scores and summarises from the source's description — an
+RSS item's teaser, or a Hacker News story's points, comment count and any post text, at most
+500 characters (§2.3) — without the link or the full article text. This is an
 **accepted limitation**, not a defect:
 
 - Adding the URL alone would change little: the provider calls fetch nothing, so the model
@@ -489,10 +492,10 @@ refused rather than misread.
   URL is `https://`; the scheme is not checked.
 - Email HTML escapes every interpolated value and restricts `href` to `http(s)`.
 - **Known weakness:** the Docker image runs as root.
-- Feed content is untrusted input that reaches an LLM prompt and then a rendered message.
-  No prompt-injection mitigation exists.
+- Source content — feed items, Hacker News titles and post text — is untrusted input that
+  reaches an LLM prompt and then a rendered message. No prompt-injection mitigation exists.
 
-[ADR CANDIDATE: treatment of untrusted feed content flowing into prompts and rendered output.]
+[ADR CANDIDATE: treatment of untrusted source content flowing into prompts and rendered output.]
 
 ## 6. Performance Targets
 
@@ -501,7 +504,7 @@ dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation
 `batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
 fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 25 bundled feeds can
 take at most 12.5 minutes and in practice take seconds; a custom `feed_path` scales with its
-length.
+length. The Hacker News source makes one request, bounded to 30 seconds.
 
 [OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run LLM cost ceiling.
 
@@ -570,6 +573,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.24 | 2026-11-28 | AMEND-2026-11-28-04: CHANGE-0005 delivered — audit of §1, §1.1, §1.2, §2.4, §5 and §6 for claims that assumed RSS was the only source. |
 | 1.23 | 2026-11-28 | AMEND-2026-11-28-03: CHANGE-0005, second slice — the `hackernews` source adapter (§2.3); §8 lists the API. |
 | 1.22 | 2026-11-28 | AMEND-2026-11-28-02: CHANGE-0005, first slice — `hn_min_points` and `hn_max_stories` in the defaults and schema (§2.2). |
 | 1.21 | 2026-11-28 | AMEND-2026-11-28-01: prompts omitting article URLs is an accepted limitation (§2.4); §9 has no open items. |

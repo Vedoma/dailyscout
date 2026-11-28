@@ -112,7 +112,7 @@ page that cannot or may not be fetched falls back to the teaser instead of faili
 
 ### Deliverables
 
-- [ ] A Hacker News source adapter
+- [x] A Hacker News source adapter
 - [ ] Several sources combined in one run
 - [ ] A Reddit source adapter
 - [ ] Optional full-article text before scoring
@@ -160,7 +160,7 @@ milestone with a hard upstream dependency on M1.
 | M2 | Report format and rendering for long-form output | **Decided** — ADR-0012 |
 | M3 | Structure of the reader's stated situation — a public config contract | **Decided** — ADR-0013 |
 | M3 | How relevance improvement is measured | **Open** — PRD Objective 3 |
-| M4 | Hacker News API, selection and configuration | **Open** — ADR-0014 |
+| M4 | Hacker News API, selection and configuration | **Decided** — ADR-0014 |
 | M4 | How several sources combine in one run — a change to the `source` contract | **Open** |
 | M4 | Reddit API access and terms | **Open** |
 | M4 | Article text extraction, politeness and its optional dependency | **Open** |

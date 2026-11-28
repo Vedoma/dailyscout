@@ -25,10 +25,10 @@ The behavioural prerequisite is delivered: `docs/spec/behavior/hackernews.featur
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-026, TASK-027 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] `technical-spec.md` §2.3 describes both built-in sources, and §2.2 the two keys
-- [ ] `api-contracts.md` §2 documents `hn_min_points` and `hn_max_stories`
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] `technical-spec.md` §2.3 describes both built-in sources, and §2.2 the two keys
+- [x] `api-contracts.md` §2 documents `hn_min_points` and `hn_max_stories`
+- [x] The spec is audited against the running code for claims this change made false
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived

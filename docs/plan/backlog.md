@@ -10,7 +10,7 @@
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
 > The next free id is **TASK-029**. TASK-028 is defined in
-> `docs/changes/CHANGE-0005-hackernews-source/tasks.md`. TASK-024 is defined in
+> `docs/changes/archive/CHANGE-0005-hackernews-source/tasks.md`. TASK-024 is defined in
 > `docs/changes/archive/CHANGE-0004-reader-profile/tasks.md`; TASK-019 in
 > `docs/changes/CHANGE-0003-period-reports/tasks.md`. TASK-015 is defined in
 > `docs/changes/CHANGE-0002-article-store/tasks.md`. TASK-014 is defined in
