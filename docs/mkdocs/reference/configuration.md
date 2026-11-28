@@ -39,6 +39,8 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `feed_path` | string | _(unset)_ | Path to a custom feed file. Defaults to the feeds bundled with the package. `rss` only. |
 | `hn_min_points` | integer | `100` | A Hacker News story needs at least this many points. `hackernews` only. |
 | `hn_max_stories` | integer | `30` | At most this many Hacker News stories per run, most popular first. Range 1–1000. `hackernews` only. |
+| `fetch_article_text` | boolean | `false` | Read each digest article's page and summarise from its text. Needs the `fulltext` extra. See [Article text](#article-text). |
+| `article_text_max_chars` | integer | `4000` | Longest article text given to the model per article. Range 500–20000. |
 | `store` | string | `"sqlite"` | Article store backend. |
 | `store_path` | string | _(unset)_ | Article store location. Defaults to `$XDG_DATA_HOME/dailyscout/articles.db`, or `~/.local/share/dailyscout/articles.db`. |
 | `retention_days` | integer | `90` | History older than this is pruned automatically after a successful run. Also bounds how far back `dailyscout report` can see. |
@@ -266,6 +268,39 @@ Secrets are always provided via environment variables — they must never be wri
 | `EMAIL_FROM` | `delivery_platform=email` |
 | `EMAIL_TO` | `delivery_platform=email` (comma-separated for multiple recipients) |
 | `DAILYSCOUT_CONFIG` | Optional — path to config file, overrides default `config.json` location |
+
+## Article text
+
+By default the model summarises each article from its source's description — an RSS item's
+teaser, or a Hacker News story's points and comment count. To have summaries written from the
+article itself:
+
+```bash
+uv sync --extra fulltext      # or: pip install "dailyscout[fulltext]"
+```
+
+```json
+{
+  "fetch_article_text": true,
+  "article_text_max_chars": 4000
+}
+```
+
+- **Only the articles that make the digest are read** — at most `top_n_stories` pages, after
+  scoring and before summarising. Scoring still uses the description, and `--dry-run`, which
+  stops after scoring, reads nothing.
+- **It is polite.** Each site's `robots.txt` is honoured for the user agent `dailyscout`; one
+  request per article, one after another; every page is given up after 30 seconds. Only HTML
+  pages up to 2 MB are read.
+- **It never fails the run.** A page that errors, times out, is disallowed, paywalled or has
+  no readable text is summarised from its description as before, and the log says why
+  (`Article text unavailable for …`). A summary line counts how many articles got their text.
+- **Nothing is stored.** The text is used for the summary and discarded; reports never see it.
+- Summarising prompts grow by up to `article_text_max_chars` characters per article, so the
+  summarising call costs more tokens.
+
+With `fetch_article_text` on but the extra not installed, `dailyscout check` reports it and
+`dailyscout run` stops before fetching anything.
 
 ## Sources
 

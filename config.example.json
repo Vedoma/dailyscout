@@ -41,6 +41,10 @@
   "hn_min_points": 100,
   "hn_max_stories": 30,
 
+  "_article_text_comment": "Optional: summarise the articles that make the digest from their own pages rather than the feed teaser. Needs: pip install \"dailyscout[fulltext]\". Only digest articles are read, robots.txt is honoured, and any page that cannot be read falls back to the teaser. article_text_max_chars bounds the text given to the model per article.",
+  "fetch_article_text": false,
+  "article_text_max_chars": 4000,
+
   "delivery_platform": "slack",
   "_delivery_platform_options": [
     "slack      — Slack Block Kit webhook (needs SLACK_WEBHOOK_URL)",
