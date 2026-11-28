@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.28 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.29 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -63,6 +63,7 @@ rather than after a full fetch.
 | HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download and the Hacker News API, `timeout=10` |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
 | Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` extras | Lazily imported, guarded `ImportError` |
+| Article text | `fulltext` extra (`trafilatura`) | Needed only with `fetch_article_text`; checked before any work (ADR-0017) |
 | Email | stdlib `smtplib` / `email.mime` | STARTTLS, or implicit TLS on port 465; `timeout=30` |
 | Build | hatchling | Wheel packages `src/dailyscout` only |
 | Quality | ruff, mypy (non-strict), bandit, pytest + syrupy | Coverage gate 80%, CI-only |
@@ -87,7 +88,8 @@ Group `dailyscout` with five commands, one of them an alias. Commands exit `0` o
   pipeline, reporting every problem in one run: schema problems, and the `source`,
   `llm_provider`, `delivery_platform` and `store` names against their registries, skipping a
   key the schema already flagged. Every name in a `source` list is resolved, and an unknown
-  one is named by its index (`source[1]`). Lists the environment variables the LLM and delivery
+  one is named by its index (`source[1]`). With `fetch_article_text` on, a missing `fulltext`
+  extra is a problem naming it. Lists the environment variables the LLM and delivery
   adapters require, each marked set or not set; never prints a credential value. Makes no
   network call.
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
@@ -124,6 +126,8 @@ file present, a copy of the defaults is returned.
 | `retention_days` | `90` |
 | `hn_min_points` | `100` |
 | `hn_max_stories` | `30` |
+| `fetch_article_text` | `false` |
+| `article_text_max_chars` | `4000` |
 
 <!-- AMENDED: AMEND-2026-11-28-05 -->
 `source` is a non-empty string, or a non-empty list of distinct non-empty strings (ADR-0015).
@@ -132,6 +136,12 @@ entry, such as `source[1]`.
 
 `hn_min_points` (≥ 0) and `hn_max_stories` (1–1000) select Hacker News stories (ADR-0014) and
 are validated whichever source is selected, but read only by the Hacker News adapter.
+
+<!-- AMENDED: AMEND-2026-11-28-09 -->
+`fetch_article_text` (boolean) turns on article text for summaries (ADR-0017), and
+`article_text_max_chars` (500–20000) bounds the text given to the model per article. With
+`fetch_article_text` on and the `fulltext` extra not installed, `run` logs a problem naming
+the extra and exits 1 before any source is built.
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
@@ -596,6 +606,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.29 | 2026-11-28 | AMEND-2026-11-28-09: CHANGE-0007, first slice — `fetch_article_text`, `article_text_max_chars` and the `fulltext` extra, checked up front (§1.2, §2.1, §2.2). |
 | 1.28 | 2026-11-28 | AMEND-2026-11-28-08: the bundled feed file is repaired — 24 feeds, all answering (§2.3, §6, §8). |
 | 1.27 | 2026-11-28 | AMEND-2026-11-28-07: CHANGE-0006 delivered — audit of §1.1 and §6 for single-source claims; data-model lifecycle and dedup invariant. |
 | 1.26 | 2026-11-28 | AMEND-2026-11-28-06: CHANGE-0006, second slice — a `source` list is served by `CombinedSource` (§1, §2.3). |

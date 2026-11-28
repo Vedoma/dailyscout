@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.28 |
+| **Spec Version** | 1.29 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -65,6 +65,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.26 | AMEND-2026-11-28-06 | 2026-11-28 | Vedoma | CHANGE-0006, second slice: a `source` list is served by `CombinedSource` | TASK-030 |
 | 1.27 | AMEND-2026-11-28-07 | 2026-11-28 | Vedoma | CHANGE-0006 delivered: several sources in one run; spec audited | TASK-029 … TASK-032 |
 | 1.28 | AMEND-2026-11-28-08 | 2026-11-28 | Vedoma | Bundled feed file repaired: 24 feeds, all answering (#229) | — |
+| 1.29 | AMEND-2026-11-28-09 | 2026-11-28 | Vedoma | CHANGE-0007, first slice: article-text settings and the `fulltext` extra | TASK-033 |
+
+### AMEND-2026-11-28-09
+
+- **Version bump:** 1.28 → 1.29
+- **Changed sections:** technical-spec §1.2, §2.1 (`check`), §2.2; api-contracts §2
+- **Reason:** CHANGE-0007 (ADR-0017), folded task by task. TASK-033 adds the two settings and
+  the optional `fulltext` extra, whose absence is reported before any work.
+- **Previous text:** no article-text keys or extra.
+- **New text:** `fetch_article_text` (default false) and `article_text_max_chars` (default
+  4000); a missing extra fails `check` and `run` up front when the feature is on.
+- **Affected backlog tasks:** TASK-033
+- **ADR impact:** none — implements ADR-0017.
+- **Risk:** LOW — off by default; nothing fetches article text yet.
 
 ### AMEND-2026-11-28-08
 

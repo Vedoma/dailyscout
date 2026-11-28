@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.9 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.10 | **Status:** Draft | **Last Updated:** 2026-11-28
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -117,6 +117,8 @@ Unknown top-level keys warn rather than fail.
 | `retention_days` | int | `90` | History older than this is pruned |
 | `hn_min_points` | int | `100` | Hacker News — a story needs at least this many points; ≥ 0 (ADR-0014) |
 | `hn_max_stories` | int | `30` | Hacker News — at most this many stories per run; 1–1000 (ADR-0014) |
+| `fetch_article_text` | bool | `false` | Read each digest article's page before summarising; needs the `fulltext` extra (ADR-0017) |
+| `article_text_max_chars` | int | `4000` | Longest article text given to the model per article; 500–20000 (ADR-0017) |
 
 `profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. **An unknown field
@@ -289,6 +291,7 @@ which release.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.10 | 2026-11-28 | AMEND-2026-11-28-09 (CHANGE-0007): §2 adds `fetch_article_text` and `article_text_max_chars`. |
 | 1.9 | 2026-11-28 | AMEND-2026-11-28-06 (CHANGE-0006): §3.4, a `source` list resolves to a `CombinedSource`. |
 | 1.8 | 2026-11-28 | AMEND-2026-11-28-05 (CHANGE-0006): §1 and §2, `source` accepts a list of names. |
 | 1.7 | 2026-11-28 | AMEND-2026-11-28-03 (CHANGE-0005): §2 lists `hackernews` as a built-in source. |
