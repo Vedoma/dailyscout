@@ -9,7 +9,8 @@
 > is actually used, and inventing tasks for it now would produce detail nobody can act on.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-029**. TASK-028 is defined in
+> The next free id is **TASK-033**. TASK-032 is defined in
+> `docs/changes/CHANGE-0006-combined-sources/tasks.md`. TASK-028 is defined in
 > `docs/changes/archive/CHANGE-0005-hackernews-source/tasks.md`. TASK-024 is defined in
 > `docs/changes/archive/CHANGE-0004-reader-profile/tasks.md`; TASK-019 in
 > `docs/changes/CHANGE-0003-period-reports/tasks.md`. TASK-015 is defined in
@@ -631,9 +632,9 @@ the delivery snapshots must not move.
 
 ## Milestone 4 — Breadth and depth
 
-Decomposed for the first deliverable only, after ADR-0014 fixed the Hacker News API, the
-selection rule and the two configuration keys (CHANGE-0005). Combining sources, Reddit and
-article text are decomposed after their own ADRs.
+Decomposed deliverable by deliverable, each after its ADR: Hacker News after ADR-0014
+(CHANGE-0005), combining sources after ADR-0015 (CHANGE-0006). Reddit and article text are
+decomposed after their own ADRs.
 
 ### TASK-025: Validate the Hacker News settings
 
@@ -712,6 +713,80 @@ once one ships, the guide teaches duplicating a built-in.
 
 ---
 
+### TASK-029: Validate a list of sources
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0015 (Decision), technical-spec §2.2 |
+| **ADR Reference** | ADR-0015 |
+| **Milestone** | 4 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** `source` becomes a string or a list. A malformed list must fail in `check`
+before any request, and the string form must not change at all.
+
+**Acceptance Criteria:**
+- [ ] `source` accepts a non-empty string, or a non-empty list of distinct non-empty strings, per `@AC-sources-6`
+- [ ] An empty list, a non-string or empty entry, and a repeated name are each reported naming the entry, such as `source[1]`
+- [ ] `check` resolves every listed name against the registry and reports each unknown one
+- [ ] A string `source` validates and resolves exactly as before, per `@AC-sources-5`
+
+**Do Not:** combine anything yet — `run` with a list is TASK-030's.
+
+---
+
+### TASK-030: Combine the listed sources
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0015 (Decision), technical-spec §2.3, api-contracts §3.4 |
+| **ADR Reference** | ADR-0015 |
+| **Milestone** | 4 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-029 |
+| **Status** | To Do |
+
+**Context:** `create_source` returns a `CombinedSource` for a list, so `pipeline.py` keeps
+holding one `SourceAdapter`.
+
+**Acceptance Criteria:**
+- [ ] Each listed source is fetched in order and the results are scored as one pool, per `@AC-sources-1`
+- [ ] A story with the same link or the same normalised title is kept once, as the first-listed source reported it, per `@AC-sources-2`
+- [ ] A source that raises is logged at ERROR naming it and the others still contribute, per `@AC-sources-3`
+- [ ] When no source contributes, the run ends without a digest and exits 1, per `@AC-sources-4`
+- [ ] A string `source` returns the single adapter, not a `CombinedSource`, per `@AC-sources-5`
+
+**Do Not:** add per-source quotas or settings, or change `pipeline.py`.
+
+---
+
+### TASK-031: Document combined sources
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0015 (Compliance) |
+| **ADR Reference** | ADR-0015 |
+| **Milestone** | 4 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-030 |
+| **Status** | To Do |
+
+**Context:** the reference and the source guide say one source serves a run.
+
+**Acceptance Criteria:**
+- [ ] The configuration reference and `config.example.json` show the list form, its order rule and failure isolation
+- [ ] The custom-source guide says a third-party source can be listed with the built-ins
+- [ ] CHANGELOG records combined sources under *Added*
+
+**Do Not:** document per-source quotas or settings objects; they do not exist.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -735,6 +810,8 @@ graph TD
     T023["TASK-023<br/>Reasoning in reports"]
     T025["TASK-025<br/>HN settings"] --> T026["TASK-026<br/>HN adapter"]
     T026 --> T027["TASK-027<br/>HN docs"]
+    T029["TASK-029<br/>Source list validation"] --> T030["TASK-030<br/>CombinedSource"]
+    T030 --> T031["TASK-031<br/>Combined docs"]
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -745,7 +822,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 3 |
 | In Progress | 0 |
 | Done | 24 |
 | Blocked | 0 |
