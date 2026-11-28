@@ -74,6 +74,10 @@ SCHEMA: dict[str, Field] = {
     # 1000 is the search API's page limit.
     "hn_min_points": Field((int,), minimum=0),
     "hn_max_stories": Field((int,), minimum=1, maximum=1000),
+    # Article text for summaries (ADR-0017); the extra it needs is checked by
+    # article_text.missing_extra, not here, since the schema knows no imports.
+    "fetch_article_text": Field((bool,)),
+    "article_text_max_chars": Field((int,), minimum=500, maximum=20000),
     "user_context": Field((dict,)),
     "store": Field((str,), note="resolved by the store registry"),
     "store_path": Field((str,)),

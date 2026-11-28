@@ -8,6 +8,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from .article_text import missing_extra
 from .config import ConfigError, load_config
 from .delivery.base import DeliveryAdapter
 from .plugins import (
@@ -75,6 +76,12 @@ def main(
     # resolve it again for themselves.
     for warning in resolve_profile(config)[1]:
         logger.warning("%s", warning)
+
+    # Article text needs an optional extra; refuse before anything is fetched
+    # rather than after scoring (ADR-0017, @AC-fulltext-6).
+    if extra_problem := missing_extra(config):
+        logger.error("%s", extra_problem)
+        return 1
 
     # Adapters are resolved before any network work, so a configuration error
     # fails fast rather than after a full fetch.  Delivery is skipped entirely
