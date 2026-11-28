@@ -26,6 +26,9 @@ uv sync --extra gemini    # Google Gemini models
 uv sync --extra litellm   # LiteLLM (Ollama, Groq, and 100+ providers)
 ```
 
+To have summaries written from each article's own text rather than its feed teaser, add
+`uv sync --extra fulltext` and see [Article text](../reference/configuration.md#article-text).
+
 ## Scaffold your config
 
 Run the built-in `init` command to create a starter `config.json` in the current directory:
