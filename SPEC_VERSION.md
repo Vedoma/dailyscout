@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.23 |
+| **Spec Version** | 1.24 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -60,6 +60,22 @@ change folds its delta into the spec and records the amendment here:
 | 1.21 | AMEND-2026-11-28-01 | 2026-11-28 | Vedoma | Prompts omitting article URLs accepted as a known limitation (#210) | — |
 | 1.22 | AMEND-2026-11-28-02 | 2026-11-28 | Vedoma | CHANGE-0005, first slice: Hacker News settings in defaults and schema | TASK-025 |
 | 1.23 | AMEND-2026-11-28-03 | 2026-11-28 | Vedoma | CHANGE-0005, second slice: the `hackernews` source adapter | TASK-026 |
+| 1.24 | AMEND-2026-11-28-04 | 2026-11-28 | Vedoma | CHANGE-0005 delivered: Hacker News as a source; spec audited | TASK-025 … TASK-028 |
+
+### AMEND-2026-11-28-04
+
+- **Version bump:** 1.23 → 1.24
+- **Changed sections:** technical-spec §1, §1.1, §1.2, §2.4, §5, §6
+- **Reason:** CHANGE-0005 delivered (ADR-0014). Its two slices were folded with the code
+  (AMEND-2026-11-28-02, -03); this is the delivery audit for claims that still assumed RSS
+  was the only source.
+- **Previous text:** "One invocation fetches RSS articles"; the flow diagram's
+  `RSSSource.fetch()`; "Feed content is untrusted input".
+- **New text:** one source per run, RSS or Hacker News; source content is untrusted; the
+  Hacker News request is bounded in §6.
+- **Affected backlog tasks:** TASK-025 … TASK-028
+- **ADR impact:** none.
+- **Risk:** LOW — documentation only.
 
 ### AMEND-2026-11-28-03
 
