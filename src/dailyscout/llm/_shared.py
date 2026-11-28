@@ -155,11 +155,13 @@ def format_articles_for_summarizing(
         start_idx: Starting article number (1-based) for the numbered list.
 
     Returns:
-        Multi-line string with title, source, and description per article.
+        Multi-line string with title, source, and description per article,
+        and the article's own text when it was fetched (ADR-0017).
     """
     return "\n\n".join(
         f"Article {idx}:\nTitle: {article.title}\n"
         f"Source: {article.source}\nDescription: {article.description}"
+        + (f"\nArticle text: {article.text}" if article.text else "")
         for idx, article in enumerate(articles, start_idx)
     )
 

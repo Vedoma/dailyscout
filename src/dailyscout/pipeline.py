@@ -8,7 +8,7 @@ import logging
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from .article_text import missing_extra
+from .article_text import add_article_text, missing_extra
 from .config import ConfigError, load_config
 from .delivery.base import DeliveryAdapter
 from .plugins import (
@@ -128,6 +128,9 @@ def main(
     # Past this point dry_run is False, so delivery was assigned above.
     if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
         return 1
+    # Only now, for the articles that made the digest (ADR-0017).
+    if config.get("fetch_article_text"):
+        add_article_text(filtered, config)
     summarized = llm.generate_summaries(filtered, config)
     message = delivery.format_message(summarized)
 
