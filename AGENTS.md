@@ -48,9 +48,10 @@ questions before drafting.
 
 Run `node scripts/spec-lint.mjs` before proposing a commit; each finding names the clause it
 enforces. **Read the `Status` column in `constitution.md` before assuming a rule is
-machine-checked** — C3 and C6 name mechanisms that do not exist, and C1's Spec Reference
-check verifies presence, not that the reference resolves. Those clauses still bind you; they
-are enforced by you and the reviewer rather than by CI.
+machine-checked** — C6 names a mechanism that does not exist, C3's check covers version
+records and the change registry but not whether a spec edit carries an amendment, and C1's
+Spec Reference check verifies presence, not that the reference resolves. Those clauses still
+bind you; they are enforced by you and the reviewer rather than by CI.
 
 Two traps worth knowing:
 
