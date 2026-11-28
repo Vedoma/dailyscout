@@ -234,6 +234,92 @@ function lintBehaviourCoverage() {
 }
 if (!SCAFFOLD) lintBehaviourCoverage()
 
+// ---- 8. Version records: Revision History and SPEC_VERSION.md agree (C3) ----------
+// Ported from sdd-starter v0.2.0, without its process.mode switch: every amendment here
+// bumps both records in the same PR (SPEC_VERSION.md, "Amendment Process"), so a mismatch
+// is always an error - it means an amendment skipped a step.
+const cellText = (s) => (s || '').replace(/[*`]/g, '').trim()
+
+// Every row of every Markdown table in `md` whose header has all of `columns`, as an object
+// keyed by lower-cased header text (emphasis and code marks dropped, so **Status** is status).
+function tableRows(md, columns) {
+  const rows = []
+  let header = null
+  for (const line of md.replace(/\r\n/g, '\n').split('\n')) {
+    if (!line.trim().startsWith('|')) {
+      header = null
+      continue
+    }
+    const cells = line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim())
+    if (!header) {
+      header = cells.map((c) => cellText(c).toLowerCase())
+      continue
+    }
+    if (cells.every((c) => /^:?-+:?$/.test(c))) continue
+    if (columns.every((c) => header.includes(c)))
+      rows.push(Object.fromEntries(header.map((h, i) => [h, cells[i] ?? ''])))
+  }
+  return rows
+}
+
+// The lines under the first heading whose text matches `re`, up to the next heading.
+function sectionBody(md, re) {
+  const lines = md.replace(/\r\n/g, '\n').split('\n')
+  const start = lines.findIndex((l) => {
+    const h = l.match(/^#{1,6}\s+(.*?)(?:\s+#+)?\s*$/)
+    return h && re.test(h[1])
+  })
+  if (start === -1) return ''
+  const end = lines.findIndex((l, i) => i > start && /^#{1,6}\s/.test(l))
+  return lines.slice(start + 1, end === -1 ? undefined : end).join('\n')
+}
+
+// A version cell as a dotted number ("v1.2" -> "1.2"), or null when it is something else.
+const parseVersion = (s) => {
+  const v = cellText(s).replace(/^v(?=\d)/i, '')
+  return /^\d+(\.\d+)*$/.test(v) ? v : null
+}
+function compareVersions(a, b) {
+  const x = a.split('.').map(Number)
+  const y = b.split('.').map(Number)
+  for (let i = 0; i < Math.max(x.length, y.length); i++) {
+    const d = (x[i] || 0) - (y[i] || 0)
+    if (d) return d
+  }
+  return 0
+}
+const currentSpecVersion = (log) => {
+  const row = tableRows(log, ['field', 'value']).find((r) => /^spec version$/i.test(cellText(r.field)))
+  return row ? parseVersion(row.value) : null
+}
+
+function lintVersionRecords() {
+  const spec = read('docs/spec/technical-spec.md')
+  if (!spec) return // section 1 reports a missing required spec
+  const log = read('SPEC_VERSION.md')
+  if (!log) return err('C3', 'SPEC_VERSION.md is missing')
+  const history = tableRows(sectionBody(spec, /^(?:\d+(?:\.\d+)*[.)]?\s+)?revision history$/i), ['version'])
+    .map((r) => cellText(r.version))
+    .filter(Boolean)
+  if (!history.length)
+    return err('C3', 'docs/spec/technical-spec.md has no "## Revision History" section with a Version table, or no rows in it')
+  const unparsed = history.filter((v) => !parseVersion(v))
+  if (unparsed.length)
+    return err('C3', `docs/spec/technical-spec.md Revision History has ${unparsed.map((v) => `"${v}"`).join(', ')} - write versions as dotted numbers (1.2)`)
+  const newest = history.map(parseVersion).sort(compareVersions).pop()
+  const current = currentSpecVersion(log)
+  if (!current) return err('C3', 'SPEC_VERSION.md has no dotted-number "Spec Version" row in its Current Version table')
+  if (compareVersions(newest, current) !== 0)
+    err(
+      'C3',
+      `docs/spec/technical-spec.md Revision History is at ${newest}, but SPEC_VERSION.md Current Version is ${current} - every amendment bumps both in the same PR`
+    )
+  const header = (spec.match(/\*\*Version:\*\*\s*v?([\d.]+\d)/) || [])[1]
+  if (header && compareVersions(header, current) !== 0)
+    err('C3', `docs/spec/technical-spec.md header says Version ${header}, but SPEC_VERSION.md Current Version is ${current}`)
+}
+if (!SCAFFOLD) lintVersionRecords()
+
 // ---- report ----------------------------------------------------------------------
 if (SCAFFOLD)
   console.log(
