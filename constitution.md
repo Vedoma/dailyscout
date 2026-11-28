@@ -36,7 +36,7 @@ The **Status** column states how much of each clause is actually enforced today:
 | --- | --- | --- | --- |
 | C1 | **The specification is the single source of truth.** No code is written without a corresponding spec entry; no spec entry is left silently un-implemented or un-rejected. | `partial` | `spec-lint`: the documents `sdd.config.yml` resolves to must exist, and each backlog task and PR must carry a *non-empty* Spec Reference. Presence only — the reference is **not** resolved against a real spec section, so a stale `§N` passes |
 | C2 | **Spec overreach is a defect.** Implementing more than the spec asks is treated exactly like a bug. | `review` | PR review + the Spec Deviations table in the PR template (undocumented deviation blocks merge) |
-| C3 | **Accepted specs are never edited silently.** Changes go through the amendment process in [`SPEC_VERSION.md`](./SPEC_VERSION.md), or as a delta under [`docs/changes/`](./docs/changes/). | `unenforced` | Nothing checks it. An accepted spec can currently be edited with no changelog row and no `<!-- AMENDED -->` marker. Review is the only gate |
+| C3 | **Accepted specs are never edited silently.** Changes go through the amendment process in [`SPEC_VERSION.md`](./SPEC_VERSION.md), or as a delta under [`docs/changes/`](./docs/changes/). | `partial` | `spec-lint`: the spec's Revision History, its header and `SPEC_VERSION.md` Current Version must agree; every `CHANGE-NNNN` has a registry row in `docs/changes/README.md` matching its proposal's status, and every row its directory; a Delivered change is archived and cited by a `SPEC_VERSION.md` Changelog row. **That an edit to the spec carries an amendment at all is unchecked** — a spec edit with no version bump passes — and the `<!-- AMENDED -->` markers are review-only, as upstream |
 | C4 | **ADRs are immutable once accepted.** Supersede with a new ADR; never edit or delete a settled one. | `partial` | `spec-lint` checks only that every ADR file has a registry row in `docs/adr/README.md`. **Immutability itself is unchecked.** Note ADR-0001..0009 predate this scaffold and use the `NNNN-title.md` form with a `## Status` section; `spec-lint` is adapted to that form precisely because renaming them would breach this clause |
 | C5 | **Tests are derived from acceptance criteria,** not from the implementation. | `partial` | `spec-lint`: every task needs >=2 acceptance-criteria checkboxes. That tests *derive from* those criteria rather than from the code is review-only. CI additionally enforces `--cov-fail-under=80` |
 | C6 | **User-facing output is legible and accessible.** For this repository that means CLI and digest output: never colour-only signalling, readable without a terminal that supports ANSI, and delivery payloads that degrade to plain text. | `review` | Review. No automated check; the a11y workflow template in the upstream scaffold targets a browser surface this repository does not have |
@@ -70,10 +70,11 @@ amendment is routine, a constitutional amendment should be rare and needs owner 
 
 ## Version
 
-**1.0** (unreleased)
+**1.1** (unreleased)
 
 ### Changelog
 
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | (unreleased) | Initial constitution, adapted from the [sdd-starter](https://github.com/Vedoma/sdd-starter) scaffold (MIT) for a brownfield repository already at v0.4.0. C1–C10 carried over with Status re-assessed against this repository's actual CI (C5 and C7 are stronger here than upstream; C6 is rescoped from a browser surface to CLI/digest output). C11 (Apache 2.0 core boundary) and C12 (claims carry sources) added as Daily Scout-specific principles. |
+| 1.1 | 2026-11-28 | C3 `unenforced` → `partial`: `spec-lint` now checks version-record agreement and the change registry and lifecycle, ported from sdd-starter v0.2.0 (#208). Its `process.mode: sustain` rule — every spec edit must deliver a `CHANGE-NNNN` — was deliberately not adopted while the spec is Draft and fixes amend it directly; revisit on acceptance. No principle text changed. |
