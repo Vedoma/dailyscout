@@ -31,6 +31,15 @@
     "ignore": ["celebrity gossip", "gaming news", "news relevant only to the US market"]
   },
 
+  "source": "rss",
+  "_source_options": [
+    "rss        — the bundled RSS feeds, or your own file via feed_path (default)",
+    "hackernews — popular recent Hacker News stories, selected by hn_min_points and hn_max_stories"
+  ],
+  "_hn_comment": "Read only when source=hackernews: a story needs at least hn_min_points points, and at most hn_max_stories are taken, most popular first. hours_back sets the window for every source.",
+  "hn_min_points": 100,
+  "hn_max_stories": 30,
+
   "delivery_platform": "slack",
   "_delivery_platform_options": [
     "slack      — Slack Block Kit webhook (needs SLACK_WEBHOOK_URL)",
