@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.25 |
+| **Spec Version** | 1.26 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -62,6 +62,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.23 | AMEND-2026-11-28-03 | 2026-11-28 | Vedoma | CHANGE-0005, second slice: the `hackernews` source adapter | TASK-026 |
 | 1.24 | AMEND-2026-11-28-04 | 2026-11-28 | Vedoma | CHANGE-0005 delivered: Hacker News as a source; spec audited | TASK-025 … TASK-028 |
 | 1.25 | AMEND-2026-11-28-05 | 2026-11-28 | Vedoma | CHANGE-0006, first slice: `source` accepts a list, validated and resolved by `check` | TASK-029 |
+| 1.26 | AMEND-2026-11-28-06 | 2026-11-28 | Vedoma | CHANGE-0006, second slice: a `source` list is served by `CombinedSource` | TASK-030 |
+
+### AMEND-2026-11-28-06
+
+- **Version bump:** 1.25 → 1.26
+- **Changed sections:** technical-spec §1, §2.3; api-contracts §3.4
+- **Reason:** CHANGE-0006 (ADR-0015), second slice. TASK-030 combines the listed sources.
+- **Previous text:** "One invocation fetches articles from one source"; "one source serves
+  a run".
+- **New text:** a list is served by `CombinedSource`: list order, first-listed wins on the
+  same link or title, a raising source isolated and logged, one scoring pool.
+- **Affected backlog tasks:** TASK-030
+- **ADR impact:** none — implements ADR-0015.
+- **Risk:** LOW — the string form returns the single adapter as before.
 
 ### AMEND-2026-11-28-05
 

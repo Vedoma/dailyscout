@@ -748,17 +748,17 @@ before any request, and the string form must not change at all.
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-029 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** `create_source` returns a `CombinedSource` for a list, so `pipeline.py` keeps
 holding one `SourceAdapter`.
 
 **Acceptance Criteria:**
-- [ ] Each listed source is fetched in order and the results are scored as one pool, per `@AC-sources-1`
-- [ ] A story with the same link or the same normalised title is kept once, as the first-listed source reported it, per `@AC-sources-2`
-- [ ] A source that raises is logged at ERROR naming it and the others still contribute, per `@AC-sources-3`
-- [ ] When no source contributes, the run ends without a digest and exits 1, per `@AC-sources-4`
-- [ ] A string `source` returns the single adapter, not a `CombinedSource`, per `@AC-sources-5`
+- [x] Each listed source is fetched in order and the results are scored as one pool, per `@AC-sources-1`
+- [x] A story with the same link or the same normalised title is kept once, as the first-listed source reported it, per `@AC-sources-2`
+- [x] A source that raises is logged at ERROR naming it and the others still contribute, per `@AC-sources-3`
+- [x] When no source contributes, the run ends without a digest and exits 1, per `@AC-sources-4`
+- [x] A string `source` returns the single adapter, not a `CombinedSource`, per `@AC-sources-5`
 
 **Do Not:** add per-source quotas or settings, or change `pipeline.py`.
 
@@ -822,7 +822,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 25 |
+| Done | 26 |
 | Blocked | 0 |
