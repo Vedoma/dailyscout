@@ -871,14 +871,14 @@ holding one `SourceAdapter`.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-035 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the configuration reference and example, and the install instructions for the extra.
 
 **Acceptance Criteria:**
-- [ ] The configuration reference documents both keys, the extra, what is fetched and when, and the politeness rules
-- [ ] `config.example.json` shows both keys
-- [ ] CHANGELOG records the feature under *Added*
+- [x] The configuration reference documents both keys, the extra, what is fetched and when, and the politeness rules
+- [x] `config.example.json` shows both keys
+- [x] CHANGELOG records the feature under *Added*
 
 **Do Not:** claim summaries are better — nothing measures that.
 
@@ -922,7 +922,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 30 |
+| Done | 31 |
 | Blocked | 0 |
