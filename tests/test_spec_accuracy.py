@@ -143,6 +143,7 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "The Slack footer is hard-coded",  # credits Daily Scout (#202)
         "**Prompts omit article URLs**, so",  # accepted limitation, §2.4 (#210)
         "Which of the remaining items are accepted",  # §9 has no open items (#210)
+        "is the only source implementation shipped",  # hackernews ships (CHANGE-0005)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):

@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.2 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.3 | **Status:** Draft | **Last Updated:** 2026-11-28
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -58,10 +58,10 @@ validators, no `__post_init__`.
 |---|---|---|---|---|
 | `title` | `str` | — | source | Also the secondary dedup key, lowercased and stripped |
 | `link` | `str` | — | source | Primary dedup key; `""` when the feed entry has none |
-| `description` | `str` | — | source | HTML stripped, then truncated to 500 characters |
-| `published` | `str` | — | source | Raw feed string, or `"Unknown"`; never parsed into a datetime |
-| `source` | `str` | — | source | Feed `name` from the feed file |
-| `region` | `str` | — | source | Top-level key in the feed file (`APAC`, `EMEA`, `US/NORAM`) |
+| `description` | `str` | — | source | HTML stripped, then truncated to 500 characters; Hacker News states points and comments first |
+| `published` | `str` | — | source | Raw feed string (Hacker News: ISO 8601), or `"Unknown"`; never parsed into a datetime |
+| `source` | `str` | — | source | Feed `name` from the feed file; `"Hacker News"` for that source |
+| `region` | `str` | — | source | Top-level key in the feed file (`APAC`, `EMEA`, `US/NORAM`); `"Global"` for Hacker News |
 | `relevance_score` | `int` | `0` | LLM filter | Tool schema constrains `0..10`; runtime does not |
 | `category` | `Optional[str]` | `None` | LLM filter | Documented `Tech \| Business \| Skip`; unconstrained at runtime |
 | `reasoning` | `Optional[str]` | `None` | LLM filter | Shown in period reports; not in delivery payloads (ADR-0013) |
@@ -145,4 +145,5 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.3 | 2026-11-28 | AMEND-2026-11-28-03 (CHANGE-0005): article fields as the Hacker News source fills them. |
 | 1.2 | 2026-11-27 | AMEND-2026-11-27-08: persisted tables drawn; store stages in the lifecycle; cross-run identity, empty source fields and config validation corrected. |
