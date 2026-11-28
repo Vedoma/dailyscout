@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.24 |
+| **Spec Version** | 1.25 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -61,6 +61,19 @@ change folds its delta into the spec and records the amendment here:
 | 1.22 | AMEND-2026-11-28-02 | 2026-11-28 | Vedoma | CHANGE-0005, first slice: Hacker News settings in defaults and schema | TASK-025 |
 | 1.23 | AMEND-2026-11-28-03 | 2026-11-28 | Vedoma | CHANGE-0005, second slice: the `hackernews` source adapter | TASK-026 |
 | 1.24 | AMEND-2026-11-28-04 | 2026-11-28 | Vedoma | CHANGE-0005 delivered: Hacker News as a source; spec audited | TASK-025 … TASK-028 |
+| 1.25 | AMEND-2026-11-28-05 | 2026-11-28 | Vedoma | CHANGE-0006, first slice: `source` accepts a list, validated and resolved by `check` | TASK-029 |
+
+### AMEND-2026-11-28-05
+
+- **Version bump:** 1.24 → 1.25
+- **Changed sections:** technical-spec §2.1 (`check`), §2.2; api-contracts §1, §2
+- **Reason:** CHANGE-0006 (ADR-0015), folded task by task. TASK-029 lets `source` be a list.
+- **Previous text:** `source` — string.
+- **New text:** `source` — a string, or a non-empty list of distinct names, each reported by
+  index when malformed or unknown.
+- **Affected backlog tasks:** TASK-029
+- **ADR impact:** none — implements ADR-0015.
+- **Risk:** LOW — the string form is unchanged; a list validates but is not yet combined.
 
 ### AMEND-2026-11-28-04
 

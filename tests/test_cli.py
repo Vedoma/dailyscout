@@ -140,7 +140,9 @@ class TestCheckCommand:
         """#189: a schema problem no longer hides an unknown adapter name."""
         path = tmp_path / "config.json"
         path.write_text(
-            json.dumps({"top_n_stories": 0, "llm_provider": "clade", "store": "postgres"})
+            json.dumps(
+                {"top_n_stories": 0, "llm_provider": "clade", "store": "postgres"}
+            )
         )
 
         result = CliRunner().invoke(cli, ["check", "--config", str(path)])
@@ -171,7 +173,9 @@ class TestCheckCommand:
 
     def test_reports_required_credentials_by_name(self, tmp_path):
         path = tmp_path / "config.json"
-        path.write_text(json.dumps({"llm_provider": "openai", "delivery_platform": "teams"}))
+        path.write_text(
+            json.dumps({"llm_provider": "openai", "delivery_platform": "teams"})
+        )
 
         result = CliRunner().invoke(cli, ["check", "--config", str(path)])
 
@@ -273,7 +277,9 @@ class TestReportCommand:
 
         assert result.exit_code == 0
         assert result.output.startswith("# Daily Scout report:")
-        assert "](https://example.com/alpha)" in result.output, "source link missing (C12)"
+        assert "](https://example.com/alpha)" in result.output, (
+            "source link missing (C12)"
+        )
 
     def test_empty_period_exits_zero_with_an_explanation(self, tmp_path):
         """@AC-report-5, @AC-report-6 — an empty period is an answer."""
@@ -404,6 +410,34 @@ class TestInitThenUse:
         assert "batch_size" in result.output
 
 
+class TestCheckResolvesEverySource:
+    """TASK-029, @AC-sources-6: each listed source name must be registered."""
+
+    def _check(self, tmp_path, config):
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps(config))
+        return CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+    def test_a_list_of_registered_sources_is_valid(self, tmp_path):
+        result = self._check(tmp_path, {"source": ["rss", "hackernews"]})
+        assert result.exit_code == 0, result.output
+
+    def test_each_unknown_source_is_named_by_index(self, tmp_path):
+        result = self._check(tmp_path, {"source": ["rss", "reddit", "lobsters"]})
+        assert result.exit_code == 1
+        assert "source[1]: Unknown source adapter 'reddit'" in result.output
+        assert "source[2]: Unknown source adapter 'lobsters'" in result.output
+
+    def test_a_single_unknown_source_reads_as_before(self, tmp_path):
+        result = self._check(tmp_path, {"source": "reddit"})
+        assert "source: Unknown source adapter 'reddit'" in result.output
+
+    def test_a_malformed_list_is_reported_once_not_also_resolved(self, tmp_path):
+        result = self._check(tmp_path, {"source": ["rss", "rss"]})
+        assert result.exit_code == 1
+        assert "1 problem(s)" in result.output
+
+
 class TestCheckReportsProfileProblems:
     """@AC-context-6 through the CLI: reported before anything is fetched or scored."""
 
@@ -434,7 +468,9 @@ class TestCheckReportsProfileProblems:
 class TestCheckShowsProfile:
     def test_legacy_config_shows_deprecation_and_mapping(self, tmp_path):
         path = tmp_path / "config.json"
-        path.write_text(json.dumps({"user_context": {"industry": "fintech", "focus": "a, b"}}))
+        path.write_text(
+            json.dumps({"user_context": {"industry": "fintech", "focus": "a, b"}})
+        )
 
         result = CliRunner().invoke(cli, ["check", "--config", str(path)])
 
@@ -456,7 +492,9 @@ class TestMistypedConfigPath:
 
     COMMANDS = [["check"], ["validate"], ["report"], ["run", "--dry-run"]]
 
-    def test_a_mistyped_config_option_fails_and_names_the_file(self, tmp_path, monkeypatch):
+    def test_a_mistyped_config_option_fails_and_names_the_file(
+        self, tmp_path, monkeypatch
+    ):
         monkeypatch.chdir(tmp_path)
         for command in self.COMMANDS:
             result = CliRunner().invoke(cli, [*command, "--config", "confg.json"])

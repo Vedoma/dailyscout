@@ -98,8 +98,18 @@ def check(config: str | None) -> None:
     # Adapter names are validated against the registry rather than a hard-coded
     # list, so a third-party adapter is accepted and a typo is still caught.
     if resolved is not None:
+        # source may be a list (ADR-0015): every listed name must resolve, and
+        # each unknown one is named by its index.
+        if not any(problem.startswith("source") for problem in problems):
+            names = resolved.get("source", "rss")
+            listed = isinstance(names, list)
+            for index, name in enumerate(names if listed else [names]):
+                try:
+                    SOURCE_REGISTRY.get(name)
+                except AdapterNotFoundError as exc:
+                    label = f"source[{index}]" if listed else "source"
+                    problems.append(f"{label}: {exc}")
         for key, registry, default in (
-            ("source", SOURCE_REGISTRY, "rss"),
             ("llm_provider", LLM_REGISTRY, "claude"),
             ("delivery_platform", DELIVERY_REGISTRY, "slack"),
             ("store", STORE_REGISTRY, "sqlite"),

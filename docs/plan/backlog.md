@@ -723,16 +723,16 @@ once one ships, the guide teaches duplicating a built-in.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** `source` becomes a string or a list. A malformed list must fail in `check`
 before any request, and the string form must not change at all.
 
 **Acceptance Criteria:**
-- [ ] `source` accepts a non-empty string, or a non-empty list of distinct non-empty strings, per `@AC-sources-6`
-- [ ] An empty list, a non-string or empty entry, and a repeated name are each reported naming the entry, such as `source[1]`
-- [ ] `check` resolves every listed name against the registry and reports each unknown one
-- [ ] A string `source` validates and resolves exactly as before, per `@AC-sources-5`
+- [x] `source` accepts a non-empty string, or a non-empty list of distinct non-empty strings, per `@AC-sources-6`
+- [x] An empty list, a non-string or empty entry, and a repeated name are each reported naming the entry, such as `source[1]`
+- [x] `check` resolves every listed name against the registry and reports each unknown one
+- [x] A string `source` validates and resolves exactly as before, per `@AC-sources-5`
 
 **Do Not:** combine anything yet — `run` with a list is TASK-030's.
 
@@ -822,7 +822,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 24 |
+| Done | 25 |
 | Blocked | 0 |

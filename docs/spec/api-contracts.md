@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.7 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.8 | **Status:** Draft | **Last Updated:** 2026-11-28
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -65,7 +65,7 @@ There is no `--version` option.
 Validates the resolved configuration and reports **every** problem in one run, under one
 heading naming the file: schema problems — including that a configured `feed_path` names a
 readable JSON file — and the `source`, `llm_provider`, `delivery_platform` and `store` names
-resolved against their registries. A key the schema already reported is not reported again
+resolved against their registries, every name of a `source` list included. A key the schema already reported is not reported again
 as an unknown name. When there are no problems, it lists the environment variables the LLM
 and delivery adapters require, each marked `[set]` or `[NOT SET]`; **values are never read
 or displayed**, so the output is safe to share. Makes no network call and constructs no
@@ -110,7 +110,7 @@ Unknown top-level keys warn rather than fail.
 | `model_summarize` | string | *(absent; falls back to `model`)* | Summarise task |
 | `profile` | object | *(absent)* | Who is reading: `role`, `sector`, `region`, `interests`, `ignore`, `watch` (ADR-0013) |
 | `user_context` | object | *(absent)* | **Deprecated** — mapped onto `profile` with a warning |
-| `source` | string | `"rss"` | Selects the source adapter: `rss` \| `hackernews` |
+| `source` | string or list of strings | `"rss"` | Selects the source adapter: `rss` \| `hackernews`; a list names several, each once (ADR-0015) |
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
 | `store` | string | `"sqlite"` | Selects the article store backend |
 | `store_path` | string | *(`$XDG_DATA_HOME/dailyscout/articles.db`, else `~/.local/share/dailyscout/articles.db`, on every platform)* | Article store location |
@@ -284,6 +284,7 @@ which release.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.8 | 2026-11-28 | AMEND-2026-11-28-05 (CHANGE-0006): §1 and §2, `source` accepts a list of names. |
 | 1.7 | 2026-11-28 | AMEND-2026-11-28-03 (CHANGE-0005): §2 lists `hackernews` as a built-in source. |
 | 1.6 | 2026-11-28 | AMEND-2026-11-28-02 (CHANGE-0005): §2 adds `hn_min_points` and `hn_max_stories`. |
 | 1.5 | 2026-11-27 | AMEND-2026-11-27-08: accuracy pass — §1 config resolution, exit codes, `check`, `report`; §2 validation and `store`; §3 adds `ArticleStore` and `from_env()`; §4–§5 corrected. |

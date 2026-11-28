@@ -60,7 +60,10 @@ SCHEMA: dict[str, Field] = {
     "entries_per_feed": Field((int,), minimum=1),
     "retry_max_attempts": Field((int,), minimum=1),
     "batch_sleep_seconds": Field((int, float), minimum=0),
-    "source": Field((str,), note="resolved by the source registry"),
+    "source": Field(
+        (str, list),
+        note="one name, or a list of names (ADR-0015); see validate_source",
+    ),
     "llm_provider": Field((str,), note="resolved by the LLM registry"),
     "delivery_platform": Field((str,), note="resolved by the delivery registry"),
     "model": Field((str,)),
@@ -126,6 +129,29 @@ def validate_profile(profile: dict[str, Any]) -> list[str]:
     return problems
 
 
+def validate_source(source: list[Any]) -> list[str]:
+    """Return one problem per invalid entry in a list of source names (ADR-0015).
+
+    A list must be non-empty, and each entry a distinct non-empty string.
+    Problems name the entry by index, such as ``source[1]``. Whether each name
+    is registered is the registry's to say, not the schema's.
+    """
+    if not source:
+        return ["source: an empty list names no source; give at least one"]
+    problems: list[str] = []
+    seen: set[str] = set()
+    for index, name in enumerate(source):
+        if not isinstance(name, str) or not name.strip():
+            problems.append(
+                f"source[{index}]: expected a non-empty string, got {name!r}"
+            )
+        elif name in seen:
+            problems.append(f"source[{index}]: {name!r} is listed more than once")
+        else:
+            seen.add(name)
+    return problems
+
+
 def strip_documentation_keys(config: dict[str, Any]) -> dict[str, Any]:
     """Drop ``_``-prefixed keys used for annotation in ``config.example.json``.
 
@@ -179,6 +205,8 @@ def validate(config: dict[str, Any]) -> list[str]:
 
         if key == "profile":
             problems.extend(validate_profile(value))
+        if key == "source" and isinstance(value, list):
+            problems.extend(validate_source(value))
 
     for key, spec in sorted(SCHEMA.items()):
         if spec.required and key not in config:

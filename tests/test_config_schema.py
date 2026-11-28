@@ -262,3 +262,36 @@ class TestHackerNewsSettings:
 
     def test_inert_keys_are_accepted_with_another_source(self) -> None:
         assert validate({"source": "rss", "hn_min_points": 10}) == []
+
+
+class TestSourceList:
+    """TASK-029, @AC-sources-5 and @AC-sources-6: source is a name or a list of names."""
+
+    def test_a_single_name_is_valid_as_before(self) -> None:
+        assert validate({"source": "rss"}) == []
+
+    def test_a_list_of_distinct_names_is_valid(self) -> None:
+        assert validate({"source": ["rss", "hackernews"]}) == []
+        assert validate({"source": ["hackernews"]}) == []
+
+    def test_an_empty_list_names_no_source(self) -> None:
+        (problem,) = validate({"source": []})
+        assert problem.startswith("source:") and "empty list" in problem
+
+    @pytest.mark.parametrize(
+        ("entry", "shown"), [("", "''"), ("  ", "'  '"), (3, "3"), (None, "None")]
+    )
+    def test_a_bad_entry_is_named_by_index(self, entry, shown) -> None:
+        (problem,) = validate({"source": ["rss", entry]})
+        assert problem == f"source[1]: expected a non-empty string, got {shown}"
+
+    def test_a_repeated_name_is_named_by_index(self) -> None:
+        (problem,) = validate({"source": ["rss", "hackernews", "rss"]})
+        assert problem == "source[2]: 'rss' is listed more than once"
+
+    def test_every_bad_entry_is_reported_at_once(self) -> None:
+        assert len(validate({"source": ["", "rss", "rss", 1]})) == 3
+
+    def test_another_type_is_still_rejected(self) -> None:
+        (problem,) = validate({"source": {"name": "rss"}})
+        assert problem.startswith("source: expected str or list")
