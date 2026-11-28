@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.4 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.5 | **Status:** Draft | **Last Updated:** 2026-11-28
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -66,6 +66,7 @@ validators, no `__post_init__`.
 | `category` | `Optional[str]` | `None` | LLM filter | Documented `Tech \| Business \| Skip`; unconstrained at runtime |
 | `reasoning` | `Optional[str]` | `None` | LLM filter | Shown in period reports; not in delivery payloads (ADR-0013) |
 | `summary` | `Optional[str]` | `None` | LLM summarise | Falls back to `description[:200] + "…"` |
+| `text` | `Optional[str]` | `None` | article-text step | The article's own text, capped at `article_text_max_chars`; only with `fetch_article_text` (ADR-0017). **In memory only — never stored** |
 
 **Two distinct timestamps are conflated.** `published` retains the feed's raw string for
 display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple,
@@ -147,6 +148,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.5 | 2026-11-28 | AMEND-2026-11-28-10 (CHANGE-0007): `NewsArticle.text`, in memory only. |
 | 1.4 | 2026-11-28 | AMEND-2026-11-28-07 (CHANGE-0006): lifecycle and the dedup invariant cover a source list. |
 | 1.3 | 2026-11-28 | AMEND-2026-11-28-03 (CHANGE-0005): article fields as the Hacker News source fills them. |
 | 1.2 | 2026-11-27 | AMEND-2026-11-27-08: persisted tables drawn; store stages in the lifecycle; cross-run identity, empty source fields and config validation corrected. |
