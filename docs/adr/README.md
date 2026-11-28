@@ -24,7 +24,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0013](0013-reader-profile.md) | A Structured Reader Profile Replaces `user_context` | accepted |
 | [0014](0014-hackernews-source.md) | Hacker News Source via the Algolia Search API | accepted |
 | [0015](0015-combined-sources.md) | `source` Accepts a List; Sources Are Merged Before Scoring | accepted |
-| [0016](0016-reddit-source-deferred.md) | No Built-in Reddit Source While Reddit's API Is Approval-Gated | proposed |
+| [0016](0016-reddit-source-deferred.md) | No Built-in Reddit Source While Reddit's API Is Approval-Gated | accepted |
 
 ## Creating a New ADR
 
