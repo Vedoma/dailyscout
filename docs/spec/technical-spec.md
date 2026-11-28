@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.30 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.31 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -34,6 +34,7 @@ remembers what has been delivered.
 
 ### 1.1 Architecture Diagram
 
+<!-- AMENDED: AMEND-2026-11-28-11 -->
 ```mermaid
 flowchart TD
     CLI["dailyscout run<br/>(cli.py)"] --> MAIN["pipeline.main()"]
@@ -43,7 +44,8 @@ flowchart TD
     FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
     SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
-    FILTER --> SUM["LLMAdapter.generate_summaries()<br/>single un-batched call"]
+    FILTER --> TEXT["add_article_text()<br/>only if fetch_article_text;<br/>survivors' pages, robots.txt honoured"]
+    TEXT --> SUM["LLMAdapter.generate_summaries()<br/>single un-batched call"]
     SUM --> FMT["DeliveryAdapter.format_message()"]
     FMT --> SEND["DeliveryAdapter.deliver()<br/>HTTP 200 or SMTP"]
     SEND --> REC["ArticleStore.record_delivery()<br/>then prune()"]
@@ -622,6 +624,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.31 | 2026-11-28 | AMEND-2026-11-28-11: CHANGE-0007 delivered — the §1.1 flow and the data-model lifecycle show the article-text step. Completes M4. |
 | 1.30 | 2026-11-28 | AMEND-2026-11-28-10: CHANGE-0007, second slice — article text for summaries (§2.4), its bounds (§6) and untrusted input (§5). |
 | 1.29 | 2026-11-28 | AMEND-2026-11-28-09: CHANGE-0007, first slice — `fetch_article_text`, `article_text_max_chars` and the `fulltext` extra, checked up front (§1.2, §2.1, §2.2). |
 | 1.28 | 2026-11-28 | AMEND-2026-11-28-08: the bundled feed file is repaired — 24 feeds, all answering (§2.3, §6, §8). |

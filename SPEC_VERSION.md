@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.30 |
+| **Spec Version** | 1.31 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -67,6 +67,19 @@ change folds its delta into the spec and records the amendment here:
 | 1.28 | AMEND-2026-11-28-08 | 2026-11-28 | Vedoma | Bundled feed file repaired: 24 feeds, all answering (#229) | — |
 | 1.29 | AMEND-2026-11-28-09 | 2026-11-28 | Vedoma | CHANGE-0007, first slice: article-text settings and the `fulltext` extra | TASK-033 |
 | 1.30 | AMEND-2026-11-28-10 | 2026-11-28 | Vedoma | CHANGE-0007, second slice: summaries from fetched article text | TASK-034, TASK-035 |
+| 1.31 | AMEND-2026-11-28-11 | 2026-11-28 | Vedoma | CHANGE-0007 delivered: summaries from the article's own text; spec audited; M4 complete | TASK-033 … TASK-037 |
+
+### AMEND-2026-11-28-11
+
+- **Version bump:** 1.30 → 1.31
+- **Changed sections:** technical-spec §1.1; data-model §2.2
+- **Reason:** CHANGE-0007 delivered (ADR-0017). Its slices were folded with the code
+  (AMEND-2026-11-28-09, -10); this is the delivery audit. It completes milestone M4.
+- **Previous text:** the flow and the lifecycle went straight from filtering to summarising.
+- **New text:** both show the optional article-text step between them.
+- **Affected backlog tasks:** TASK-033 … TASK-037
+- **ADR impact:** none.
+- **Risk:** LOW — documentation only.
 
 ### AMEND-2026-11-28-10
 
