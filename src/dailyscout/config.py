@@ -28,6 +28,8 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "retention_days": 90,
     "hn_min_points": 100,
     "hn_max_stories": 30,
+    "fetch_article_text": False,
+    "article_text_max_chars": 4000,
 }
 
 

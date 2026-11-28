@@ -798,15 +798,15 @@ holding one `SourceAdapter`.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** two new keys and an optional dependency. A wrong value, or the feature enabled without its extra, must fail in `check` before anything is fetched.
 
 **Acceptance Criteria:**
-- [ ] `fetch_article_text` is a boolean, default `false`; `article_text_max_chars` an integer from 500 to 20000, default 4000
-- [ ] With `fetch_article_text` true and the `fulltext` extra missing, `check` reports a problem naming the extra and `run` exits 1 before any source is fetched, per `@AC-fulltext-6`
-- [ ] With it false, nothing about the extra is checked, per `@AC-fulltext-3`
-- [ ] `pyproject.toml` declares the `fulltext` extra
+- [x] `fetch_article_text` is a boolean, default `false`; `article_text_max_chars` an integer from 500 to 20000, default 4000
+- [x] With `fetch_article_text` true and the `fulltext` extra missing, `check` reports a problem naming the extra and `run` exits 1 before any source is fetched, per `@AC-fulltext-6`
+- [x] With it false, nothing about the extra is checked, per `@AC-fulltext-3`
+- [x] `pyproject.toml` declares the `fulltext` extra
 
 **Do Not:** fetch anything; that is TASK-034.
 
@@ -922,7 +922,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 27 |
+| Done | 28 |
 | Blocked | 0 |

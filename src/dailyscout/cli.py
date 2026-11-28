@@ -122,6 +122,12 @@ def check(config: str | None) -> None:
             except AdapterNotFoundError as exc:
                 problems.append(f"{key}: {exc}")
 
+    if resolved is not None and not problems:
+        from .article_text import missing_extra
+
+        if extra_problem := missing_extra(resolved):
+            problems.append(extra_problem)
+
     if problems:
         click.echo(f"✗ {len(problems)} problem(s) in {path or 'config.json'}:")
         for problem in problems:

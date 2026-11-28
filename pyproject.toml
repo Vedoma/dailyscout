@@ -49,6 +49,8 @@ docs = [
 openai = ["openai>=1.0.0"]
 litellm = ["litellm>=1.35.0"]
 gemini = ["google-genai>=1.0.0"]
+# Article text for summaries (ADR-0017); used only to parse HTML Daily Scout fetched.
+fulltext = ["trafilatura>=2.0"]
 
 [project.scripts]
 dailyscout = "dailyscout.cli:cli"
