@@ -165,4 +165,4 @@ milestone with a hard upstream dependency on M1.
 | M4 | Hacker News API, selection and configuration | **Decided** — ADR-0014 |
 | M4 | How several sources combine in one run — a change to the `source` contract | **Decided** — ADR-0015 |
 | M4 | Reddit API access and terms | **Decided** — ADR-0016: no built-in Reddit source |
-| M4 | Article text extraction, politeness and its optional dependency | **Open** |
+| M4 | Article text extraction, politeness and its optional dependency | **Decided** — ADR-0017 |

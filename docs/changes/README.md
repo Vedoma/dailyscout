@@ -18,6 +18,7 @@ One row per change, active or archived. The Status must match the change's `prop
 | [CHANGE-0004](./archive/CHANGE-0004-reader-profile/) | Articles judged against a reader profile | Delivered | Spec 1.7 |
 | [CHANGE-0005](./archive/CHANGE-0005-hackernews-source/) | Hacker News as a source | Delivered | Spec 1.22–1.24 |
 | [CHANGE-0006](./archive/CHANGE-0006-combined-sources/) | Several sources in one run | Delivered | Spec 1.25–1.27 |
+| [CHANGE-0007](./CHANGE-0007-article-text/) | Summaries from the article's own text | Proposed | — |
 
 ## Lifecycle
 

@@ -9,7 +9,8 @@
 > is actually used, and inventing tasks for it now would produce detail nobody can act on.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-033**. TASK-032 is defined in
+> The next free id is **TASK-038**. TASK-037 is defined in
+> `docs/changes/CHANGE-0007-article-text/tasks.md`. TASK-032 is defined in
 > `docs/changes/archive/CHANGE-0006-combined-sources/tasks.md`. TASK-028 is defined in
 > `docs/changes/archive/CHANGE-0005-hackernews-source/tasks.md`. TASK-024 is defined in
 > `docs/changes/archive/CHANGE-0004-reader-profile/tasks.md`; TASK-019 in
@@ -633,8 +634,8 @@ the delivery snapshots must not move.
 ## Milestone 4 — Breadth and depth
 
 Decomposed deliverable by deliverable, each after its ADR: Hacker News after ADR-0014
-(CHANGE-0005), combining sources after ADR-0015 (CHANGE-0006). Reddit and article text are
-decomposed after their own ADRs.
+(CHANGE-0005), combining sources after ADR-0015 (CHANGE-0006), article text after ADR-0017
+(CHANGE-0007). Reddit is not built (ADR-0016).
 
 ### TASK-025: Validate the Hacker News settings
 
@@ -787,6 +788,102 @@ holding one `SourceAdapter`.
 
 ---
 
+### TASK-033: Validate the article-text settings and report the missing extra
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0017 (Decision), technical-spec §2.2 |
+| **ADR Reference** | ADR-0017 |
+| **Milestone** | 4 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** two new keys and an optional dependency. A wrong value, or the feature enabled without its extra, must fail in `check` before anything is fetched.
+
+**Acceptance Criteria:**
+- [ ] `fetch_article_text` is a boolean, default `false`; `article_text_max_chars` an integer from 500 to 20000, default 4000
+- [ ] With `fetch_article_text` true and the `fulltext` extra missing, `check` reports a problem naming the extra and `run` exits 1 before any source is fetched, per `@AC-fulltext-6`
+- [ ] With it false, nothing about the extra is checked, per `@AC-fulltext-3`
+- [ ] `pyproject.toml` declares the `fulltext` extra
+
+**Do Not:** fetch anything; that is TASK-034.
+
+---
+
+### TASK-034: Fetch and extract an article's text
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0017 (Decision), technical-spec §2.4 |
+| **ADR Reference** | ADR-0017 |
+| **Milestone** | 4 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-033 |
+| **Status** | To Do |
+
+**Context:** a fetcher that, given an article's link, returns its text or nothing, and never raises.
+
+**Acceptance Criteria:**
+- [ ] `robots.txt` is read once per host per run and a disallowed page is not fetched, per `@AC-fulltext-5`
+- [ ] Only `text/html` up to 2 MB is parsed; text is extracted with trafilatura from the fetched HTML
+- [ ] An error, timeout, HTTP error, wrong type, oversize body or empty extraction yields nothing and is logged at INFO with the reason, per `@AC-fulltext-4`
+- [ ] Each page is bounded at 10 seconds per socket operation and 30 overall (NFR-001)
+- [ ] Every test runs without network access
+
+**Do Not:** fetch more than one page per article, follow links, or store anything.
+
+---
+
+### TASK-035: Summarise from the article's text
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0017 (Decision), technical-spec §2.4, data-model `NewsArticle` |
+| **ADR Reference** | ADR-0017 |
+| **Milestone** | 4 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-034 |
+| **Status** | To Do |
+
+**Context:** the step that uses the fetcher, and the prompt that uses its result.
+
+**Acceptance Criteria:**
+- [ ] With `fetch_article_text` on, only the articles returned by filtering are fetched, after filtering and before summarising, per `@AC-fulltext-2`
+- [ ] The summarising prompt includes each fetched text, capped at `article_text_max_chars`, per `@AC-fulltext-1`
+- [ ] Off, or in a dry run, nothing is fetched and the prompts are byte-for-byte unchanged, per `@AC-fulltext-3`
+- [ ] An INFO line reports how many articles got their text
+
+**Do Not:** change the scoring prompt, delivery payloads, or the summary fallback.
+
+---
+
+### TASK-036: Document article text
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0017 (Compliance) |
+| **ADR Reference** | ADR-0017 |
+| **Milestone** | 4 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-035 |
+| **Status** | To Do |
+
+**Context:** the configuration reference and example, and the install instructions for the extra.
+
+**Acceptance Criteria:**
+- [ ] The configuration reference documents both keys, the extra, what is fetched and when, and the politeness rules
+- [ ] `config.example.json` shows both keys
+- [ ] CHANGELOG records the feature under *Added*
+
+**Do Not:** claim summaries are better — nothing measures that.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -812,6 +909,9 @@ graph TD
     T026 --> T027["TASK-027<br/>HN docs"]
     T029["TASK-029<br/>Source list validation"] --> T030["TASK-030<br/>CombinedSource"]
     T030 --> T031["TASK-031<br/>Combined docs"]
+    T033["TASK-033<br/>Text settings + extra"] --> T034["TASK-034<br/>Fetcher"]
+    T034 --> T035["TASK-035<br/>Summarise from text"]
+    T035 --> T036["TASK-036<br/>Text docs"]
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -822,7 +922,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 4 |
 | In Progress | 0 |
 | Done | 27 |
 | Blocked | 0 |
