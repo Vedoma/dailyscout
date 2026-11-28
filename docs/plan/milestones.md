@@ -113,7 +113,7 @@ page that cannot or may not be fetched falls back to the teaser instead of faili
 ### Deliverables
 
 - [x] A Hacker News source adapter
-- [ ] Several sources combined in one run
+- [x] Several sources combined in one run
 - [ ] A Reddit source adapter
 - [ ] Optional full-article text before scoring
 
