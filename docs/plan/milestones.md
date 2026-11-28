@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.0 | **Last Updated:** 2026-09-09
+**Spec Version:** 1.21 | **Last Updated:** 2026-11-28
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -21,9 +21,10 @@
 | M1 | Memory | §4, §9.1 | Article store, cross-run dedup, retention | Two overlapping runs never repeat an article; history is queryable | — |
 | M2 | Period reports | §2.6, §4 | Reporting over a stored window | A report covers an arbitrary past window without re-fetching | — |
 | M3 | Reader context | §2.4 | Stated situation drives scoring and framing | The same articles produce different output for different stated contexts | — |
+| M4 | Breadth and depth | §2.2, §2.3, §2.4 | More source types, combined in one run; optional full-article text | A run draws on three source types; with fetching on, the model judges article text rather than a teaser | — |
 
-Beyond M3 the brief describes an accumulating knowledge base. It is **deliberately not
-planned here**: it depends on what M1–M3 reveal about how the stored data is actually used,
+Beyond M4 the brief describes an accumulating knowledge base. It is **deliberately not
+planned here**: it depends on what M1–M4 reveal about how the stored data is actually used,
 and planning it now would be inventing detail. It is a direction, not a milestone.
 
 ## Milestone 0 — Extensibility and honest failure
@@ -99,11 +100,40 @@ configuration so an output change can be traced to a context change.
 **Open:** how relevance improvement is measured is unresolved (PRD Objective 3, US-004).
 The milestone can ship without a metric, but its success cannot be *claimed* without one.
 
+## Milestone 4 — Breadth and depth
+
+**Spec sections:** §2.2 (Configuration), §2.3 (Source adapter), §2.4 (LLM adapters)
+**Depends on:** M0 (the registry is what makes a new source a small change); M1 for
+cross-run deduplication of sources that resurface the same story
+**Exit criteria:** one run can draw on three source types — RSS, Hacker News and Reddit —
+with each article still carrying its source link (C12); with article fetching enabled, the
+model scores and summarises from the article's text rather than the feed's teaser, and a
+page that cannot or may not be fetched falls back to the teaser instead of failing the run.
+
+### Deliverables
+
+- [ ] A Hacker News source adapter
+- [ ] Several sources combined in one run
+- [ ] A Reddit source adapter
+- [ ] Optional full-article text before scoring
+
+**Why now:** M0–M3 made sources pluggable and gave articles somewhere to accumulate, but
+every digest is still built from one source type and judged on a 500-character teaser — the
+limitation §2.4 records. Breadth comes first because it is small and each source ships
+standalone value; depth follows because it costs network calls, tokens and politeness
+decisions that deserve their own ADR.
+
+**Ordering within M4.** The Hacker News adapter lands first and is selectable on its own
+(`source: "hackernews"`). Combining sources is a change to the `source` contract and gets its
+own ADR; Reddit follows it, because a Reddit-only digest is of little use; article fetching
+is last and independent of the rest.
+
 ## Critical Path
 
 ```
 M0 (registry + config) ──▶ M1 (memory) ──▶ M2 (reports)
-                       └─▶ M3 (context)
+                       ├─▶ M3 (context)
+                       └─▶ M4 (breadth and depth)
 ```
 
 M3 depends only on M0, so it can run in parallel with M1 if there is capacity. M2 is the only
@@ -116,7 +146,9 @@ milestone with a hard upstream dependency on M1.
 | Storage choice proves wrong later | High — migrating a live store is expensive | Record the decision as an ADR and keep the store behind an interface from the first commit |
 | The registry breaks optional extras | High — a wrong move here breaks installs without extras | ADR-0010's lazy registration exists for exactly this; a test must assert an unselected adapter's module is never imported |
 | Unknown-name errors break existing configs | Medium — a typo that silently worked will now fail | Intended, but it is a breaking change and needs a changelog entry, not a quiet ship |
-| Scope drift toward a knowledge base | Medium — the interesting work is always the next thing | Nothing beyond M3 is planned; M1–M3 must ship before that direction is decomposed |
+| Scope drift toward a knowledge base | Medium — the interesting work is always the next thing | Nothing beyond M4 is planned; M1–M4 must ship before that direction is decomposed |
+| A third-party API changes or closes | Medium — a source silently returns nothing | Each source fails per-source and is logged, never aborting a run; Reddit's API terms are checked before its adapter is designed |
+| Article fetching is impolite or costly | Medium — publishers block the tool; token cost rises | Off by default; `robots.txt` and a per-host bound decided in its ADR; teaser fallback |
 | Growth of an unattended store | Low — bounded by retention | NFR-009 requires automatic pruning, tested |
 
 ## Decisions Required Before Each Milestone
@@ -128,3 +160,7 @@ milestone with a hard upstream dependency on M1.
 | M2 | Report format and rendering for long-form output | **Decided** — ADR-0012 |
 | M3 | Structure of the reader's stated situation — a public config contract | **Decided** — ADR-0013 |
 | M3 | How relevance improvement is measured | **Open** — PRD Objective 3 |
+| M4 | Hacker News API, selection and configuration | **Open** — ADR-0014 |
+| M4 | How several sources combine in one run — a change to the `source` contract | **Open** |
+| M4 | Reddit API access and terms | **Open** |
+| M4 | Article text extraction, politeness and its optional dependency | **Open** |
