@@ -22,6 +22,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0011](0011-article-store.md) | SQLite Article Store Behind a Swappable Interface | accepted |
 | [0012](0012-report-rendering.md) | Reports Render to Markdown and Reuse Delivery Transport | accepted |
 | [0013](0013-reader-profile.md) | A Structured Reader Profile Replaces `user_context` | accepted |
+| [0014](0014-hackernews-source.md) | Hacker News Source via the Algolia Search API | proposed |
 
 ## Creating a New ADR
 
