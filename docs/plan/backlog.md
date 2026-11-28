@@ -822,16 +822,16 @@ holding one `SourceAdapter`.
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-033 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** a fetcher that, given an article's link, returns its text or nothing, and never raises.
 
 **Acceptance Criteria:**
-- [ ] `robots.txt` is read once per host per run and a disallowed page is not fetched, per `@AC-fulltext-5`
-- [ ] Only `text/html` up to 2 MB is parsed; text is extracted with trafilatura from the fetched HTML
-- [ ] An error, timeout, HTTP error, wrong type, oversize body or empty extraction yields nothing and is logged at INFO with the reason, per `@AC-fulltext-4`
-- [ ] Each page is bounded at 10 seconds per socket operation and 30 overall (NFR-001)
-- [ ] Every test runs without network access
+- [x] `robots.txt` is read once per host per run and a disallowed page is not fetched, per `@AC-fulltext-5`
+- [x] Only `text/html` up to 2 MB is parsed; text is extracted with trafilatura from the fetched HTML
+- [x] An error, timeout, HTTP error, wrong type, oversize body or empty extraction yields nothing and is logged at INFO with the reason, per `@AC-fulltext-4`
+- [x] Each page is bounded at 10 seconds per socket operation and 30 overall (NFR-001)
+- [x] Every test runs without network access
 
 **Do Not:** fetch more than one page per article, follow links, or store anything.
 
@@ -922,7 +922,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 28 |
+| Done | 29 |
 | Blocked | 0 |
