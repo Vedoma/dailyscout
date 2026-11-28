@@ -276,3 +276,116 @@ class TestFetcher:
         )
         assert ArticleTextFetcher().text(URL) is None
         assert article_text.MIN_TEXT_CHARS == 200
+
+
+# ---------------------------------------------------------------------------
+# TASK-035: the step after filtering, and the summarising prompt.
+# ---------------------------------------------------------------------------
+
+from unittest.mock import MagicMock  # noqa: E402
+
+from src.dailyscout.article_text import add_article_text  # noqa: E402
+from src.dailyscout.llm._shared import format_articles_for_summarizing  # noqa: E402
+from src.dailyscout.models import NewsArticle  # noqa: E402
+
+
+def _article(link="https://a.example/1", text=None):
+    return NewsArticle(
+        title="Title",
+        link=link,
+        description="Teaser.",
+        published="",
+        source="Feed",
+        region="Global",
+        text=text,
+    )
+
+
+class _Pages:
+    def __init__(self, pages):
+        self.pages = pages
+        self.asked: list[str] = []
+
+    def text(self, url):
+        self.asked.append(url)
+        return self.pages.get(url)
+
+
+class TestAddArticleText:
+    def test_each_readable_page_sets_text_capped(self):
+        a, b = _article("https://a/1"), _article("https://b/2")
+        pages = _Pages({"https://a/1": "x" * 5000})
+        add_article_text([a, b], {"article_text_max_chars": 1200}, pages)
+        assert a.text == "x" * 1200
+        assert b.text is None
+        assert pages.asked == ["https://a/1", "https://b/2"]
+
+    def test_the_default_cap_is_4000(self):
+        a = _article()
+        add_article_text([a], {}, _Pages({a.link: "y" * 9000}))
+        assert len(a.text) == 4000
+
+    def test_it_says_how_many_got_their_text(self, caplog):
+        a, b = _article("https://a/1"), _article("https://b/2")
+        with caplog.at_level(logging.INFO):
+            add_article_text([a, b], {}, _Pages({"https://a/1": "z" * 300}))
+        assert "Article text: read for 1 of 2 article(s)" in caplog.text
+
+
+class TestSummarisingPrompt:
+    def test_without_text_the_prompt_is_unchanged(self):
+        """@AC-fulltext-3: byte-for-byte what it was before this change."""
+        assert format_articles_for_summarizing([_article()]) == (
+            "Article 1:\nTitle: Title\nSource: Feed\nDescription: Teaser."
+        )
+
+    def test_with_text_the_model_is_given_it(self):
+        """@AC-fulltext-1."""
+        prompt = format_articles_for_summarizing([_article(text="The full story.")])
+        assert prompt.endswith("Description: Teaser.\nArticle text: The full story.")
+
+
+class TestThroughThePipeline:
+    """@AC-fulltext-2 and @AC-fulltext-3 at the pipeline seam."""
+
+    def _run(self, config, filtered, dry_run=False):
+        llm = MagicMock()
+        llm.filter_and_categorize.return_value = filtered
+        llm.generate_summaries.side_effect = lambda articles, config: articles
+        delivery = MagicMock()
+        delivery.deliver.return_value = True
+        with (
+            patch("src.dailyscout.pipeline.load_config", return_value=config),
+            patch("src.dailyscout.pipeline.create_source") as source,
+            patch("src.dailyscout.pipeline.create_llm", return_value=llm),
+            patch("src.dailyscout.pipeline.create_delivery", return_value=delivery),
+            patch("src.dailyscout.pipeline.add_article_text") as add_text,
+        ):
+            source.return_value.fetch.return_value = [
+                _article("https://a/1"),
+                _article("https://b/2"),
+            ]
+            from src.dailyscout.pipeline import main
+
+            result = main(dry_run=dry_run)
+        return result, add_text, llm
+
+    def test_on_only_the_survivors_are_fetched_after_filtering(self):
+        survivor = _article("https://b/2")
+        result, add_text, llm = self._run({"fetch_article_text": True}, [survivor])
+        assert result == 0
+        (articles, _config), _ = add_text.call_args
+        assert articles == [survivor]
+        llm.filter_and_categorize.assert_called_once()
+
+    def test_off_nothing_is_fetched(self):
+        result, add_text, _ = self._run({}, [_article("https://b/2")])
+        assert result == 0
+        add_text.assert_not_called()
+
+    def test_a_dry_run_fetches_nothing(self):
+        result, add_text, _ = self._run(
+            {"fetch_article_text": True}, [_article()], dry_run=True
+        )
+        assert result == 0
+        add_text.assert_not_called()

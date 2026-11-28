@@ -159,6 +159,7 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "Which of the remaining items are accepted",  # §9 has no open items (#210)
         "is the only source implementation shipped",  # hackernews ships (CHANGE-0005)
         "one source serves a",  # a source list is combined (CHANGE-0006)
+        "Summaries can therefore only restate",  # article text (CHANGE-0007)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):

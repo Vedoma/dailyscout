@@ -17,6 +17,7 @@ import requests
 
 from . import __version__
 from .helpers import run_with_deadline
+from .models import NewsArticle
 
 logger = logging.getLogger(__name__)
 
@@ -42,6 +43,27 @@ def missing_extra(config: dict[str, Any]) -> str | None:
     if importlib.util.find_spec(EXTRACTOR_MODULE) is None:
         return MISSING_EXTRA
     return None
+
+
+def add_article_text(
+    articles: list[NewsArticle],
+    config: dict[str, Any],
+    fetcher: "ArticleTextFetcher | None" = None,
+) -> None:
+    """Set each article's ``text`` from its page, capped, in place (TASK-035).
+
+    Called for the articles that survived filtering, before summarising. An
+    article whose page cannot or may not be read keeps ``text`` unset and is
+    summarised from its description.
+    """
+    limit: int = config.get("article_text_max_chars", 4000)
+    fetcher = fetcher or ArticleTextFetcher()
+    for article in articles:
+        text = fetcher.text(article.link)
+        if text:
+            article.text = text[:limit]
+    found = sum(1 for article in articles if article.text)
+    logger.info("Article text: read for %d of %d article(s)", found, len(articles))
 
 
 # ---------------------------------------------------------------------------

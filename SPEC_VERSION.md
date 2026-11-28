@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.29 |
+| **Spec Version** | 1.30 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -66,6 +66,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.27 | AMEND-2026-11-28-07 | 2026-11-28 | Vedoma | CHANGE-0006 delivered: several sources in one run; spec audited | TASK-029 … TASK-032 |
 | 1.28 | AMEND-2026-11-28-08 | 2026-11-28 | Vedoma | Bundled feed file repaired: 24 feeds, all answering (#229) | — |
 | 1.29 | AMEND-2026-11-28-09 | 2026-11-28 | Vedoma | CHANGE-0007, first slice: article-text settings and the `fulltext` extra | TASK-033 |
+| 1.30 | AMEND-2026-11-28-10 | 2026-11-28 | Vedoma | CHANGE-0007, second slice: summaries from fetched article text | TASK-034, TASK-035 |
+
+### AMEND-2026-11-28-10
+
+- **Version bump:** 1.29 → 1.30
+- **Changed sections:** technical-spec §2.4, §5, §6; data-model (`NewsArticle.text`)
+- **Reason:** CHANGE-0007 (ADR-0017), second slice. TASK-034's fetcher and TASK-035's step
+  give the summarising prompt the article's own text when `fetch_article_text` is on.
+- **Previous text:** "Summaries can therefore only restate the feed's teaser. Fetching full
+  article text would lift that … it would arrive as a `CHANGE-NNNN`, not a fix."
+- **New text:** scoring stays on the description; with article text on, the survivors' pages
+  are read politely after filtering and the summarising prompt includes their text.
+- **Affected backlog tasks:** TASK-034, TASK-035
+- **ADR impact:** none — implements ADR-0017.
+- **Risk:** LOW — off by default; every fetch failure falls back to the description.
 
 ### AMEND-2026-11-28-09
 

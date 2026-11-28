@@ -847,15 +847,15 @@ holding one `SourceAdapter`.
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-034 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the step that uses the fetcher, and the prompt that uses its result.
 
 **Acceptance Criteria:**
-- [ ] With `fetch_article_text` on, only the articles returned by filtering are fetched, after filtering and before summarising, per `@AC-fulltext-2`
-- [ ] The summarising prompt includes each fetched text, capped at `article_text_max_chars`, per `@AC-fulltext-1`
-- [ ] Off, or in a dry run, nothing is fetched and the prompts are byte-for-byte unchanged, per `@AC-fulltext-3`
-- [ ] An INFO line reports how many articles got their text
+- [x] With `fetch_article_text` on, only the articles returned by filtering are fetched, after filtering and before summarising, per `@AC-fulltext-2`
+- [x] The summarising prompt includes each fetched text, capped at `article_text_max_chars`, per `@AC-fulltext-1`
+- [x] Off, or in a dry run, nothing is fetched and the prompts are byte-for-byte unchanged, per `@AC-fulltext-3`
+- [x] An INFO line reports how many articles got their text
 
 **Do Not:** change the scoring prompt, delivery payloads, or the summary fallback.
 
@@ -922,7 +922,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 29 |
+| Done | 30 |
 | Blocked | 0 |

@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.29 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.30 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -296,21 +296,35 @@ The deprecated `user_context` is mapped onto a profile — `industry` to `sector
 `region`, `focus` split on commas into `interests` — with a warning, logged once per run and
 shown by `dailyscout check`. When both are set, `profile` wins.
 
-<!-- AMENDED: AMEND-2026-11-28-01 -->
+<!-- AMENDED: AMEND-2026-11-28-10 -->
 **Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` passes
 title, source, region and description; `format_articles_for_summarizing` title, source and
-description). The model therefore scores and summarises from the source's description — an
-RSS item's teaser, or a Hacker News story's points, comment count and any post text, at most
-500 characters (§2.3) — without the link or the full article text. This is an
-**accepted limitation**, not a defect:
+description, plus the article's text when it was fetched). **Scoring** is therefore always
+from the source's description — an RSS item's teaser, or a Hacker News story's points,
+comment count and any post text, at most 500 characters (§2.3). This is an **accepted
+limitation**, not a defect: adding the URL alone would change little, since the provider
+calls fetch nothing; and C12 holds regardless, because every renderer attaches each
+article's link (§2.5).
 
-- Adding the URL alone would change little: the provider calls fetch nothing, so the model
-  would see only the domain.
-- C12 holds regardless — every renderer attaches each article's link (§2.5), so no
-  generated claim goes out without its source.
-- Summaries can therefore only restate the feed's teaser. Fetching full article text would
-  lift that, at the cost of extra network calls, paywall and `robots.txt` handling, tokens
-  and latency; it would arrive as a `CHANGE-NNNN`, not a fix.
+**Article text for summaries** (ADR-0017). With `fetch_article_text` on, the articles that
+survived filtering — at most `top_n_stories` — have their pages read after filtering and
+before summarising, never in a dry run. `article_text.ArticleTextFetcher` reads each page:
+
+- `robots.txt` is read once per host per run and matched against agent `dailyscout`; a
+  disallowed page is not requested. A `robots.txt` answering 401 or 403 refuses the host;
+  any other failure allows it, as `urllib.robotparser` does.
+- Only `http(s)` links and `text/html` responses up to 2 MB are parsed. trafilatura (the
+  `fulltext` extra) extracts the main text from the fetched HTML; it fetches nothing itself.
+  An extraction under 200 characters counts as none.
+- Every socket operation times out after 10 seconds and each page, or `robots.txt`, is
+  abandoned after 30.
+- Any failure leaves the article on its description, logged at INFO with the reason;
+  nothing here fails the run. An INFO line counts how many articles got their text.
+
+The text, capped at `article_text_max_chars`, is set on `NewsArticle.text` and given to the
+summarising prompt as `Article text:`. Without it the prompt is unchanged. Scoring prompts,
+delivery payloads and the summary fallback (the description) are unaffected, and the text is
+never stored.
 
 **Model routing** — `model_filter` and `model_summarize` override `model` per task.
 
@@ -522,8 +536,8 @@ refused rather than misread.
   URL is `https://`; the scheme is not checked.
 - Email HTML escapes every interpolated value and restricts `href` to `http(s)`.
 - **Known weakness:** the Docker image runs as root.
-- Source content — feed items, Hacker News titles and post text — is untrusted input that
-  reaches an LLM prompt and then a rendered message. No prompt-injection mitigation exists.
+- Source content — feed items, Hacker News titles and post text, and fetched article text —
+  is untrusted input that reaches an LLM prompt and then a rendered message. No prompt-injection mitigation exists.
 
 [ADR CANDIDATE: treatment of untrusted source content flowing into prompts and rendered output.]
 
@@ -537,7 +551,9 @@ fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 24 bundl
 take at most 12 minutes and in practice take seconds; a custom `feed_path` scales with its
 length. The Hacker News source makes one request, bounded to 30 seconds. A source list
 fetches its sources one after another, so the bounds add up, and every source's articles add
-to the filter calls.
+to the filter calls. With article text on, at most `top_n_stories` pages are read one after
+another, each bounded to 30 seconds (plus one `robots.txt` per host), and the summarising
+prompt grows by up to `article_text_max_chars` per article.
 
 [OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run LLM cost ceiling.
 
@@ -606,6 +622,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.30 | 2026-11-28 | AMEND-2026-11-28-10: CHANGE-0007, second slice — article text for summaries (§2.4), its bounds (§6) and untrusted input (§5). |
 | 1.29 | 2026-11-28 | AMEND-2026-11-28-09: CHANGE-0007, first slice — `fetch_article_text`, `article_text_max_chars` and the `fulltext` extra, checked up front (§1.2, §2.1, §2.2). |
 | 1.28 | 2026-11-28 | AMEND-2026-11-28-08: the bundled feed file is repaired — 24 feeds, all answering (§2.3, §6, §8). |
 | 1.27 | 2026-11-28 | AMEND-2026-11-28-07: CHANGE-0006 delivered — audit of §1.1 and §6 for single-source claims; data-model lifecycle and dedup invariant. |
