@@ -645,15 +645,15 @@ article text are decomposed after their own ADRs.
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the two keys are a public contract. A threshold given as a string, or a story
 count of zero, must fail in `dailyscout check` before any request is made.
 
 **Acceptance Criteria:**
-- [ ] `hn_min_points` is an integer ≥ 0 and `hn_max_stories` an integer from 1 to 1000, per `@AC-hn-6`
-- [ ] A wrong type or out-of-range value is reported naming the key, alongside every other problem
-- [ ] Defaults are 100 and 30, and a config without either validates exactly as before
+- [x] `hn_min_points` is an integer ≥ 0 and `hn_max_stories` an integer from 1 to 1000, per `@AC-hn-6`
+- [x] A wrong type or out-of-range value is reported naming the key, alongside every other problem
+- [x] Defaults are 100 and 30, and a config without either validates exactly as before
 
 **Do Not:** reject the keys when another source is selected — they are inert there, as
 `feed_path` is for Hacker News.
@@ -745,7 +745,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 21 |
+| Done | 22 |
 | Blocked | 0 |

@@ -67,6 +67,10 @@ SCHEMA: dict[str, Field] = {
     "model_filter": Field((str,)),
     "model_summarize": Field((str,)),
     "feed_path": Field((str,)),
+    # Hacker News selection (ADR-0014); inert unless source is "hackernews".
+    # 1000 is the search API's page limit.
+    "hn_min_points": Field((int,), minimum=0),
+    "hn_max_stories": Field((int,), minimum=1, maximum=1000),
     "user_context": Field((dict,)),
     "store": Field((str,), note="resolved by the store registry"),
     "store_path": Field((str,)),

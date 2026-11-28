@@ -90,9 +90,7 @@ class TestDocumentationKeys:
         cleaned = strip_documentation_keys({"_comment": "x", "top_n_stories": 5})
         assert cleaned == {"top_n_stories": 5}
 
-    def test_documentation_keys_do_not_reach_the_runtime_config(
-        self, tmp_path
-    ) -> None:
+    def test_documentation_keys_do_not_reach_the_runtime_config(self, tmp_path) -> None:
         """technical-spec §9.9: they previously flowed through the merge."""
         path = tmp_path / "config.json"
         path.write_text(json.dumps({"_comment": "notes", "top_n_stories": 3}))
@@ -123,7 +121,9 @@ class TestLoadConfigValidation:
 
         assert len(excinfo.value.problems) == 2
 
-    def test_absent_config_still_yields_working_defaults(self, tmp_path, monkeypatch) -> None:
+    def test_absent_config_still_yields_working_defaults(
+        self, tmp_path, monkeypatch
+    ) -> None:
         """TASK-006 criterion: no config must keep working exactly as before."""
         monkeypatch.chdir(tmp_path)  # no config.json here, and none named
         assert load_config() == _DEFAULT_CONFIG
@@ -216,3 +216,49 @@ class TestProfileValidation:
 
     def test_config_without_a_profile_is_unaffected(self) -> None:
         assert validate(dict(_DEFAULT_CONFIG)) == []
+
+
+class TestHackerNewsSettings:
+    """TASK-025, @AC-hn-6: the two ADR-0014 keys fail in check, naming the key."""
+
+    def test_defaults_are_100_points_and_30_stories(self) -> None:
+        assert _DEFAULT_CONFIG["hn_min_points"] == 100
+        assert _DEFAULT_CONFIG["hn_max_stories"] == 30
+
+    @pytest.mark.parametrize(
+        "config",
+        [
+            {"hn_min_points": 0},
+            {"hn_max_stories": 1},
+            {"hn_max_stories": 1000},
+            {"hn_min_points": 250, "hn_max_stories": 50},
+        ],
+    )
+    def test_values_in_range_are_valid(self, config) -> None:
+        assert validate(config) == []
+
+    @pytest.mark.parametrize(
+        ("config", "message"),
+        [
+            ({"hn_min_points": "100"}, "hn_min_points"),
+            ({"hn_min_points": -1}, "must be >= 0"),
+            ({"hn_min_points": True}, "boolean"),
+            ({"hn_max_stories": 0}, "must be >= 1"),
+            ({"hn_max_stories": 1001}, "must be <= 1000"),
+            ({"hn_max_stories": 2.5}, "hn_max_stories"),
+        ],
+    )
+    def test_a_bad_value_is_reported_naming_the_key(self, config, message) -> None:
+        problems = validate(config)
+        assert len(problems) == 1
+        assert message in problems[0]
+        assert next(iter(config)) in problems[0]
+
+    def test_reported_alongside_every_other_problem(self) -> None:
+        assert (
+            len(validate({"hn_min_points": "x", "hn_max_stories": 0, "batch_size": 0}))
+            == 3
+        )
+
+    def test_inert_keys_are_accepted_with_another_source(self) -> None:
+        assert validate({"source": "rss", "hn_min_points": 10}) == []

@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.21 |
+| **Spec Version** | 1.22 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -58,6 +58,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.19 | AMEND-2026-11-27-16 | 2026-11-27 | Vedoma | Redundant `e2e` CI job and its unused secrets removed (#200) | — |
 | 1.20 | AMEND-2026-11-27-17 | 2026-11-27 | Vedoma | Slack footer credits Daily Scout, not Claude (#202) | — |
 | 1.21 | AMEND-2026-11-28-01 | 2026-11-28 | Vedoma | Prompts omitting article URLs accepted as a known limitation (#210) | — |
+| 1.22 | AMEND-2026-11-28-02 | 2026-11-28 | Vedoma | CHANGE-0005, first slice: Hacker News settings in defaults and schema | TASK-025 |
+
+### AMEND-2026-11-28-02
+
+- **Version bump:** 1.21 → 1.22
+- **Changed sections:** technical-spec §2.2; api-contracts §2
+- **Reason:** CHANGE-0005 (ADR-0014), folded task by task. TASK-025 adds the two Hacker News
+  settings to the defaults and the validated schema.
+- **Previous text:** no Hacker News keys.
+- **New text:** `hn_min_points` (int ≥ 0, default 100) and `hn_max_stories` (int 1–1000,
+  default 30), validated whichever source is selected.
+- **Affected backlog tasks:** TASK-025
+- **ADR impact:** none — implements ADR-0014.
+- **Risk:** LOW — two inert keys; no adapter reads them yet.
 
 ### AMEND-2026-11-28-01
 

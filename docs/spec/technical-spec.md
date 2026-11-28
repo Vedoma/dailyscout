@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.21 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.22 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -103,6 +103,7 @@ removed, then validates it — a **shallow, one-level merge**. The nested object
 `user_context`) have no defaults and are taken as supplied; there is no deep merge. With no
 file present, a copy of the defaults is returned.
 
+<!-- AMENDED: AMEND-2026-11-28-02 -->
 `_DEFAULT_CONFIG` (the complete set):
 
 | Key | Default |
@@ -118,6 +119,11 @@ file present, a copy of the defaults is returned.
 | `retry_max_attempts` | `3` |
 | `store` | `"sqlite"` |
 | `retention_days` | `90` |
+| `hn_min_points` | `100` |
+| `hn_max_stories` | `30` |
+
+`hn_min_points` (≥ 0) and `hn_max_stories` (1–1000) select Hacker News stories (ADR-0014) and
+are validated whichever source is selected, but read only by the Hacker News adapter.
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
@@ -538,6 +544,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.22 | 2026-11-28 | AMEND-2026-11-28-02: CHANGE-0005, first slice — `hn_min_points` and `hn_max_stories` in the defaults and schema (§2.2). |
 | 1.21 | 2026-11-28 | AMEND-2026-11-28-01: prompts omitting article URLs is an accepted limitation (§2.4); §9 has no open items. |
 | 1.20 | 2026-11-27 | AMEND-2026-11-27-17: the Slack footer credits Daily Scout rather than Claude (§2.5). |
 | 1.19 | 2026-11-27 | AMEND-2026-11-27-16: the redundant `e2e` CI job and its unused secrets are removed; §9.2 resolved. |
