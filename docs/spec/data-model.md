@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.5 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.6 | **Status:** Draft | **Last Updated:** 2026-11-28
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -81,6 +81,8 @@ SourceAdapter.fetch()              → NewsArticle(source fields set, LLM fields
 ArticleStore.has_delivered()       → articles whose link was already delivered dropped
 LLMAdapter.filter_and_categorize() → relevance_score, category, reasoning set in place;
                                      list filtered, sorted desc by score, truncated to top_n
+add_article_text()                 → text set in place on survivors whose page was read;
+                                     only with fetch_article_text (technical-spec §2.4)
 LLMAdapter.generate_summaries()    → summary set in place (guaranteed non-None on return)
 DeliveryAdapter.format_message()   → read-only projection into a platform payload
 ArticleStore.record_delivery()     → persisted after a successful deliver(); prune() follows
@@ -148,6 +150,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.6 | 2026-11-28 | AMEND-2026-11-28-11 (CHANGE-0007): the lifecycle shows the article-text step. |
 | 1.5 | 2026-11-28 | AMEND-2026-11-28-10 (CHANGE-0007): `NewsArticle.text`, in memory only. |
 | 1.4 | 2026-11-28 | AMEND-2026-11-28-07 (CHANGE-0006): lifecycle and the dedup invariant cover a source list. |
 | 1.3 | 2026-11-28 | AMEND-2026-11-28-03 (CHANGE-0005): article fields as the Hacker News source fills them. |

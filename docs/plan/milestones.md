@@ -21,7 +21,7 @@
 | M1 | Memory | §4, §9.1 | Article store, cross-run dedup, retention | Two overlapping runs never repeat an article; history is queryable | — |
 | M2 | Period reports | §2.6, §4 | Reporting over a stored window | A report covers an arbitrary past window without re-fetching | — |
 | M3 | Reader context | §2.4 | Stated situation drives scoring and framing | The same articles produce different output for different stated contexts | — |
-| M4 | Breadth and depth | §2.2, §2.3, §2.4 | More source types, combined in one run; optional full-article text | A run draws on several source types; with fetching on, the model judges article text rather than a teaser | — |
+| M4 | Breadth and depth | §2.2, §2.3, §2.4 | More source types, combined in one run; optional full-article text | A run draws on several source types; with fetching on, summaries come from article text rather than a teaser | — |
 
 Beyond M4 the brief describes an accumulating knowledge base. It is **deliberately not
 planned here**: it depends on what M1–M4 reveal about how the stored data is actually used,
@@ -108,15 +108,16 @@ cross-run deduplication of sources that resurface the same story
 **Exit criteria:** one run can draw on several source types — the built-in RSS and Hacker
 News, and any installed third-party source — with each article still carrying its source
 link (C12); with article fetching enabled, the
-model scores and summarises from the article's text rather than the feed's teaser, and a
-page that cannot or may not be fetched falls back to the teaser instead of failing the run.
+model summarises the digest's articles from their text rather than the feed's teaser (ADR-0017
+keeps scoring on the teaser, to bound cost), and a page that cannot or may not be fetched
+falls back to the teaser instead of failing the run. **Met** — CHANGE-0005, -0006, -0007.
 
 ### Deliverables
 
 - [x] A Hacker News source adapter
 - [x] Several sources combined in one run
 - [ ] ~~A Reddit source adapter~~ — dropped: Reddit's API is approval-gated (ADR-0016)
-- [ ] Optional full-article text before scoring
+- [x] Optional full-article text for summaries (ADR-0017: read after scoring, for the digest's articles)
 
 **Why now:** M0–M3 made sources pluggable and gave articles somewhere to accumulate, but
 every digest is still built from one source type and judged on a 500-character teaser — the

@@ -25,10 +25,10 @@ The behavioural prerequisite is delivered: `docs/spec/behavior/article-text.feat
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-035, TASK-036 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] `technical-spec.md` §2.4 no longer records the teaser limitation as unconditional
-- [ ] `api-contracts.md` §2 and `data-model.md` document the keys, the extra and `text`
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] `technical-spec.md` §2.4 no longer records the teaser limitation as unconditional
+- [x] `api-contracts.md` §2 and `data-model.md` document the keys, the extra and `text`
+- [x] The spec is audited against the running code for claims this change made false
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived
