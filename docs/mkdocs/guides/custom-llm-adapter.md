@@ -1,16 +1,19 @@
 # Custom LLM Adapter
 
-This guide walks through building a custom LLM adapter so you can plug any language model into the Daily Scout pipeline.
+This guide walks through building a custom LLM adapter so you can plug any language model into the Daily Scout pipeline. The adapter lives in **its own package** and is selected by name in `config.json`; you do not edit Daily Scout itself.
 
 ## Overview
 
 Daily Scout uses a two-step LLM pipeline: **filter & categorize** (score articles for relevance) followed by **generate summaries** (write concise summaries for each article that passed). Both steps are delegated to an `LLMAdapter` instance constructed by the pipeline.
 
-The built-in adapters (Claude, OpenAI, Gemini, LiteLLM) all follow the same pattern. Adding a new provider means:
+The built-in adapters (`claude`, `openai`, `gemini`, `litellm`) all follow the same pattern. Adding a provider means:
 
-1. Implementing the `LLMAdapter` ABC.
-2. Registering the new adapter in `pipeline.py`.
-3. Adding a config entry that selects the adapter at runtime.
+1. Implementing the `LLMAdapter` ABC, including `from_env()` if the provider needs a credential.
+2. Registering it under a name through the `dailyscout.llm` entry point, in your package's `pyproject.toml`.
+3. Setting `"llm_provider": "<name>"` in `config.json`.
+
+!!! tip "Check LiteLLM first"
+    The built-in `litellm` provider already reaches 100+ models — Mistral, Groq, Ollama and more — with no adapter to write. Build your own when you need something LiteLLM does not do.
 
 ---
 
@@ -25,6 +28,15 @@ from ..models import NewsArticle
 
 class LLMAdapter(ABC):
     """Interface that all LLM adapters must implement."""
+
+    @classmethod
+    def from_env(cls) -> "LLMAdapter":
+        """Construct the adapter from the environment.
+
+        The default takes no credentials. Override it to read yours and raise
+        MissingCredentialError, naming the variable, when it is absent.
+        """
+        return cls()
 
     @abstractmethod
     def filter_and_categorize(
@@ -53,7 +65,7 @@ class LLMAdapter(ABC):
         ...
 ```
 
-Both methods receive the full runtime `config` dict so adapters can read user-defined settings (batch size, model name, score thresholds, etc.) without constructor injection.
+Both methods receive the full runtime `config` dict so adapters can read user-defined settings (batch size, model name, score thresholds, etc.) without constructor injection. The pipeline constructs the adapter with `from_env()`, before any article is fetched, so a missing credential stops the run before anything is spent.
 
 ---
 
@@ -63,10 +75,10 @@ The module `src/dailyscout/llm/_shared.py` contains prompt-building and post-pro
 
 | Function | Purpose |
 |---|---|
-| `build_filter_system(config)` | Returns the system prompt for the scoring step, personalised by `config["user_context"]` when present |
-| `build_summarize_system(config)` | Returns the system prompt for the summarization step, personalised by `config["user_context"]` |
+| `build_filter_system(config)` | Returns the system prompt for the scoring step, judged against the reader's `profile` when one is configured, and neutral otherwise |
+| `build_summarize_system(config)` | Returns the system prompt for the summarization step, framing "why it matters" for the profile's `role` |
 | `format_articles_for_filtering(batch)` | Formats a batch of `NewsArticle` objects into a numbered text block ready to paste into a filter prompt |
-| `format_articles_for_summarizing(articles)` | Same idea for summarization prompts |
+| `format_articles_for_summarizing(articles)` | Same idea for summarization prompts. Includes each article's own text when `fetch_article_text` supplied it |
 | `apply_scores_to_batch(batch, results, min_score)` | Writes `relevance_score`, `category`, and `reasoning` back onto articles; returns only the articles that pass `min_score` and are not categorized as `"Skip"` |
 | `apply_summaries(articles, summaries)` | Writes `summary` fields back onto articles from a list of `{"article_number": int, "summary": str}` dicts |
 | `ensure_fallback_summaries(articles)` | Sets a truncated description as the summary for any article still missing one — call this at the end of `generate_summaries` |
@@ -78,16 +90,19 @@ The module `src/dailyscout/llm/_shared.py` contains prompt-building and post-pro
 
 ## Step-by-step: Building a `MistralAdapter`
 
-### Step 1 — Create the file
+### Step 1 — A package of its own
 
 ```
-src/dailyscout/llm/mistral.py
+dailyscout-mistral/
+├── pyproject.toml
+├── src/dailyscout_mistral/__init__.py
+└── tests/test_mistral.py
 ```
 
 ### Step 2 — Implement the class
 
-```python title="src/dailyscout/llm/mistral.py"
-"""Mistral AI LLM adapter."""
+```python title="src/dailyscout_mistral/__init__.py"
+"""Mistral AI LLM adapter for Daily Scout."""
 
 import json
 import logging
@@ -96,9 +111,8 @@ from typing import Any
 
 from mistralai import Mistral  # pip install mistralai
 
-from ..helpers import _call_with_retry
-from ..models import NewsArticle
-from ._shared import (
+from dailyscout.helpers import _call_with_retry
+from dailyscout.llm._shared import (
     apply_scores_to_batch,
     apply_summaries,
     build_filter_system,
@@ -107,13 +121,20 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
-from .base import LLMAdapter
+from dailyscout.llm.base import LLMAdapter
+from dailyscout.models import NewsArticle
+from dailyscout.plugins import require_env
 
 logger = logging.getLogger(__name__)
 
 
 class MistralAdapter(LLMAdapter):
     """LLM adapter backed by Mistral AI."""
+
+    @classmethod
+    def from_env(cls) -> "MistralAdapter":
+        # Raises MissingCredentialError naming the variable when it is unset.
+        return cls(api_key=require_env("MISTRAL_API_KEY", "Mistral"))
 
     def __init__(self, api_key: str) -> None:
         self._client = Mistral(api_key=api_key)
@@ -229,37 +250,27 @@ The filter step processes articles in batches because prompts have token limits.
 
 ## Registration
 
-### Step 4 — Add the provider to `pipeline.py`
+### Step 4 — Register it under a name
 
-Open `src/dailyscout/pipeline.py` and add an `if` branch inside `_build_llm_adapter()` **before** the default `claude` fallback:
+Declare an entry point in the `dailyscout.llm` group:
 
-```python title="src/dailyscout/pipeline.py (excerpt)"
-def _build_llm_adapter(config: dict) -> LLMAdapter | None:
-    """Instantiate the LLM adapter requested in config["llm_provider"]."""
-    provider = config.get("llm_provider", "claude")
+```toml title="pyproject.toml"
+[project]
+name = "dailyscout-mistral"
+version = "0.1.0"
+dependencies = ["dailyscout", "mistralai"]
 
-    # ... existing providers ...
-
-    if provider == "mistral":                          # (1) add this block
-        api_key = os.environ.get("MISTRAL_API_KEY")
-        if not api_key:
-            logger.error("MISTRAL_API_KEY not set")
-            return None
-        from .llm.mistral import MistralAdapter
-        return MistralAdapter(api_key=api_key)
-
-    # default: claude
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    ...
+[project.entry-points."dailyscout.llm"]
+mistral = "dailyscout_mistral:MistralAdapter"
 ```
 
-The lazy import (`from .llm.mistral import MistralAdapter` inside the `if` block) is intentional — it means the `mistralai` package only needs to be installed when the provider is actually selected.
+Install it next to Daily Scout (`pip install -e ./dailyscout-mistral`). The registry discovers it on first lookup, so `"llm_provider": "mistral"` now selects it; `pipeline.py` never names an adapter. A name that collides with a built-in is refused rather than silently replacing it, and an unknown name fails with the list of registered providers.
 
 ---
 
 ## Configuration
 
-Set `llm_provider` in your `config.json` (or `config.example.json`):
+Set `llm_provider` in your `config.json`:
 
 ```json title="config.json"
 {
@@ -281,6 +292,8 @@ Set the API key as an environment variable (never commit secrets):
 export MISTRAL_API_KEY="your-key-here"
 ```
 
+`dailyscout check` confirms that `mistral` resolves. Its list of required environment variables covers the built-in providers only; your adapter's `from_env()` is what reports a missing key, by name, when a run starts.
+
 !!! tip "Model-specific keys"
     Use `model_filter` and `model_summarize` when you want different models for the two stages — a smaller, cheaper model for scoring and a larger model for writing summaries. Both fall back to `model` if not set.
 
@@ -290,11 +303,11 @@ export MISTRAL_API_KEY="your-key-here"
 
 ### Fixtures
 
-```python title="tests/llm/test_mistral_adapter.py"
+```python title="tests/test_mistral.py"
 import pytest
 from unittest.mock import MagicMock, patch
 
-from dailyscout.llm.mistral import MistralAdapter
+from dailyscout_mistral import MistralAdapter
 from dailyscout.models import NewsArticle
 
 
@@ -344,7 +357,7 @@ def test_filter_and_categorize_scores_articles(articles, config):
         ]
     }'''
 
-    with patch("dailyscout.llm.mistral.Mistral") as MockClient:
+    with patch("dailyscout_mistral.Mistral") as MockClient:
         MockClient.return_value.chat.complete.return_value = mock_response
         adapter = MistralAdapter(api_key="test-key")
         result = adapter.filter_and_categorize(articles, config)
@@ -371,7 +384,7 @@ def test_generate_summaries_populates_summary(articles, config):
         ]
     }'''
 
-    with patch("dailyscout.llm.mistral.Mistral") as MockClient:
+    with patch("dailyscout_mistral.Mistral") as MockClient:
         MockClient.return_value.chat.complete.return_value = mock_response
         adapter = MistralAdapter(api_key="test-key")
         result = adapter.generate_summaries(articles, config)
@@ -380,7 +393,7 @@ def test_generate_summaries_populates_summary(articles, config):
 
 
 def test_generate_summaries_falls_back_on_api_error(articles, config):
-    with patch("dailyscout.llm.mistral.Mistral") as MockClient:
+    with patch("dailyscout_mistral.Mistral") as MockClient:
         MockClient.return_value.chat.complete.side_effect = RuntimeError("API down")
         adapter = MistralAdapter(api_key="test-key")
         result = adapter.generate_summaries(articles, config)
@@ -400,7 +413,8 @@ def test_generate_summaries_falls_back_on_api_error(articles, config):
 
 - [ ] `filter_and_categorize` returns articles sorted by `relevance_score` descending, capped at `top_n_stories`
 - [ ] `generate_summaries` calls `ensure_fallback_summaries` before returning
-- [ ] New provider string added to `_build_llm_adapter()` in `pipeline.py`
-- [ ] API key read from environment, not from config file
+- [ ] Registered in the `dailyscout.llm` entry-point group under a name that is not a built-in
+- [ ] Credentials read in `from_env()`, from the environment, raising `MissingCredentialError` (via `require_env`) when absent — never from the config file
 - [ ] Unit tests cover: successful scoring, score below threshold (article excluded), API failure fallback
+- [ ] A test that `from_env()` raises `MissingCredentialError` without the key
 - [ ] `uv run ruff check src/` passes
