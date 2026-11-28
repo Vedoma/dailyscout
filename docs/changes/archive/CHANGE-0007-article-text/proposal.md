@@ -1,6 +1,6 @@
 # CHANGE-0007: Summaries from the article's own text
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-11-28
 
 ## Why
