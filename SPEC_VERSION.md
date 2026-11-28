@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.27 |
+| **Spec Version** | 1.28 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
@@ -64,6 +64,24 @@ change folds its delta into the spec and records the amendment here:
 | 1.25 | AMEND-2026-11-28-05 | 2026-11-28 | Vedoma | CHANGE-0006, first slice: `source` accepts a list, validated and resolved by `check` | TASK-029 |
 | 1.26 | AMEND-2026-11-28-06 | 2026-11-28 | Vedoma | CHANGE-0006, second slice: a `source` list is served by `CombinedSource` | TASK-030 |
 | 1.27 | AMEND-2026-11-28-07 | 2026-11-28 | Vedoma | CHANGE-0006 delivered: several sources in one run; spec audited | TASK-029 … TASK-032 |
+| 1.28 | AMEND-2026-11-28-08 | 2026-11-28 | Vedoma | Bundled feed file repaired: 24 feeds, all answering (#229) | — |
+
+### AMEND-2026-11-28-08
+
+- **Version bump:** 1.27 → 1.28
+- **Changed sections:** technical-spec §2.3, §6, §8
+- **Reason:** a defect fix (#229). 7 of the 25 bundled feeds failed on every run (403, 404 or
+  429). Two moved (Tech in Asia, VentureBeat, now via their FeedBurner feeds); four outlets
+  closed or withdrew their feeds and were replaced within their region (KrASIA → SCMP Tech,
+  ArcticStartup → UKTN, Protocol → GeekWire, Axios Tech → WIRED Business); Indie Hackers
+  has no feed any more and was dropped.
+- **Previous text:** "`US/NORAM` (11) = 25 feeds"; "the 25 bundled feeds can take at most
+  12.5 minutes"; "25 public RSS feeds".
+- **New text:** `US/NORAM` (10) = 24 feeds; at most 12 minutes; 24 public RSS feeds.
+- **Affected backlog tasks:** none
+- **ADR impact:** none.
+- **Risk:** LOW — feed content only; digests from default installs draw on 24 working feeds
+  instead of 18.
 
 ### AMEND-2026-11-28-07
 

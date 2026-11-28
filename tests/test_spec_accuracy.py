@@ -53,6 +53,20 @@ def test_defaults_table_lists_exactly_the_default_keys():
     )
 
 
+def test_bundled_feed_counts_match_the_feed_file():
+    """#229: the spec quoted 25 feeds for a file whose seven dead ones nobody noticed."""
+    import json
+
+    feeds = json.loads((ROOT / "src/dailyscout/feeds/default.json").read_text())
+    per_region = ", ".join(
+        f"`{region}` ({len(entries)})" for region, entries in feeds.items()
+    )
+    total = sum(len(entries) for entries in feeds.values())
+    assert f"{per_region}\n= {total} feeds." in SPEC
+    assert f"{total} public RSS feeds" in SPEC
+    assert f"the {total} bundled feeds" in SPEC
+
+
 def _contract_config_table() -> set[str]:
     """Keys documented as rows of the api-contracts §2 table.
 
@@ -168,7 +182,9 @@ EXTENSION_BASES = [SourceAdapter, LLMAdapter, DeliveryAdapter, ArticleStore]
 def test_every_abstract_method_is_in_the_contract(base):
     """api-contracts §3 omitted ArticleStore entirely for two milestones."""
     for method in sorted(base.__abstractmethods__):
-        assert f"def {method}(" in CONTRACTS, f"{base.__name__}.{method} is undocumented"
+        assert f"def {method}(" in CONTRACTS, (
+            f"{base.__name__}.{method} is undocumented"
+        )
 
 
 @pytest.mark.parametrize(
@@ -189,7 +205,9 @@ def test_every_entry_point_group_is_in_the_contract(registry):
 def _open_items() -> int:
     """How many entries §9's open list currently has."""
     start = SPEC.index("## 9. Open Technical Questions")
-    section = SPEC[start : SPEC.index("\n| ", start)]  # the open list precedes the resolved table
+    section = SPEC[
+        start : SPEC.index("\n| ", start)
+    ]  # the open list precedes the resolved table
     return len(re.findall(r"^\d+\. ", section, re.M))
 
 
@@ -199,7 +217,11 @@ def _live_text(document: str) -> str:
     return document[: marker.start()] if marker else document
 
 
-DOCUMENTS = {"technical-spec": SPEC, "api-contracts": CONTRACTS, "data-model": DATA_MODEL}
+DOCUMENTS = {
+    "technical-spec": SPEC,
+    "api-contracts": CONTRACTS,
+    "data-model": DATA_MODEL,
+}
 
 
 @pytest.mark.parametrize("name", DOCUMENTS)
@@ -207,7 +229,9 @@ def test_section_9_references_point_at_an_open_item(name):
     """Five of these pointed at items that had been resolved and renumbered away."""
     count = _open_items()
     for number in re.findall(r"§9\.(\d+)", _live_text(DOCUMENTS[name])):
-        assert 1 <= int(number) <= count, f"{name} cites §9.{number}; §9 has {count} items"
+        assert 1 <= int(number) <= count, (
+            f"{name} cites §9.{number}; §9 has {count} items"
+        )
 
 
 def test_technical_spec_section_references_resolve():
@@ -224,4 +248,6 @@ def test_technical_spec_section_references_resolve():
             continue  # list items, checked above
         if "api-contracts" in text[max(0, match.start() - 25) : match.start()]:
             continue
-        assert section in headings, f"technical-spec cites §{section}, which has no heading"
+        assert section in headings, (
+            f"technical-spec cites §{section}, which has no heading"
+        )
