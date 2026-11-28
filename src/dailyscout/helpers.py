@@ -5,11 +5,14 @@
 
 import html
 import logging
+import threading
 import time
 from html.parser import HTMLParser
-from typing import Any, Callable
+from typing import Any, Callable, TypeVar
 
 logger = logging.getLogger(__name__)
+
+T = TypeVar("T")
 
 
 class _HTMLStripper(HTMLParser):
@@ -80,3 +83,42 @@ def _call_with_retry(
                 delay,
             )
             time.sleep(delay)
+
+
+def run_with_deadline(fn: Callable[[], T], seconds: float, name: str) -> T:
+    """Call *fn* on a worker thread and give up on it after *seconds*.
+
+    A per-socket timeout does not bound a whole request: a server sending a
+    byte every few seconds never trips it, and name resolution is not covered
+    at all. Running the call on a daemon thread and abandoning it at a deadline
+    does, without keeping the process alive if the call never returns.
+
+    Args:
+        fn: Zero-argument callable to invoke.
+        seconds: Longest the call may take in total.
+        name: The worker thread's name, for logs and debugging.
+
+    Returns:
+        Whatever *fn* returned.
+
+    Raises:
+        TimeoutError: *fn* had not returned within *seconds*.
+        Exception: Whatever *fn* raised, unchanged.
+    """
+    results: list[T] = []
+    errors: list[Exception] = []
+
+    def call() -> None:
+        try:
+            results.append(fn())
+        except Exception as exc:  # re-raised on the calling thread below
+            errors.append(exc)
+
+    worker = threading.Thread(target=call, name=name, daemon=True)
+    worker.start()
+    worker.join(seconds)
+    if worker.is_alive():
+        raise TimeoutError(f"no complete response within {seconds}s")
+    if errors:
+        raise errors[0]
+    return results[0]
