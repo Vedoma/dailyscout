@@ -11,7 +11,7 @@ The pipeline's first step is fetching raw articles. Two sources are built in:
 | `rss` (default) | `RSSSource` | The RSS/Atom feeds in the bundled feed file, or the one `feed_path` names |
 | `hackernews` | `HackerNewsSource` | Popular recent Hacker News stories (`hn_min_points`, `hn_max_stories`) |
 
-A third source is a class implementing `SourceAdapter`, registered under a name through a Python entry point. `"source": "<name>"` then selects it, exactly as it selects a built-in. One source serves a run.
+A third source is a class implementing `SourceAdapter`, registered under a name through a Python entry point. `"source": "<name>"` then selects it, exactly as it selects a built-in, and it can be listed alongside the built-ins: `"source": ["rss", "<name>"]` scores its articles in the same pool as the feeds'.
 
 !!! tip "Check the built-ins first"
     For Hacker News, set `"source": "hackernews"`; see the [configuration reference](../reference/configuration.md). For any site that publishes a feed, add the feed to a custom `feed_path` file instead of writing an adapter.
@@ -149,10 +149,12 @@ Install the package next to Daily Scout (`pip install -e ./dailyscout-lobsters`)
 
 ```json title="config.json"
 {
-  "source": "lobsters",
+  "source": ["rss", "lobsters"],
   "hours_back": 24
 }
 ```
+
+Here Lobsters is combined with the RSS feeds. `"source": "lobsters"` alone would make it the only source.
 
 `dailyscout check` confirms the name resolves. An unknown name fails with the list of registered sources, and a name that collides with a built-in (`rss`, `hackernews`) is refused rather than silently replacing it.
 

@@ -774,14 +774,14 @@ holding one `SourceAdapter`.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-030 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the reference and the source guide say one source serves a run.
 
 **Acceptance Criteria:**
-- [ ] The configuration reference and `config.example.json` show the list form, its order rule and failure isolation
-- [ ] The custom-source guide says a third-party source can be listed with the built-ins
-- [ ] CHANGELOG records combined sources under *Added*
+- [x] The configuration reference and `config.example.json` show the list form, its order rule and failure isolation
+- [x] The custom-source guide says a third-party source can be listed with the built-ins
+- [x] CHANGELOG records combined sources under *Added*
 
 **Do Not:** document per-source quotas or settings objects; they do not exist.
 
@@ -822,7 +822,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 26 |
+| Done | 27 |
 | Blocked | 0 |

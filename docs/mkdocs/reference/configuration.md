@@ -35,7 +35,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `retry_max_attempts` | integer | `3` | Number of attempts for a failed LLM call. Delivery is not retried. |
 | `batch_sleep_seconds` | float | `1.0` | Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. `2.0` for Groq). Set to `0.0` for local Ollama. |
 | `user_context` | object | _(unset)_ | Optional personalisation object. See [User context](#user-context). |
-| `source` | string | `"rss"` | Source adapter. One of: `rss`, `hackernews`; others can be added by installing a package that registers one. See [Sources](#sources). |
+| `source` | string or list | `"rss"` | Source adapter, or a list of them to combine: `rss`, `hackernews`, or any installed source's name. See [Sources](#sources). |
 | `feed_path` | string | _(unset)_ | Path to a custom feed file. Defaults to the feeds bundled with the package. `rss` only. |
 | `hn_min_points` | integer | `100` | A Hacker News story needs at least this many points. `hackernews` only. |
 | `hn_max_stories` | integer | `30` | At most this many Hacker News stories per run, most popular first. Range 1–1000. `hackernews` only. |
@@ -269,7 +269,31 @@ Secrets are always provided via environment variables — they must never be wri
 
 ## Sources
 
-One source serves a run, chosen by `source`.
+`source` names one source, or lists several to combine in one digest:
+
+```json
+{
+  "source": ["rss", "hackernews"]
+}
+```
+
+With a list:
+
+- **Every article competes for the same digest.** Articles from all the listed sources are
+  scored together, and `top_n_stories` takes the best whichever source they came from. There
+  is no per-source quota.
+- **A story carried by two sources appears once** — same link, or same title ignoring case
+  and surrounding spaces. The version from the source **listed first** is kept, so order the
+  list by whose description you prefer the model to see.
+- **One failing source does not stop the others.** It is logged
+  (`Source '<name>' failed and was skipped`, or the source's own error, such as
+  `Could not fetch Hacker News`) and the digest is built from the rest. Only when no source
+  returns anything does the run end without a digest.
+- Each name may appear once, and `dailyscout check` reports an unknown name by its position,
+  e.g. `source[1]`.
+- Source-specific settings (`feed_path`, `hn_min_points`, `hn_max_stories`) apply to their
+  source wherever it appears in the list. Every source's articles add to the LLM calls a run
+  makes.
 
 ### Hacker News
 
