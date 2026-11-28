@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.20 |
+| **Spec Version** | 1.21 |
 | **Status** | Draft |
-| **Last Updated** | 2026-11-27 |
+| **Last Updated** | 2026-11-28 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -57,6 +57,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.18 | AMEND-2026-11-27-15 | 2026-11-27 | Vedoma | SMTP uses implicit TLS on port 465 (#198) | — |
 | 1.19 | AMEND-2026-11-27-16 | 2026-11-27 | Vedoma | Redundant `e2e` CI job and its unused secrets removed (#200) | — |
 | 1.20 | AMEND-2026-11-27-17 | 2026-11-27 | Vedoma | Slack footer credits Daily Scout, not Claude (#202) | — |
+| 1.21 | AMEND-2026-11-28-01 | 2026-11-28 | Vedoma | Prompts omitting article URLs accepted as a known limitation (#210) | — |
+
+### AMEND-2026-11-28-01
+
+- **Version bump:** 1.20 → 1.21
+- **Changed sections:** technical-spec §2.4, §9
+- **Reason:** an owner decision (#210). The last open §9 item — prompts omit article URLs —
+  is accepted as a known limitation rather than remediation work.
+- **Previous text:** §9 listed "**Prompts omit article URLs**" as open, under "[OPEN -
+  REQUIRES INPUT] Which of the remaining items are accepted as known limitations".
+- **New text:** §2.4 states the limitation and why it stands (the URL alone adds little; C12
+  is met by renderers; full-text fetching would be a change); §9 has no open items.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — no behaviour changes.
+- **Risk:** LOW — documentation only.
 
 ### AMEND-2026-11-27-17
 

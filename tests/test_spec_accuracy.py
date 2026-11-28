@@ -141,6 +141,8 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "STARTTLS only",  # same claim in the technology table
         "injects secrets no test consumes",  # e2e job removed (#200)
         "The Slack footer is hard-coded",  # credits Daily Scout (#202)
+        "**Prompts omit article URLs**, so",  # accepted limitation, §2.4 (#210)
+        "Which of the remaining items are accepted",  # §9 has no open items (#210)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):

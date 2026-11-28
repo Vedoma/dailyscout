@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.20 | **Status:** Draft | **Last Updated:** 2026-11-27
+**Version:** 1.21 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -232,10 +232,20 @@ The deprecated `user_context` is mapped onto a profile — `industry` to `sector
 `region`, `focus` split on commas into `interests` — with a warning, logged once per run and
 shown by `dailyscout check`. When both are set, `profile` wins.
 
+<!-- AMENDED: AMEND-2026-11-28-01 -->
 **Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` passes
 title, source, region and description; `format_articles_for_summarizing` title, source and
-description). The model
-therefore scores and summarises without access to the link or the full article text.
+description). The model therefore scores and summarises from the feed's description — at
+most 500 characters (§2.3) — without the link or the full article text. This is an
+**accepted limitation**, not a defect:
+
+- Adding the URL alone would change little: the provider calls fetch nothing, so the model
+  would see only the domain.
+- C12 holds regardless — every renderer attaches each article's link (§2.5), so no
+  generated claim goes out without its source.
+- Summaries can therefore only restate the feed's teaser. Fetching full article text would
+  lift that, at the cost of extra network calls, paywall and `robots.txt` handling, tokens
+  and latency; it would arrive as a `CHANGE-NNNN`, not a fix.
 
 **Model routing** — `model_filter` and `model_summarize` override `model` per task.
 
@@ -494,14 +504,14 @@ integration is retried at the delivery layer, and only HTTP 200 counts as succes
 Defects and divergences found while writing this baseline. Entries are renumbered as they
 are resolved, so this list always reflects what is *currently* untrue or undecided.
 
-1. **Prompts omit article URLs**, so scoring and summarisation never see the link or the
-   article body — only the feed's truncated description.
+None open.
 
 Entries resolved since the baseline are recorded below rather than kept above as false
 statements:
 
 | Resolved | How |
 | --- | --- |
+| Prompts carry no article URL or body — only the feed's truncated description | Accepted as a known limitation (#210); rationale in §2.4 |
 | A published wheel could not run — no feed file packaged | Fixed in #134; feeds ship as package data |
 | Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
 | Email HTML was not escaped | Fixed in #135 |
@@ -523,14 +533,12 @@ statements:
 | `check` did not resolve `store`, and reported adapter-name problems only once the schema passed | Fixed (#189): every problem in one run, `store` included |
 | The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
 
-[OPEN - REQUIRES INPUT] Which of the remaining items are accepted as known limitations and
-which become remediation work.
-
 ## 10. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.21 | 2026-11-28 | AMEND-2026-11-28-01: prompts omitting article URLs is an accepted limitation (§2.4); §9 has no open items. |
 | 1.20 | 2026-11-27 | AMEND-2026-11-27-17: the Slack footer credits Daily Scout rather than Claude (§2.5). |
 | 1.19 | 2026-11-27 | AMEND-2026-11-27-16: the redundant `e2e` CI job and its unused secrets are removed; §9.2 resolved. |
 | 1.18 | 2026-11-27 | AMEND-2026-11-27-15: SMTP uses implicit TLS on port 465 (§1.2, §2.5, §5); §9.2 resolved. |
