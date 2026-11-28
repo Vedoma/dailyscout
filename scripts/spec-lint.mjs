@@ -320,6 +320,75 @@ function lintVersionRecords() {
 }
 if (!SCAFFOLD) lintVersionRecords()
 
+// ---- 9. Change registry: CHANGE-NNNN naming + a matching row per change (C3, C8) ----
+// Ported from sdd-starter v0.2.0. A change is docs/changes/CHANGE-NNNN-slug/ (the slug is
+// this repository's convention, as `NNNN-title.md` is for ADRs; upstream accepts the bare
+// form, which is allowed too) and has a row in docs/changes/README.md whose Status matches
+// its proposal.md. A row whose directory is gone means a change was deleted rather than
+// archived (C8). Structural, so it runs in scaffold mode too.
+const CHANGE_DIR = /^CHANGE-(\d{4})(-[a-z0-9]+(?:-[a-z0-9]+)*)?$/
+const changeId = (name) => `CHANGE-${name.match(CHANGE_DIR)[1]}`
+
+// The first `**Status:** <word>` in a document - its header block - e.g. "Draft".
+const docStatus = (txt) => ((txt || '').match(/\*\*Status:\*\*\s*([A-Za-z]+)/) || [])[1]
+
+// Change directories: active (docs/changes/) and delivered (docs/changes/archive/). The
+// shipped template is not a change.
+function changeDirs() {
+  const list = (base, archived) =>
+    existsSync(base)
+      ? readdirSync(base, { withFileTypes: true })
+          .filter((d) => d.isDirectory() && d.name.startsWith('CHANGE-') && d.name !== 'CHANGE-0000-template')
+          .map((d) => ({ name: d.name, path: `${base}/${d.name}`, archived }))
+      : []
+  return [...list('docs/changes', false), ...list('docs/changes/archive', true)]
+}
+
+function lintChangeRegistry() {
+  for (const base of ['docs/changes', 'docs/changes/archive'])
+    for (const d of existsSync(base) ? readdirSync(base, { withFileTypes: true }) : [])
+      if (d.isDirectory() && !d.name.startsWith('CHANGE-') && !d.name.startsWith('.') && !(base === 'docs/changes' && d.name === 'archive'))
+        err('C3', `${base}/${d.name} is not a change directory - name it CHANGE-NNNN-slug or move it out of docs/changes/`)
+  const changes = changeDirs()
+  const rows = tableRows(read('docs/changes/README.md') || '', ['id', 'status'])
+  const seen = new Map() // id -> path
+  for (const c of changes) {
+    if (!CHANGE_DIR.test(c.name)) {
+      err('C3', `${c.path} is not named CHANGE-NNNN-slug - a change takes the next free four-digit number, never an issue or pull-request number`)
+      continue
+    }
+    const id = changeId(c.name)
+    if (seen.has(id)) err('C3', `${c.path} and ${seen.get(id)} share ${id} - each change takes its own number`)
+    seen.set(id, c.path)
+    const row = rows.find((r) => new RegExp(`\\b${id}\\b`).test(r.id))
+    if (!row) {
+      err('C3', `docs/changes/README.md is missing a registry row for ${id} (${c.path})`)
+      continue
+    }
+    const status = docStatus(read(`${c.path}/proposal.md`))
+    if (!status) {
+      err('C3', `${c.path}/proposal.md has no **Status:** - the registry check reads it from there`)
+      continue
+    }
+    if (cellText(row.status).toLowerCase() !== status.toLowerCase())
+      err('C3', `docs/changes/README.md lists ${id} as "${cellText(row.status)}", but ${c.path}/proposal.md says "${status}" - update the registry row`)
+  }
+  const listed = new Set()
+  for (const r of rows) {
+    const id = (r.id.match(/\bCHANGE-\w+/i) || [])[0]
+    if (!id || id === 'CHANGE-0000') continue
+    if (!/^CHANGE-\d{4}$/.test(id)) {
+      err('C3', `docs/changes/README.md has a row for "${id}" - registry IDs are CHANGE-NNNN, four digits`)
+      continue
+    }
+    if (listed.has(id)) err('C3', `docs/changes/README.md lists ${id} more than once - keep one row per change`)
+    else if (!seen.has(id))
+      err('C8', `docs/changes/README.md lists ${id}, but no docs/changes/${id}-* or docs/changes/archive/${id}-* exists - changes are archived, never deleted`)
+    listed.add(id)
+  }
+}
+lintChangeRegistry()
+
 // ---- report ----------------------------------------------------------------------
 if (SCAFFOLD)
   console.log(

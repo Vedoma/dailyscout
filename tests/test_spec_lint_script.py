@@ -100,3 +100,32 @@ class TestVersionRecords:
     def test_a_stale_spec_header_is_an_error(self, repo):
         (repo / "docs/spec/technical-spec.md").write_text(_spec("1.1", ["1.0", "1.2"]))
         assert "header says Version 1.1" in _lint(repo)
+
+
+class TestChangeRegistry:
+    def test_a_change_without_a_registry_row_is_an_error(self, repo):
+        _change(repo, "CHANGE-0002-reports", "Proposed")
+        assert "missing a registry row for CHANGE-0002" in _lint(repo)
+
+    def test_a_status_mismatch_is_an_error(self, repo):
+        (repo / "docs/changes/README.md").write_text(
+            _registry([("CHANGE-0001", "Accepted")])
+        )
+        assert 'lists CHANGE-0001 as "Accepted"' in _lint(repo)
+
+    def test_a_row_without_its_directory_is_a_deleted_change(self, repo):
+        (repo / "docs/changes/README.md").write_text(
+            _registry([("CHANGE-0001", "Delivered"), ("CHANGE-0002", "Proposed")])
+        )
+        assert "error   [C8] docs/changes/README.md lists CHANGE-0002" in _lint(repo)
+
+    def test_an_issue_numbered_change_is_an_error(self, repo):
+        _change(repo, "CHANGE-42-thing", "Proposed")
+        assert "is not named CHANGE-NNNN-slug" in _lint(repo)
+
+    def test_the_bare_upstream_form_is_accepted(self, repo):
+        _change(repo, "CHANGE-0002", "Proposed")
+        (repo / "docs/changes/README.md").write_text(
+            _registry([("CHANGE-0001", "Delivered"), ("CHANGE-0002", "Proposed")])
+        )
+        assert _c3_c8(_lint(repo)) == []
