@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.24 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.25 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -86,7 +86,8 @@ Group `dailyscout` with five commands, one of them an alias. Commands exit `0` o
 - **`check`** — options `--config PATH`. Validates a configuration without running the
   pipeline, reporting every problem in one run: schema problems, and the `source`,
   `llm_provider`, `delivery_platform` and `store` names against their registries, skipping a
-  key the schema already flagged. Lists the environment variables the LLM and delivery
+  key the schema already flagged. Every name in a `source` list is resolved, and an unknown
+  one is named by its index (`source[1]`). Lists the environment variables the LLM and delivery
   adapters require, each marked set or not set; never prints a credential value. Makes no
   network call.
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
@@ -123,6 +124,11 @@ file present, a copy of the defaults is returned.
 | `retention_days` | `90` |
 | `hn_min_points` | `100` |
 | `hn_max_stories` | `30` |
+
+<!-- AMENDED: AMEND-2026-11-28-05 -->
+`source` is a non-empty string, or a non-empty list of distinct non-empty strings (ADR-0015).
+An empty list, a non-string or empty entry and a repeated name are each reported naming the
+entry, such as `source[1]`.
 
 `hn_min_points` (≥ 0) and `hn_max_stories` (1–1000) select Hacker News stories (ADR-0014) and
 are validated whichever source is selected, but read only by the Hacker News adapter.
@@ -573,6 +579,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.25 | 2026-11-28 | AMEND-2026-11-28-05: CHANGE-0006, first slice — `source` accepts a list of names, validated and resolved by `check` (§2.1, §2.2). |
 | 1.24 | 2026-11-28 | AMEND-2026-11-28-04: CHANGE-0005 delivered — audit of §1, §1.1, §1.2, §2.4, §5 and §6 for claims that assumed RSS was the only source. |
 | 1.23 | 2026-11-28 | AMEND-2026-11-28-03: CHANGE-0005, second slice — the `hackernews` source adapter (§2.3); §8 lists the API. |
 | 1.22 | 2026-11-28 | AMEND-2026-11-28-02: CHANGE-0005, first slice — `hn_min_points` and `hn_max_stories` in the defaults and schema (§2.2). |
