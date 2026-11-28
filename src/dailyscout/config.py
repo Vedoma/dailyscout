@@ -26,6 +26,8 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "retry_max_attempts": 3,
     "store": "sqlite",
     "retention_days": 90,
+    "hn_min_points": 100,
+    "hn_max_stories": 30,
 }
 
 
