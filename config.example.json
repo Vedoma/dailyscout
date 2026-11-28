@@ -34,7 +34,8 @@
   "source": "rss",
   "_source_options": [
     "rss        — the bundled RSS feeds, or your own file via feed_path (default)",
-    "hackernews — popular recent Hacker News stories, selected by hn_min_points and hn_max_stories"
+    "hackernews — popular recent Hacker News stories, selected by hn_min_points and hn_max_stories",
+    "[\"rss\", \"hackernews\"] — a list combines sources: scored together, a story both carry kept once (first-listed wins), one failing source does not stop the others"
   ],
   "_hn_comment": "Read only when source=hackernews: a story needs at least hn_min_points points, and at most hn_max_stories are taken, most popular first. hours_back sets the window for every source.",
   "hn_min_points": 100,
