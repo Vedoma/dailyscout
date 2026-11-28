@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.26 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.27 | **Status:** Draft | **Last Updated:** 2026-11-28
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -39,7 +39,7 @@ flowchart TD
     CLI["dailyscout run<br/>(cli.py)"] --> MAIN["pipeline.main()"]
     MAIN --> CFG["load_config()<br/>defaults + JSON, shallow merge"]
     MAIN --> BUILD["create_source() / create_llm()<br/>create_delivery() / create_store()<br/>registry lookup"]
-    BUILD --> FETCH["SourceAdapter.fetch()<br/>RSS feeds or Hacker News,<br/>dedup, hours_back"]
+    BUILD --> FETCH["SourceAdapter.fetch()<br/>RSS feeds, Hacker News, or both merged,<br/>dedup, hours_back"]
     FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
     SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
@@ -518,12 +518,15 @@ refused rather than misread.
 
 ## 6. Performance Targets
 
+<!-- AMENDED: AMEND-2026-11-28-07 -->
 **No performance target has ever been specified or measured.** Observed shape: runtime is
 dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation call, with
 `batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
 fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 25 bundled feeds can
 take at most 12.5 minutes and in practice take seconds; a custom `feed_path` scales with its
-length. The Hacker News source makes one request, bounded to 30 seconds.
+length. The Hacker News source makes one request, bounded to 30 seconds. A source list
+fetches its sources one after another, so the bounds add up, and every source's articles add
+to the filter calls.
 
 [OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run LLM cost ceiling.
 
@@ -592,6 +595,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.27 | 2026-11-28 | AMEND-2026-11-28-07: CHANGE-0006 delivered — audit of §1.1 and §6 for single-source claims; data-model lifecycle and dedup invariant. |
 | 1.26 | 2026-11-28 | AMEND-2026-11-28-06: CHANGE-0006, second slice — a `source` list is served by `CombinedSource` (§1, §2.3). |
 | 1.25 | 2026-11-28 | AMEND-2026-11-28-05: CHANGE-0006, first slice — `source` accepts a list of names, validated and resolved by `check` (§2.1, §2.2). |
 | 1.24 | 2026-11-28 | AMEND-2026-11-28-04: CHANGE-0005 delivered — audit of §1, §1.1, §1.2, §2.4, §5 and §6 for claims that assumed RSS was the only source. |

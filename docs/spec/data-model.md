@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.3 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.4 | **Status:** Draft | **Last Updated:** 2026-11-28
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -75,7 +75,8 @@ therefore carries no evidence of that in the model.
 ### 2.2 Lifecycle
 
 ```
-RSSSource.fetch()                  → NewsArticle(source fields set, LLM fields default)
+SourceAdapter.fetch()              → NewsArticle(source fields set, LLM fields default);
+                                     a source list is merged first (technical-spec §2.3)
 ArticleStore.has_delivered()       → articles whose link was already delivered dropped
 LLMAdapter.filter_and_categorize() → relevance_score, category, reasoning set in place;
                                      list filtered, sorted desc by score, truncated to top_n
@@ -96,7 +97,8 @@ with missing values read back as `""` or `0`.
    `relevance_score >= min_relevance_score`, and the list is sorted descending and no longer
    than `top_n_stories`.
 3. After `generate_summaries`: `summary is not None` for every returned article.
-4. Within a run, the source enforces uniqueness by `link`, then by normalised `title`. Across
+4. Within a run, the source enforces uniqueness by `link`, then by normalised `title`; a
+   source list applies the same rule across its sources, first-listed winning. Across
    runs, an article whose non-empty `link` was already delivered, and not yet pruned, is
    dropped; title-only duplicates and link-less articles can still recur.
 5. Rendering gives `Tech` and `Business` their own sections and puts anything else,
@@ -145,5 +147,6 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.4 | 2026-11-28 | AMEND-2026-11-28-07 (CHANGE-0006): lifecycle and the dedup invariant cover a source list. |
 | 1.3 | 2026-11-28 | AMEND-2026-11-28-03 (CHANGE-0005): article fields as the Hacker News source fills them. |
 | 1.2 | 2026-11-27 | AMEND-2026-11-27-08: persisted tables drawn; store stages in the lifecycle; cross-run identity, empty source fields and config validation corrected. |

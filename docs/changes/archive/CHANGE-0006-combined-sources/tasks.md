@@ -24,10 +24,10 @@ The behavioural prerequisite is delivered: `docs/spec/behavior/combined-sources.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-030, TASK-031 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] `technical-spec.md` §2.2 and §2.3 describe the list form and `CombinedSource`
-- [ ] `api-contracts.md` §2 and §3.4 document the list form and how it resolves
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] `technical-spec.md` §2.2 and §2.3 describe the list form and `CombinedSource`
+- [x] `api-contracts.md` §2 and §3.4 document the list form and how it resolves
+- [x] The spec is audited against the running code for claims this change made false
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived

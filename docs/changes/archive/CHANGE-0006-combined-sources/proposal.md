@@ -1,6 +1,6 @@
 # CHANGE-0006: Several sources in one run
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-11-28
 
 ## Why
