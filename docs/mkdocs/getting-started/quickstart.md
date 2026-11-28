@@ -76,8 +76,8 @@ What happens at each stage:
 
 | Stage | What you see |
 |---|---|
-| **Fetch** | `INFO Fetching articles from N feeds` — RSS feeds are fetched in parallel |
-| **Filter** | `INFO Filtering N articles in batches of 5` — LLM scores each article for relevance |
+| **Fetch** | `INFO Fetching from EMEA sources…`, one line per feed, then `INFO Total articles fetched: N` — feeds are fetched one after another, each bounded to 30 seconds |
+| **Filter** | `INFO Filtering articles with Claude…`, then `INFO Filtered to N relevant articles` — the LLM scores each article for relevance, in batches of `batch_size` |
 | **Output** | `[dry-run] N articles passed filtering:` — filtered article titles printed to stdout |
 
 !!! tip "Tip: skip delivery in CI"
@@ -94,11 +94,12 @@ uv run dailyscout run --verbose
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `ANTHROPIC_API_KEY not set` | API key env var is missing | `export ANTHROPIC_API_KEY="..."` |
-| `No articles found. Exiting.` | All RSS feeds returned empty or timed out | Check network access; try again after a few minutes |
-| `No relevant articles after filtering.` | `min_relevance_score` is too high, or `user_context` is too narrow | Lower `min_relevance_score` (default: 5) or broaden `user_context.focus` |
+| `ANTHROPIC_API_KEY is not set, and the Claude adapter requires it.` | API key env var is missing | `export ANTHROPIC_API_KEY="..."` |
+| `No articles found. Exiting.` | Every source returned nothing or failed — the log above it says which | Check network access; try again after a few minutes |
+| `No new articles since the last run. Exiting.` | Everything fetched was already delivered in an earlier run | Expected on frequent runs; widen `hours_back` or wait for new articles |
+| `No relevant articles after filtering.` | `min_relevance_score` is too high, or the reader `profile` is too narrow | Lower `min_relevance_score` (default: 5) or broaden `profile.interests` |
 | `429 / rate limit error` | Free-tier API rate limit hit | Increase `batch_sleep_seconds` (e.g. `2.0` for Groq) |
-| `ModuleNotFoundError: No module named 'openai'` | Optional extra not installed | `uv sync --extra openai` (or `gemini` / `litellm`) |
+| `openai package is required for OpenAIAdapter. Install it with: …` | Optional extra not installed | `uv sync --extra openai` (or `gemini` / `litellm` / `fulltext`) |
 | `SLACK_WEBHOOK_URL not set` | Webhook env var missing | `export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."` |
 
 !!! warning "Free-tier rate limits"
