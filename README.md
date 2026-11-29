@@ -6,20 +6,23 @@
   <img src="https://github.com/Vedoma/dailyscout/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI">
   <img src="https://img.shields.io/github/license/Vedoma/dailyscout" alt="License">
   <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python">
-  <img src="https://img.shields.io/pypi/v/dailyscout" alt="PyPI">
 </p>
 
 # Daily Scout
 
-AI-powered news curation platform — fetch articles from global RSS feeds, filter and score them with an LLM, generate concise summaries, and deliver a curated digest to your team.
+AI-powered news curation platform — fetch articles from RSS feeds and Hacker News, filter and score them with an LLM against the reader you describe, generate concise summaries, and deliver a curated digest to your team.
 
 ## Features
 
-- **Multi-region sources** — APAC, EMEA, US/NORAM feeds out of the box
-- **LLM filtering** — scores and categorises articles for relevance (Tech / Business / Skip)
-- **Concise summaries** — 2-3 sentence digests written for busy professionals
-- **Pluggable adapters** — swap LLM providers, delivery targets, or feed sources without touching the core pipeline
-- **Multi-platform delivery** — Block Kit formatted Slack digest, Microsoft Teams Adaptive Cards, Google Chat messages, or plain-text/HTML Email via SMTP
+- **Sources** — 24 bundled RSS feeds across APAC, EMEA and US/NORAM, your own feed file, and Hacker News; list several and they are combined, with duplicates removed
+- **Scoring for your reader** — describe who is reading in a `profile` (role, sector, region, interests, topics to ignore, organisations to watch) and articles are judged against that situation; with no profile they are scored for general interest
+- **Concise summaries** — 2–3 sentences written for busy professionals, optionally from the article's own text rather than the feed's teaser (`fetch_article_text`, with the `fulltext` extra)
+- **No repeats** — delivered articles are remembered in a local SQLite file, so a later run never sends the same story twice; history is pruned after `retention_days` (default 90)
+- **Period reports** — `dailyscout report --since 2w` prints, as Markdown, what was delivered over a past window and why each article was selected
+- **Multi-platform delivery** — Slack (Block Kit), Microsoft Teams (Adaptive Cards), Google Chat, or plain-text/HTML email over SMTP
+- **Safe with untrusted feeds** — article text reaches the model marked as data, the model's answers are validated, and every output escapes titles and summaries, so a hostile feed item cannot ping your channel or plant a link
+- **Visible cost** — each run logs its model calls and input/output tokens per model, and how long it took
+- **Pluggable adapters** — add an LLM provider, delivery target or source from your own package, through entry points, without touching the core pipeline
 
 ## Architecture
 
@@ -47,6 +50,8 @@ Then sync the project (creates a virtualenv and installs all dependencies):
 ```bash
 uv sync
 ```
+
+Optional providers and features are extras: `--extra openai`, `--extra gemini`, `--extra litellm`, and `--extra fulltext` for article text.
 
 ### 2. Configure
 
@@ -90,21 +95,24 @@ uv run dailyscout report     # what was delivered over the last 30 days
 
 ## Configuration
 
-`config.json` overrides any key in the built-in defaults:
+`config.json` overrides any key in the built-in defaults. The keys most people set:
 
 | Key | Default | Description |
 |-----|---------|-------------|
+| `source` | `rss` | `rss`, `hackernews`, or a list such as `["rss", "hackernews"]` to combine them |
+| `profile` | _(unset)_ | Who is reading: `role`, `sector`, `region`, `interests`, `ignore`, `watch` |
 | `llm_provider` | `claude` | LLM backend: `claude` / `openai` / `gemini` / `litellm` |
 | `model` | `claude-sonnet-4-20250514` | Model ID (provider-specific) |
+| `model_filter`, `model_summarize` | `model` | A cheaper model for scoring, a stronger one for summaries |
 | `delivery_platform` | `slack` | Delivery target: `slack` / `teams` / `googlechat` / `email` |
 | `top_n_stories` | `10` | Max articles in digest |
 | `hours_back` | `24` | Fetch window in hours |
 | `min_relevance_score` | `5` | Minimum score (0–10) to include |
-| `batch_size` | `5` | Articles per LLM filtering call |
-| `entries_per_feed` | `20` | Max entries fetched per RSS feed |
-| `retry_max_attempts` | `3` | Retries on a failed LLM call (delivery is not retried) |
+| `fetch_article_text` | `false` | Summarise the digest's articles from their own text (needs the `fulltext` extra) |
+| `store_path` | `$XDG_DATA_HOME/dailyscout/articles.db` | Where delivered articles are remembered; keep it between scheduled runs |
+| `retention_days` | `90` | How long delivered articles are remembered, and how far back `report` can see |
 
-A default set of feeds ships with the package; point `feed_path` at your own JSON file to replace it. Every key is listed in the [configuration reference](https://vedoma.github.io/dailyscout/reference/configuration/), and `dailyscout check` validates a config without running anything.
+A default set of feeds ships with the package; point `feed_path` at your own JSON file to replace it. Every key — batching, retries, Hacker News thresholds and the rest — is listed in the [configuration reference](https://vedoma.github.io/dailyscout/reference/configuration/), and `dailyscout check` validates a config without running anything.
 
 ## Development
 
