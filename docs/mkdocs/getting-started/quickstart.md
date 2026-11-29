@@ -79,6 +79,7 @@ What happens at each stage:
 | **Fetch** | `INFO Fetching from EMEA sources…`, one line per feed, then `INFO Total articles fetched: N` — feeds are fetched one after another, each bounded to 30 seconds |
 | **Filter** | `INFO Filtering articles with Claude…`, then `INFO Filtered to N relevant articles` — the LLM scores each article for relevance, in batches of `batch_size` |
 | **Output** | `[dry-run] N articles passed filtering:` — filtered article titles printed to stdout |
+| **Usage** | `INFO LLM usage: <model> — N call(s), X input / Y output tokens`, one line per model, then `INFO Run finished in N s` |
 
 !!! tip "Tip: skip delivery in CI"
     Use `--dry-run` in pull-request workflows to verify the pipeline end-to-end without
@@ -89,6 +90,13 @@ Once you are satisfied with the results, run without `--dry-run` to deliver:
 ```bash
 uv run dailyscout run --verbose
 ```
+
+A full run adds `INFO Generating summaries with Claude…`, the delivery lines (for Slack,
+`INFO Posting to Slack…` then `INFO Successfully posted to Slack!`) and `INFO Done!`. The
+usage lines then cover both models — the scoring model's calls and the one summarising
+call — which is what a scheduled run costs. Daily Scout reports tokens, not money: multiply
+by your provider's prices. The articles it delivered are remembered, so the next run will
+not send them again; `uv run dailyscout report` shows what was delivered and why.
 
 ## Troubleshooting
 

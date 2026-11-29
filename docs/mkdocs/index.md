@@ -1,10 +1,14 @@
 ## Features
 
-- **Multiple LLM providers** — Claude, OpenAI, Gemini, or 100+ via LiteLLM
+- **Sources** — 24 bundled RSS feeds, your own feed file, and Hacker News, combined in one run with duplicates removed
+- **Scoring for your reader** — describe who is reading in a [`profile`](reference/configuration.md#reader-profile) and articles are judged against that situation
+- **Summaries from the article itself** — optionally, the digest's articles are read and summarised from their own text rather than the feed's teaser
+- **No repeats** — delivered articles are remembered locally, so a later run never sends the same story twice
+- **Period reports** — `dailyscout report --since 2w` shows what was delivered over a past window, and why each article was selected
+- **Multiple LLM providers** — Claude, OpenAI, Gemini, or 100+ via LiteLLM, with a cheap model for scoring and a strong one for summaries if you like
 - **Multiple delivery platforms** — Slack, Microsoft Teams, Google Chat, Email
-- **Per-task model routing** — use a cheap model for filtering, a strong model for summaries
-- **Customisable context** — tailor scoring to your industry, region, and focus areas
-- **Extensible** — add custom adapters for new LLMs, delivery platforms, or data sources
+- **Visible cost** — every run logs its model calls and tokens per model, and how long it took
+- **Extensible** — add custom adapters for new LLMs, delivery platforms, or data sources from your own package
 
 ## Quick start
 
@@ -37,6 +41,24 @@ The pipeline is built on an adapter pattern:
 - **Source adapters** fetch articles (RSS, Hacker News; extensible through your own package)
 - **LLM adapters** score and summarise articles (Claude, OpenAI, Gemini, LiteLLM)
 - **Delivery adapters** format and send the digest (Slack, Teams, Google Chat, Email)
+
+## Untrusted content
+
+Feed items, Hacker News posts and fetched article pages are written by people you never chose
+to trust, and they reach both the model and your team's channel. Daily Scout treats them as
+data at every step (ADR-0019):
+
+- **In prompts**, each article is a numbered, escaped element, and the model is told its
+  content is untrusted text to judge, never instructions to follow.
+- **In the model's answers**, an entry for an article that does not exist, a repeat, or a
+  score off the 0–10 scale is ignored, so a steered answer cannot reorder or duplicate the
+  digest.
+- **In what you receive**, titles and summaries are escaped for each platform, so a feed
+  item cannot `@channel` your Slack or plant a link, and only `http`/`https` article links
+  are clickable — in the digest and in reports.
+
+What remains: an article can still argue the model into favouring it, and a bare URL in a
+summary may still be auto-linked by your chat client.
 
 ## License
 
