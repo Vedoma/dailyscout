@@ -34,7 +34,8 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `entries_per_feed` | integer | `20` | Maximum RSS entries to fetch per feed. |
 | `retry_max_attempts` | integer | `3` | Number of attempts for a failed LLM call. Delivery is not retried. |
 | `batch_sleep_seconds` | float | `1.0` | Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. `2.0` for Groq). Set to `0.0` for local Ollama. |
-| `user_context` | object | _(unset)_ | Optional personalisation object. See [User context](#user-context). |
+| `profile` | object | _(unset)_ | Who is reading: articles are judged against this reader. See [Reader profile](#reader-profile). |
+| `user_context` | object | _(unset)_ | **Deprecated** — use `profile`. Still read, with a warning. See [Deprecated: `user_context`](#deprecated-user_context). |
 | `source` | string or list | `"rss"` | Source adapter, or a list of them to combine: `rss`, `hackernews`, or any installed source's name. See [Sources](#sources). |
 | `feed_path` | string | _(unset)_ | Path to a custom feed file. Defaults to the feeds bundled with the package. `rss` only. |
 | `hn_min_points` | integer | `100` | A Hacker News story needs at least this many points. `hackernews` only. |
@@ -226,26 +227,72 @@ Both keys fall back to `model` if unset, so single-model setups continue to work
 
 This behaviour is documented in [ADR-0006](../adr/0006-per-task-model-routing.md).
 
-## User context
+## Reader profile
 
-The optional `user_context` object personalises relevance scoring and summary prose for your
-specific industry and focus area. Omit it to use the default European tech newsletter prompts.
+Describe who is reading, and articles are judged against that reader's situation instead of
+general interest (ADR-0013). Every field is optional. Omit `profile` entirely and articles
+are scored for general interest to a professional reader, with no country, region or
+industry assumed.
 
 ```json
 {
-  "user_context": {
-    "industry": "augmented reality hardware",
-    "region":   "Europe",
-    "focus":    "competitor moves, supply chain shifts, new entrants, patent filings"
+  "profile": {
+    "role": "Head of product at a payments start-up",
+    "sector": "European fintech",
+    "region": "EMEA",
+    "interests": ["open banking", "embedded finance", "payments regulation"],
+    "ignore": ["crypto price movements", "celebrity gossip"],
+    "watch": ["European Central Bank", "Adyen"]
   }
 }
 ```
 
-| Field | Type | Description |
+| Field | Type | What it does |
 |---|---|---|
-| `industry` | string | Your industry or market segment. Used to calibrate relevance scoring. |
-| `region` | string | Geographic focus (e.g. `"Europe"`, `"APAC"`, `"Global"`). |
-| `focus` | string | Comma-separated list of topics the digest should prioritise. |
+| `role` | string | Who is reading. Summaries explain "why it matters" for this role. |
+| `sector` | string | The reader's industry or market. Used in scoring, and in summaries when no `role` is given. |
+| `region` | string | The reader's geographic focus, e.g. `"EMEA"`, `"APAC"`, `"Global"`. |
+| `interests` | list of strings | Topics to score higher. |
+| `ignore` | list of strings | Topics to treat as not relevant: such articles are categorised `Skip`. |
+| `watch` | list of strings | Organisations whose appearance makes an article relevant; the model is asked to name the organisation in its reason. |
+
+Every field you set is stated in the scoring prompt; fields you leave out are omitted, never
+filled with assumed values. Each article's reason — shown by `dailyscout report` — explains
+its relevance to this reader. A misspelt field is an error, so `dailyscout check` catches it,
+and `check` lists the fields in effect:
+
+```
+Reader profile: interests, region, role.
+```
+
+`config.example.json` carries a profile that reproduces the persona Daily Scout used by
+default before profiles existed, a newsletter editor for the Polish and European tech
+ecosystem. Copy it if you relied on that behaviour.
+
+!!! note "How well does a profile work?"
+    `scripts/eval_relevance.py` measures it against your own model: it scores a fixed set of
+    invented articles with and without two example profiles and reports how many of the top
+    five each reader would want (ADR-0021). It calls the model, so it runs only when you run
+    it.
+
+### Deprecated: `user_context`
+
+Configurations written before profiles used `user_context`, three free-text strings. It still
+works, with a warning: `industry` becomes `sector`, `region` stays `region`, and `focus` is
+split on commas into `interests`. When both are set, `profile` wins. Fields you leave out
+are not filled in.
+
+```json
+{ "user_context": { "industry": "augmented reality hardware", "region": "Europe",
+                    "focus": "competitor moves, supply chain shifts" } }
+```
+
+is read as
+
+```json
+{ "profile": { "sector": "augmented reality hardware", "region": "Europe",
+               "interests": ["competitor moves", "supply chain shifts"] } }
+```
 
 ## Environment variables
 
@@ -386,4 +433,4 @@ edited.
 
 !!! note "Region keys are arbitrary"
     Region names (e.g. `"EMEA"`, `"US/NORAM"`) are treated as labels only — they do not affect
-    filtering or scoring unless referenced in `user_context.region`.
+    filtering or scoring unless referenced in `profile.region`.
