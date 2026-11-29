@@ -10,6 +10,7 @@ from typing import Any
 import requests
 
 from ..models import NewsArticle
+from ..safe_text import is_web_link
 from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
@@ -128,11 +129,22 @@ class TeamsAdapter(DeliveryAdapter):
 
     @staticmethod
     def _article_block(article: NewsArticle) -> dict:
+        # TextRuns are never parsed as Markdown, so untrusted title, summary
+        # and source text cannot add links or formatting (ADR-0019). The
+        # article's own link is the title run's action.
+        title: dict = {"type": "TextRun", "text": article.title or ""}
+        if is_web_link(article.link):
+            title["selectAction"] = {"type": "Action.OpenUrl", "url": article.link}
         return {
-            "type": "TextBlock",
-            "wrap": True,
-            "text": (
-                f"**{article.relevance_score}** [{article.title}]({article.link})"
-                f" — {article.summary} _{article.source}_"
-            ),
+            "type": "RichTextBlock",
+            "inlines": [
+                {
+                    "type": "TextRun",
+                    "text": f"{article.relevance_score} ",
+                    "weight": "Bolder",
+                },
+                title,
+                {"type": "TextRun", "text": f" — {article.summary or ''} "},
+                {"type": "TextRun", "text": article.source or "", "italic": True},
+            ],
         }
