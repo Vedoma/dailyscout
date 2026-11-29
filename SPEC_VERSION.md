@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.33 |
+| **Spec Version** | 1.34 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-29 |
 | **Spec Owner** | Vedoma |
@@ -70,6 +70,22 @@ change folds its delta into the spec and records the amendment here:
 | 1.31 | AMEND-2026-11-28-11 | 2026-11-28 | Vedoma | CHANGE-0007 delivered: summaries from the article's own text; spec audited; M4 complete | TASK-033 … TASK-037 |
 | 1.32 | AMEND-2026-11-29-01 | 2026-11-29 | Vedoma | api-contracts §5: the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018, #248) | — |
 | 1.33 | AMEND-2026-11-29-02 | 2026-11-29 | Vedoma | Model answers are validated before they are applied (ADR-0019, #251) | — |
+| 1.34 | AMEND-2026-11-29-03 | 2026-11-29 | Vedoma | Untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) | — |
+
+### AMEND-2026-11-29-03
+
+- **Version bump:** 1.33 → 1.34
+- **Changed sections:** technical-spec §2.5, §2.7; api-contracts §4; PRD US-009 (PRD 1.1)
+- **Reason:** #252 — Slack, Teams, Google Chat and the period report rendered titles and
+  summaries as markup, contrary to NFR-003; a feed title could notify a Slack channel.
+- **Previous text:** only the email HTML part escaped; Teams used a Markdown `[title](link)`;
+  every adapter emitted every link, whatever its scheme.
+- **New text:** per-platform escaping; Teams articles as `TextRun`s; only `http(s)` links are
+  made clickable, everywhere.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0019, decisions 3 and 4.
+- **Risk:** MEDIUM — the Teams payload changes shape (`RichTextBlock`, schema 1.2+, within
+  the card's declared 1.4).
 
 ### AMEND-2026-11-29-02
 

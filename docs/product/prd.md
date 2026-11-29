@@ -1,6 +1,6 @@
 # Product Requirements Document: Daily Scout
 
-**Version:** 1.0 | **Status:** Draft | **Last Updated:** 2026-09-08
+**Version:** 1.1 | **Status:** Draft | **Last Updated:** 2026-11-29
 **Brief Reference:** [docs/product/brief.md](./brief.md) | **Author:** Vedoma
 
 > **Scope (C11).** The Apache 2.0 core only. Hosting, multi-tenancy and commercial
@@ -149,7 +149,8 @@ assume more.
 - Every delivered article links its source in every delivery format. `@AC-digest-4`
   **SHIPPED**
 - Rendered output is legible without colour or rich formatting (C6), and untrusted content
-  is escaped before rendering (fixed in #131).
+  is escaped before rendering: the email HTML part since #131, Slack, Teams, Google Chat
+  and the period report since #252 (ADR-0019).
 
 ### 3.5 Operation
 
@@ -229,3 +230,4 @@ excluded (§3.6). Nothing here describes or plans a commercial product built on 
 | Version | Date | Change |
 | --- | --- | --- |
 | 1.0 | 2026-09-08 | Initial PRD. Restates shipped behaviour and frames the memory and interpretation work. Four brief-level questions resolved (team persona bounded to shared delivery, report before alerts, 90-day retention default, registry before new source types); relevance measurement remains open. |
+| 1.1 | 2026-11-29 | AMEND-2026-11-29-03: US-009 and NFR-003 record that every output escapes untrusted content (#252); until then only the email HTML part did. |

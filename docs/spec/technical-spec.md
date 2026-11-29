@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.33 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.34 | **Status:** Draft | **Last Updated:** 2026-11-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -360,14 +360,25 @@ though still delivered and recorded, so they were never shown and never sent aga
 | Adapter | Payload | Transport | Source links |
 |---|---|---|---|
 | Slack | Block Kit `{"blocks": […]}`, header/divider/sections, footer context | webhook, `timeout=30`, only HTTP 200 is success | `<link\|Read more →>` |
-| Teams | Adaptive Card v1.4 in a `message` attachment | as above | Markdown `[title](link)` |
+| Teams | Adaptive Card v1.4 in a `message` attachment; each article a `RichTextBlock` of `TextRun`s | as above | the title run's `Action.OpenUrl` |
 | Google Chat | Plain `{"text": …}` with Chat markup | as above | `<link\|title>` |
 | Email | `MIMEMultipart("alternative")`, plain + HTML parts | `smtplib.SMTP` + `starttls()`, or `SMTP_SSL` on port 465; `timeout=30` | bare URL (plain), `<a href>` (HTML) |
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-Every adapter emits the source URL of every article it renders — the email HTML part
-substitutes `#` for a non-`http(s)` link — which is what makes constitution **C12** (a
-generated claim carries its source) currently hold.
+<!-- AMENDED: AMEND-2026-11-29-03 -->
+Every adapter emits the source URL of every article whose link is an `http(s)` URL, which is
+what makes constitution **C12** (a generated claim carries its source) hold. A link with any
+other scheme is never made clickable: Slack omits its *Read more* link, Teams and Google Chat
+show the title unlinked, and the email HTML part substitutes `#` (ADR-0019,
+`@AC-untrusted-6`).
+
+**Untrusted text is rendered inert** (ADR-0019, `@AC-untrusted-4`). Titles, summaries and
+source names pass through `safe_text` before they reach a payload. Slack escapes `&`, `<` and
+`>` as entities, so no `<url|text>` link or `<!channel>`/`<@U…>` mention can form; Google
+Chat replaces `<` and `>` with `‹` and `›`, closing its link and mention syntax; Teams puts
+the text in `TextRun`s, which are not parsed as Markdown. Characters that would end a link
+(`|`, `<`, `>`, space) are percent-encoded in the link itself. A bare URL in a summary may
+still be auto-linked by the client. (Until #252 only the email HTML part escaped anything.)
 
 <!-- AMENDED: AMEND-2026-11-27-17 -->
 The Slack footer credits Daily Scout (`"🤖 Curated by Daily Scout"`), not a model: delivery
@@ -376,7 +387,7 @@ whatever the provider.) The digest date in the Slack, Teams and email headers us
 `datetime.now()` rather than UTC.
 
 The email HTML part escapes every interpolated value and restricts `href` to `http` and
-`https`.
+`https`; the plain-text part is not markup and is sent as is.
 
 ### 2.6 Orchestration (`pipeline.py`)
 
@@ -409,7 +420,13 @@ the answer to the next one.
 Articles render once to **Markdown** by a renderer that is not a delivery adapter
 (ADR-0012). Rendering is deterministic: the same articles produce byte-identical output, with
 ordering fixed by the store query rather than by dictionary iteration or the clock. Each entry
-carries its source link (C12). Articles the pipeline left uncategorised are reported under
+carries its source link (C12) when that link is `http(s)`; otherwise the title is shown
+unlinked. Title, summary, source, region and reason are rendered literally (ADR-0019,
+`@AC-untrusted-5`): each is put on one line, and the characters that open inline Markdown —
+`[ ] ! * _ ` + "`" + ` ~ | & \` — are backslash-escaped, `<` and `>` become entities, and a
+leading block marker is escaped, so stored text cannot add a link, image, HTML or heading.
+Ordinary punctuation is left alone so the report still reads as text. Characters that would
+end a link destination are percent-encoded. Articles the pipeline left uncategorised are reported under
 *Other* rather than dropped, as the digest renders them: dropping them would understate the
 period the report claims to cover.
 
@@ -633,6 +650,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.34 | 2026-11-29 | AMEND-2026-11-29-03: §2.5 and §2.7 — untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) |
 | 1.33 | 2026-11-29 | AMEND-2026-11-29-02: §2.4 — model answers are validated before they are applied (ADR-0019, #251) |
 | 1.32 | 2026-11-29 | AMEND-2026-11-29-01: api-contracts §5 states the SemVer rule for the public surfaces (ADR-0018) |
 | 1.31 | 2026-11-28 | AMEND-2026-11-28-11: CHANGE-0007 delivered — the §1.1 flow and the data-model lifecycle show the article-text step. Completes M4. |
