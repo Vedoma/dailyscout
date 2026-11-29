@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.36 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.37 | **Status:** Draft | **Last Updated:** 2026-11-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -676,6 +676,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.37 | 2026-11-29 | AMEND-2026-11-29-06: PRD Objective 3 gains a measurement method and target (ADR-0021); no technical-spec text changes |
 | 1.36 | 2026-11-29 | AMEND-2026-11-29-05: §6 — each run logs its duration and its model usage per model (ADR-0020) |
 | 1.35 | 2026-11-29 | AMEND-2026-11-29-04: §2.4 and §5 — articles reach the model as escaped elements under a data notice; §5 records ADR-0019's mitigations |
 | 1.34 | 2026-11-29 | AMEND-2026-11-29-03: §2.5 and §2.7 — untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) |

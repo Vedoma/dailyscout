@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.36 | **Last Updated:** 2026-11-29
+**Spec Version:** 1.37 | **Last Updated:** 2026-11-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -97,8 +97,9 @@ configuration so an output change can be traced to a context change.
 - [x] Scoring and framing that consume it
 - [x] A decision on whether selection reasoning is surfaced in delivered output
 
-**Open:** how relevance improvement is measured is unresolved (PRD Objective 3, US-004).
-The milestone can ship without a metric, but its success cannot be *claimed* without one.
+**Measured by** ADR-0021's opt-in evaluation (PRD Objective 3): M3's success can be claimed
+once `scripts/eval_relevance.py` meets its target against a real model, with labels the owner
+has reviewed.
 
 ## Milestone 4 — Breadth and depth
 
@@ -162,7 +163,7 @@ milestone with a hard upstream dependency on M1.
 | M1 | Storage engine, schema, retention mechanics | **Decided** — ADR-0011 |
 | M2 | Report format and rendering for long-form output | **Decided** — ADR-0012 |
 | M3 | Structure of the reader's stated situation — a public config contract | **Decided** — ADR-0013 |
-| M3 | How relevance improvement is measured | **Open** — PRD Objective 3 |
+| M3 | How relevance improvement is measured | **Decided** — ADR-0021 |
 | M4 | Hacker News API, selection and configuration | **Decided** — ADR-0014 |
 | M4 | How several sources combine in one run — a change to the `source` contract | **Decided** — ADR-0015 |
 | M4 | Reddit API access and terms | **Decided** — ADR-0016: no built-in Reddit source |
