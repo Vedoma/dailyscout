@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.31 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.32 | **Status:** Draft | **Last Updated:** 2026-11-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -624,6 +624,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.32 | 2026-11-29 | AMEND-2026-11-29-01: api-contracts §5 states the SemVer rule for the public surfaces (ADR-0018) |
 | 1.31 | 2026-11-28 | AMEND-2026-11-28-11: CHANGE-0007 delivered — the §1.1 flow and the data-model lifecycle show the article-text step. Completes M4. |
 | 1.30 | 2026-11-28 | AMEND-2026-11-28-10: CHANGE-0007, second slice — article text for summaries (§2.4), its bounds (§6) and untrusted input (§5). |
 | 1.29 | 2026-11-28 | AMEND-2026-11-28-09: CHANGE-0007, first slice — `fetch_article_text`, `article_text_max_chars` and the `fulltext` extra, checked up front (§1.2, §2.1, §2.2). |

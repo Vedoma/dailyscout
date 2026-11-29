@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.31 |
+| **Spec Version** | 1.32 |
 | **Status** | Draft |
-| **Last Updated** | 2026-11-28 |
+| **Last Updated** | 2026-11-29 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -68,6 +68,19 @@ change folds its delta into the spec and records the amendment here:
 | 1.29 | AMEND-2026-11-28-09 | 2026-11-28 | Vedoma | CHANGE-0007, first slice: article-text settings and the `fulltext` extra | TASK-033 |
 | 1.30 | AMEND-2026-11-28-10 | 2026-11-28 | Vedoma | CHANGE-0007, second slice: summaries from fetched article text | TASK-034, TASK-035 |
 | 1.31 | AMEND-2026-11-28-11 | 2026-11-28 | Vedoma | CHANGE-0007 delivered: summaries from the article's own text; spec audited; M4 complete | TASK-033 … TASK-037 |
+| 1.32 | AMEND-2026-11-29-01 | 2026-11-29 | Vedoma | api-contracts §5: the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018, #248) | — |
+
+### AMEND-2026-11-29-01
+
+- **Version bump:** 1.31 → 1.32
+- **Changed sections:** api-contracts §5
+- **Reason:** ADR-0018 settles §5's open question on interface guarantees (#248).
+- **Previous text:** no interface is versioned or guaranteed; whether they become so was open.
+- **New text:** from 0.5.0 the three surfaces follow SemVer's 0.x convention, full guarantees
+  from 1.0; what is and is not covered.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0018.
+- **Risk:** LOW — documentation; the promise binds future releases.
 
 ### AMEND-2026-11-28-11
 

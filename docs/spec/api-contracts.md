@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.10 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.11 | **Status:** Draft | **Last Updated:** 2026-11-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -278,19 +278,32 @@ in the message.
 ## 5. Compatibility Notes
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-No interface here is versioned or guaranteed; `user_context` is the only deprecated key
-(§2). The package version is single-sourced from `dailyscout.__version__` (currently `0.4.0`)
-but has not been bumped for the store, report and profile features added since the `v0.4.0`
-tag, so it does not yet signal those additions.
+<!-- AMENDED: AMEND-2026-11-29-01 -->
+**From 0.5.0, the CLI (§1), the configuration schema (§2) and the adapter interfaces (§3)
+follow Semantic Versioning** under its 0.x convention, where the minor version acts as the
+major (ADR-0018):
 
-[OPEN - REQUIRES INPUT] Whether these three surfaces become semver-guaranteed, and from
-which release.
+- A patch release never breaks them.
+- A minor release may, and every such break is a `**BREAKING:**` entry in `CHANGELOG.md`
+  saying what to do. Where a replacement exists, the old form is deprecated first and keeps
+  working, with a warning, for at least one minor release.
+- From 1.0, a break needs a major version.
+
+Covered: command names, options and exit codes; configuration key names, types, accepted
+values and defaults; the four base classes, the registration functions and the entry-point
+group names. Not covered: log text, prompt wording and the layout of delivered and reported
+messages. Releases before 0.5.0 carry no guarantee.
+
+`user_context` is the only deprecated key (§2). The package version is single-sourced from
+`dailyscout.__version__` (currently `0.4.0`) and has not been bumped for the features added
+since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.11 | 2026-11-29 | AMEND-2026-11-29-01: §5 — the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018). |
 | 1.10 | 2026-11-28 | AMEND-2026-11-28-09 (CHANGE-0007): §2 adds `fetch_article_text` and `article_text_max_chars`. |
 | 1.9 | 2026-11-28 | AMEND-2026-11-28-06 (CHANGE-0006): §3.4, a `source` list resolves to a `CombinedSource`. |
 | 1.8 | 2026-11-28 | AMEND-2026-11-28-05 (CHANGE-0006): §1 and §2, `source` accepts a list of names. |
