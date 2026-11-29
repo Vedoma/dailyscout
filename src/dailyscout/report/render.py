@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from ..models import NewsArticle
+from ..safe_text import is_web_link, markdown_link, markdown_text
 
 # Rendered in this order when present.  Fixed rather than derived from the data,
 # so output cannot vary with dictionary iteration order.
@@ -119,25 +120,31 @@ def _grouped(articles: list[NewsArticle]) -> list[tuple[str, list[NewsArticle]]]
 
 def _entry(article: NewsArticle) -> list[str]:
     """Render one article. The source link is mandatory (C12)."""
-    title = article.title or "(untitled)"
-    heading = f"- **[{title}]({article.link})**" if article.link else f"- **{title}**"
+    # Everything but the link is untrusted text: rendered literally, so it
+    # cannot add a link, image, HTML or a heading to the report (ADR-0019).
+    title = markdown_text(article.title) or "(untitled)"
+    heading = (
+        f"- **[{title}]({markdown_link(article.link)})**"
+        if is_web_link(article.link)
+        else f"- **{title}**"
+    )
 
-    meta = [article.source] if article.source else []
+    meta = [markdown_text(article.source)] if article.source else []
     if article.relevance_score:
         meta.append(f"score {article.relevance_score}/10")
     if article.region:
-        meta.append(article.region)
+        meta.append(markdown_text(article.region))
 
     lines = [heading]
     if meta:
         lines.append(f"  {' · '.join(meta)}")
     if article.summary:
-        lines.append(f"  {article.summary}")
+        lines.append(f"  {markdown_text(article.summary)}")
     if article.reasoning and article.reasoning.strip():
         # The filter has produced and stored a reason for every article since
         # v0.4.0, and it was never shown. A report is where it belongs: a
         # document read deliberately, not a notification skimmed (ADR-0013).
-        lines.append(f"  *Why selected:* {article.reasoning.strip()}")
+        lines.append(f"  *Why selected:* {markdown_text(article.reasoning)}")
     return lines
 
 
