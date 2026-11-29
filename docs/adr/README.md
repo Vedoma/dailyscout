@@ -28,6 +28,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0017](0017-article-text.md) | Optional Article Text for Summaries, Fetched After Scoring | accepted |
 | [0018](0018-semver-public-surfaces.md) | Semantic Versioning for the Public Surfaces from 0.5.0 | accepted |
 | [0019](0019-untrusted-source-content.md) | Untrusted Source Content Is Marked in Prompts, Bounded in Answers, Escaped in Output | accepted |
+| [0020](0020-llm-usage-reporting.md) | LLM Adapters Report Token Usage; the Run Logs It | accepted |
 
 ## Creating a New ADR
 
