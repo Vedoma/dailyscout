@@ -7,10 +7,14 @@ Contains system-prompt builders, article formatters, and post-processing
 helpers that are common across every LLM adapter implementation.
 """
 
+import logging
+import math
 from typing import Any
 
 from ..models import NewsArticle
 from ..profile import resolve_profile
+
+logger = logging.getLogger(__name__)
 
 # Default prompts, used when the configuration describes no reader (ADR-0013).
 #
@@ -167,6 +171,42 @@ def format_articles_for_summarizing(
 
 
 # Post-processing helpers
+def _article_index(raw: Any, size: int) -> int | None:
+    """The 0-based index for a model-supplied 1-based ``article_number``.
+
+    ``None`` unless *raw* is a whole number from 1 to *size*. Without this check
+    0 became index -1, which Python wraps to the last article (ADR-0019, #251).
+    A float with an integral value counts, as Gemini returns numbers as floats.
+    """
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return None
+    if isinstance(raw, float):
+        if not raw.is_integer():
+            return None
+        raw = int(raw)
+    return raw - 1 if 1 <= raw <= size else None
+
+
+def _score(raw: Any) -> int | None:
+    """A model-supplied score as a whole number from 0 to 10, or ``None``.
+
+    A fractional score is rounded; anything that is not a number on the
+    scale is not trusted (``@AC-untrusted-3``).
+    """
+    if isinstance(raw, bool) or not isinstance(raw, (int, float)):
+        return None
+    if not math.isfinite(raw) or not 0 <= raw <= 10:
+        return None
+    return round(raw)
+
+
+def _ignore(kind: str, entry: Any, reason: str) -> None:
+    # repr() keeps model-controlled text on one line; the cap keeps it short.
+    logger.warning(
+        "Ignored a %s answer from the model (%s): %s", kind, reason, repr(entry)[:200]
+    )
+
+
 def apply_scores_to_batch(
     batch: list[NewsArticle],
     results: list[dict],
@@ -178,6 +218,11 @@ def apply_scores_to_batch(
     ``article_number`` (1-based).  Articles categorized as ``"Skip"`` or
     scoring below *min_score* are excluded from the returned list.
 
+    The output is validated first (ADR-0019): an entry whose number is not one
+    of the batch's articles, that repeats an earlier number, or whose score is
+    not a number from 0 to 10 is ignored and logged, and the article it
+    names stays unscored.  One bad entry never costs the rest of the batch.
+
     Args:
         batch: The article batch that was sent to the LLM.
         results: Parsed tool-call output with ``article_number``, ``score``,
@@ -185,33 +230,72 @@ def apply_scores_to_batch(
         min_score: Minimum relevance score for an article to be kept.
 
     Returns:
-        Articles from *batch* that passed the score and category filter.
+        Articles from *batch* that passed the score and category filter, each
+        at most once.
     """
     passed: list[NewsArticle] = []
-    for score_data in results:
-        idx = score_data["article_number"] - 1
-        if idx < len(batch):
-            batch[idx].relevance_score = score_data["score"]
-            batch[idx].category = score_data["category"]
-            batch[idx].reasoning = score_data["reasoning"]
+    seen: set[int] = set()
+    for entry in results:
+        if not isinstance(entry, dict):
+            _ignore("score", entry, "not an object")
+            continue
+        idx = _article_index(entry.get("article_number"), len(batch))
+        if idx is None:
+            _ignore("score", entry, "no such article")
+            continue
+        if idx in seen:
+            _ignore("score", entry, "article already scored")
+            continue
+        seen.add(idx)
+        score = _score(entry.get("score"))
+        if score is None:
+            _ignore("score", entry, "score not a number from 0 to 10")
+            continue
+        category = entry.get("category")
+        if not isinstance(category, str):
+            _ignore("score", entry, "category not text")
+            continue
+        reasoning = entry.get("reasoning")
 
-            if score_data["category"] != "Skip" and score_data["score"] >= min_score:
-                passed.append(batch[idx])
+        article = batch[idx]
+        article.relevance_score = score
+        article.category = category
+        article.reasoning = reasoning if isinstance(reasoning, str) else None
+        if category != "Skip" and score >= min_score:
+            passed.append(article)
     return passed
 
 
 def apply_summaries(articles: list[NewsArticle], summaries: list[dict]) -> None:
     """Write summary strings from LLM tool output back onto articles (in-place).
 
+    Validated as :func:`apply_scores_to_batch` validates scores: an entry for
+    an article that does not exist, for one already summarised, or whose
+    summary is not text is ignored and logged.
+
     Args:
         articles: Articles whose ``summary`` attribute will be set.
         summaries: Parsed tool-call output with ``article_number`` and
             ``summary`` keys.
     """
-    for summary_data in summaries:
-        idx = summary_data["article_number"] - 1
-        if idx < len(articles):
-            articles[idx].summary = summary_data["summary"]
+    seen: set[int] = set()
+    for entry in summaries:
+        if not isinstance(entry, dict):
+            _ignore("summary", entry, "not an object")
+            continue
+        idx = _article_index(entry.get("article_number"), len(articles))
+        if idx is None:
+            _ignore("summary", entry, "no such article")
+            continue
+        if idx in seen:
+            _ignore("summary", entry, "article already summarised")
+            continue
+        seen.add(idx)
+        summary = entry.get("summary")
+        if not isinstance(summary, str) or not summary.strip():
+            _ignore("summary", entry, "summary not text")
+            continue
+        articles[idx].summary = summary
 
 
 def ensure_fallback_summaries(articles: list[NewsArticle]) -> None:

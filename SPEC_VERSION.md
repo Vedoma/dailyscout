@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.32 |
+| **Spec Version** | 1.33 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-29 |
 | **Spec Owner** | Vedoma |
@@ -69,6 +69,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.30 | AMEND-2026-11-28-10 | 2026-11-28 | Vedoma | CHANGE-0007, second slice: summaries from fetched article text | TASK-034, TASK-035 |
 | 1.31 | AMEND-2026-11-28-11 | 2026-11-28 | Vedoma | CHANGE-0007 delivered: summaries from the article's own text; spec audited; M4 complete | TASK-033 … TASK-037 |
 | 1.32 | AMEND-2026-11-29-01 | 2026-11-29 | Vedoma | api-contracts §5: the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018, #248) | — |
+| 1.33 | AMEND-2026-11-29-02 | 2026-11-29 | Vedoma | Model answers are validated before they are applied (ADR-0019, #251) | — |
+
+### AMEND-2026-11-29-02
+
+- **Version bump:** 1.32 → 1.33
+- **Changed sections:** technical-spec §2.4
+- **Reason:** #251 — `article_number` 0 wrote onto the last article of a batch, a repeated
+  number delivered an article twice, and scores were never range-checked. ADR-0019 decides
+  the validation.
+- **Previous text:** answers were applied as returned.
+- **New text:** the validation rules, and that a bad entry costs one article, not its batch.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0019, decision 2.
+- **Risk:** LOW — a well-formed answer applies exactly as before.
 
 ### AMEND-2026-11-29-01
 
