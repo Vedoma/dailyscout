@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.32 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.33 | **Status:** Draft | **Last Updated:** 2026-11-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -271,6 +271,7 @@ defaults, which Daily Scout does not override — and LiteLLM after its default 
 Gemini SDK's default is no timeout, so the Gemini adapter sets 600 seconds explicitly. A
 timed-out request fails like any other and is retried up to `retry_max_attempts`.
 
+<!-- AMENDED: AMEND-2026-11-29-02 -->
 **`filter_and_categorize`** — articles are processed in batches of `batch_size`. Each batch
 is a forced tool call (`tool_choice` pinned to the filter tool) returning, per article, a
 score `0..10`, a category `Tech | Business | Skip`, and a reason. An article survives when
@@ -279,9 +280,17 @@ descending score and truncated to `top_n_stories`. `time.sleep(batch_sleep_secon
 **only on the success path**. A failed batch is logged and **skipped**, not retried beyond
 the adapter-level retry, and not surfaced to the caller.
 
+**Answers are validated before they are applied** (ADR-0019, `@AC-untrusted-2`, `-3`). Each
+entry of a tool answer must name an article of the call by a whole `article_number` from 1
+to the number of articles sent, and only the first entry for an article counts. A score must
+be a number from 0 to 10, rounded to a whole number; a category must be text; a reason or
+summary that is not text is dropped. An entry that fails is logged at WARNING and ignored,
+leaving its article unscored (so out of the digest) or unsummarised; the rest of the answer
+still applies. An article therefore survives filtering at most once.
+
 **`generate_summaries`** — a **single un-batched call** carrying all top-N articles;
-`batch_size` and `batch_sleep_seconds` do not apply. Articles the LLM omits fall back to
-`description[:200] + "…"`.
+`batch_size` and `batch_sleep_seconds` do not apply. Articles the LLM omits, or whose
+summary entry is ignored, fall back to `description[:200] + "…"`.
 
 **Reader profile** (ADR-0013). Articles are judged against an optional reader profile. Every
 non-empty field is stated in the filtering prompt, which asks for relevance to *this reader*;
@@ -624,6 +633,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.33 | 2026-11-29 | AMEND-2026-11-29-02: §2.4 — model answers are validated before they are applied (ADR-0019, #251) |
 | 1.32 | 2026-11-29 | AMEND-2026-11-29-01: api-contracts §5 states the SemVer rule for the public surfaces (ADR-0018) |
 | 1.31 | 2026-11-28 | AMEND-2026-11-28-11: CHANGE-0007 delivered — the §1.1 flow and the data-model lifecycle show the article-text step. Completes M4. |
 | 1.30 | 2026-11-28 | AMEND-2026-11-28-10: CHANGE-0007, second slice — article text for summaries (§2.4), its bounds (§6) and untrusted input (§5). |
