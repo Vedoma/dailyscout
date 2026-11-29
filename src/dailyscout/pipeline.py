@@ -5,12 +5,14 @@
 
 import json
 import logging
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .article_text import add_article_text, missing_extra
 from .config import ConfigError, load_config
 from .delivery.base import DeliveryAdapter
+from .llm.base import LLMAdapter
 from .plugins import (
     AdapterNotFoundError,
     MissingCredentialError,
@@ -20,7 +22,8 @@ from .plugins import (
     create_store,
 )
 from .profile import resolve_profile
-from .store.base import StoreError
+from .sources.base import SourceAdapter
+from .store.base import ArticleStore, StoreError
 
 logger = logging.getLogger(__name__)
 
@@ -56,6 +59,7 @@ def main(
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 
+    started = time.monotonic()
     logger.info("Starting Tech/Business News Digest Bot")
     logger.info(
         "Run time: %s UTC", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
@@ -101,6 +105,21 @@ def main(
         logger.error("%s", exc)
         return 1
 
+    try:
+        return _run(config, source, llm, delivery, store, dry_run)
+    finally:
+        logger.info("Run finished in %d s", round(time.monotonic() - started))
+
+
+def _run(
+    config: dict[str, Any],
+    source: SourceAdapter,
+    llm: LLMAdapter,
+    delivery: DeliveryAdapter | None,
+    store: ArticleStore,
+    dry_run: bool,
+) -> int:
+    """Fetch, score, summarise and deliver with adapters already built."""
     articles = source.fetch(config)
     if not articles:
         logger.warning("No articles found. Exiting.")
@@ -114,24 +133,29 @@ def main(
         logger.warning("No new articles since the last run. Exiting.")
         return 1
 
-    filtered = llm.filter_and_categorize(articles, config)
-    if not filtered:
-        logger.warning("No relevant articles after filtering. Exiting.")
-        return 1
+    # Usage is logged once the model work is over, however it ends (ADR-0020).
+    try:
+        filtered = llm.filter_and_categorize(articles, config)
+        if not filtered:
+            logger.warning("No relevant articles after filtering. Exiting.")
+            return 1
 
-    if dry_run:
-        print(f"[dry-run] {len(filtered)} articles passed filtering:")
-        for article in filtered:
-            print(f"  [{article.category}] {article.title}")
-        return 0
+        if dry_run:
+            print(f"[dry-run] {len(filtered)} articles passed filtering:")
+            for article in filtered:
+                print(f"  [{article.category}] {article.title}")
+            return 0
 
-    # Past this point dry_run is False, so delivery was assigned above.
-    if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
-        return 1
-    # Only now, for the articles that made the digest (ADR-0017).
-    if config.get("fetch_article_text"):
-        add_article_text(filtered, config)
-    summarized = llm.generate_summaries(filtered, config)
+        # Past this point dry_run is False, so delivery was assigned above.
+        if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
+            return 1
+        # Only now, for the articles that made the digest (ADR-0017).
+        if config.get("fetch_article_text"):
+            add_article_text(filtered, config)
+        summarized = llm.generate_summaries(filtered, config)
+    finally:
+        _log_usage(llm)
+
     message = delivery.format_message(summarized)
 
     if not delivery.deliver(message):
@@ -157,6 +181,22 @@ def main(
 
     logger.info("Done!")
     return 0
+
+
+def _log_usage(llm: LLMAdapter) -> None:
+    """Log what the model work used, per model (ADR-0020, ``@AC-usage-1``)."""
+    usage = llm.usage()
+    if not usage:
+        logger.info("LLM usage: not reported by this provider")
+        return
+    for model, used in usage.items():
+        line = (
+            f"LLM usage: {model} — {used.calls} call(s), "
+            f"{used.input_tokens:,} input / {used.output_tokens:,} output tokens"
+        )
+        if used.calls_without_counts:
+            line += f" (no counts for {used.calls_without_counts} call(s))"
+        logger.info("%s", line)
 
 
 def _prune(store: Any, config: dict) -> None:
