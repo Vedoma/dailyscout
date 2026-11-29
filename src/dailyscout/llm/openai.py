@@ -175,6 +175,7 @@ class OpenAIAdapter(LLMAdapter):
                     )
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
+                self._record_response_usage(model, response)
 
                 tool_call = None
                 if response.choices[0].message.tool_calls:
@@ -254,6 +255,7 @@ class OpenAIAdapter(LLMAdapter):
                 )
 
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
+            self._record_response_usage(model, response)
 
             tool_call = None
             if response.choices[0].message.tool_calls:
@@ -275,3 +277,12 @@ class OpenAIAdapter(LLMAdapter):
         ensure_fallback_summaries(articles)
         logger.info("Summaries generated")
         return articles
+
+    def _record_response_usage(self, model: str, response: Any) -> None:
+        """Record the token counts the SDK returned with *response* (ADR-0020)."""
+        counts = getattr(response, "usage", None)
+        self._record_usage(
+            model,
+            getattr(counts, "prompt_tokens", None),
+            getattr(counts, "completion_tokens", None),
+        )

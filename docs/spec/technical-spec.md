@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.35 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.36 | **Status:** Draft | **Last Updated:** 2026-11-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -589,7 +589,15 @@ refused rather than misread.
 ## 6. Performance Targets
 
 <!-- AMENDED: AMEND-2026-11-28-07 -->
-**No performance target has ever been specified or measured.** Observed shape: runtime is
+<!-- AMENDED: AMEND-2026-11-29-05 -->
+**Runtime and model usage are measured; no target is set yet.** Every run that built its
+adapters logs `Run finished in N s` on exit, and once its model work is over (after
+summarising, or after filtering in a dry run or when nothing survived) one line per model:
+`LLM usage: <model> — <calls> call(s), <input> input / <output> output tokens`. The counts
+are the provider's own, recorded by each built-in adapter from its SDK's response
+(ADR-0020); a response without counts is reported as missing, and an adapter that records
+nothing is logged as `LLM usage: not reported by this provider`. Tokens are not converted to
+money. Observed shape: runtime is
 dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation call, with
 `batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
 fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 24 bundled feeds can
@@ -600,7 +608,8 @@ to the filter calls. With article text on, at most `top_n_stories` pages are rea
 another, each bounded to 30 seconds (plus one `robots.txt` per host), and the summarising
 prompt grows by up to `article_text_max_chars` per article.
 
-[OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run LLM cost ceiling.
+[OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run token budget — to be set
+from the measured runs above (NFR-008).
 
 ## 7. Environment Configuration
 
@@ -667,6 +676,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.36 | 2026-11-29 | AMEND-2026-11-29-05: §6 — each run logs its duration and its model usage per model (ADR-0020) |
 | 1.35 | 2026-11-29 | AMEND-2026-11-29-04: §2.4 and §5 — articles reach the model as escaped elements under a data notice; §5 records ADR-0019's mitigations |
 | 1.34 | 2026-11-29 | AMEND-2026-11-29-03: §2.5 and §2.7 — untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) |
 | 1.33 | 2026-11-29 | AMEND-2026-11-29-02: §2.4 — model answers are validated before they are applied (ADR-0019, #251) |

@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.12 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.13 | **Status:** Draft | **Last Updated:** 2026-11-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -168,7 +168,17 @@ def filter_and_categorize(self, articles: list[NewsArticle],
 @abstractmethod
 def generate_summaries(self, articles: list[NewsArticle],
                        config: dict[str, Any]) -> list[NewsArticle]: ...
+
+# Concrete (ADR-0020); subclasses inherit both.
+def usage(self) -> LLMUsage | None: ...          # dict[str, ModelUsage], per model
+def _record_usage(self, model: str, input_tokens: Any, output_tokens: Any) -> None: ...
 ```
+
+<!-- AMENDED: AMEND-2026-11-29-05 -->
+`usage()` returns the calls and tokens the adapter recorded, per model, or `None` when it
+recorded nothing. `ModelUsage` has `calls`, `input_tokens`, `output_tokens` and
+`calls_without_counts`. Subclasses call `_record_usage` once per successful response; a
+count that is not an integer is recorded as missing, never as zero.
 
 `filter_and_categorize` must return at most `top_n_stories` articles, each scoring at least
 `min_relevance_score` and not categorised `Skip`, sorted by descending score.
@@ -307,6 +317,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.13 | 2026-11-29 | AMEND-2026-11-29-05: §3.2 — `LLMAdapter.usage()` and `_record_usage()` (ADR-0020). |
 | 1.12 | 2026-11-29 | AMEND-2026-11-29-03: §4 — Teams links via `Action.OpenUrl`; only http(s) links are emitted; payload text is escaped (ADR-0019). |
 | 1.11 | 2026-11-29 | AMEND-2026-11-29-01: §5 — the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018). |
 | 1.10 | 2026-11-28 | AMEND-2026-11-28-09 (CHANGE-0007): §2 adds `fetch_article_text` and `article_text_max_chars`. |

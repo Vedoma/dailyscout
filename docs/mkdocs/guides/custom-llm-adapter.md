@@ -67,6 +67,8 @@ class LLMAdapter(ABC):
 
 Both methods receive the full runtime `config` dict so adapters can read user-defined settings (batch size, model name, score thresholds, etc.) without constructor injection. The pipeline constructs the adapter with `from_env()`, before any article is fetched, so a missing credential stops the run before anything is spent.
 
+**Reporting usage.** `LLMAdapter` also has a non-abstract `usage()`, which the run logs once the model work is over, one line per model (ADR-0020). Call `self._record_usage(model, input_tokens, output_tokens)` once per successful response, with the counts your provider returned; pass `None` for a count it did not return, and it is recorded as missing rather than as zero. An adapter that never calls it still works: the log says its usage was not reported.
+
 ---
 
 ## Shared Helpers (`llm/_shared.py`)
@@ -181,6 +183,9 @@ class MistralAdapter(LLMAdapter):
                     return response
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
+                self._record_usage(
+                    model, response.usage.prompt_tokens, response.usage.completion_tokens
+                )
                 raw = json.loads(response.choices[0].message.content)
                 results = raw.get("results", [])
                 filtered.extend(apply_scores_to_batch(batch, results, min_score))
@@ -225,6 +230,9 @@ class MistralAdapter(LLMAdapter):
                 )
 
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
+            self._record_usage(
+                model, response.usage.prompt_tokens, response.usage.completion_tokens
+            )
             raw = json.loads(response.choices[0].message.content)
             apply_summaries(articles, raw.get("summaries", []))
 
@@ -413,6 +421,7 @@ def test_generate_summaries_falls_back_on_api_error(articles, config):
 
 - [ ] `filter_and_categorize` returns articles sorted by `relevance_score` descending, capped at `top_n_stories`
 - [ ] `generate_summaries` calls `ensure_fallback_summaries` before returning
+- [ ] Each successful response's token counts are passed to `self._record_usage` (optional, but without it the run cannot report your adapter's usage)
 - [ ] Registered in the `dailyscout.llm` entry-point group under a name that is not a built-in
 - [ ] Credentials read in `from_env()`, from the environment, raising `MissingCredentialError` (via `require_env`) when absent — never from the config file
 - [ ] Unit tests cover: successful scoring, score below threshold (article excluded), API failure fallback

@@ -8,9 +8,39 @@ All LLM providers (Claude, OpenAI, Gemini, LiteLLM) implement the
 """
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass
 from typing import Any
 
 from ..models import NewsArticle
+
+
+@dataclass
+class ModelUsage:
+    """What one model was asked to do in a run (ADR-0020).
+
+    Attributes:
+        calls: Responses received from the model.
+        input_tokens: Input tokens the provider reported, summed.
+        output_tokens: Output tokens the provider reported, summed.
+        calls_without_counts: Responses that carried no token counts; their
+            tokens are missing from the sums, never counted as zero.
+    """
+
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    calls_without_counts: int = 0
+
+
+#: Usage per model name, as :meth:`LLMAdapter.usage` returns it.
+LLMUsage = dict[str, ModelUsage]
+
+
+def _count(value: Any) -> int | None:
+    """*value* as a token count, or ``None`` when it is not one."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
 
 
 class LLMAdapter(ABC):
@@ -32,6 +62,33 @@ class LLMAdapter(ABC):
         the pipeline (ADR-0010).
         """
         return cls()  # type: ignore[call-arg]
+
+    def usage(self) -> LLMUsage | None:
+        """The calls and tokens this adapter has recorded, per model.
+
+        ``None`` when nothing was recorded, which is the case for an adapter
+        that never calls :meth:`_record_usage`.  The run logs this once the
+        model work is over (ADR-0020).
+        """
+        recorded: LLMUsage | None = self.__dict__.get("_usage")
+        return dict(recorded) if recorded else None
+
+    def _record_usage(self, model: str, input_tokens: Any, output_tokens: Any) -> None:
+        """Record one response from *model*, with the token counts it carried.
+
+        For subclasses, called once per successful response.  A count the
+        response did not carry (``None``, or anything not an integer) is
+        recorded as missing, never as zero.
+        """
+        usage: LLMUsage = self.__dict__.setdefault("_usage", {})
+        entry = usage.setdefault(model, ModelUsage())
+        entry.calls += 1
+        given_in, given_out = _count(input_tokens), _count(output_tokens)
+        if given_in is None or given_out is None:
+            entry.calls_without_counts += 1
+            return
+        entry.input_tokens += given_in
+        entry.output_tokens += given_out
 
     @abstractmethod
     def filter_and_categorize(
