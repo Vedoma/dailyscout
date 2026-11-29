@@ -210,6 +210,7 @@ class GeminiAdapter(LLMAdapter):
                     )
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
+                self._record_response_usage(model, response)
 
                 tool_input = None
                 part = response.candidates[0].content.parts[0]
@@ -291,6 +292,7 @@ class GeminiAdapter(LLMAdapter):
                 )
 
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
+            self._record_response_usage(model, response)
 
             tool_input = None
             part = response.candidates[0].content.parts[0]
@@ -312,3 +314,12 @@ class GeminiAdapter(LLMAdapter):
         ensure_fallback_summaries(articles)
         logger.info("Summaries generated")
         return articles
+
+    def _record_response_usage(self, model: str, response: Any) -> None:
+        """Record the token counts the SDK returned with *response* (ADR-0020)."""
+        counts = getattr(response, "usage_metadata", None)
+        self._record_usage(
+            model,
+            getattr(counts, "prompt_token_count", None),
+            getattr(counts, "candidates_token_count", None),
+        )
