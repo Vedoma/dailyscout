@@ -29,6 +29,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0018](0018-semver-public-surfaces.md) | Semantic Versioning for the Public Surfaces from 0.5.0 | accepted |
 | [0019](0019-untrusted-source-content.md) | Untrusted Source Content Is Marked in Prompts, Bounded in Answers, Escaped in Output | accepted |
 | [0020](0020-llm-usage-reporting.md) | LLM Adapters Report Token Usage; the Run Logs It | accepted |
+| [0021](0021-relevance-evaluation.md) | Relevance Is Measured by an Opt-in, Labelled Evaluation | proposed |
 
 ## Creating a New ADR
 
