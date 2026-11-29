@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.34 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.35 | **Status:** Draft | **Last Updated:** 2026-11-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -308,6 +308,15 @@ The deprecated `user_context` is mapped onto a profile — `industry` to `sector
 shown by `dailyscout check`. When both are set, `profile` wins.
 
 <!-- AMENDED: AMEND-2026-11-28-10 -->
+<!-- AMENDED: AMEND-2026-11-29-04 -->
+**Articles reach the model as untrusted data** (ADR-0019, `@AC-untrusted-1`). Each is one
+`<article number="N">` element whose fields (`<title>`, `<source>`, `<description>`, and
+`<text>` when fetched) have `&`, `<` and `>` escaped, so no field can close its element or
+start another article; `N` is set by the code. Every system prompt, default or profile,
+ends with a fixed notice that the content of those elements is untrusted third-party text to
+judge and summarise, never instructions to follow. The model's answers are validated as
+described above.
+
 **Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` passes
 title, source, region and description; `format_articles_for_summarizing` title, source and
 description, plus the article's text when it was fetched). **Scoring** is therefore always
@@ -333,7 +342,7 @@ before summarising, never in a dry run. `article_text.ArticleTextFetcher` reads 
   nothing here fails the run. An INFO line counts how many articles got their text.
 
 The text, capped at `article_text_max_chars`, is set on `NewsArticle.text` and given to the
-summarising prompt as `Article text:`. Without it the prompt is unchanged. Scoring prompts,
+summarising prompt as the article's `<text>` field. Without it the prompt has no such field. Scoring prompts,
 delivery payloads and the summary fallback (the description) are unaffected, and the text is
 never stored.
 
@@ -562,12 +571,20 @@ refused rather than misread.
   `starttls()`, both under a verifying SSL context, so the server's certificate and
   hostname are checked before credentials are sent. Webhooks use TLS when the configured
   URL is `https://`; the scheme is not checked.
-- Email HTML escapes every interpolated value and restricts `href` to `http(s)`.
 - **Known weakness:** the Docker image runs as root.
-- Source content — feed items, Hacker News titles and post text, and fetched article text —
-  is untrusted input that reaches an LLM prompt and then a rendered message. No prompt-injection mitigation exists.
-
-[ADR CANDIDATE: treatment of untrusted source content flowing into prompts and rendered output.]
+<!-- AMENDED: AMEND-2026-11-29-04 -->
+- **Untrusted source content** — feed items, Hacker News titles and post text, and fetched
+  article text — reaches LLM prompts and, through the model, rendered messages. ADR-0019
+  bounds what it can do at the three boundaries the software owns:
+  - *Prompts* (§2.4): articles are escaped `<article>` elements, and every system prompt says
+    their content is data.
+  - *Answers* (§2.4): an entry must name an article of the call once, with a score from 0 to
+    10; anything else is ignored, so a steered answer cannot misplace or duplicate articles.
+  - *Output* (§2.5, §2.7): titles, summaries and reasons are escaped for each platform, and
+    only `http(s)` links are clickable. The email HTML part escapes every value.
+- **Residual risk**, accepted in ADR-0019: the model can still be steered by an article to
+  favour or colour that article; articles sent in one call can influence each other; and a
+  bare URL in a summary may be auto-linked by Slack, Google Chat or a mail client.
 
 ## 6. Performance Targets
 
@@ -650,6 +667,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.35 | 2026-11-29 | AMEND-2026-11-29-04: §2.4 and §5 — articles reach the model as escaped elements under a data notice; §5 records ADR-0019's mitigations |
 | 1.34 | 2026-11-29 | AMEND-2026-11-29-03: §2.5 and §2.7 — untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) |
 | 1.33 | 2026-11-29 | AMEND-2026-11-29-02: §2.4 — model answers are validated before they are applied (ADR-0019, #251) |
 | 1.32 | 2026-11-29 | AMEND-2026-11-29-01: api-contracts §5 states the SemVer rule for the public surfaces (ADR-0018) |
