@@ -10,6 +10,7 @@ from typing import Any
 import requests
 
 from ..models import NewsArticle
+from ..safe_text import is_web_link, slack_link, slack_text
 from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
@@ -161,10 +162,18 @@ class SlackAdapter(DeliveryAdapter):
                 "type": "section",
                 "text": {
                     "type": "mrkdwn",
+                    # Title, summary and source are untrusted: escaped so they
+                    # cannot add links or mentions (ADR-0019).
                     "text": (
-                        f"*{idx}. {article.title}*\n{article.summary}\n\n"
-                        f"_{region_emoji} {article.source} • Score: {article.relevance_score}/10_\n"
-                        f"<{article.link}|Read more →>"
+                        f"*{idx}. {slack_text(article.title)}*\n"
+                        f"{slack_text(article.summary)}\n\n"
+                        f"_{region_emoji} {slack_text(article.source)} • "
+                        f"Score: {article.relevance_score}/10_"
+                        + (
+                            f"\n<{slack_link(article.link)}|Read more →>"
+                            if is_web_link(article.link)
+                            else ""
+                        )
                     ),
                 },
             },

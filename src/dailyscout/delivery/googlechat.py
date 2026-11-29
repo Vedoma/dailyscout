@@ -10,6 +10,7 @@ from typing import Any
 import requests
 
 from ..models import NewsArticle
+from ..safe_text import chat_link, chat_text, is_web_link
 from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
@@ -110,7 +111,11 @@ class GoogleChatAdapter(DeliveryAdapter):
 
     @staticmethod
     def _article_line(article: NewsArticle) -> str:
+        # Untrusted text cannot open Chat's <…> link or mention syntax (ADR-0019).
+        title = chat_text(article.title)
+        if is_web_link(article.link):
+            title = f"<{chat_link(article.link)}|{title}>"
         return (
-            f"*{article.relevance_score}* <{article.link}|{article.title}>"
-            f" — {article.summary} _{article.source}_"
+            f"*{article.relevance_score}* {title}"
+            f" — {chat_text(article.summary)} _{chat_text(article.source)}_"
         )
