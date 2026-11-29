@@ -79,6 +79,10 @@ Add a new version entry near the top (after any `## [Unreleased]` section, befor
 - ...
 ```
 
+**Semver gate (ADR-0018).** A patch version (`x.y.Z`, Z > 0) must carry no `**BREAKING:**`
+entry. If the entries since the last tag include one, stop and ask the user to release a
+minor version instead.
+
 Draw entries from the merged PRs since the previous release tag. Generate with:
 
 ```bash

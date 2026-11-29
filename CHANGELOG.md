@@ -2,7 +2,9 @@
 
 All notable changes to Daily Scout are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
-Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html); from 0.5.0 it covers
+the CLI, the configuration schema and the adapter interfaces, as
+[ADR-0018](docs/adr/0018-semver-public-surfaces.md) defines.
 
 ---
 
