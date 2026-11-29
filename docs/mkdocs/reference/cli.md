@@ -79,7 +79,7 @@ The command writes a `config.json` populated with built-in defaults to `./config
     They are not interchangeable. `init` writes only the keys that have built-in defaults, so
     the file is minimal and every value in it is one you could have omitted.
     `config.example.json` is an annotated template that also shows optional keys — model
-    routing, `user_context`, delivery platform — with explanatory `_`-prefixed comment keys,
+    routing, the reader `profile`, delivery platform — with explanatory `_`-prefixed comment keys,
     which are ignored when the config is loaded. Start from the example if you want to see
     what is configurable; start from `init` if you only want the defaults written down.
 
@@ -144,7 +144,7 @@ silently understating the period. `m` means 30 days.
 uv run dailyscout run --dry-run --verbose
 ```
 
-Useful when first setting up the pipeline or after changing your `user_context` — you can
+Useful when first setting up the pipeline or after changing your `profile` — you can
 inspect which articles pass filtering before they reach your team channel.
 
 ### Custom config file
