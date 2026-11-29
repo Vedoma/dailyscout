@@ -317,6 +317,13 @@ function lintVersionRecords() {
   const header = (spec.match(/\*\*Version:\*\*\s*v?([\d.]+\d)/) || [])[1]
   if (header && compareVersions(header, current) !== 0)
     err('C3', `docs/spec/technical-spec.md header says Version ${header}, but SPEC_VERSION.md Current Version is ${current}`)
+  // The plan documents state which spec version they were planned against; a stale one
+  // reads as a plan for an older spec (#246).
+  for (const path of ['docs/plan/milestones.md', 'docs/plan/backlog.md']) {
+    const cited = ((read(path) || '').match(/\*\*Spec Version:\*\*\s*v?([\d.]+\d)/) || [])[1]
+    if (cited && compareVersions(cited, current) !== 0)
+      err('C3', `${path} header says Spec Version ${cited}, but SPEC_VERSION.md Current Version is ${current}`)
+  }
 }
 if (!SCAFFOLD) lintVersionRecords()
 

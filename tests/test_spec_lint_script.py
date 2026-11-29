@@ -101,6 +101,22 @@ class TestVersionRecords:
         (repo / "docs/spec/technical-spec.md").write_text(_spec("1.1", ["1.0", "1.2"]))
         assert "header says Version 1.1" in _lint(repo)
 
+    @pytest.mark.parametrize("doc", ["milestones.md", "backlog.md"])
+    def test_a_plan_citing_an_older_spec_is_an_error(self, repo, doc):
+        (repo / "docs/plan").mkdir()
+        (repo / "docs/plan" / doc).write_text("# Plan\n\n**Spec Version:** 1.1 |\n")
+        assert (
+            f"docs/plan/{doc} header says Spec Version 1.1, but SPEC_VERSION.md "
+            "Current Version is 1.2" in _lint(repo)
+        )
+
+    def test_a_plan_citing_the_current_spec_passes(self, repo):
+        (repo / "docs/plan").mkdir()
+        (repo / "docs/plan/backlog.md").write_text(
+            "# Plan\n\n**Spec Version:** 1.2 |\n"
+        )
+        assert _c3_c8(_lint(repo)) == []
+
 
 class TestChangeRegistry:
     def test_a_change_without_a_registry_row_is_an_error(self, repo):
