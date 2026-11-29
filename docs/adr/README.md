@@ -30,6 +30,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0019](0019-untrusted-source-content.md) | Untrusted Source Content Is Marked in Prompts, Bounded in Answers, Escaped in Output | accepted |
 | [0020](0020-llm-usage-reporting.md) | LLM Adapters Report Token Usage; the Run Logs It | accepted |
 | [0021](0021-relevance-evaluation.md) | Relevance Is Measured by an Opt-in, Labelled Evaluation | accepted |
+| [0022](0022-category-string-contract.md) | `category` Stays a String with Three Meaningful Values | accepted |
 
 ## Creating a New ADR
 
