@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.38 | **Last Updated:** 2026-11-29
+**Spec Version:** 1.39 | **Last Updated:** 2026-11-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule

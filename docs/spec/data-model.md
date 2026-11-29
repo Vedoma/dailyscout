@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.6 | **Status:** Draft | **Last Updated:** 2026-11-28
+**Version:** 1.7 | **Status:** Draft | **Last Updated:** 2026-11-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -110,12 +110,17 @@ with missing values read back as `""` or `0`.
 
 ## 4. Enum Definitions
 
-`category` is the only enum-like field, and it is **not an enum in code** — a bare
-`Optional[str]`. The constraint `["Tech", "Business", "Skip"]` is declared in each LLM
-adapter's tool schema (and omitted from Gemini's bounds for `score`), and is enforced
-nowhere at runtime.
+<!-- AMENDED: {AID} -->
+`category` is the only enum-like field, and it is **a string by design** (ADR-0022): an
+`Optional[str]`, not an enum. Three values carry meaning — `Skip` excludes the article
+from the digest, `Tech` and `Business` get their own sections — and any other string, or
+`None`, is valid, stored as given and rendered under *Other* (§3, rule 5). Matching is
+case-sensitive.
 
-[ADR CANDIDATE: promote `category` to a real enum, or accept the string contract explicitly.]
+Each built-in adapter's tool schema asks the model for `["Tech", "Business", "Skip"]`; that
+steers the model and is not enforced. At runtime a model's answer is checked only as ADR-0019
+requires: an entry whose category is not a string, or whose score is not a number from 0 to
+10, is ignored (technical-spec §2.4). A new meaningful value needs an ADR.
 
 ## 5. Retention
 
@@ -150,6 +155,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.7 | 2026-11-29 | AMEND-2026-11-29-08: §4 — `category` is a string by design; three values carry meaning (ADR-0022). |
 | 1.6 | 2026-11-28 | AMEND-2026-11-28-11 (CHANGE-0007): the lifecycle shows the article-text step. |
 | 1.5 | 2026-11-28 | AMEND-2026-11-28-10 (CHANGE-0007): `NewsArticle.text`, in memory only. |
 | 1.4 | 2026-11-28 | AMEND-2026-11-28-07 (CHANGE-0006): lifecycle and the dedup invariant cover a source list. |

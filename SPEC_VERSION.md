@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.38 |
+| **Spec Version** | 1.39 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-29 |
 | **Spec Owner** | Vedoma |
@@ -75,6 +75,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.36 | AMEND-2026-11-29-05 | 2026-11-29 | Vedoma | Each run logs its duration and its model calls and tokens per model (ADR-0020, #258) | — |
 | 1.37 | AMEND-2026-11-29-06 | 2026-11-29 | Vedoma | PRD Objective 3 gains a measurement method and target; brief Q1 resolved (ADR-0021, #261) | — |
 | 1.38 | AMEND-2026-11-29-07 | 2026-11-29 | Vedoma | Brief outcome 3 cites its measurement (ADR-0021, #264) | — |
+| 1.39 | AMEND-2026-11-29-08 | 2026-11-29 | Vedoma | data-model §4: `category` is a string by design (ADR-0022, #266) | — |
+
+### AMEND-2026-11-29-08
+
+- **Version bump:** 1.38 → 1.39
+- **Changed sections:** data-model §4
+- **Reason:** #266 — §4's ADR candidate, settled by ADR-0022; its "enforced nowhere at
+  runtime" was also stale since ADR-0019's validation.
+- **Previous text:** `category` not an enum in code, the constraint enforced nowhere, and an
+  open choice between an enum and the string contract.
+- **New text:** the string contract, the three meaningful values, and the runtime check
+  that does exist.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0022.
+- **Risk:** LOW — documentation only; behaviour is unchanged.
 
 ### AMEND-2026-11-29-07
 
