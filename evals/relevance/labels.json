@@ -1,0 +1,5 @@
+{
+  "_comment": "Article ids relevant to each profile (ADR-0021). A human judgement: review before quoting results.",
+  "fintech": ["a01", "a02", "a03", "a04", "a05", "a06", "a07", "a08", "a17", "a18"],
+  "infra": ["a09", "a10", "a11", "a12", "a13", "a14", "a15", "a16", "a17", "a18"]
+}

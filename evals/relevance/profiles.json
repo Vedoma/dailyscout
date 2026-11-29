@@ -1,0 +1,14 @@
+{
+  "_comment": "Two contrasting readers for ADR-0021. Each value is a valid `profile` (ADR-0013).",
+  "fintech": {
+    "role": "Head of product",
+    "sector": "European fintech",
+    "region": "EMEA",
+    "interests": ["open banking", "embedded finance", "payments regulation"]
+  },
+  "infra": {
+    "role": "Platform engineering lead",
+    "sector": "Cloud infrastructure",
+    "interests": ["Kubernetes", "observability", "cloud cost"]
+  }
+}
