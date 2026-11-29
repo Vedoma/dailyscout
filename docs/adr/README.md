@@ -26,6 +26,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0015](0015-combined-sources.md) | `source` Accepts a List; Sources Are Merged Before Scoring | accepted |
 | [0016](0016-reddit-source-deferred.md) | No Built-in Reddit Source While Reddit's API Is Approval-Gated | accepted |
 | [0017](0017-article-text.md) | Optional Article Text for Summaries, Fetched After Scoring | accepted |
+| [0018](0018-semver-public-surfaces.md) | Semantic Versioning for the Public Surfaces from 0.5.0 | accepted |
 
 ## Creating a New ADR
 
