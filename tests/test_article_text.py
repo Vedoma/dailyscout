@@ -333,16 +333,21 @@ class TestAddArticleText:
 
 
 class TestSummarisingPrompt:
-    def test_without_text_the_prompt_is_unchanged(self):
-        """@AC-fulltext-3: byte-for-byte what it was before this change."""
+    def test_without_text_the_prompt_has_no_text_field(self):
+        """@AC-fulltext-3: no text field unless a page was read.
+
+        (The element framing itself is ADR-0019's.)"""
         assert format_articles_for_summarizing([_article()]) == (
-            "Article 1:\nTitle: Title\nSource: Feed\nDescription: Teaser."
+            '<article number="1">\n<title>Title</title>\n<source>Feed</source>\n'
+            "<description>Teaser.</description>\n</article>"
         )
 
     def test_with_text_the_model_is_given_it(self):
         """@AC-fulltext-1."""
         prompt = format_articles_for_summarizing([_article(text="The full story.")])
-        assert prompt.endswith("Description: Teaser.\nArticle text: The full story.")
+        assert prompt.endswith(
+            "<description>Teaser.</description>\n<text>The full story.</text>\n</article>"
+        )
 
 
 class TestThroughThePipeline:

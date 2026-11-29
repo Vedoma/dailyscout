@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.34 |
+| **Spec Version** | 1.35 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-29 |
 | **Spec Owner** | Vedoma |
@@ -71,6 +71,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.32 | AMEND-2026-11-29-01 | 2026-11-29 | Vedoma | api-contracts §5: the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018, #248) | — |
 | 1.33 | AMEND-2026-11-29-02 | 2026-11-29 | Vedoma | Model answers are validated before they are applied (ADR-0019, #251) | — |
 | 1.34 | AMEND-2026-11-29-03 | 2026-11-29 | Vedoma | Untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) | — |
+| 1.35 | AMEND-2026-11-29-04 | 2026-11-29 | Vedoma | Articles reach the model as escaped, numbered elements under a data notice; §5 records the mitigations (ADR-0019) | — |
+
+### AMEND-2026-11-29-04
+
+- **Version bump:** 1.34 → 1.35
+- **Changed sections:** technical-spec §2.4, §5
+- **Reason:** ADR-0019, decision 1. With #251 and #252 already folded, this completes the
+  ADR and settles §5's ADR candidate.
+- **Previous text:** articles were pasted into prompts as `Article N:` / `Title:` lines; §5
+  said no prompt-injection mitigation exists.
+- **New text:** escaped `<article number="N">` elements, a fixed data notice on every system
+  prompt, and §5's account of the mitigations and the residual risk.
+- **Affected backlog tasks:** none
+- **ADR impact:** completes ADR-0019.
+- **Risk:** LOW — prompts change, so scores may shift slightly for the same articles.
 
 ### AMEND-2026-11-29-03
 
