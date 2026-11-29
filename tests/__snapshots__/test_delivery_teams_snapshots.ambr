@@ -41,9 +41,31 @@
               'weight': 'Bolder',
             }),
             dict({
-              'text': '**9** [Tech Story](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
-              'type': 'TextBlock',
-              'wrap': True,
+              'inlines': list([
+                dict({
+                  'text': '9 ',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://example.com/test-article',
+                  }),
+                  'text': 'Tech Story',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' — This is a summary of the test article. ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'italic': True,
+                  'text': 'TestSource',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
             }),
             dict({
               'text': '💼 BUSINESS NEWS',
@@ -51,9 +73,31 @@
               'weight': 'Bolder',
             }),
             dict({
-              'text': '**7** [Business Story](https://example.com/test-article) — A business story summary. _TestSource_',
-              'type': 'TextBlock',
-              'wrap': True,
+              'inlines': list([
+                dict({
+                  'text': '7 ',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://example.com/test-article',
+                  }),
+                  'text': 'Business Story',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' — A business story summary. ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'italic': True,
+                  'text': 'TestSource',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
             }),
           ]),
           'type': 'AdaptiveCard',
@@ -84,19 +128,85 @@
               'weight': 'Bolder',
             }),
             dict({
-              'text': '**9** [US Story](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
-              'type': 'TextBlock',
-              'wrap': True,
+              'inlines': list([
+                dict({
+                  'text': '9 ',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://example.com/test-article',
+                  }),
+                  'text': 'US Story',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' — This is a summary of the test article. ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'italic': True,
+                  'text': 'TestSource',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
             }),
             dict({
-              'text': '**8** [EMEA Story](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
-              'type': 'TextBlock',
-              'wrap': True,
+              'inlines': list([
+                dict({
+                  'text': '8 ',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://example.com/test-article',
+                  }),
+                  'text': 'EMEA Story',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' — This is a summary of the test article. ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'italic': True,
+                  'text': 'TestSource',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
             }),
             dict({
-              'text': '**7** [APAC Story](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
-              'type': 'TextBlock',
-              'wrap': True,
+              'inlines': list([
+                dict({
+                  'text': '7 ',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://example.com/test-article',
+                  }),
+                  'text': 'APAC Story',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' — This is a summary of the test article. ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'italic': True,
+                  'text': 'TestSource',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
             }),
           ]),
           'type': 'AdaptiveCard',
@@ -127,9 +237,31 @@
               'weight': 'Bolder',
             }),
             dict({
-              'text': '**7** [Market Update](https://example.com/test-article) — Markets showed mixed results today. _TestSource_',
-              'type': 'TextBlock',
-              'wrap': True,
+              'inlines': list([
+                dict({
+                  'text': '7 ',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://example.com/test-article',
+                  }),
+                  'text': 'Market Update',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' — Markets showed mixed results today. ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'italic': True,
+                  'text': 'TestSource',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
             }),
           ]),
           'type': 'AdaptiveCard',
@@ -160,9 +292,31 @@
               'weight': 'Bolder',
             }),
             dict({
-              'text': '**9** [AI Breakthrough](https://example.com/test-article) — This is a summary of the test article. _TestSource_',
-              'type': 'TextBlock',
-              'wrap': True,
+              'inlines': list([
+                dict({
+                  'text': '9 ',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://example.com/test-article',
+                  }),
+                  'text': 'AI Breakthrough',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' — This is a summary of the test article. ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'italic': True,
+                  'text': 'TestSource',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
             }),
           ]),
           'type': 'AdaptiveCard',

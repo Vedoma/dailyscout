@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.11 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.12 | **Status:** Draft | **Last Updated:** 2026-11-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -265,10 +265,14 @@ Rendered output is part of the observable contract; Slack and Teams are pinned b
 snapshots (`tests/__snapshots__/*.ambr`, five scenarios each, frozen clock
 `2026-01-01 12:00:00`). Google Chat and Email have **no snapshot coverage**.
 
-Every adapter emits the source URL of each article it renders — Slack `<link|Read more →>`,
-Teams `[title](link)`, Google Chat `<link|title>`, Email a bare URL in the plain-text part plus
-an escaped `<a href>` in the HTML part, where a non-`http(s)` link becomes `#`. This is what
-makes constitution **C12** hold today, and a change that dropped links would breach it.
+<!-- AMENDED: AMEND-2026-11-29-03 -->
+Every adapter emits the source URL of each article whose link is `http(s)` — Slack
+`<link|Read more →>`, Teams a title `TextRun` whose `selectAction` is `Action.OpenUrl`, Google
+Chat `<link|title>`, Email a bare URL in the plain-text part plus an escaped `<a href>` in the
+HTML part. A link with any other scheme is never made clickable (in the email HTML part it
+becomes `#`). This is what makes constitution **C12** hold, and a change that dropped web
+links would breach it. Untrusted text in every payload is escaped for its platform
+(technical-spec §2.5, ADR-0019).
 
 <!-- AMENDED: AMEND-2026-11-27-14 -->
 Articles are partitioned into `Tech` and `Business`; any other category, including `None`,
@@ -303,6 +307,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.12 | 2026-11-29 | AMEND-2026-11-29-03: §4 — Teams links via `Action.OpenUrl`; only http(s) links are emitted; payload text is escaped (ADR-0019). |
 | 1.11 | 2026-11-29 | AMEND-2026-11-29-01: §5 — the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018). |
 | 1.10 | 2026-11-28 | AMEND-2026-11-28-09 (CHANGE-0007): §2 adds `fetch_article_text` and `article_text_max_chars`. |
 | 1.9 | 2026-11-28 | AMEND-2026-11-28-06 (CHANGE-0006): §3.4, a `source` list resolves to a `CombinedSource`. |
