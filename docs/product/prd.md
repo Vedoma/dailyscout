@@ -1,6 +1,6 @@
 # Product Requirements Document: Daily Scout
 
-**Version:** 1.1 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.2 | **Status:** Draft | **Last Updated:** 2026-11-29
 **Brief Reference:** [docs/product/brief.md](./brief.md) | **Author:** Vedoma
 
 > **Scope (C11).** The Apache 2.0 core only. Hosting, multi-tenancy and commercial
@@ -189,7 +189,7 @@ assume more.
 | NFR-005 | Selecting one LLM provider must not require another provider's SDK | Lazy registration (ADR-0010) |
 | NFR-006 | Test coverage stays at or above 80% | CI gate |
 | NFR-007 | Stored data remains inspectable and portable, not locked in an opaque format | C9; format decided by ADR |
-| NFR-008 | [OPEN - REQUIRES INPUT] Acceptable runtime and per-run LLM cost | technical-spec §6 — never specified |
+| NFR-008 | [OPEN - REQUIRES INPUT] Acceptable runtime and per-run LLM cost — measured since ADR-0020, target pending data | technical-spec §6: each run logs its duration and its calls and tokens per model |
 | NFR-009 | Stored history is pruned to the retention bound automatically, so an unattended install does not grow without limit | Test over a store containing records older than the bound |
 
 ## 5. Constraints & Assumptions
@@ -231,3 +231,4 @@ excluded (§3.6). Nothing here describes or plans a commercial product built on 
 | --- | --- | --- |
 | 1.0 | 2026-09-08 | Initial PRD. Restates shipped behaviour and frames the memory and interpretation work. Four brief-level questions resolved (team persona bounded to shared delivery, report before alerts, 90-day retention default, registry before new source types); relevance measurement remains open. |
 | 1.1 | 2026-11-29 | AMEND-2026-11-29-03: US-009 and NFR-003 record that every output escapes untrusted content (#252); until then only the email HTML part did. |
+| 1.2 | 2026-11-29 | AMEND-2026-11-29-05: NFR-008 is measured (ADR-0020, #258); its target stays open until real runs exist. |

@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.35 |
+| **Spec Version** | 1.36 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-29 |
 | **Spec Owner** | Vedoma |
@@ -72,6 +72,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.33 | AMEND-2026-11-29-02 | 2026-11-29 | Vedoma | Model answers are validated before they are applied (ADR-0019, #251) | — |
 | 1.34 | AMEND-2026-11-29-03 | 2026-11-29 | Vedoma | Untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) | — |
 | 1.35 | AMEND-2026-11-29-04 | 2026-11-29 | Vedoma | Articles reach the model as escaped, numbered elements under a data notice; §5 records the mitigations (ADR-0019) | — |
+| 1.36 | AMEND-2026-11-29-05 | 2026-11-29 | Vedoma | Each run logs its duration and its model calls and tokens per model (ADR-0020, #258) | — |
+
+### AMEND-2026-11-29-05
+
+- **Version bump:** 1.35 → 1.36
+- **Changed sections:** technical-spec §6; api-contracts §3.2; PRD NFR-008 (PRD 1.2)
+- **Reason:** #258, the owner's "measure first" for NFR-008. Nothing recorded tokens, so a
+  run's cost could not be known.
+- **Previous text:** §6, "no performance target has ever been specified or measured".
+- **New text:** what each run logs, where the counts come from, and that the target is set
+  from those measurements.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0020.
+- **Risk:** LOW — additive: new log lines and a non-abstract method.
 
 ### AMEND-2026-11-29-04
 
