@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.36 |
+| **Spec Version** | 1.37 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-29 |
 | **Spec Owner** | Vedoma |
@@ -73,6 +73,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.34 | AMEND-2026-11-29-03 | 2026-11-29 | Vedoma | Untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) | — |
 | 1.35 | AMEND-2026-11-29-04 | 2026-11-29 | Vedoma | Articles reach the model as escaped, numbered elements under a data notice; §5 records the mitigations (ADR-0019) | — |
 | 1.36 | AMEND-2026-11-29-05 | 2026-11-29 | Vedoma | Each run logs its duration and its model calls and tokens per model (ADR-0020, #258) | — |
+| 1.37 | AMEND-2026-11-29-06 | 2026-11-29 | Vedoma | PRD Objective 3 gains a measurement method and target; brief Q1 resolved (ADR-0021, #261) | — |
+
+### AMEND-2026-11-29-06
+
+- **Version bump:** 1.36 → 1.37
+- **Changed sections:** PRD §1 Objective 3, US-004 (PRD 1.3); brief Open Questions;
+  milestones M3
+- **Reason:** #261. The owner chose an opt-in evaluation harness; ADR-0021 decides it.
+- **Previous text:** Objective 3's target and method, and US-004's last criterion, were
+  `[OPEN - REQUIRES INPUT]`.
+- **New text:** precision@5 with each of two contrasting profiles against no profile, over
+  `evals/relevance/`; target: higher than the baseline for every profile.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0021.
+- **Risk:** LOW — a development tool and documentation; nothing in the package changes.
 
 ### AMEND-2026-11-29-05
 

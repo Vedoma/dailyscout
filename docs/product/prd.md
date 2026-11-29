@@ -1,6 +1,6 @@
 # Product Requirements Document: Daily Scout
 
-**Version:** 1.2 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.3 | **Status:** Draft | **Last Updated:** 2026-11-29
 **Brief Reference:** [docs/product/brief.md](./brief.md) | **Author:** Vedoma
 
 > **Scope (C11).** The Apache 2.0 core only. Hosting, multi-tenancy and commercial
@@ -12,9 +12,8 @@
 > `CHANGE-NNNN` deltas.
 >
 > Four of the brief's five open questions were resolved on 2026-09-08 and are folded in
-> below. The one that remains — how relevance improvement is measured — still gates
-> Objective 3 and US-004, which stay marked `[OPEN - REQUIRES INPUT]` rather than resolved
-> by assumption.
+> below. The fifth — how relevance improvement is measured — was resolved on 2026-11-29 by
+> ADR-0021: an opt-in, labelled evaluation (Objective 3, US-004).
 
 ## 1. Objectives & Success Metrics
 
@@ -22,7 +21,7 @@
 | --- | --- | --- | --- |
 | Stop re-delivering known articles | Duplicate rate across consecutive overlapping runs | 0 | Automated test over two runs sharing a window |
 | Make a period reportable | Report over an arbitrary past window without re-fetching | Supported | Acceptance scenario |
-| Tie relevance to the reader | Relevance improvement against a stated context | [OPEN - REQUIRES INPUT] | Brief Q1 — no method agreed |
+| Tie relevance to the reader | Precision@5 of scoring with a profile, against the same scoring with none | Higher than the baseline for every evaluation profile | `scripts/eval_relevance.py` over the labelled fixture in `evals/relevance/`, run by hand (ADR-0021) |
 | Keep claims checkable | Delivered assertions carrying a source link | 100% | Snapshot + unit tests over rendered output |
 | Stay self-hostable | Install → first digest without editing source | Achievable | Manual walkthrough on a clean environment |
 | Stay extensible | Adapter added from a separate package | Supported | Integration test using an out-of-tree package |
@@ -98,7 +97,9 @@ assume more.
   articles is a property of the model's output, which nothing yet measures — see below.
 - The described situation is versioned with the configuration, so a change in output can be
   traced to a change in context. **SHIPPED**: the profile lives in the config file.
-- [OPEN - REQUIRES INPUT] Whether relevance quality is measured, and how (brief Q1).
+- Relevance quality is measured by an opt-in evaluation (ADR-0021): precision@5 with each
+  of two contrasting profiles must beat the same scoring without a profile. **Method
+  SHIPPED**; the result is reported when measured against a real model.
 
 #### Acceptance Criteria — US-005
 - The reasoning behind a selection is retained, and **shown in period reports**. **SHIPPED**
@@ -232,3 +233,4 @@ excluded (§3.6). Nothing here describes or plans a commercial product built on 
 | 1.0 | 2026-09-08 | Initial PRD. Restates shipped behaviour and frames the memory and interpretation work. Four brief-level questions resolved (team persona bounded to shared delivery, report before alerts, 90-day retention default, registry before new source types); relevance measurement remains open. |
 | 1.1 | 2026-11-29 | AMEND-2026-11-29-03: US-009 and NFR-003 record that every output escapes untrusted content (#252); until then only the email HTML part did. |
 | 1.2 | 2026-11-29 | AMEND-2026-11-29-05: NFR-008 is measured (ADR-0020, #258); its target stays open until real runs exist. |
+| 1.3 | 2026-11-29 | AMEND-2026-11-29-06: Objective 3 and US-004 gain a method and a target (ADR-0021, #261); brief Q1 resolved. |

@@ -117,7 +117,7 @@ success criterion rather than an aspiration.
 
 | # | Question | Owner | Due Date |
 | --- | --- | --- | --- |
-| 1 | How is "relevance improved" measured for outcome 3 — user rating, a feedback signal, or nothing formal at this stage? | Vedoma | [OPEN] |
+| — | None open. | — | — |
 
 ### Resolved
 
@@ -127,3 +127,4 @@ success criterion rather than an aspiration.
 | How long is history retained? | 90 days by default, user-configurable | 2026-09-08 |
 | Is the team persona real for the OSS core? | Yes, bounded to shared delivery — no per-user state | 2026-09-08 |
 | More source types now? | No — ship the ADR-0010 registry first and let demand choose the next adapter | 2026-09-08 |
+| How is "relevance improved" measured for outcome 3? | An opt-in, labelled evaluation: profile against no profile, precision@5 (ADR-0021) | 2026-11-29 |
