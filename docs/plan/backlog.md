@@ -4,11 +4,13 @@
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
-> deliverable decomposed after its ADR; all are done. Nothing beyond M4 is planned: the knowledge base the brief describes depends on how stored history
-> is actually used, and inventing tasks for it now would produce detail nobody can act on.
+> deliverable decomposed after its ADR; all are done. M5, the knowledge base, is decomposed
+> after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later milestone and is not
+> decomposed until its ADR exists.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-038**. TASK-037 is defined in
+> The next free id is **TASK-045**. TASK-044 is defined in
+> `docs/changes/CHANGE-0008-knowledge-base/tasks.md`. TASK-037 is defined in
 > `docs/changes/archive/CHANGE-0007-article-text/tasks.md`. TASK-032 is defined in
 > `docs/changes/archive/CHANGE-0006-combined-sources/tasks.md`. TASK-028 is defined in
 > `docs/changes/archive/CHANGE-0005-hackernews-source/tasks.md`. TASK-024 is defined in
@@ -883,6 +885,154 @@ holding one `SourceAdapter`.
 
 ---
 
+## Milestone 5 — Knowledge base
+
+Decomposed after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later milestone.
+
+### TASK-038: Validate the knowledge-base settings
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0023 (Configuration), technical-spec §2.2 |
+| **ADR Reference** | ADR-0023 |
+| **Milestone** | 5 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** three new keys; a wrong value must fail in `check`, before anything is built.
+
+**Acceptance Criteria:**
+- [ ] `kb_path` is a non-empty string; when unset it resolves to a `knowledge-base` directory beside the store file
+- [ ] `kb_min_mentions` and `kb_max_articles_per_build` are integers of at least 1, defaulting to 3 and 300
+- [ ] `dailyscout check` reports an invalid value with the others, before any network call
+
+**Do Not:** create any directory or table; that is TASK-039 and TASK-042.
+
+---
+
+### TASK-039: Store extractions and citations that outlive pruning
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0023 (What is stored), data-model, api-contracts §3.5 |
+| **ADR Reference** | ADR-0023 |
+| **Milestone** | 5 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** schema version 2 and the store methods the build reads and writes.
+
+**Acceptance Criteria:**
+- [ ] Opening a version-1 store migrates it to version 2 by adding the four `kb_*` tables, leaving existing rows untouched
+- [ ] `ArticleStore` gains non-abstract methods for the knowledge base that raise `NotImplementedError` by default; `SQLiteArticleStore` implements them
+- [ ] Pruning by `retention_days` never deletes `kb_*` rows, so a cited article's title, link, source and date remain, per `@AC-kb-4`
+- [ ] Articles not yet extracted are returned oldest first, at most a given number, per `@AC-kb-7`
+
+**Do Not:** call a model or render anything.
+
+---
+
+### TASK-040: Extract mentions from delivered articles
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0023 (What the model is asked), technical-spec §2.4 |
+| **ADR Reference** | ADR-0023 |
+| **Milestone** | 5 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-038 |
+| **Status** | To Do |
+
+**Context:** the one model operation the knowledge base needs.
+
+**Acceptance Criteria:**
+- [ ] `LLMAdapter.extract_mentions` exists, non-abstract, raising `NotImplementedError` by default; the four built-ins implement it with a forced tool call
+- [ ] Articles are framed as ADR-0019's escaped `<article>` elements over title, source, summary and reason
+- [ ] Answers are validated: an `article_number` of the call, once; names ≤80 and statements ≤300 characters; themes exactly one of the profile's interests; anything else ignored and logged, per `@AC-kb-8`
+- [ ] Usage is recorded as for scoring (ADR-0020)
+
+**Do Not:** store or render anything; the command joins them.
+
+---
+
+### TASK-041: Render the knowledge base deterministically
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0023 (What is rendered), technical-spec knowledge-base section |
+| **ADR Reference** | ADR-0023 |
+| **Milestone** | 5 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | TASK-039 |
+| **Status** | To Do |
+
+**Context:** pages from stored extractions, with no model and no clock.
+
+**Acceptance Criteria:**
+- [ ] Organisation pages for names cited by at least `kb_min_mentions` articles or matching `profile.watch` (case-insensitive), statements newest first, per `@AC-kb-1`
+- [ ] Every statement links its article with source and date, per `@AC-kb-2`; text is escaped and only `http(s)` links are live, per `@AC-kb-8`
+- [ ] Theme pages per matched interest and none without interests, per `@AC-kb-9`; month pages linking the pages that cite each article, per `@AC-kb-10`; an index
+- [ ] A change log derived from build ids, per `@AC-kb-6`
+- [ ] The same stored data renders the same bytes, per `@AC-kb-3`
+
+**Do Not:** write to disk; the renderer returns files, the command writes them.
+
+---
+
+### TASK-042: Add `dailyscout kb build`
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0023 (The operation, Ownership), technical-spec §2.1 |
+| **ADR Reference** | ADR-0023 |
+| **Milestone** | 5 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-040, TASK-041 |
+| **Status** | To Do |
+
+**Context:** the command that extracts, renders and writes.
+
+**Acceptance Criteria:**
+- [ ] Only articles not yet extracted reach the model, at most `kb_max_articles_per_build`, with the remainder logged, per `@AC-kb-7`
+- [ ] A file in `kb_path` that is not in the manifest stops the build before anything is written, naming it, exit 1; `notes/` is never touched; files the manifest owns and no longer produces are deleted, per `@AC-kb-5`
+- [ ] With nothing delivered it says so, writes nothing and exits 0, per `@AC-kb-11`
+- [ ] A provider or store without knowledge-base support is reported in one line, exit 1
+- [ ] Usage and elapsed time are logged as for a run
+
+**Do Not:** call the build from `dailyscout run`.
+
+---
+
+### TASK-043: Document the knowledge base
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0023 (Compliance) |
+| **ADR Reference** | ADR-0023 |
+| **Milestone** | 5 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-042 |
+| **Status** | To Do |
+
+**Context:** the guide, the references and the CHANGELOG.
+
+**Acceptance Criteria:**
+- [ ] A guide page explains what the knowledge base is, how to build and schedule it, the layout, `notes/`, cost and what it does not do
+- [ ] The configuration and CLI references document the keys and the command
+- [ ] README and the docs home list it; CHANGELOG records it under *Added*
+
+**Do Not:** claim the pages are complete or insightful — nothing measures that.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -911,6 +1061,11 @@ graph TD
     T033["TASK-033<br/>Text settings + extra"] --> T034["TASK-034<br/>Fetcher"]
     T034 --> T035["TASK-035<br/>Summarise from text"]
     T035 --> T036["TASK-036<br/>Text docs"]
+    T038["TASK-038<br/>KB settings"] --> T040["TASK-040<br/>Extract mentions"]
+    T039["TASK-039<br/>Store v2"] --> T041["TASK-041<br/>Render"]
+    T040 --> T042["TASK-042<br/>kb build"]
+    T041 --> T042
+    T042 --> T043["TASK-043<br/>KB docs"]
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -921,7 +1076,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 6 |
 | In Progress | 0 |
 | Done | 31 |
 | Blocked | 0 |

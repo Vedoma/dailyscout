@@ -19,6 +19,7 @@ One row per change, active or archived. The Status must match the change's `prop
 | [CHANGE-0005](./archive/CHANGE-0005-hackernews-source/) | Hacker News as a source | Delivered | Spec 1.22–1.24 |
 | [CHANGE-0006](./archive/CHANGE-0006-combined-sources/) | Several sources in one run | Delivered | Spec 1.25–1.27 |
 | [CHANGE-0007](./archive/CHANGE-0007-article-text/) | Summaries from the article's own text | Delivered | Spec 1.29–1.31 |
+| [CHANGE-0008](./CHANGE-0008-knowledge-base/) | A knowledge base built from delivered history | Proposed | — |
 
 ## Lifecycle
 

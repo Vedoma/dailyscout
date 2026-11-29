@@ -22,10 +22,12 @@
 | M2 | Period reports | §2.6, §4 | Reporting over a stored window | A report covers an arbitrary past window without re-fetching | — |
 | M3 | Reader context | §2.4 | Stated situation drives scoring and framing | The same articles produce different output for different stated contexts | — |
 | M4 | Breadth and depth | §2.2, §2.3, §2.4 | More source types, combined in one run; optional full-article text | A run draws on several source types; with fetching on, summaries come from article text rather than a teaser | — |
+| M5 | Knowledge base | §2.1, §2.2, §2.4, §4, §5 | `dailyscout kb build`: delivered history rendered to linked Markdown pages | After a month of runs, recurring and watched organisations, the reader's interests and each month have pages whose every statement links its article; a rebuild is free and identical | — |
 
-Beyond M4 the brief describes an accumulating knowledge base. M1–M4 have shipped, and the
-direction is framed in [`brief-knowledge-base.md`](../product/brief-knowledge-base.md)
-(accepted 2026-11-30); it is planned below once its design ADR is accepted.
+After M4 the brief describes an accumulating knowledge base, framed in
+[`brief-knowledge-base.md`](../product/brief-knowledge-base.md) (accepted 2026-11-30) and
+designed in ADR-0023. M5 builds it; asking it questions (the brief's question 6) is a later
+milestone, not yet planned.
 
 ## Milestone 0 — Extensibility and honest failure
 
@@ -132,12 +134,42 @@ own ADR. Reddit was to follow it, but its Data API refuses unauthenticated acces
 new apps behind Reddit's approval, so it is dropped rather than shipped unusable (ADR-0016).
 Article fetching is last and independent of the rest.
 
+## Milestone 5 — Knowledge base
+
+**Spec sections:** §2.1 (CLI), §2.2 (Configuration), §2.4 (LLM adapters), §4 (Data model),
+§5 (Security)
+**Depends on:** M1 (the store it is built from), M3 (profile `interests` and `watch` shape
+its pages), ADR-0019 (untrusted content), ADR-0020 (usage reporting)
+**Exit criteria:** after a month of daily runs, `dailyscout kb build` produces plain Markdown
+pages: one per organisation cited by at least `kb_min_mentions` articles or on the reader's
+`watch` list, one per matched profile interest, and one per month. Every statement links its
+article, including after that article's history is pruned. A rebuild with nothing new calls
+no model and writes identical files, and no file the build did not create is ever
+overwritten.
+
+### Deliverables
+
+- [ ] Knowledge-base settings, validated
+- [ ] Store schema v2: extractions and citations that outlive pruning
+- [ ] `extract_mentions` on the LLM adapters, validated per ADR-0019
+- [ ] Deterministic rendering: organisation, theme and month pages, index, change log
+- [ ] `dailyscout kb build`: extraction bounded per build, ownership guard, usage reported
+- [ ] Documentation
+
+**Why now:** M1–M4 made Daily Scout remember; nothing yet connects what it remembers. The
+brief's value proposition — "accumulates a durable picture over time" — is unmet until it
+does.
+
+**Ordering within M5.** Settings and the store come first and are independent of each other;
+extraction needs the settings, rendering needs the store, and the command joins them.
+
 ## Critical Path
 
 ```
 M0 (registry + config) ──▶ M1 (memory) ──▶ M2 (reports)
                        ├─▶ M3 (context)
                        └─▶ M4 (breadth and depth)
+M1 + M3 ──────────────────────▶ M5 (knowledge base)
 ```
 
 M3 depends only on M0, so it can run in parallel with M1 if there is capacity. M2 is the only
@@ -150,7 +182,8 @@ milestone with a hard upstream dependency on M1.
 | Storage choice proves wrong later | High — migrating a live store is expensive | Record the decision as an ADR and keep the store behind an interface from the first commit |
 | The registry breaks optional extras | High — a wrong move here breaks installs without extras | ADR-0010's lazy registration exists for exactly this; a test must assert an unselected adapter's module is never imported |
 | Unknown-name errors break existing configs | Medium — a typo that silently worked will now fail | Intended, but it is a breaking change and needs a changelog entry, not a quiet ship |
-| Scope drift toward a knowledge base | Medium — the interesting work is always the next thing | Nothing beyond M4 is planned; M1–M4 must ship before that direction is decomposed |
+| Scope drift within the knowledge base | Medium — synthesis, asking, aliases and re-extraction all pull at it | ADR-0023 bounds M5 to extraction and deterministic rendering; asking is a later milestone with its own ADR |
+| Knowledge-base cost on a large history | Medium — a first build over 90 days sends ~900 articles | `kb_max_articles_per_build` (default 300) spreads it; each build logs its usage and what is left |
 | A third-party API changes or closes | Medium — a source silently returns nothing | Each source fails per-source and is logged, never aborting a run; Reddit's API terms are checked before its adapter is designed |
 | Article fetching is impolite or costly | Medium — publishers block the tool; token cost rises | Off by default; `robots.txt` and a per-host bound decided in its ADR; teaser fallback |
 | Growth of an unattended store | Low — bounded by retention | NFR-009 requires automatic pruning, tested |
@@ -168,3 +201,4 @@ milestone with a hard upstream dependency on M1.
 | M4 | How several sources combine in one run — a change to the `source` contract | **Decided** — ADR-0015 |
 | M4 | Reddit API access and terms | **Decided** — ADR-0016: no built-in Reddit source |
 | M4 | Article text extraction, politeness and its optional dependency | **Decided** — ADR-0017 |
+| M5 | Knowledge-base format, storage and build operation — a public contract | **Decided** — ADR-0023 |
