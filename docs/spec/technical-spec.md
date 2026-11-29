@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.38 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.39 | **Status:** Draft | **Last Updated:** 2026-11-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -676,6 +676,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.39 | 2026-11-29 | AMEND-2026-11-29-08: data-model §4 states the `category` string contract (ADR-0022); no technical-spec text changes |
 | 1.38 | 2026-11-29 | AMEND-2026-11-29-07: brief outcome 3 cites ADR-0021's evaluation; no technical-spec text changes |
 | 1.37 | 2026-11-29 | AMEND-2026-11-29-06: PRD Objective 3 gains a measurement method and target (ADR-0021); no technical-spec text changes |
 | 1.36 | 2026-11-29 | AMEND-2026-11-29-05: §6 — each run logs its duration and its model usage per model (ADR-0020) |

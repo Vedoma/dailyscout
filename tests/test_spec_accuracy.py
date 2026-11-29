@@ -164,6 +164,7 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "Teams `[title](link)`",  # Teams links via Action.OpenUrl (#252)
         "No prompt-injection mitigation exists",  # ADR-0019
         "No performance target has ever been specified or measured",  # ADR-0020
+        "is enforced\nnowhere at runtime",  # ADR-0019 validates answers (ADR-0022)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
