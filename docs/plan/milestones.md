@@ -23,9 +23,9 @@
 | M3 | Reader context | §2.4 | Stated situation drives scoring and framing | The same articles produce different output for different stated contexts | — |
 | M4 | Breadth and depth | §2.2, §2.3, §2.4 | More source types, combined in one run; optional full-article text | A run draws on several source types; with fetching on, summaries come from article text rather than a teaser | — |
 
-Beyond M4 the brief describes an accumulating knowledge base. It is **deliberately not
-planned here**: it depends on what M1–M4 reveal about how the stored data is actually used,
-and planning it now would be inventing detail. It is a direction, not a milestone.
+Beyond M4 the brief describes an accumulating knowledge base. M1–M4 have shipped, and the
+direction is framed in [`brief-knowledge-base.md`](../product/brief-knowledge-base.md)
+(accepted 2026-11-30); it is planned below once its design ADR is accepted.
 
 ## Milestone 0 — Extensibility and honest failure
 

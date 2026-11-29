@@ -1,17 +1,16 @@
 # Product Brief — Direction After M4: The Knowledge Base
 
-**Version:** 0.1 | **Date:** 2026-11-30 | **Author:** Vedoma
-**Status:** Draft — for review, not yet accepted
+**Version:** 0.2 | **Date:** 2026-11-30 | **Author:** Vedoma
+**Status:** Accepted direction (2026-11-30); questions 1–5 resolved, 6–8 go to the design ADR
 **Parent:** [`brief.md`](./brief.md), whose value proposition this continues
 
 > **Scope (constitution C11).** This covers the Apache 2.0 core only: one configuration, one
 > reader or one shared team context, self-hosted. Anything that needs accounts, per-member
 > state or hosting is outside this repository.
 >
-> **Status of this draft.** It frames a problem and a direction, not a design. Facts about
-> what ships today are stated plainly. Inferences are marked `[INFERRED - CONFIRM]` and gaps
-> `[OPEN - REQUIRES INPUT]`. Nothing here is planned until it is accepted and decomposed into
-> milestones.
+> **Status.** The owner accepted this direction on 2026-11-30 together with the answers
+> to questions 1–5 below. It frames a problem and a direction; the design is decided in an
+> ADR, and the work is planned as milestones. Inferences are marked `[INFERRED - CONFIRM]`.
 
 ## Problem Statement
 
@@ -71,8 +70,8 @@ Four properties would carry that claim. Each is offered for review, not settled:
 - **Every statement carries its source.** C12 applies to the knowledge base as it does to the
   digest. A claim without a link to a stored article is a defect.
 - **It changes visibly.** A run that updates the picture shows what changed and why. Nothing
-  rewrites the reader's knowledge silently. `[OPEN - REQUIRES INPUT]` Is that a log of
-  changes, or proposals the reader approves?
+  rewrites the reader's knowledge silently: each update records what it changed, and from
+  which articles.
 - **It can be asked.** A question about the sector is answered from the knowledge base and
   the store, citing them, rather than from the model's general knowledge.
 
@@ -80,16 +79,15 @@ Four properties would carry that claim. Each is offered for review, not settled:
 
 | # | Outcome | Measurable Signal |
 | --- | --- | --- |
-| 1 | History becomes connected | After a month of daily runs, every organisation or theme mentioned in at least N delivered articles has one place collecting them `[OPEN - REQUIRES INPUT: N]` |
+| 1 | History becomes connected | After a month of daily runs, every organisation mentioned in at least N delivered articles, and every organisation the reader watches, has one page collecting them (N decided in the design ADR) |
 | 2 | Claims stay checkable | 100% of statements in the knowledge base link a stored article; checked by tests over generated output |
 | 3 | The reader owns it | The knowledge base is plain files, readable without Daily Scout installed |
 | 4 | Change is visible | Every update to an existing page can be attributed to the run and the articles that caused it |
 | 5 | Questions get grounded answers | A question about a tracked organisation is answered with citations to stored articles only, and says so when the history holds nothing relevant |
 | 6 | Cost stays bounded | Building and updating the knowledge base reports its model usage like a run does (ADR-0020), and its cost per run is bounded by configuration |
 
-`[OPEN - REQUIRES INPUT]` No targets or dates are set. Outcomes 2–4 are testable. Outcomes 1
-and 5 depend on the quality of model output and would need an evaluation like ADR-0021's
-before they can be claimed.
+No dates are set. Outcomes 2–4 and 6 are testable. Outcomes 1 and 5 depend on the quality
+of model output and would need an evaluation like ADR-0021's before they can be claimed.
 
 ## Explicit Out-of-Scope
 
@@ -110,20 +108,26 @@ before they can be claimed.
 
 | # | Question | Owner | Due Date |
 | --- | --- | --- | --- |
-| 1 | **The unit of knowledge.** Pages per organisation, per theme, a timeline, or a combination? Who decides which entities get a page: the model, a threshold, or the reader's `watch` list? | Vedoma | [OPEN] |
-| 2 | **Derived or edited?** Is the knowledge base regenerated from the store, so it is disposable and reproducible, or does the reader edit it too? If so, how do their edits survive the next update? | Vedoma | [OPEN] |
-| 3 | **Update policy.** Does an update apply directly with a visible change log, or does it propose changes for the reader to approve? | Vedoma | [OPEN] |
-| 4 | **Retention.** History is pruned after 90 days. Does the knowledge base keep what it learned from pruned articles, and if so, how does a statement keep its source once the article record is gone? | Vedoma | [OPEN] |
-| 5 | **What it is built from.** Only delivered articles, and only their summaries and reasons? Or should more be stored: articles that scored but were not delivered, or the article text ADR-0017 deliberately does not keep? | Vedoma | [OPEN] |
-| 6 | **Asking.** A CLI command, an MCP server so other agents and editors can query it, or both? | Vedoma | [OPEN] |
-| 7 | **Untrusted content that persists.** ADR-0019 bounds hostile text within one run. In a knowledge base it would persist and accumulate. Is ADR-0019 enough, or does persistent content need its own decision? | Vedoma | [OPEN] |
-| 8 | **Cost.** Building pages means model calls over history. Is there a per-run budget, and does a first build over 90 days of history need a separate bound? | Vedoma | [OPEN] |
+| 6 | **Asking.** A CLI command, an MCP server so other agents and editors can query it, or both? | Vedoma | Before the milestone that adds asking |
+| 7 | **Untrusted content that persists.** ADR-0019 bounds hostile text within one run; in a knowledge base it persists. Is ADR-0019 enough? | Vedoma | In the design ADR |
+| 8 | **Cost.** Building pages means model calls over history. Per-build budget, and a bound for a first build over 90 days? | Vedoma | In the design ADR |
 
-## What would come next
+### Resolved
+
+| Question | Decision | Date |
+| --- | --- | --- |
+| 1. The unit of knowledge | Pages for organisations and themes, plus a timeline. An organisation gets a page once it appears in several delivered articles; anything on the reader's `watch` list always gets one | 2026-11-30 |
+| 2. Derived or edited? | Derived: regenerated from what Daily Scout stores, so reproducible and disposable. The reader's own notes live in an area the tool never writes to, so nothing has to be merged | 2026-11-30 |
+| 3. Update policy | Updates apply directly; each one is recorded in a change log naming the pages changed and the articles that changed them | 2026-11-30 |
+| 4. Retention | Citations outlive the 90-day pruning: the minimal record of each cited article (title, link, source, date) is kept as long as the knowledge base cites it | 2026-11-30 |
+| 5. What it is built from | Delivered articles' summaries and reasons — what is stored today. Whether to store more is revisited once the first knowledge base exists | 2026-11-30 |
+
+## What comes next
 
 If this direction is accepted:
 
-1. Resolve questions 1–5. They decide the on-disk format, a public contract under ADR-0018,
-   so they need an ADR before any code.
-2. Write the acceptance scenarios (C10).
-3. Fold the outcomes into the PRD and plan the work as milestone M5 and onwards.
+1. Write the acceptance scenarios (C10).
+2. Decide the on-disk format and the build operation in an ADR, answering questions 7 and 8 —
+   the format is a public contract under ADR-0018.
+3. Plan the work as milestone M5 (building the knowledge base) and a later milestone for
+   asking it (question 6).
