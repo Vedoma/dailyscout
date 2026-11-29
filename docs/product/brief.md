@@ -89,14 +89,15 @@ calibrate one, neither of which exists before memory does.
 | --- | --- | --- |
 | 1 | The tool stops repeating itself | An article delivered once is not delivered again in a later run over an overlapping window |
 | 2 | A period can be reported on, not just a day | A report covering an arbitrary past window (within a 90-day default retention) can be produced without re-fetching |
-| 3 | Output is specific to the reader | Users supply a context description and report that relevance improved against it [OPEN - REQUIRES INPUT] — no measurement method agreed |
+| 3 | Output is specific to the reader | With a stated reader profile, scoring puts more of that reader's relevant articles in the top five than without one — measured by ADR-0021's labelled evaluation |
 | 4 | Claims are checkable | Every delivered assertion links its source; verified by tests over rendered output |
 | 5 | It is genuinely self-hostable | A new user goes from install to a first useful digest without editing source code |
 | 6 | It can be extended without forking | A third party adds a source, LLM, or delivery adapter in a separate package (ADR-0010) |
 
-[OPEN - REQUIRES INPUT] No target numbers or dates are set. Outcomes 1, 2, 4, 5 and 6 are
-objectively testable; outcome 3 needs an agreed measurement method before it can be a
-success criterion rather than an aspiration.
+Outcomes 1, 2, 4, 5 and 6 are objectively testable. Outcome 3 is measured by an opt-in
+evaluation against a real model (ADR-0021, PRD Objective 3), so it is a success criterion
+once that evaluation meets its target. No dates are set: the plan is a sequence, not a
+schedule.
 
 ## Explicit Out-of-Scope
 

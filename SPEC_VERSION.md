@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.37 |
+| **Spec Version** | 1.38 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-29 |
 | **Spec Owner** | Vedoma |
@@ -74,6 +74,19 @@ change folds its delta into the spec and records the amendment here:
 | 1.35 | AMEND-2026-11-29-04 | 2026-11-29 | Vedoma | Articles reach the model as escaped, numbered elements under a data notice; §5 records the mitigations (ADR-0019) | — |
 | 1.36 | AMEND-2026-11-29-05 | 2026-11-29 | Vedoma | Each run logs its duration and its model calls and tokens per model (ADR-0020, #258) | — |
 | 1.37 | AMEND-2026-11-29-06 | 2026-11-29 | Vedoma | PRD Objective 3 gains a measurement method and target; brief Q1 resolved (ADR-0021, #261) | — |
+| 1.38 | AMEND-2026-11-29-07 | 2026-11-29 | Vedoma | Brief outcome 3 cites its measurement (ADR-0021, #264) | — |
+
+### AMEND-2026-11-29-07
+
+- **Version bump:** 1.37 → 1.38
+- **Changed sections:** brief Success Outcomes
+- **Reason:** #264 — AMEND-2026-11-29-06 resolved brief Q1 but left outcome 3 and the note
+  beneath it saying no measurement method was agreed.
+- **Previous text:** outcome 3 `[OPEN - REQUIRES INPUT]`; "no target numbers or dates are set".
+- **New text:** outcome 3's signal is ADR-0021's evaluation; no dates are set by design.
+- **Affected backlog tasks:** none
+- **ADR impact:** none.
+- **Risk:** LOW — documentation only.
 
 ### AMEND-2026-11-29-06
 
