@@ -25,10 +25,10 @@ The behavioural prerequisite is delivered: `docs/spec/behavior/knowledge-base.fe
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-042, TASK-043 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] PRD NFR-009 records the knowledge-base exception
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
-- [ ] Milestone M5 is marked met, or what is missing is stated
+- [x] The spec is audited against the running code for claims this change made false
+- [x] PRD NFR-009 records the knowledge-base exception
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] Milestone M5 is marked met, or what is missing is stated
