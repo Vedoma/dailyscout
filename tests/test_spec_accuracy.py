@@ -204,6 +204,12 @@ def test_the_knowledge_base_store_methods_are_in_the_contract(method):
     assert f"def {method}(" in CONTRACTS
 
 
+def test_extract_mentions_is_in_the_contract():
+    """Not abstract either (ADR-0023)."""
+    assert "extract_mentions" not in LLMAdapter.__abstractmethods__
+    assert "def extract_mentions(" in CONTRACTS
+
+
 @pytest.mark.parametrize(
     "registry",
     [LLM_REGISTRY, DELIVERY_REGISTRY, SOURCE_REGISTRY, STORE_REGISTRY],

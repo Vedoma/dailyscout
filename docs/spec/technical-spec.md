@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.41 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.42 | **Status:** Draft | **Last Updated:** 2026-11-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -355,6 +355,25 @@ summarising prompt as the article's `<text>` field. Without it the prompt has no
 delivery payloads and the summary fallback (the description) are unaffected, and the text is
 never stored.
 
+<!-- AMENDED: AMEND-2026-11-30-03 -->
+**`extract_mentions`** (ADR-0023) — used only by `dailyscout kb build`, never by a run.
+Delivered articles are sent in batches of `batch_size` to `model_filter`, each a forced call
+of the `extract_mentions` tool, with `batch_sleep_seconds` between batches. Each article is
+an escaped `<article>` element of its stored `<title>`, `<source>`, `<summary>` and
+`<reason>`; the system prompt asks for the organisations it concerns (not people, products
+or places), each with one sentence of what the article says about it, and for which of the
+profile's `interests` it concerns, listed verbatim (or none, without interests), and ends
+with the untrusted-content notice. The tool schema enumerates the interests. The shared
+prompt, batching and validation are in `llm/_extract.py`.
+
+The answer is validated as above: an `article_number` of the call, first entry only. An
+organisation needs a `name` of at most 80 characters and a `statement` of at most 300, after
+whitespace is collapsed to single spaces, and is kept once per name per article, ignoring
+case. A theme must equal one of the interests exactly. Anything else is logged at WARNING
+and ignored. Every article of an answered batch is returned, with nothing extracted when
+nothing valid named it; a batch that fails or carries no tool call is logged and **left
+out**, so its articles stay unextracted for a later build. Usage is recorded as for scoring.
+
 **Model routing** — `model_filter` and `model_summarize` override `model` per task.
 
 **Retry** — `helpers._call_with_retry` retries on **any** `Exception` with exponential
@@ -693,6 +712,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.42 | 2026-11-30 | AMEND-2026-11-30-03: CHANGE-0008, third slice — `extract_mentions`: prompt, tool, answer validation and batching (§2.4). |
 | 1.41 | 2026-11-30 | AMEND-2026-11-30-02: CHANGE-0008, second slice — store schema version 2: the knowledge-base tables, migrated in place and never pruned (§4.3). |
 | 1.40 | 2026-11-30 | AMEND-2026-11-30-01: CHANGE-0008, first slice — `kb_path`, `kb_min_mentions` and `kb_max_articles_per_build` in the defaults and schema (§2.2). |
 | 1.39 | 2026-11-29 | AMEND-2026-11-29-08: data-model §4 states the `category` string contract (ADR-0022); no technical-spec text changes |
