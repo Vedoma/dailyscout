@@ -36,6 +36,9 @@ or by sourcing a file the cron user can read and nobody else can:
 0 7 * * * . /etc/dailyscout/env && cd /opt/dailyscout && ...
 ```
 
+To keep a [knowledge base](knowledge-base.md), add `dailyscout kb build` after the run, for
+example `... run --config config.json && .venv/bin/dailyscout kb build --config config.json`.
+
 Validate before scheduling. `dailyscout check` makes no network call and no LLM call, so it
 costs nothing to run first:
 

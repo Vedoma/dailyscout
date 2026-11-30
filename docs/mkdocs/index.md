@@ -5,6 +5,7 @@
 - **Summaries from the article itself** — optionally, the digest's articles are read and summarised from their own text rather than the feed's teaser
 - **No repeats** — delivered articles are remembered locally, so a later run never sends the same story twice
 - **Period reports** — `dailyscout report --since 2w` shows what was delivered over a past window, and why each article was selected
+- **A knowledge base you own** — `dailyscout kb build` turns delivered history into linked Markdown pages per organisation, interest and month, every statement citing its article ([guide](guides/knowledge-base.md))
 - **Multiple LLM providers** — Claude, OpenAI, Gemini, or 100+ via LiteLLM, with a cheap model for scoring and a strong one for summaries if you like
 - **Multiple delivery platforms** — Slack, Microsoft Teams, Google Chat, Email
 - **Visible cost** — every run logs its model calls and tokens per model, and how long it took

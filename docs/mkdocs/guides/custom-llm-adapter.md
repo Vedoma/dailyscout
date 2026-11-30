@@ -69,6 +69,8 @@ Both methods receive the full runtime `config` dict so adapters can read user-de
 
 **Reporting usage.** `LLMAdapter` also has a non-abstract `usage()`, which the run logs once the model work is over, one line per model (ADR-0020). Call `self._record_usage(model, input_tokens, output_tokens)` once per successful response, with the counts your provider returned; pass `None` for a count it did not return, and it is recorded as missing rather than as zero. An adapter that never calls it still works: the log says its usage was not reported.
 
+**The knowledge base.** `LLMAdapter` also has a non-abstract `extract_mentions(articles, config)`, which only `dailyscout kb build` calls (ADR-0023). Without it, your adapter works for digests and `kb build` reports that the provider does not support the knowledge base. To support it, return one `ArticleMentions(article, organisations, themes)` per article you processed, where `organisations` is a list of `OrganisationMention(name, statement)` and `themes` the profile interests the article matches; leave out any article whose call failed, so a later build sends it again. The built-in adapters share their prompt and answer validation in `dailyscout.llm._extract`.
+
 ---
 
 ## Shared Helpers (`llm/_shared.py`)

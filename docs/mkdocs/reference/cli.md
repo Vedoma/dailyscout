@@ -14,6 +14,7 @@ Options:
 Commands:
   check     Validate a config file without running the pipeline.
   init      Scaffold a starter config.json in the current directory.
+  kb        Linked Markdown pages built from what has been delivered.
   report    Report what was delivered over a past period.
   run       Execute the full pipeline: fetch → filter → summarise → deliver.
   validate  Alias for check.
@@ -135,6 +136,29 @@ It contacts no feed, delivers nothing, and leaves stored history untouched. A pe
 nothing was delivered is a successful answer and exits `0`. If the window reaches further
 back than `retention_days` keeps, the report covers what is retained and says so, rather than
 silently understating the period. `m` means 30 days.
+
+## `dailyscout kb build`
+
+Build or update the [knowledge base](../guides/knowledge-base.md) from delivered articles.
+
+```
+Usage: dailyscout kb build [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+  --verbose      Set log level to DEBUG.
+```
+
+Sends each delivered article not yet extracted to the scoring model, at most
+`kb_max_articles_per_build` per build, then writes every page from the store into
+`kb_path`. With nothing new to extract it calls no model and needs no credentials.
+`dailyscout run` never runs it.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Built, or nothing delivered yet to build from |
+| `1` | Invalid configuration; the store or provider cannot be used, or does not support the knowledge base; a file the build did not write is where a page would go; or no new article could be extracted |
+| `2` | Command-line usage error |
 
 ## Common use cases
 
