@@ -84,7 +84,9 @@ SCHEMA: dict[str, Field] = {
     "retention_days": Field((int,), minimum=1),
     "profile": Field((dict,), note="validated field by field; see PROFILE_FIELDS"),
     # The knowledge base (ADR-0023); read only by `dailyscout kb build`.
-    "kb_path": Field((str,), note="unset: beside the store file; see kb.resolve_kb_path"),
+    "kb_path": Field(
+        (str,), note="unset: beside the store file; see kb.resolve_kb_path"
+    ),
     "kb_min_mentions": Field((int,), minimum=1),
     "kb_max_articles_per_build": Field((int,), minimum=1),
 }
