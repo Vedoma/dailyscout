@@ -9,9 +9,10 @@ and transactions — where a flat file degrades exactly as history accumulates,
 which is the point of having it.
 
 The schema version is written from the first release so a later change has
-somewhere to stand.  No migration path exists yet because there is no deployed
-schema to migrate from; inventing a framework before the second version would
-be speculative.
+somewhere to stand.  Version 2 adds the knowledge-base tables (ADR-0023); a
+version-1 file is migrated in place by creating them, since nothing existing
+changes.  No general migration framework exists: one additive step does not
+justify one.
 """
 
 from __future__ import annotations
@@ -24,11 +25,22 @@ from pathlib import Path
 from typing import Any
 
 from ..models import NewsArticle
-from .base import ArticleStore, StoreError
+from .base import (
+    ArticleStore,
+    KBBuild,
+    KBCitation,
+    KBMention,
+    KBPending,
+    KBSnapshot,
+    StoreError,
+)
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 1
+SCHEMA_VERSION = 2
+
+# Versions this build can open, migrating them to SCHEMA_VERSION.
+_MIGRATABLE = {1}
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_version (
@@ -60,6 +72,35 @@ CREATE TABLE IF NOT EXISTS delivered_articles (
 CREATE INDEX IF NOT EXISTS idx_delivered_link ON delivered_articles(link);
 -- Serves both pruning and the M2 read path.
 CREATE INDEX IF NOT EXISTS idx_delivered_at ON delivered_articles(delivered_at);
+
+-- The knowledge base (ADR-0023). Never pruned by retention_days, so what it
+-- cites outlives delivered history.
+CREATE TABLE IF NOT EXISTS kb_builds (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    finished_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS kb_citations (
+    link         TEXT PRIMARY KEY,
+    title        TEXT NOT NULL,
+    source       TEXT NOT NULL,
+    published    TEXT NOT NULL,
+    delivered_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS kb_extracted (
+    link     TEXT PRIMARY KEY,
+    build_id INTEGER NOT NULL REFERENCES kb_builds(id)
+);
+
+CREATE TABLE IF NOT EXISTS kb_mentions (
+    link      TEXT    NOT NULL,
+    kind      TEXT    NOT NULL CHECK (kind IN ('organisation', 'theme')),
+    name      TEXT    NOT NULL,
+    statement TEXT    NOT NULL,
+    build_id  INTEGER NOT NULL REFERENCES kb_builds(id),
+    UNIQUE (link, kind, name)
+);
 """
 
 
@@ -111,6 +152,18 @@ class SQLiteArticleStore(ArticleStore):
                     self._connection.execute(
                         "INSERT INTO schema_version (version) VALUES (?)",
                         (SCHEMA_VERSION,),
+                    )
+                elif row["version"] in _MIGRATABLE:
+                    # The script above has created the kb_* tables; existing
+                    # rows are untouched.
+                    self._connection.execute(
+                        "UPDATE schema_version SET version = ?", (SCHEMA_VERSION,)
+                    )
+                    logger.info(
+                        "Migrated %s from schema version %d to %d.",
+                        self._path,
+                        row["version"],
+                        SCHEMA_VERSION,
                     )
                 elif row["version"] != SCHEMA_VERSION:
                     raise StoreError(
@@ -197,21 +250,7 @@ class SQLiteArticleStore(ArticleStore):
             )
             .fetchall()
         )
-        return [
-            NewsArticle(
-                title=row["title"],
-                link=row["link"],
-                description=row["description"] or "",
-                published=row["published"] or "",
-                source=row["source"] or "",
-                region=row["region"] or "",
-                relevance_score=row["relevance_score"] or 0,
-                category=row["category"],
-                reasoning=row["reasoning"],
-                summary=row["summary"],
-            )
-            for row in rows
-        ]
+        return [_article(row) for row in rows]
 
     def prune(self, older_than: datetime) -> int:
         connection = self._require_connection()
@@ -230,7 +269,136 @@ class SQLiteArticleStore(ArticleStore):
             )
         return removed
 
+    def kb_pending(self, limit: int) -> list[KBPending]:
+        rows = (
+            self._require_connection()
+            .execute(
+                """
+            SELECT d.* FROM delivered_articles AS d
+            WHERE d.link != ''
+              AND d.link NOT IN (SELECT link FROM kb_extracted)
+              AND d.id = (
+                  SELECT MIN(e.id) FROM delivered_articles AS e WHERE e.link = d.link
+              )
+            ORDER BY d.delivered_at, d.id
+            LIMIT ?
+            """,
+                (limit,),
+            )
+            .fetchall()
+        )
+        return [
+            KBPending(article=_article(row), delivered_at=row["delivered_at"])
+            for row in rows
+        ]
+
+    def kb_pending_count(self) -> int:
+        row = (
+            self._require_connection()
+            .execute(
+                """
+            SELECT COUNT(DISTINCT link) FROM delivered_articles
+            WHERE link != '' AND link NOT IN (SELECT link FROM kb_extracted)
+            """
+            )
+            .fetchone()
+        )
+        return int(row[0])
+
+    def kb_record_build(
+        self,
+        finished_at: str,
+        extracted: list[KBPending],
+        mentions: list[KBMention],
+    ) -> int | None:
+        if not extracted:
+            return None
+        connection = self._require_connection()
+        try:
+            with connection:
+                cursor = connection.execute(
+                    "INSERT INTO kb_builds (finished_at) VALUES (?)", (finished_at,)
+                )
+                build_id = cursor.lastrowid
+                citations = [pending.citation() for pending in extracted]
+                connection.executemany(
+                    """
+                    INSERT INTO kb_citations
+                        (link, title, source, published, delivered_at)
+                    VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT (link) DO NOTHING
+                    """,
+                    [
+                        (c.link, c.title, c.source, c.published, c.delivered_at)
+                        for c in citations
+                    ],
+                )
+                connection.executemany(
+                    "INSERT INTO kb_extracted (link, build_id) VALUES (?, ?)"
+                    " ON CONFLICT (link) DO NOTHING",
+                    [(c.link, build_id) for c in citations],
+                )
+                connection.executemany(
+                    """
+                    INSERT INTO kb_mentions
+                        (link, kind, name, statement, build_id)
+                    VALUES (?, ?, ?, ?, ?)
+                    ON CONFLICT (link, kind, name) DO NOTHING
+                    """,
+                    [(m.link, m.kind, m.name, m.statement, build_id) for m in mentions],
+                )
+        except sqlite3.Error as exc:
+            raise StoreError(
+                f"Could not record the knowledge-base build in {self._path}: {exc}"
+            ) from exc
+        return build_id
+
+    def kb_snapshot(self) -> KBSnapshot:
+        connection = self._require_connection()
+        citations = [
+            KBCitation(
+                link=row["link"],
+                title=row["title"],
+                source=row["source"],
+                published=row["published"],
+                delivered_at=row["delivered_at"],
+            )
+            for row in connection.execute("SELECT * FROM kb_citations ORDER BY link")
+        ]
+        mentions = [
+            KBMention(
+                link=row["link"],
+                kind=row["kind"],
+                name=row["name"],
+                statement=row["statement"],
+                build_id=row["build_id"],
+            )
+            for row in connection.execute(
+                "SELECT * FROM kb_mentions ORDER BY build_id, link, kind, name"
+            )
+        ]
+        builds = [
+            KBBuild(id=row["id"], finished_at=row["finished_at"])
+            for row in connection.execute("SELECT * FROM kb_builds ORDER BY id")
+        ]
+        return KBSnapshot(citations=citations, mentions=mentions, builds=builds)
+
     def close(self) -> None:
         if self._connection is not None:
             self._connection.close()
             self._connection = None
+
+
+def _article(row: sqlite3.Row) -> NewsArticle:
+    return NewsArticle(
+        title=row["title"],
+        link=row["link"],
+        description=row["description"] or "",
+        published=row["published"] or "",
+        source=row["source"] or "",
+        region=row["region"] or "",
+        relevance_score=row["relevance_score"] or 0,
+        category=row["category"],
+        reasoning=row["reasoning"],
+        summary=row["summary"],
+    )
