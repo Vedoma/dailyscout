@@ -365,7 +365,7 @@ def test_claude_forces_the_extraction_tool() -> None:
     _check(found, adapter.usage())
 
 
-@pytest.mark.parametrize("provider", ["openai"])
+@pytest.mark.parametrize("provider", ["openai", "litellm"])
 def test_openai_style_adapters_force_the_extraction_tool(provider) -> None:
     with patch.dict(sys.modules, {provider: MagicMock()}):
         if provider == "openai":
