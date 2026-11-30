@@ -165,6 +165,8 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "No prompt-injection mitigation exists",  # ADR-0019
         "No performance target has ever been specified or measured",  # ADR-0020
         "is enforced\nnowhere at runtime",  # ADR-0019 validates answers (ADR-0022)
+        "file written by a different version is",  # v1 migrates (ADR-0023)
+        "No migration path exists yet",  # same claim in data-model §6
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
@@ -191,6 +193,15 @@ def test_every_abstract_method_is_in_the_contract(base):
         assert f"def {method}(" in CONTRACTS, (
             f"{base.__name__}.{method} is undocumented"
         )
+
+
+@pytest.mark.parametrize(
+    "method", ["kb_pending", "kb_pending_count", "kb_record_build", "kb_snapshot"]
+)
+def test_the_knowledge_base_store_methods_are_in_the_contract(method):
+    """Not abstract, so the test above cannot see them (ADR-0023)."""
+    assert hasattr(ArticleStore, method)
+    assert f"def {method}(" in CONTRACTS
 
 
 @pytest.mark.parametrize(

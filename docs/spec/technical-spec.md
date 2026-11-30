@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.40 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.41 | **Status:** Draft | **Last Updated:** 2026-11-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -566,8 +566,16 @@ run logs an error naming the store and warning that those articles may be delive
 and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
-A schema version is recorded from the first release; a file written by a different version is
-refused rather than misread.
+<!-- AMENDED: AMEND-2026-11-30-02 -->
+A schema version is recorded from the first release. The current version is **2**: opening a
+version-1 file migrates it in place by adding the knowledge-base tables, leaving every
+existing row untouched. A file written by a newer version is refused rather than misread.
+
+The store also holds what the knowledge base is built from (ADR-0023): the minimal citation
+of every article sent for extraction, the organisations and themes extracted from it, which
+articles were sent, and the builds that sent them. **Pruning never deletes these rows**, so a
+cited article's title, link, source and dates outlive its delivered history (`@AC-kb-4`).
+`ArticleStore` exposes them through four non-abstract `kb_*` methods (api-contracts §3.5).
 
 ## 5. Security Specification
 
@@ -685,6 +693,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.41 | 2026-11-30 | AMEND-2026-11-30-02: CHANGE-0008, second slice — store schema version 2: the knowledge-base tables, migrated in place and never pruned (§4.3). |
 | 1.40 | 2026-11-30 | AMEND-2026-11-30-01: CHANGE-0008, first slice — `kb_path`, `kb_min_mentions` and `kb_max_articles_per_build` in the defaults and schema (§2.2). |
 | 1.39 | 2026-11-29 | AMEND-2026-11-29-08: data-model §4 states the `category` string contract (ADR-0022); no technical-spec text changes |
 | 1.38 | 2026-11-29 | AMEND-2026-11-29-07: brief outcome 3 cites ADR-0021's evaluation; no technical-spec text changes |

@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.7 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.8 | **Status:** Draft | **Last Updated:** 2026-11-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -15,6 +15,15 @@
 One in-memory entity, `NewsArticle`. Once delivered it is persisted as a `delivered_articles`
 row belonging to one `runs` row (deleting a run cascades to its articles), alongside a
 single-row `schema_version` table.
+
+<!-- AMENDED: AMEND-2026-11-30-02 -->
+The four `kb_*` tables hold what the knowledge base is built from (ADR-0023). They are keyed
+by article `link`, not by `delivered_articles.id`, because they outlive it:
+`kb_citations` is the minimal record of each article sent for extraction, `kb_extracted`
+marks each such article so it is sent once, `kb_mentions` holds each organisation
+(`kind = 'organisation'`, with a one-sentence `statement`) or interest (`kind = 'theme'`)
+extracted from it, unique per `(link, kind, name)`, and `kb_builds` each build that sent at
+least one article.
 
 ```mermaid
 erDiagram
@@ -31,7 +40,31 @@ erDiagram
         text other_fields "every NewsArticle field"
     }
     SCHEMA_VERSION {
-        int  version      "1"
+        int  version      "2"
+    }
+    KB_BUILDS ||--o{ KB_EXTRACTED : "sent in"
+    KB_BUILDS ||--o{ KB_MENTIONS : "extracted in"
+    KB_BUILDS {
+        int  id          "primary key"
+        text finished_at "ISO-8601"
+    }
+    KB_CITATIONS {
+        text link         "primary key"
+        text title        "NOT NULL"
+        text source       "NOT NULL"
+        text published    "NOT NULL"
+        text delivered_at "NOT NULL"
+    }
+    KB_EXTRACTED {
+        text link     "primary key"
+        int  build_id "kb_builds.id"
+    }
+    KB_MENTIONS {
+        text link      "NOT NULL"
+        text kind      "organisation or theme"
+        text name      "NOT NULL"
+        text statement "empty for a theme"
+        int  build_id  "kb_builds.id"
     }
     NEWSARTICLE {
         str  title           "from feed"
@@ -131,14 +164,19 @@ would answer it just as well while growing without bound.
 Pruning runs automatically after a successful delivery and removes only records strictly
 older than the bound. A run whose articles have all been pruned is removed with them.
 
+<!-- AMENDED: AMEND-2026-11-30-02 -->
+**The `kb_*` tables are not pruned** (ADR-0023): they keep a few rows per delivered article,
+so that citations outlive history. This is a deliberate exception to bounded growth.
+
 ## 6. Schema Versioning
 
-The store records a schema version from its first release. A file written by a different
+<!-- AMENDED: AMEND-2026-11-30-02 -->
+The store records a schema version from its first release; the current version is **2**. A
+version-1 file is **migrated in place** on open: the `kb_*` tables are created and the
+version updated, in one transaction, and no existing row changes. A file written by a newer
 version is **refused with an error** rather than misread.
 
-No migration path exists yet, deliberately: there is no deployed earlier schema to migrate
-from, and building a migration framework before a second version exists would be speculative.
-The version marker is what makes adding one later possible.
+There is no general migration framework: the one step so far only adds tables.
 
 ## 7. Data Validation Rules
 
@@ -155,6 +193,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.8 | 2026-11-30 | AMEND-2026-11-30-02: (CHANGE-0008): §1, §5, §6 — the `kb_*` tables, exempt from pruning; schema version 2, migrated in place from 1. |
 | 1.7 | 2026-11-29 | AMEND-2026-11-29-08: §4 — `category` is a string by design; three values carry meaning (ADR-0022). |
 | 1.6 | 2026-11-28 | AMEND-2026-11-28-11 (CHANGE-0007): the lifecycle shows the article-text step. |
 | 1.5 | 2026-11-28 | AMEND-2026-11-28-10 (CHANGE-0007): `NewsArticle.text`, in memory only. |
