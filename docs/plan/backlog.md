@@ -995,16 +995,16 @@ Decomposed after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later mi
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-040, TASK-041 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the command that extracts, renders and writes.
 
 **Acceptance Criteria:**
-- [ ] Only articles not yet extracted reach the model, at most `kb_max_articles_per_build`, with the remainder logged, per `@AC-kb-7`
-- [ ] A file in `kb_path` that is not in the manifest stops the build before anything is written, naming it, exit 1; `notes/` is never touched; files the manifest owns and no longer produces are deleted, per `@AC-kb-5`
-- [ ] With nothing delivered it says so, writes nothing and exits 0, per `@AC-kb-11`
-- [ ] A provider or store without knowledge-base support is reported in one line, exit 1
-- [ ] Usage and elapsed time are logged as for a run
+- [x] Only articles not yet extracted reach the model, at most `kb_max_articles_per_build`, with the remainder logged, per `@AC-kb-7`
+- [x] A file in `kb_path` that is not in the manifest stops the build before anything is written, naming it, exit 1; `notes/` is never touched; files the manifest owns and no longer produces are deleted, per `@AC-kb-5`
+- [x] With nothing delivered it says so, writes nothing and exits 0, per `@AC-kb-11`
+- [x] A provider or store without knowledge-base support is reported in one line, exit 1
+- [x] Usage and elapsed time are logged as for a run
 
 **Do Not:** call the build from `dailyscout run`.
 
@@ -1076,7 +1076,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 35 |
+| Done | 36 |
 | Blocked | 0 |
