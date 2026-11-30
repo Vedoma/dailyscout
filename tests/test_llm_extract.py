@@ -321,3 +321,45 @@ class _OldAdapter(LLMAdapter):
 def test_an_adapter_without_extraction_still_works_and_says_so() -> None:
     with pytest.raises(NotImplementedError, match="_OldAdapter does not support"):
         _OldAdapter().extract_mentions([_article(1)], {})
+
+
+ANSWER = {
+    "results": [
+        {
+            "article_number": 1,
+            "organisations": [_org()],
+            "themes": ["payments"],
+        }
+    ]
+}
+CONFIG = {**PROFILE, "retry_max_attempts": 1, "model_filter": "cheap", "batch_size": 5}
+
+
+def _check(found, usage) -> None:
+    assert found == [
+        ArticleMentions(
+            _article(1), [OrganisationMention("Acme", "Acme raised prices.")], ["payments"]
+        )
+    ]
+    assert usage["cheap"].calls == 1
+
+
+def test_claude_forces_the_extraction_tool() -> None:
+    with patch.dict(sys.modules, {"anthropic": MagicMock()}):
+        import src.dailyscout.llm.claude as mod
+
+        reload(mod)
+        adapter = mod.ClaudeAdapter(api_key="k")
+    adapter._client = MagicMock()
+    response = MagicMock()
+    response.content = [SimpleNamespace(type="tool_use", name="extract_mentions", input=ANSWER)]
+    response.usage = SimpleNamespace(input_tokens=10, output_tokens=5)
+    adapter._client.messages.create.return_value = response
+
+    found = adapter.extract_mentions([_article(1)], CONFIG)
+
+    kwargs = adapter._client.messages.create.call_args.kwargs
+    assert kwargs["tool_choice"] == {"type": "tool", "name": "extract_mentions"}
+    assert kwargs["model"] == "cheap"
+    assert kwargs["system"] == build_extract_system(CONFIG)
+    _check(found, adapter.usage())
