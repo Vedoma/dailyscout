@@ -145,16 +145,18 @@ pages: one per organisation cited by at least `kb_min_mentions` articles or on t
 `watch` list, one per matched profile interest, and one per month. Every statement links its
 article, including after that article's history is pruned. A rebuild with nothing new calls
 no model and writes identical files, and no file the build did not create is ever
-overwritten.
+overwritten. **Met in code and tests** — CHANGE-0008 (#280 … #293). Every criterion is
+exercised end to end against a real store with a stand-in model; none has yet been observed
+over a month of live runs.
 
 ### Deliverables
 
-- [ ] Knowledge-base settings, validated
-- [ ] Store schema v2: extractions and citations that outlive pruning
-- [ ] `extract_mentions` on the LLM adapters, validated per ADR-0019
-- [ ] Deterministic rendering: organisation, theme and month pages, index, change log
-- [ ] `dailyscout kb build`: extraction bounded per build, ownership guard, usage reported
-- [ ] Documentation
+- [x] Knowledge-base settings, validated
+- [x] Store schema v2: extractions and citations that outlive pruning
+- [x] `extract_mentions` on the LLM adapters, validated per ADR-0019
+- [x] Deterministic rendering: organisation, theme and month pages, index, change log
+- [x] `dailyscout kb build`: extraction bounded per build, ownership guard, usage reported
+- [x] Documentation
 
 **Why now:** M1–M4 made Daily Scout remember; nothing yet connects what it remembers. The
 brief's value proposition — "accumulates a durable picture over time" — is unmet until it
