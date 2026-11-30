@@ -363,3 +363,40 @@ def test_claude_forces_the_extraction_tool() -> None:
     assert kwargs["model"] == "cheap"
     assert kwargs["system"] == build_extract_system(CONFIG)
     _check(found, adapter.usage())
+
+
+@pytest.mark.parametrize("provider", ["openai"])
+def test_openai_style_adapters_force_the_extraction_tool(provider) -> None:
+    with patch.dict(sys.modules, {provider: MagicMock()}):
+        if provider == "openai":
+            import src.dailyscout.llm.openai as mod
+
+            reload(mod)
+            adapter = mod.OpenAIAdapter(api_key="k")
+            client = adapter._client = MagicMock()
+            create = client.chat.completions.create
+        else:
+            import src.dailyscout.llm.litellm as mod
+
+            reload(mod)
+            adapter = mod.LiteLLMAdapter()
+            client = adapter._litellm = MagicMock()
+            create = client.completion
+    message = SimpleNamespace(
+        tool_calls=[SimpleNamespace(function=SimpleNamespace(arguments=json.dumps(ANSWER)))]
+    )
+    response = MagicMock()
+    response.choices = [SimpleNamespace(message=message)]
+    response.usage = SimpleNamespace(prompt_tokens=10, completion_tokens=5)
+    create.return_value = response
+
+    found = adapter.extract_mentions([_article(1)], CONFIG)
+
+    kwargs = create.call_args.kwargs
+    assert kwargs["tool_choice"] == {
+        "type": "function",
+        "function": {"name": "extract_mentions"},
+    }
+    assert kwargs["messages"][0] == {"role": "system", "content": build_extract_system(CONFIG)}
+    assert kwargs["tools"][0]["function"]["parameters"] == tool_parameters(CONFIG)
+    _check(found, adapter.usage())

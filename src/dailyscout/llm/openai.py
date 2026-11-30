@@ -18,6 +18,7 @@ from typing import Any
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
+from . import _extract
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -27,7 +28,7 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
-from .base import LLMAdapter
+from .base import ArticleMentions, LLMAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -277,6 +278,47 @@ class OpenAIAdapter(LLMAdapter):
         ensure_fallback_summaries(articles)
         logger.info("Summaries generated")
         return articles
+
+    def extract_mentions(
+        self,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> list[ArticleMentions]:
+        """Extract mentions for the knowledge base with a forced tool call (ADR-0023)."""
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
+        tool = {
+            "type": "function",
+            "function": {
+                "name": _extract.TOOL_NAME,
+                "description": _extract.TOOL_DESCRIPTION,
+                "parameters": _extract.tool_parameters(config),
+            },
+        }
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._client.chat.completions.create(  # type: ignore[call-overload]
+                model=m,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+                tools=[tool],
+                tool_choice={
+                    "type": "function",
+                    "function": {"name": _extract.TOOL_NAME},
+                },
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            calls = response.choices[0].message.tool_calls
+            if not calls:
+                return None
+            arguments = json.loads(calls[0].function.arguments)
+            return arguments if isinstance(arguments, dict) else None
+
+        return _extract.extract_in_batches(
+            articles, config, model, request, parse, self._record_response_usage
+        )
 
     def _record_response_usage(self, model: str, response: Any) -> None:
         """Record the token counts the SDK returned with *response* (ADR-0020)."""
