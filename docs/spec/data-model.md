@@ -110,7 +110,7 @@ with missing values read back as `""` or `0`.
 
 ## 4. Enum Definitions
 
-<!-- AMENDED: {AID} -->
+<!-- AMENDED: AMEND-2026-11-29-08 -->
 `category` is the only enum-like field, and it is **a string by design** (ADR-0022): an
 `Optional[str]`, not an enum. Three values carry meaning — `Skip` excludes the article
 from the digest, `Tech` and `Business` get their own sections — and any other string, or
