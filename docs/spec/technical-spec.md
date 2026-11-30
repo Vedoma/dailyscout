@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.43 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.44 | **Status:** Draft | **Last Updated:** 2026-11-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -75,7 +75,8 @@ rather than after a full fetch.
 ### 2.1 CLI (`cli.py`)
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-Group `dailyscout` with five commands, one of them an alias. Commands exit `0` on success and
+<!-- AMENDED: AMEND-2026-11-30-05 -->
+Group `dailyscout` with six commands, one of them an alias and one a group of subcommands. Commands exit `0` on success and
 `1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
@@ -97,6 +98,8 @@ Group `dailyscout` with five commands, one of them an alias. Commands exit `0` o
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
+- **`kb`** — a group whose one subcommand, `kb build`, takes `--config PATH` and
+  `--verbose` and builds or updates the knowledge base. See §2.8. `run` never calls it.
 
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
@@ -522,6 +525,35 @@ give the same bytes (`@AC-kb-3`). With no citations it returns nothing.
 - Every generated file begins with an HTML comment saying it is written by
   `dailyscout kb build`, that edits are overwritten, and that notes belong in `notes/`.
 
+<!-- AMENDED: AMEND-2026-11-30-05 -->
+**The build** (`kb/build.py`, `dailyscout kb build`) resolves the configuration as `run`
+does, opens the store, then:
+
+1. **Nothing to build from.** With no article pending and nothing cited, it logs that there
+   is nothing to build from yet, writes nothing and exits `0` (`@AC-kb-11`). No LLM adapter
+   is constructed.
+2. **Extract**, only when articles are pending. The LLM adapter is constructed, and up to
+   `kb_max_articles_per_build` pending articles, oldest delivery first, go to
+   `extract_mentions` (§2.4); how many are left for later builds is logged. Model usage is
+   logged as for a run (§6). The articles answered are recorded as one build, stamped with
+   the current time, with their mentions; those in a failed batch are not, so a later build
+   sends them again (`@AC-kb-7`). A build with nothing new constructs no adapter and calls
+   no model (`@AC-kb-3`).
+3. **Render** every file from the store (above).
+4. **Write** under `kb_path` (§2.2). The manifest `.dailyscout-kb.json` (`{"format": 1,
+   "files": [...]}`) lists every file the build wrote. If a file it is about to write
+   exists and is not in the manifest, the build stops **before writing anything**, naming
+   the file, and exits `1`; a file it would not write is left alone, and `notes/` is never
+   read, written or deleted (`@AC-kb-5`). A file whose content is unchanged is not
+   rewritten. Files in the manifest that are no longer produced are deleted, and the
+   manifest is rewritten last. An unreadable manifest stops the build, exit `1`.
+
+It exits `1`, with a one-line error, for an invalid configuration, an unknown or unopenable
+store, a store or LLM adapter without knowledge-base support, a missing credential or SDK,
+an ownership conflict, or a build in which no pending article could be extracted (after
+writing whatever the store already supports). It logs `Knowledge base build finished in N s`
+on exit.
+
 ## 3. API Contracts
 
 Daily Scout exposes **no HTTP API**. Its public contract is (a) the CLI, (b) the JSON config
@@ -754,6 +786,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.44 | 2026-11-30 | AMEND-2026-11-30-05: CHANGE-0008, fifth slice — `dailyscout kb build` (§2.1, §2.8). |
 | 1.43 | 2026-11-30 | AMEND-2026-11-30-04: CHANGE-0008, fourth slice — §2.8 the knowledge-base renderer; §3.2 lists the knowledge-base methods. |
 | 1.42 | 2026-11-30 | AMEND-2026-11-30-03: CHANGE-0008, third slice — `extract_mentions`: prompt, tool, answer validation and batching (§2.4). |
 | 1.41 | 2026-11-30 | AMEND-2026-11-30-02: CHANGE-0008, second slice — store schema version 2: the knowledge-base tables, migrated in place and never pruned (§4.3). |
