@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.8 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.9 | **Status:** Draft | **Last Updated:** 2026-11-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -125,6 +125,12 @@ Within a run every mutation is **in place** on the same objects. The report path
 exception: `ArticleStore.delivered_between()` reconstructs `NewsArticle`s from stored rows,
 with missing values read back as `""` or `0`.
 
+<!-- AMENDED: AMEND-2026-11-30-06 -->
+After delivery, outside any run, `dailyscout kb build` reads delivered articles back with
+`ArticleStore.kb_pending()`, records what `LLMAdapter.extract_mentions()` returns with
+`kb_record_build()`, and renders from `kb_snapshot()` (§1; technical-spec §2.8). It never
+changes a `delivered_articles` row.
+
 ## 3. Key Invariants
 
 1. Source fields are always set, though `link` and `title` may be empty strings when a feed
@@ -193,6 +199,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.9 | 2026-11-30 | AMEND-2026-11-30-06: (CHANGE-0008): §2.2, the knowledge-base build after delivery. |
 | 1.8 | 2026-11-30 | AMEND-2026-11-30-02: (CHANGE-0008): §1, §5, §6 — the `kb_*` tables, exempt from pruning; schema version 2, migrated in place from 1. |
 | 1.7 | 2026-11-29 | AMEND-2026-11-29-08: §4 — `category` is a string by design; three values carry meaning (ADR-0022). |
 | 1.6 | 2026-11-28 | AMEND-2026-11-28-11 (CHANGE-0007): the lifecycle shows the article-text step. |

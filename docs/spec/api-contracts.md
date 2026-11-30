@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.18 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.19 | **Status:** Draft | **Last Updated:** 2026-11-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -26,7 +26,7 @@ Console script: `dailyscout = "dailyscout.cli:cli"`.
 | `--verbose` | flag | `false` | Root log level `DEBUG` |
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-Config resolution, shared by `run`, `check` and `report`: `--config` → `$DAILYSCOUT_CONFIG` →
+Config resolution, shared by `run`, `check`, `report` and `kb build`: `--config` → `$DAILYSCOUT_CONFIG` →
 `config.json` in the working directory → built-in defaults. Only that implicit
 `config.json` may be absent: **a file named by `--config` or `$DAILYSCOUT_CONFIG` that does
 not exist is an error** (exit `1`, naming the path).
@@ -366,6 +366,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.19 | 2026-11-30 | AMEND-2026-11-30-06: (CHANGE-0008): §1, config resolution names `kb build`. |
 | 1.18 | 2026-11-30 | AMEND-2026-11-30-05: (CHANGE-0008): §1 adds `dailyscout kb build`. |
 | 1.17 | 2026-11-30 | AMEND-2026-11-30-04: (CHANGE-0008): §3.5 — snapshot citations carry their build id. |
 | 1.16 | 2026-11-30 | AMEND-2026-11-30-03: (CHANGE-0008): §3.2 adds `extract_mentions` and `ArticleMentions`. |
