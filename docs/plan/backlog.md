@@ -1020,14 +1020,14 @@ Decomposed after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later mi
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-042 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the guide, the references and the CHANGELOG.
 
 **Acceptance Criteria:**
-- [ ] A guide page explains what the knowledge base is, how to build and schedule it, the layout, `notes/`, cost and what it does not do
-- [ ] The configuration and CLI references document the keys and the command
-- [ ] README and the docs home list it; CHANGELOG records it under *Added*
+- [x] A guide page explains what the knowledge base is, how to build and schedule it, the layout, `notes/`, cost and what it does not do
+- [x] The configuration and CLI references document the keys and the command
+- [x] README and the docs home list it; CHANGELOG records it under *Added*
 
 **Do Not:** claim the pages are complete or insightful — nothing measures that.
 
@@ -1076,7 +1076,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 36 |
+| Done | 37 |
 | Blocked | 0 |
