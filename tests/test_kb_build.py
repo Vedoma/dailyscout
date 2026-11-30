@@ -13,7 +13,9 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
+from click.testing import CliRunner
 
+from src.dailyscout.cli import cli
 from src.dailyscout.kb.build import MANIFEST, main
 from src.dailyscout.llm.base import ArticleMentions, LLMAdapter, OrganisationMention
 from src.dailyscout.models import NewsArticle
@@ -342,3 +344,27 @@ class TestUnsupported:
         with patch("src.dailyscout.kb.build.create_store", return_value=OldStore()):
             assert main(str(setup.config_path)) == 1
         assert "OldStore does not support the knowledge base." in caplog.text
+
+
+class TestCommandLine:
+    def test_kb_build_runs_the_build_with_the_config(self, setup) -> None:
+        with patch("src.dailyscout.kb.build.main", return_value=0) as build:
+            result = CliRunner().invoke(cli, ["kb", "build", "--config", "c.json"])
+        assert result.exit_code == 0
+        build.assert_called_once_with(config_path="c.json", verbose=False)
+
+    def test_kb_build_exits_with_the_builds_code(self, setup) -> None:
+        with patch("src.dailyscout.kb.build.main", return_value=1):
+            result = CliRunner().invoke(cli, ["kb", "build"])
+        assert result.exit_code == 1
+
+    def test_a_bad_config_is_reported_without_a_traceback(self, tmp_path) -> None:
+        path = tmp_path / "config.json"
+        path.write_text(json.dumps({"kb_min_mentions": 0}))
+        result = CliRunner().invoke(cli, ["kb", "build", "--config", str(path)])
+        assert result.exit_code == 1
+        assert "Traceback" not in result.output
+
+    def test_run_never_builds_the_knowledge_base(self) -> None:
+        source = Path("src/dailyscout/pipeline.py").read_text()
+        assert "from .kb" not in source and "extract_mentions" not in source
