@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.39 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.40 | **Status:** Draft | **Last Updated:** 2026-11-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -110,7 +110,7 @@ removed, then validates it — a **shallow, one-level merge**. The nested object
 `user_context`) have no defaults and are taken as supplied; there is no deep merge. With no
 file present, a copy of the defaults is returned.
 
-<!-- AMENDED: AMEND-2026-11-28-02 -->
+<!-- AMENDED: AMEND-2026-11-28-02, AMEND-2026-11-30-01 -->
 `_DEFAULT_CONFIG` (the complete set):
 
 | Key | Default |
@@ -130,6 +130,8 @@ file present, a copy of the defaults is returned.
 | `hn_max_stories` | `30` |
 | `fetch_article_text` | `false` |
 | `article_text_max_chars` | `4000` |
+| `kb_min_mentions` | `3` |
+| `kb_max_articles_per_build` | `300` |
 
 <!-- AMENDED: AMEND-2026-11-28-05 -->
 `source` is a non-empty string, or a non-empty list of distinct non-empty strings (ADR-0015).
@@ -145,12 +147,19 @@ are validated whichever source is selected, but read only by the Hacker News ada
 `fetch_article_text` on and the `fulltext` extra not installed, `run` logs a problem naming
 the extra and exits 1 before any source is built.
 
+<!-- AMENDED: AMEND-2026-11-30-01 -->
+`kb_min_mentions` and `kb_max_articles_per_build` (integers ≥ 1) and `kb_path` (a non-empty
+string) configure the knowledge base (ADR-0023). They are validated by `check` like any other
+key, but read only by `dailyscout kb build`. An unset `kb_path` resolves, through
+`kb.resolve_kb_path`, to a `knowledge-base` directory beside the store file; resolving it
+creates nothing.
+
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
 `model_filter` / `model_summarize` (fall back to `model`), `feed_path` (the bundled feed
 file), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
-`~/.local/share/dailyscout/articles.db`), `profile` (absent), and the deprecated
-`user_context` (absent).
+`~/.local/share/dailyscout/articles.db`), `profile` (absent), the deprecated
+`user_context` (absent), and `kb_path` (beside the store file).
 
 **`profile`** (ADR-0013) is validated field by field: `role`, `sector` and `region` must be
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. Unlike unknown
@@ -676,6 +685,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.40 | 2026-11-30 | AMEND-2026-11-30-01: CHANGE-0008, first slice — `kb_path`, `kb_min_mentions` and `kb_max_articles_per_build` in the defaults and schema (§2.2). |
 | 1.39 | 2026-11-29 | AMEND-2026-11-29-08: data-model §4 states the `category` string contract (ADR-0022); no technical-spec text changes |
 | 1.38 | 2026-11-29 | AMEND-2026-11-29-07: brief outcome 3 cites ADR-0021's evaluation; no technical-spec text changes |
 | 1.37 | 2026-11-29 | AMEND-2026-11-29-06: PRD Objective 3 gains a measurement method and target (ADR-0021); no technical-spec text changes |

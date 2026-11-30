@@ -30,6 +30,8 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "hn_max_stories": 30,
     "fetch_article_text": False,
     "article_text_max_chars": 4000,
+    "kb_min_mentions": 3,
+    "kb_max_articles_per_build": 300,
 }
 
 

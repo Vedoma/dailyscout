@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.39 | **Last Updated:** 2026-11-29
+**Spec Version:** 1.40 | **Last Updated:** 2026-11-30
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -899,14 +899,14 @@ Decomposed after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later mi
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** three new keys; a wrong value must fail in `check`, before anything is built.
 
 **Acceptance Criteria:**
-- [ ] `kb_path` is a non-empty string; when unset it resolves to a `knowledge-base` directory beside the store file
-- [ ] `kb_min_mentions` and `kb_max_articles_per_build` are integers of at least 1, defaulting to 3 and 300
-- [ ] `dailyscout check` reports an invalid value with the others, before any network call
+- [x] `kb_path` is a non-empty string; when unset it resolves to a `knowledge-base` directory beside the store file
+- [x] `kb_min_mentions` and `kb_max_articles_per_build` are integers of at least 1, defaulting to 3 and 300
+- [x] `dailyscout check` reports an invalid value with the others, before any network call
 
 **Do Not:** create any directory or table; that is TASK-039 and TASK-042.
 
@@ -1076,7 +1076,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 6 |
+| To Do | 5 |
 | In Progress | 0 |
-| Done | 31 |
+| Done | 32 |
 | Blocked | 0 |

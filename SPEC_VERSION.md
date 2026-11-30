@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.39 |
+| **Spec Version** | 1.40 |
 | **Status** | Draft |
-| **Last Updated** | 2026-11-29 |
+| **Last Updated** | 2026-11-30 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -76,6 +76,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.37 | AMEND-2026-11-29-06 | 2026-11-29 | Vedoma | PRD Objective 3 gains a measurement method and target; brief Q1 resolved (ADR-0021, #261) | — |
 | 1.38 | AMEND-2026-11-29-07 | 2026-11-29 | Vedoma | Brief outcome 3 cites its measurement (ADR-0021, #264) | — |
 | 1.39 | AMEND-2026-11-29-08 | 2026-11-29 | Vedoma | data-model §4: `category` is a string by design (ADR-0022, #266) | — |
+| 1.40 | AMEND-2026-11-30-01 | 2026-11-30 | Vedoma | CHANGE-0008, first slice: the knowledge-base settings in the defaults and schema (ADR-0023, #280) | TASK-038 |
+
+### AMEND-2026-11-30-01
+
+- **Version bump:** 1.39 → 1.40
+- **Changed sections:** technical-spec §2.2; api-contracts §2
+- **Reason:** CHANGE-0008, TASK-038 — `kb_path`, `kb_min_mentions` and
+  `kb_max_articles_per_build` (ADR-0023 Configuration), validated by `check` before anything
+  is built.
+- **Previous text:** no knowledge-base keys.
+- **New text:** the two counts in `_DEFAULT_CONFIG` (3 and 300) and all three keys in the
+  contract table; `kb_path` resolves beside the store file when unset.
+- **Affected backlog tasks:** TASK-038
+- **ADR impact:** implements ADR-0023 (Configuration).
+- **Risk:** LOW — additive keys; nothing reads them yet.
 
 ### AMEND-2026-11-29-08
 
