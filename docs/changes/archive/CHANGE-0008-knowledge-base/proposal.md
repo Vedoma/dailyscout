@@ -1,6 +1,6 @@
 # CHANGE-0008: A knowledge base built from delivered history
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-11-30
 
 ## Why

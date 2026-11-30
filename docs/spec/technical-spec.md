@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.44 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.45 | **Status:** Draft | **Last Updated:** 2026-11-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -31,6 +31,11 @@ to filter and score them, asks the LLM to summarise the survivors, renders a dig
 posts it to one chat or email destination. The process then exits. There is no daemon,
 scheduler or server; **the only state between runs is the article store** (§4.3), which
 remembers what has been delivered.
+
+<!-- AMENDED: AMEND-2026-11-30-06 -->
+A separate invocation, `dailyscout kb build` (§2.8), turns that history into a knowledge base
+of Markdown pages. It is scheduled by the reader, never by `run`; its pages are derived from
+the store and can be deleted and rebuilt from it.
 
 ### 1.1 Architecture Diagram
 
@@ -692,6 +697,13 @@ cited article's title, link, source and dates outlive its delivered history (`@A
     10; anything else is ignored, so a steered answer cannot misplace or duplicate articles.
   - *Output* (§2.5, §2.7): titles, summaries and reasons are escaped for each platform, and
     only `http(s)` links are clickable. The email HTML part escapes every value.
+<!-- AMENDED: AMEND-2026-11-30-06 -->
+- **The knowledge base** (§2.8) keeps untrusted text: stored summaries the model wrote from
+  source content, and the model's own extraction answers. The same three boundaries apply
+  (ADR-0023): extraction prompts frame articles as escaped elements under the notice;
+  answers are validated and length-capped (§2.4); and every page escapes what it shows, with
+  only `http(s)` links live. A statement an article steered persists in the store, which
+  nothing prunes; every statement cites its article, so it can be traced.
 - **Residual risk**, accepted in ADR-0019: the model can still be steered by an article to
   favour or colour that article; articles sent in one call can influence each other; and a
   bare URL in a summary may be auto-linked by Slack, Google Chat or a mail client.
@@ -718,6 +730,12 @@ to the filter calls. With article text on, at most `top_n_stories` pages are rea
 another, each bounded to 30 seconds (plus one `robots.txt` per host), and the summarising
 prompt grows by up to `article_text_max_chars` per article.
 
+<!-- AMENDED: AMEND-2026-11-30-06 -->
+`dailyscout kb build` sends each delivered article to the model once, in `batch_size`
+batches on `model_filter`, at most `kb_max_articles_per_build` (default 300) per build, and
+logs its usage and duration the same way. Rendering and writing call no model; a build with
+nothing new costs no model call.
+
 [OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run token budget — to be set
 from the measured runs above (NFR-008).
 
@@ -725,7 +743,7 @@ from the measured runs above (NFR-008).
 
 | Variable | Consumed by | Required when |
 |---|---|---|
-| `DAILYSCOUT_CONFIG` | `cli.py` | optional; `run`, `check`/`validate`, `report` |
+| `DAILYSCOUT_CONFIG` | `cli.py` | optional; `run`, `check`/`validate`, `report`, `kb build` |
 | `ANTHROPIC_API_KEY` | Claude adapter | `llm_provider = "claude"` (the default) |
 | `OPENAI_API_KEY` | OpenAI adapter | `llm_provider = "openai"` |
 | `GOOGLE_API_KEY` | Gemini adapter | `llm_provider = "gemini"` |
@@ -786,6 +804,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.45 | 2026-11-30 | AMEND-2026-11-30-06: CHANGE-0008 delivered — §1, §5, §6, §7 audited for `kb build`. Completes M5 in code. |
 | 1.44 | 2026-11-30 | AMEND-2026-11-30-05: CHANGE-0008, fifth slice — `dailyscout kb build` (§2.1, §2.8). |
 | 1.43 | 2026-11-30 | AMEND-2026-11-30-04: CHANGE-0008, fourth slice — §2.8 the knowledge-base renderer; §3.2 lists the knowledge-base methods. |
 | 1.42 | 2026-11-30 | AMEND-2026-11-30-03: CHANGE-0008, third slice — `extract_mentions`: prompt, tool, answer validation and batching (§2.4). |

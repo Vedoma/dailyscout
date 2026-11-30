@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.44 |
+| **Spec Version** | 1.45 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-30 |
 | **Spec Owner** | Vedoma |
@@ -81,6 +81,23 @@ change folds its delta into the spec and records the amendment here:
 | 1.42 | AMEND-2026-11-30-03 | 2026-11-30 | Vedoma | CHANGE-0008, third slice: `LLMAdapter.extract_mentions` on the four built-in adapters (ADR-0023, #286) | TASK-040 |
 | 1.43 | AMEND-2026-11-30-04 | 2026-11-30 | Vedoma | CHANGE-0008, fourth slice: the deterministic knowledge-base renderer (ADR-0023, #288) | TASK-041 |
 | 1.44 | AMEND-2026-11-30-05 | 2026-11-30 | Vedoma | CHANGE-0008, fifth slice: `dailyscout kb build` (ADR-0023, #290) | TASK-042 |
+| 1.45 | AMEND-2026-11-30-06 | 2026-11-30 | Vedoma | CHANGE-0008 delivered: the knowledge base; spec audited; PRD NFR-009 records the exception; M5 met in code (#294) | TASK-038 … TASK-044 |
+
+### AMEND-2026-11-30-06
+
+- **Version bump:** 1.44 → 1.45
+- **Changed sections:** technical-spec §1, §5, §6, §7; api-contracts §1; data-model §2.2;
+  PRD NFR-009
+- **Reason:** CHANGE-0008 delivered (ADR-0023). Its slices were folded with the code
+  (AMEND-2026-11-30-01 … -05); this is the delivery audit. It completes milestone M5 in code.
+- **Previous text:** §1 described one invocation; §5 and §6 knew nothing of the build; §7
+  and api-contracts §1 listed config resolution for three commands; the lifecycle ended at
+  delivery; NFR-009 had no exception.
+- **New text:** each names `kb build`; §5 records the knowledge base's untrusted text and
+  its boundaries; §6 its cost bounds; NFR-009 the `kb_*` exception ADR-0023 accepted.
+- **Affected backlog tasks:** TASK-038 … TASK-044
+- **ADR impact:** completes ADR-0023's Compliance items.
+- **Risk:** LOW — documentation only.
 
 ### AMEND-2026-11-30-05
 
