@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.42 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.43 | **Status:** Draft | **Last Updated:** 2026-11-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -483,6 +483,45 @@ went quiet.
 
 Periods are written `7d`, `2w` or `3m`; a month is 30 days, stated rather than guessed.
 
+<!-- AMENDED: AMEND-2026-11-30-04 -->
+### 2.8 Knowledge base (`kb/`)
+
+The knowledge base turns delivered history into linked Markdown pages the reader owns
+(ADR-0023, `docs/spec/behavior/knowledge-base.feature`). It is built from what the store
+holds (§4.3): a citation for every article sent for extraction, and the organisations and
+interests extracted from it (§2.4).
+
+**Rendering** (`kb/render.py`) is pure: it reads no clock, calls no model and touches no
+disk, and returns `{relative path: content}` in path order. The same snapshot and settings
+give the same bytes (`@AC-kb-3`). With no citations it returns nothing.
+
+| File | Content |
+|---|---|
+| `index.md` | the number of articles, every organisation and theme page with its article count, and every month, newest first |
+| `organisations/<slug>.md` | one statement per citing article, newest delivery first, each followed by its citation |
+| `themes/<slug>.md` | each article matched to that interest, newest first, with the organisation pages that cite it |
+| `timeline/<YYYY-MM>.md` | that month's articles, newest first, each with the organisation and theme pages that cite it |
+| `changelog.md` | per build, newest first: its time, how many articles it extracted, and the pages it created and changed, each with the articles that did it |
+
+- **Organisation pages.** Names are grouped ignoring case and titled by the spelling the
+  model used most (ties: first in code-point order); aliases are not merged. A page needs
+  `kb_min_mentions` distinct citing articles, or a name matching an entry of
+  `profile.watch` ignoring case, which needs one (`@AC-kb-1`).
+- **Theme pages.** One per current profile interest matched by at least one article; none
+  without interests, and none for an interest no longer in the profile (`@AC-kb-9`).
+- **Citations.** Each statement or entry cites `[title](link), source, delivered
+  YYYY-MM-DD` (`@AC-kb-2`). Text from the store is escaped with ADR-0019's Markdown escaping,
+  and a link that is not `http(s)` renders as its title alone (`@AC-kb-8`).
+- **Paths.** Slugs are lower-case ASCII words joined by hyphens (`page` when nothing is
+  left), and a collision takes `-2`, `-3`… in name order. A delivery time that is not
+  ISO-8601 is filed under `timeline/undated.md`, so no stored value becomes a path.
+- **Change log** (`@AC-kb-6`). Derived from the build id stored with each mention and
+  citation, under the current settings. A page is *created* in the build where its article
+  count first reaches its threshold (1 for watched organisations, themes and months), and
+  *changed* in a later build that adds an article to it. The index is not listed.
+- Every generated file begins with an HTML comment saying it is written by
+  `dailyscout kb build`, that edits are overwritten, and that notes belong in `notes/`.
+
 ## 3. API Contracts
 
 Daily Scout exposes **no HTTP API**. Its public contract is (a) the CLI, (b) the JSON config
@@ -502,11 +541,13 @@ schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
 
 ### 3.2 Interface Index
 
+<!-- AMENDED: AMEND-2026-11-30-04 -->
 | Interface | Method | Signature |
 |---|---|---|
 | `SourceAdapter` | `fetch` | `(config: dict[str, Any]) -> list[NewsArticle]` |
 | `LLMAdapter` | `filter_and_categorize` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
 | `LLMAdapter` | `generate_summaries` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
+| `LLMAdapter` | `extract_mentions` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[ArticleMentions]`; not abstract (ADR-0023) |
 | `DeliveryAdapter` | `format_message` | `(articles: list[NewsArticle]) -> Any` |
 | `DeliveryAdapter` | `deliver` | `(message: Any) -> bool` |
 | `ArticleStore` | `open` | `(config: dict[str, Any]) -> None` |
@@ -515,6 +556,7 @@ schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
 | `ArticleStore` | `delivered_between` | `(start: datetime, end: datetime) -> list[NewsArticle]` |
 | `ArticleStore` | `prune` | `(older_than: datetime) -> int` |
 | `ArticleStore` | `close` | `() -> None` |
+| `ArticleStore` | `kb_pending`, `kb_pending_count`, `kb_record_build`, `kb_snapshot` | see `api-contracts.md` §3.5; not abstract (ADR-0023) |
 | *each of the four* | `from_env` | classmethod `() -> Self`; default `cls()` |
 
 Adapters are resolved through registries with lazy built-in registration and entry-point
@@ -712,6 +754,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.43 | 2026-11-30 | AMEND-2026-11-30-04: CHANGE-0008, fourth slice — §2.8 the knowledge-base renderer; §3.2 lists the knowledge-base methods. |
 | 1.42 | 2026-11-30 | AMEND-2026-11-30-03: CHANGE-0008, third slice — `extract_mentions`: prompt, tool, answer validation and batching (§2.4). |
 | 1.41 | 2026-11-30 | AMEND-2026-11-30-02: CHANGE-0008, second slice — store schema version 2: the knowledge-base tables, migrated in place and never pruned (§4.3). |
 | 1.40 | 2026-11-30 | AMEND-2026-11-30-01: CHANGE-0008, first slice — `kb_path`, `kb_min_mentions` and `kb_max_articles_per_build` in the defaults and schema (§2.2). |

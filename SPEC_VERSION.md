@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.42 |
+| **Spec Version** | 1.43 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-30 |
 | **Spec Owner** | Vedoma |
@@ -79,6 +79,22 @@ change folds its delta into the spec and records the amendment here:
 | 1.40 | AMEND-2026-11-30-01 | 2026-11-30 | Vedoma | CHANGE-0008, first slice: the knowledge-base settings in the defaults and schema (ADR-0023, #280) | TASK-038 |
 | 1.41 | AMEND-2026-11-30-02 | 2026-11-30 | Vedoma | CHANGE-0008, second slice: store schema version 2 with the knowledge-base tables, never pruned (ADR-0023, #284) | TASK-039 |
 | 1.42 | AMEND-2026-11-30-03 | 2026-11-30 | Vedoma | CHANGE-0008, third slice: `LLMAdapter.extract_mentions` on the four built-in adapters (ADR-0023, #286) | TASK-040 |
+| 1.43 | AMEND-2026-11-30-04 | 2026-11-30 | Vedoma | CHANGE-0008, fourth slice: the deterministic knowledge-base renderer (ADR-0023, #288) | TASK-041 |
+
+### AMEND-2026-11-30-04
+
+- **Version bump:** 1.42 → 1.43
+- **Changed sections:** technical-spec §2.8 (new), §3.2; api-contracts §3.5
+- **Reason:** CHANGE-0008, TASK-041 — pages rendered from stored extractions with no model
+  and no clock (ADR-0023 What is rendered). §3.2's interface index also gains
+  `extract_mentions` and the `kb_*` store methods, which AMEND-2026-11-30-02 and -03 left
+  out of it.
+- **Previous text:** no knowledge-base section; `KBCitation` carried no build id.
+- **New text:** §2.8 — the files, page thresholds, citations, escaping, paths, the change
+  log and determinism; snapshot citations carry the build that sent them.
+- **Affected backlog tasks:** TASK-041
+- **ADR impact:** implements ADR-0023 (What is rendered).
+- **Risk:** LOW — pure function; nothing writes its output until `kb build` (TASK-042).
 
 ### AMEND-2026-11-30-03
 
