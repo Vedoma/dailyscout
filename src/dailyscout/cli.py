@@ -212,7 +212,7 @@ def report(config: str | None, since: str) -> None:
 
 @cli.group()
 def kb() -> None:
-    """The knowledge base built from delivered history (ADR-0023)."""
+    """Linked Markdown pages built from what has been delivered."""
 
 
 @kb.command(name="build")
