@@ -400,3 +400,39 @@ def test_openai_style_adapters_force_the_extraction_tool(provider) -> None:
     assert kwargs["messages"][0] == {"role": "system", "content": build_extract_system(CONFIG)}
     assert kwargs["tools"][0]["function"]["parameters"] == tool_parameters(CONFIG)
     _check(found, adapter.usage())
+
+
+def test_gemini_forces_the_extraction_function() -> None:
+    types = pytest.importorskip("google.genai.types")
+    import src.dailyscout.llm.gemini as mod
+
+    reload(mod)
+    adapter = mod.GeminiAdapter(api_key="k")
+    adapter._client = MagicMock()
+    part = SimpleNamespace(function_call=SimpleNamespace(args=ANSWER))
+    response = MagicMock()
+    response.candidates = [SimpleNamespace(content=SimpleNamespace(parts=[part]))]
+    response.usage_metadata = SimpleNamespace(prompt_token_count=10, candidates_token_count=5)
+    adapter._client.models.generate_content.return_value = response
+
+    found = adapter.extract_mentions([_article(1)], CONFIG)
+
+    config = adapter._client.models.generate_content.call_args.kwargs["config"]
+    calling = config.tool_config.function_calling_config
+    assert calling.allowed_function_names == ["extract_mentions"]
+    declaration = config.tools[0].function_declarations[0]
+    themes = declaration.parameters.properties["results"].items.properties["themes"]
+    assert themes.items.enum == ["payments", "AI regulation"]
+    assert isinstance(declaration.parameters, types.Schema)
+    _check(found, adapter.usage())
+
+
+def test_every_built_in_adapter_overrides_extraction() -> None:
+    from src.dailyscout.llm.claude import ClaudeAdapter
+    from src.dailyscout.llm.gemini import GeminiAdapter
+    from src.dailyscout.llm.litellm import LiteLLMAdapter
+    from src.dailyscout.llm.openai import OpenAIAdapter
+
+    for cls in (ClaudeAdapter, OpenAIAdapter, GeminiAdapter, LiteLLMAdapter):
+        assert cls.extract_mentions is not LLMAdapter.extract_mentions, cls.__name__
+    assert _extract.TOOL_NAME == "extract_mentions"
