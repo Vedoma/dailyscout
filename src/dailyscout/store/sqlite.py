@@ -362,8 +362,15 @@ class SQLiteArticleStore(ArticleStore):
                 source=row["source"],
                 published=row["published"],
                 delivered_at=row["delivered_at"],
+                build_id=row["build_id"],
             )
-            for row in connection.execute("SELECT * FROM kb_citations ORDER BY link")
+            for row in connection.execute(
+                """
+                SELECT c.*, e.build_id FROM kb_citations AS c
+                LEFT JOIN kb_extracted AS e ON e.link = c.link
+                ORDER BY c.link
+                """
+            )
         ]
         mentions = [
             KBMention(

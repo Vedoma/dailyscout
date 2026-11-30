@@ -37,6 +37,7 @@ class KBCitation:
     """The minimal record of an article the knowledge base cites (ADR-0023).
 
     Kept apart from delivered history, so it outlives pruning (``@AC-kb-4``).
+    ``build_id`` is the build that sent it, set by the store when read back.
     """
 
     link: str
@@ -44,6 +45,7 @@ class KBCitation:
     source: str
     published: str
     delivered_at: str
+    build_id: int | None = None
 
 
 @dataclass(frozen=True)
