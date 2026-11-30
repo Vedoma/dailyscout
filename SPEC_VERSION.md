@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.40 |
+| **Spec Version** | 1.41 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-30 |
 | **Spec Owner** | Vedoma |
@@ -77,6 +77,22 @@ change folds its delta into the spec and records the amendment here:
 | 1.38 | AMEND-2026-11-29-07 | 2026-11-29 | Vedoma | Brief outcome 3 cites its measurement (ADR-0021, #264) | — |
 | 1.39 | AMEND-2026-11-29-08 | 2026-11-29 | Vedoma | data-model §4: `category` is a string by design (ADR-0022, #266) | — |
 | 1.40 | AMEND-2026-11-30-01 | 2026-11-30 | Vedoma | CHANGE-0008, first slice: the knowledge-base settings in the defaults and schema (ADR-0023, #280) | TASK-038 |
+| 1.41 | AMEND-2026-11-30-02 | 2026-11-30 | Vedoma | CHANGE-0008, second slice: store schema version 2 with the knowledge-base tables, never pruned (ADR-0023, #284) | TASK-039 |
+
+### AMEND-2026-11-30-02
+
+- **Version bump:** 1.40 → 1.41
+- **Changed sections:** technical-spec §4.3; data-model §1, §5, §6; api-contracts §3.5
+- **Reason:** CHANGE-0008, TASK-039 — the store holds extractions and citations that
+  outlive pruning (ADR-0023 What is stored).
+- **Previous text:** schema version 1; a file of any other version refused; no migration
+  path.
+- **New text:** schema version 2 with `kb_builds`, `kb_citations`, `kb_extracted` and
+  `kb_mentions`; a version-1 file migrated in place; the `kb_*` tables exempt from pruning;
+  four non-abstract `ArticleStore` methods.
+- **Affected backlog tasks:** TASK-039
+- **ADR impact:** implements ADR-0023 (What is stored).
+- **Risk:** MEDIUM — the first schema migration; additive, tested from a version-1 file.
 
 ### AMEND-2026-11-30-01
 

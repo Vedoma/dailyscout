@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.40 | **Last Updated:** 2026-11-30
+**Spec Version:** 1.41 | **Last Updated:** 2026-11-30
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -922,15 +922,15 @@ Decomposed after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later mi
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** schema version 2 and the store methods the build reads and writes.
 
 **Acceptance Criteria:**
-- [ ] Opening a version-1 store migrates it to version 2 by adding the four `kb_*` tables, leaving existing rows untouched
-- [ ] `ArticleStore` gains non-abstract methods for the knowledge base that raise `NotImplementedError` by default; `SQLiteArticleStore` implements them
-- [ ] Pruning by `retention_days` never deletes `kb_*` rows, so a cited article's title, link, source and date remain, per `@AC-kb-4`
-- [ ] Articles not yet extracted are returned oldest first, at most a given number, per `@AC-kb-7`
+- [x] Opening a version-1 store migrates it to version 2 by adding the four `kb_*` tables, leaving existing rows untouched
+- [x] `ArticleStore` gains non-abstract methods for the knowledge base that raise `NotImplementedError` by default; `SQLiteArticleStore` implements them
+- [x] Pruning by `retention_days` never deletes `kb_*` rows, so a cited article's title, link, source and date remain, per `@AC-kb-4`
+- [x] Articles not yet extracted are returned oldest first, at most a given number, per `@AC-kb-7`
 
 **Do Not:** call a model or render anything.
 
@@ -1076,7 +1076,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 5 |
+| To Do | 4 |
 | In Progress | 0 |
-| Done | 32 |
+| Done | 33 |
 | Blocked | 0 |
