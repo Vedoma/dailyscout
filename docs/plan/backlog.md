@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.42 | **Last Updated:** 2026-11-30
+**Spec Version:** 1.43 | **Last Updated:** 2026-11-30
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -970,16 +970,16 @@ Decomposed after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later mi
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-039 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** pages from stored extractions, with no model and no clock.
 
 **Acceptance Criteria:**
-- [ ] Organisation pages for names cited by at least `kb_min_mentions` articles or matching `profile.watch` (case-insensitive), statements newest first, per `@AC-kb-1`
-- [ ] Every statement links its article with source and date, per `@AC-kb-2`; text is escaped and only `http(s)` links are live, per `@AC-kb-8`
-- [ ] Theme pages per matched interest and none without interests, per `@AC-kb-9`; month pages linking the pages that cite each article, per `@AC-kb-10`; an index
-- [ ] A change log derived from build ids, per `@AC-kb-6`
-- [ ] The same stored data renders the same bytes, per `@AC-kb-3`
+- [x] Organisation pages for names cited by at least `kb_min_mentions` articles or matching `profile.watch` (case-insensitive), statements newest first, per `@AC-kb-1`
+- [x] Every statement links its article with source and date, per `@AC-kb-2`; text is escaped and only `http(s)` links are live, per `@AC-kb-8`
+- [x] Theme pages per matched interest and none without interests, per `@AC-kb-9`; month pages linking the pages that cite each article, per `@AC-kb-10`; an index
+- [x] A change log derived from build ids, per `@AC-kb-6`
+- [x] The same stored data renders the same bytes, per `@AC-kb-3`
 
 **Do Not:** write to disk; the renderer returns files, the command writes them.
 
@@ -1076,7 +1076,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 34 |
+| Done | 35 |
 | Blocked | 0 |

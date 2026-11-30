@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.16 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.17 | **Status:** Draft | **Last Updated:** 2026-11-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -288,7 +288,7 @@ def kb_record_build(self, finished_at: str, extracted: list[KBPending], mentions
 def kb_snapshot(self) -> KBSnapshot: ...
 ```
 
-<!-- AMENDED: AMEND-2026-11-30-02 -->
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-11-30-04 -->
 The `kb_*` methods raise `NotImplementedError` naming the store unless overridden, so a
 store written before them keeps working and `dailyscout kb build` reports it unsupported.
 `kb_pending` returns delivered articles never sent for extraction, oldest delivery first and
@@ -296,8 +296,8 @@ one per link, each as a `KBPending(article, delivered_at)`. `kb_record_build` re
 one transaction, a build, a `KBCitation` and an extracted mark for every article in
 `extracted` (with or without mentions), and the given `KBMention`s; it returns the build id,
 or `None` having recorded nothing when `extracted` is empty. `kb_snapshot` returns every
-citation, mention (with its `build_id`) and build in a fixed order. The dataclasses live in
-`dailyscout.store.base`.
+citation and mention, each with its `build_id`, and every build, in a fixed order. The
+dataclasses live in `dailyscout.store.base`.
 
 Remembers what has been delivered (ADR-0011). `open()` and `record_delivery()` raise
 `StoreError`, naming the store; the read methods let the backend's own errors (for SQLite,
@@ -351,6 +351,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.17 | 2026-11-30 | AMEND-2026-11-30-04: (CHANGE-0008): §3.5 — snapshot citations carry their build id. |
 | 1.16 | 2026-11-30 | AMEND-2026-11-30-03: (CHANGE-0008): §3.2 adds `extract_mentions` and `ArticleMentions`. |
 | 1.15 | 2026-11-30 | AMEND-2026-11-30-02: (CHANGE-0008): §3.5 adds the four `kb_*` store methods. |
 | 1.14 | 2026-11-30 | AMEND-2026-11-30-01: (CHANGE-0008): §2 adds `kb_path`, `kb_min_mentions` and `kb_max_articles_per_build`. |

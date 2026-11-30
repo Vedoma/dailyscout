@@ -170,6 +170,7 @@ class TestRecordBuild:
         assert snapshot.citations[0].source == "Wire"
         assert snapshot.citations[0].published == "2026-10-01"
         assert snapshot.citations[0].delivered_at == T0.isoformat()
+        assert [c.build_id for c in snapshot.citations] == [1, 1]
         assert [(m.link, m.kind, m.name, m.statement, m.build_id) for m in snapshot.mentions] == [
             ("https://ex.com/a", "organisation", "Acme", "Acme grew.", 1),
             ("https://ex.com/b", "theme", "payments", "", 1),
