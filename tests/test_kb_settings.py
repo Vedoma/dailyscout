@@ -4,6 +4,7 @@
 """The knowledge-base settings (TASK-038, ADR-0023 Configuration)."""
 
 import json
+import os
 
 import pytest
 from click.testing import CliRunner
@@ -11,6 +12,7 @@ from click.testing import CliRunner
 from src.dailyscout.cli import cli
 from src.dailyscout.config import _DEFAULT_CONFIG
 from src.dailyscout.config_schema import validate
+from src.dailyscout.kb import resolve_kb_path
 
 
 class TestDefaults:
@@ -45,6 +47,30 @@ class TestValidation:
     def test_kb_path_must_be_a_string(self) -> None:
         problems = validate({"kb_path": 7})
         assert len(problems) == 1 and problems[0].startswith("kb_path: expected str")
+
+
+class TestResolveKbPath:
+    def test_configured_path_wins(self, tmp_path) -> None:
+        target = str(tmp_path / "kb")
+        config = {"kb_path": target, "store_path": "/elsewhere/a.db"}
+        assert resolve_kb_path(config) == target
+
+    def test_configured_path_expands_the_home_directory(self) -> None:
+        assert resolve_kb_path({"kb_path": "~/kb"}) == os.path.expanduser("~/kb")
+
+    def test_unset_resolves_beside_the_store_file(self, tmp_path) -> None:
+        store = tmp_path / "data" / "articles.db"
+        assert resolve_kb_path({"store_path": str(store)}) == str(
+            tmp_path / "data" / "knowledge-base"
+        )
+
+    def test_unset_follows_the_default_store_location(self, tmp_path, monkeypatch) -> None:
+        monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
+        assert resolve_kb_path({}) == str(tmp_path / "dailyscout" / "knowledge-base")
+
+    def test_resolving_creates_nothing(self, tmp_path) -> None:
+        resolve_kb_path({"store_path": str(tmp_path / "s" / "a.db")})
+        assert list(tmp_path.iterdir()) == []
 
 
 class TestCheck:
