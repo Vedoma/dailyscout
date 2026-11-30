@@ -22,6 +22,6 @@ def resolve_kb_path(config: dict[str, Any]) -> str:
     """
     configured = config.get("kb_path")
     if configured:
-        return os.path.expanduser(configured)
+        return os.path.expanduser(str(configured))
     store_path = config.get("store_path") or default_store_path()
     return os.path.join(os.path.dirname(os.path.abspath(store_path)), KB_DIRECTORY)
