@@ -16,6 +16,7 @@ nobody read, which is a worse failure than the duplicate this exists to remove.
 """
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
@@ -29,6 +30,69 @@ class StoreError(RuntimeError):
     re-deliver everything and present as a deduplication bug rather than a
     storage problem.
     """
+
+
+@dataclass(frozen=True)
+class KBCitation:
+    """The minimal record of an article the knowledge base cites (ADR-0023).
+
+    Kept apart from delivered history, so it outlives pruning (``@AC-kb-4``).
+    """
+
+    link: str
+    title: str
+    source: str
+    published: str
+    delivered_at: str
+
+
+@dataclass(frozen=True)
+class KBMention:
+    """One thing an article says about an organisation, or one theme it matches.
+
+    ``kind`` is ``"organisation"`` or ``"theme"``. A theme has no statement.
+    ``build_id`` is set by the store when the mention is read back.
+    """
+
+    link: str
+    kind: str
+    name: str
+    statement: str = ""
+    build_id: int | None = None
+
+
+@dataclass(frozen=True)
+class KBPending:
+    """A delivered article not yet sent for extraction, with when it was delivered."""
+
+    article: NewsArticle
+    delivered_at: str
+
+    def citation(self) -> KBCitation:
+        return KBCitation(
+            link=self.article.link,
+            title=self.article.title,
+            source=self.article.source,
+            published=self.article.published,
+            delivered_at=self.delivered_at,
+        )
+
+
+@dataclass(frozen=True)
+class KBBuild:
+    """A build that extracted at least one article."""
+
+    id: int
+    finished_at: str
+
+
+@dataclass(frozen=True)
+class KBSnapshot:
+    """Everything the knowledge base is rendered from, in a fixed order."""
+
+    citations: list[KBCitation] = field(default_factory=list)
+    mentions: list[KBMention] = field(default_factory=list)
+    builds: list[KBBuild] = field(default_factory=list)
 
 
 class ArticleStore(ABC):
@@ -77,3 +141,40 @@ class ArticleStore(ABC):
     @abstractmethod
     def close(self) -> None:
         """Release any resources held by the store."""
+
+    # The knowledge base (ADR-0023). Not abstract, so a third-party store keeps
+    # working; `dailyscout kb build` reports that it is unsupported instead.
+
+    def _kb_unsupported(self) -> NotImplementedError:
+        return NotImplementedError(
+            f"{type(self).__name__} does not support the knowledge base"
+        )
+
+    def kb_pending(self, limit: int) -> list[KBPending]:
+        """Return up to ``limit`` delivered articles never sent for extraction.
+
+        Oldest delivery first, one per link.
+        """
+        raise self._kb_unsupported()
+
+    def kb_pending_count(self) -> int:
+        """Return how many delivered links have not been sent for extraction."""
+        raise self._kb_unsupported()
+
+    def kb_record_build(
+        self,
+        finished_at: str,
+        extracted: list[KBPending],
+        mentions: list[KBMention],
+    ) -> int | None:
+        """Record one build's extractions atomically; return its build id.
+
+        Every article in ``extracted`` is marked extracted and cited, whether or
+        not it produced a mention, so it never reaches the model again. Returns
+        ``None``, recording nothing, when ``extracted`` is empty.
+        """
+        raise self._kb_unsupported()
+
+    def kb_snapshot(self) -> KBSnapshot:
+        """Return every citation, mention and build, in a fixed order."""
+        raise self._kb_unsupported()
