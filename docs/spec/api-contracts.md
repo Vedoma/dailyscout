@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.13 | **Status:** Draft | **Last Updated:** 2026-11-29
+**Version:** 1.14 | **Status:** Draft | **Last Updated:** 2026-11-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -119,6 +119,9 @@ Unknown top-level keys warn rather than fail.
 | `hn_max_stories` | int | `30` | Hacker News — at most this many stories per run; 1–1000 (ADR-0014) |
 | `fetch_article_text` | bool | `false` | Read each digest article's page before summarising; needs the `fulltext` extra (ADR-0017) |
 | `article_text_max_chars` | int | `4000` | Longest article text given to the model per article; 500–20000 (ADR-0017) |
+| `kb_path` | string | *(a `knowledge-base` directory beside the store file)* | Where `kb build` writes the knowledge base (ADR-0023) |
+| `kb_min_mentions` | int | `3` | Distinct citing articles an organisation needs for a page; ≥ 1 (ADR-0023) |
+| `kb_max_articles_per_build` | int | `300` | Most articles one `kb build` sends to the model; ≥ 1 (ADR-0023) |
 
 `profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. **An unknown field
@@ -317,6 +320,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.14 | 2026-11-30 | AMEND-2026-11-30-01: (CHANGE-0008): §2 adds `kb_path`, `kb_min_mentions` and `kb_max_articles_per_build`. |
 | 1.13 | 2026-11-29 | AMEND-2026-11-29-05: §3.2 — `LLMAdapter.usage()` and `_record_usage()` (ADR-0020). |
 | 1.12 | 2026-11-29 | AMEND-2026-11-29-03: §4 — Teams links via `Action.OpenUrl`; only http(s) links are emitted; payload text is escaped (ADR-0019). |
 | 1.11 | 2026-11-29 | AMEND-2026-11-29-01: §5 — the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018). |
