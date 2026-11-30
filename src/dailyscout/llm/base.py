@@ -8,7 +8,7 @@ All LLM providers (Claude, OpenAI, Gemini, LiteLLM) implement the
 """
 
 from abc import ABC, abstractmethod
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 from ..models import NewsArticle
@@ -30,6 +30,31 @@ class ModelUsage:
     input_tokens: int = 0
     output_tokens: int = 0
     calls_without_counts: int = 0
+
+
+@dataclass(frozen=True)
+class OrganisationMention:
+    """An organisation an article concerns, and what the article says about it."""
+
+    name: str
+    statement: str
+
+
+@dataclass
+class ArticleMentions:
+    """What the model extracted from one article for the knowledge base (ADR-0023).
+
+    Attributes:
+        article: The article, as it was passed in.
+        organisations: Each organisation it concerns, with a one-sentence
+            statement; at most once per name, ignoring case.
+        themes: Which of the reader's profile ``interests`` it concerns,
+            each spelt exactly as in the profile.
+    """
+
+    article: NewsArticle
+    organisations: list[OrganisationMention] = field(default_factory=list)
+    themes: list[str] = field(default_factory=list)
 
 
 #: Usage per model name, as :meth:`LLMAdapter.usage` returns it.
@@ -127,3 +152,27 @@ class LLMAdapter(ABC):
             summary could not be generated.
         """
         ...
+
+    def extract_mentions(
+        self,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> list[ArticleMentions]:
+        """Extract organisations and themes from delivered articles (ADR-0023).
+
+        Not abstract, so an adapter written before the knowledge base keeps
+        working; ``dailyscout kb build`` reports that it is unsupported.
+
+        Args:
+            articles: Delivered articles, with their stored summaries and
+                reasoning.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            One entry per article whose batch was answered, empty when the
+            model named nothing valid for it. An article missing from the
+            result was not processed, so it can be sent again.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support the knowledge base"
+        )

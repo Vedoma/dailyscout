@@ -17,6 +17,7 @@ from typing import Any
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
+from . import _extract
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -26,7 +27,7 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
-from .base import LLMAdapter
+from .base import ArticleMentions, LLMAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -115,6 +116,38 @@ def _build_summarize_tool(types: Any) -> Any:
                     },
                     required=["summaries"],
                 ),
+            )
+        ]
+    )
+
+
+def _gemini_schema(types: Any, schema: dict[str, Any]) -> Any:
+    """A JSON schema as ``types.Schema``: type, properties, items, required, enum.
+
+    Length limits are dropped; the answer is validated after the call anyway.
+    """
+    kwargs: dict[str, Any] = {"type": schema["type"].upper()}
+    if "properties" in schema:
+        kwargs["properties"] = {
+            name: _gemini_schema(types, sub)
+            for name, sub in schema["properties"].items()
+        }
+    if "items" in schema:
+        kwargs["items"] = _gemini_schema(types, schema["items"])
+    for key in ("required", "enum"):
+        if key in schema:
+            kwargs[key] = list(schema[key])
+    return types.Schema(**kwargs)
+
+
+def _build_extract_tool(types: Any, config: dict[str, Any]) -> Any:
+    """Build the ``extract_mentions`` tool from the shared JSON schema."""
+    return types.Tool(
+        function_declarations=[
+            types.FunctionDeclaration(
+                name=_extract.TOOL_NAME,
+                description=_extract.TOOL_DESCRIPTION,
+                parameters=_gemini_schema(types, _extract.tool_parameters(config)),
             )
         ]
     )
@@ -314,6 +347,41 @@ class GeminiAdapter(LLMAdapter):
         ensure_fallback_summaries(articles)
         logger.info("Summaries generated")
         return articles
+
+    def extract_mentions(
+        self,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> list[ArticleMentions]:
+        """Extract mentions for the knowledge base with a forced call (ADR-0023)."""
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
+        tool = _build_extract_tool(self._types, config)
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._client.models.generate_content(
+                model=m,
+                contents=[{"role": "user", "parts": [{"text": prompt}]}],
+                config=self._types.GenerateContentConfig(
+                    system_instruction=system,
+                    tools=[tool],
+                    tool_config=self._types.ToolConfig(
+                        function_calling_config=self._types.FunctionCallingConfig(
+                            mode="ANY",
+                            allowed_function_names=[_extract.TOOL_NAME],
+                        )
+                    ),
+                ),
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            part = response.candidates[0].content.parts[0]
+            if not part.function_call:
+                return None
+            return dict(part.function_call.args)
+
+        return _extract.extract_in_batches(
+            articles, config, model, request, parse, self._record_response_usage
+        )
 
     def _record_response_usage(self, model: str, response: Any) -> None:
         """Record the token counts the SDK returned with *response* (ADR-0020)."""

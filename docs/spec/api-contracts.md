@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.15 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.16 | **Status:** Draft | **Last Updated:** 2026-11-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -175,7 +175,21 @@ def generate_summaries(self, articles: list[NewsArticle],
 # Concrete (ADR-0020); subclasses inherit both.
 def usage(self) -> LLMUsage | None: ...          # dict[str, ModelUsage], per model
 def _record_usage(self, model: str, input_tokens: Any, output_tokens: Any) -> None: ...
+
+# Not abstract (ADR-0023); raises NotImplementedError unless overridden.
+def extract_mentions(self, articles: list[NewsArticle],
+                     config: dict[str, Any]) -> list[ArticleMentions]: ...
 ```
+
+<!-- AMENDED: AMEND-2026-11-30-03 -->
+`extract_mentions` returns an `ArticleMentions(article, organisations, themes)` for every
+article it processed, in input order: `organisations` a list of
+`OrganisationMention(name, statement)`, at most once per name ignoring case, with a name of
+at most 80 characters and a statement of at most 300; `themes` the profile `interests` the
+article concerns, spelt as in the profile. An article missing from the result was not
+processed and may be sent again. The default implementation raises `NotImplementedError`
+naming the adapter, so an adapter written before it keeps working and `dailyscout kb build`
+reports it unsupported. All four built-in adapters implement it.
 
 <!-- AMENDED: AMEND-2026-11-29-05 -->
 `usage()` returns the calls and tokens the adapter recorded, per model, or `None` when it
@@ -337,6 +351,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.16 | 2026-11-30 | AMEND-2026-11-30-03: (CHANGE-0008): §3.2 adds `extract_mentions` and `ArticleMentions`. |
 | 1.15 | 2026-11-30 | AMEND-2026-11-30-02: (CHANGE-0008): §3.5 adds the four `kb_*` store methods. |
 | 1.14 | 2026-11-30 | AMEND-2026-11-30-01: (CHANGE-0008): §2 adds `kb_path`, `kb_min_mentions` and `kb_max_articles_per_build`. |
 | 1.13 | 2026-11-29 | AMEND-2026-11-29-05: §3.2 — `LLMAdapter.usage()` and `_record_usage()` (ADR-0020). |

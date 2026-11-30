@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.41 | **Last Updated:** 2026-11-30
+**Spec Version:** 1.42 | **Last Updated:** 2026-11-30
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -946,15 +946,15 @@ Decomposed after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later mi
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-038 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the one model operation the knowledge base needs.
 
 **Acceptance Criteria:**
-- [ ] `LLMAdapter.extract_mentions` exists, non-abstract, raising `NotImplementedError` by default; the four built-ins implement it with a forced tool call
-- [ ] Articles are framed as ADR-0019's escaped `<article>` elements over title, source, summary and reason
-- [ ] Answers are validated: an `article_number` of the call, once; names ≤80 and statements ≤300 characters; themes exactly one of the profile's interests; anything else ignored and logged, per `@AC-kb-8`
-- [ ] Usage is recorded as for scoring (ADR-0020)
+- [x] `LLMAdapter.extract_mentions` exists, non-abstract, raising `NotImplementedError` by default; the four built-ins implement it with a forced tool call
+- [x] Articles are framed as ADR-0019's escaped `<article>` elements over title, source, summary and reason
+- [x] Answers are validated: an `article_number` of the call, once; names ≤80 and statements ≤300 characters; themes exactly one of the profile's interests; anything else ignored and logged, per `@AC-kb-8`
+- [x] Usage is recorded as for scoring (ADR-0020)
 
 **Do Not:** store or render anything; the command joins them.
 
@@ -1076,7 +1076,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 33 |
+| Done | 34 |
 | Blocked | 0 |

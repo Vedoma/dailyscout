@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.41 |
+| **Spec Version** | 1.42 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-30 |
 | **Spec Owner** | Vedoma |
@@ -78,6 +78,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.39 | AMEND-2026-11-29-08 | 2026-11-29 | Vedoma | data-model §4: `category` is a string by design (ADR-0022, #266) | — |
 | 1.40 | AMEND-2026-11-30-01 | 2026-11-30 | Vedoma | CHANGE-0008, first slice: the knowledge-base settings in the defaults and schema (ADR-0023, #280) | TASK-038 |
 | 1.41 | AMEND-2026-11-30-02 | 2026-11-30 | Vedoma | CHANGE-0008, second slice: store schema version 2 with the knowledge-base tables, never pruned (ADR-0023, #284) | TASK-039 |
+| 1.42 | AMEND-2026-11-30-03 | 2026-11-30 | Vedoma | CHANGE-0008, third slice: `LLMAdapter.extract_mentions` on the four built-in adapters (ADR-0023, #286) | TASK-040 |
+
+### AMEND-2026-11-30-03
+
+- **Version bump:** 1.41 → 1.42
+- **Changed sections:** technical-spec §2.4; api-contracts §3.2
+- **Reason:** CHANGE-0008, TASK-040 — the one model operation the knowledge base needs
+  (ADR-0023 What the model is asked), under ADR-0019's boundaries.
+- **Previous text:** `LLMAdapter` had two operations.
+- **New text:** a non-abstract `extract_mentions`, its prompt, tool and answer validation,
+  and that a failed batch leaves its articles for a later build.
+- **Affected backlog tasks:** TASK-040
+- **ADR impact:** implements ADR-0023 (What the model is asked); applies ADR-0019 and
+  ADR-0020.
+- **Risk:** LOW — additive; nothing calls it until `kb build` (TASK-042).
 
 ### AMEND-2026-11-30-02
 
