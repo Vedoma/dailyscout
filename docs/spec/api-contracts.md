@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.17 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.18 | **Status:** Draft | **Last Updated:** 2026-11-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -86,6 +86,21 @@ constructs no delivery adapter.** Exits `0` on success — **including an empty 
 "nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
 parsed, the configuration is invalid or not valid JSON, the `store` name is unknown, or the
 store cannot be opened or read — each as a one-line error naming the cause.
+
+### `dailyscout kb build`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file to load, resolved as for `run` |
+| `--verbose` | flag | `false` | Root log level `DEBUG` |
+
+<!-- AMENDED: AMEND-2026-11-30-05 -->
+Builds or updates the knowledge base under `kb_path` (ADR-0023, technical-spec §2.8): sends
+articles not yet extracted to the model, at most `kb_max_articles_per_build`, then writes
+every page from the store. Exits `0` on success, including when there is nothing to build
+from yet, and `1` on an invalid configuration, a store or provider that cannot be used or
+does not support the knowledge base, a file in the way that the build did not write, or a
+build in which no new article could be extracted. Never invoked by `run`.
 
 ## 2. Configuration Schema
 
@@ -351,6 +366,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.18 | 2026-11-30 | AMEND-2026-11-30-05: (CHANGE-0008): §1 adds `dailyscout kb build`. |
 | 1.17 | 2026-11-30 | AMEND-2026-11-30-04: (CHANGE-0008): §3.5 — snapshot citations carry their build id. |
 | 1.16 | 2026-11-30 | AMEND-2026-11-30-03: (CHANGE-0008): §3.2 adds `extract_mentions` and `ArticleMentions`. |
 | 1.15 | 2026-11-30 | AMEND-2026-11-30-02: (CHANGE-0008): §3.5 adds the four `kb_*` store methods. |

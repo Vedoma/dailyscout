@@ -3,8 +3,8 @@
 
 """Click CLI entry-point for Daily Scout.
 
-Provides the ``dailyscout`` console script with ``run``, ``init``, ``check``
-and ``report`` subcommands.  Registered via ``[project.scripts]`` in ``pyproject.toml``.
+Provides the ``dailyscout`` console script with ``run``, ``init``, ``check``,
+``report`` and ``kb build`` subcommands.  Registered via ``[project.scripts]`` in ``pyproject.toml``.
 """
 
 import json
@@ -208,6 +208,26 @@ def report(config: str | None, since: str) -> None:
         raise click.ClickException(str(exc)) from None
 
     click.echo(render_markdown(articles, period), nl=False)
+
+
+@cli.group()
+def kb() -> None:
+    """Linked Markdown pages built from what has been delivered."""
+
+
+@kb.command(name="build")
+@click.option("--config", default=None, help="Path to config file.")
+@click.option("--verbose", is_flag=True, help="Set log level to DEBUG.")
+def kb_build(config: str | None, verbose: bool) -> None:
+    """Build or update the knowledge base from delivered articles.
+
+    Sends only articles not yet extracted to the model, then writes every page
+    from what is stored. Never run by ``dailyscout run``; schedule it yourself.
+    """
+    from .kb.build import main as kb_main
+
+    config_path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
+    raise SystemExit(kb_main(config_path=config_path, verbose=verbose))
 
 
 @cli.command(name="validate")

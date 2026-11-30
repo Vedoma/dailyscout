@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.43 |
+| **Spec Version** | 1.44 |
 | **Status** | Draft |
 | **Last Updated** | 2026-11-30 |
 | **Spec Owner** | Vedoma |
@@ -80,6 +80,21 @@ change folds its delta into the spec and records the amendment here:
 | 1.41 | AMEND-2026-11-30-02 | 2026-11-30 | Vedoma | CHANGE-0008, second slice: store schema version 2 with the knowledge-base tables, never pruned (ADR-0023, #284) | TASK-039 |
 | 1.42 | AMEND-2026-11-30-03 | 2026-11-30 | Vedoma | CHANGE-0008, third slice: `LLMAdapter.extract_mentions` on the four built-in adapters (ADR-0023, #286) | TASK-040 |
 | 1.43 | AMEND-2026-11-30-04 | 2026-11-30 | Vedoma | CHANGE-0008, fourth slice: the deterministic knowledge-base renderer (ADR-0023, #288) | TASK-041 |
+| 1.44 | AMEND-2026-11-30-05 | 2026-11-30 | Vedoma | CHANGE-0008, fifth slice: `dailyscout kb build` (ADR-0023, #290) | TASK-042 |
+
+### AMEND-2026-11-30-05
+
+- **Version bump:** 1.43 → 1.44
+- **Changed sections:** technical-spec §2.1, §2.8; api-contracts §1
+- **Reason:** CHANGE-0008, TASK-042 — the command that extracts, renders and writes
+  (ADR-0023 The operation, Ownership).
+- **Previous text:** five commands; §2.8 described rendering only.
+- **New text:** six commands, `kb` a group with `kb build`; the build's steps, the manifest
+  and ownership rule, and its exit codes.
+- **Affected backlog tasks:** TASK-042
+- **ADR impact:** implements ADR-0023 (The operation, Ownership).
+- **Risk:** MEDIUM — the first command that writes files outside the store; it refuses to
+  overwrite any it did not write.
 
 ### AMEND-2026-11-30-04
 
