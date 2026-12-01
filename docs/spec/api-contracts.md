@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.21 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.22 | **Status:** Draft | **Last Updated:** 2026-12-01
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -195,6 +195,10 @@ def _record_usage(self, model: str, input_tokens: Any, output_tokens: Any) -> No
 # Not abstract (ADR-0023); raises NotImplementedError unless overridden.
 def extract_mentions(self, articles: list[NewsArticle],
                      config: dict[str, Any]) -> list[ArticleMentions]: ...
+
+# Not abstract (ADR-0024); raises NotImplementedError unless overridden.
+def answer_question(self, question: str, articles: list[NewsArticle],
+                    config: dict[str, Any]) -> KBAnswer: ...
 ```
 
 <!-- AMENDED: AMEND-2026-11-30-03 -->
@@ -206,6 +210,16 @@ article concerns, spelt as in the profile. An article missing from the result wa
 processed and may be sent again. The default implementation raises `NotImplementedError`
 naming the adapter, so an adapter written before it keeps working and `dailyscout kb build`
 reports it unsupported. All four built-in adapters implement it.
+
+<!-- AMENDED: AMEND-2026-12-01-04 -->
+`answer_question` answers a question of at most 500 characters from the given articles
+alone, numbered from 1 in the order given. It returns a `KBAnswer(articles, answerable,
+sentences)`: `articles` as passed; `answerable` whether the model said they answer the
+question; `sentences` a list of `AnswerSentence(text, articles)`, each of at most 400
+characters and citing at least one article number of the call, at most 12. `answered` is
+true when `answerable` and a sentence survived. A provider failure raises. The default
+raises `NotImplementedError` naming the adapter; all four built-in adapters implement it.
+`KBAnswer` and `AnswerSentence` live in `dailyscout.llm.base`.
 
 <!-- AMENDED: AMEND-2026-11-29-05 -->
 `usage()` returns the calls and tokens the adapter recorded, per model, or `None` when it
@@ -376,6 +390,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.22 | 2026-12-01 | AMEND-2026-12-01-04: (CHANGE-0009): §3.2 adds `answer_question`, `KBAnswer` and `AnswerSentence`. |
 | 1.21 | 2026-12-01 | AMEND-2026-12-01-02: (CHANGE-0009): §3.5 adds `kb_article_texts`. |
 | 1.20 | 2026-12-01 | AMEND-2026-12-01-01: (CHANGE-0009): §2 adds `kb_ask_max_articles`. |
 | 1.19 | 2026-11-30 | AMEND-2026-11-30-06: (CHANGE-0008): §1, config resolution names `kb build`. |

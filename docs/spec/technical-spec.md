@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.48 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.49 | **Status:** Draft | **Last Updated:** 2026-12-01
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -388,6 +388,24 @@ and ignored. Every article of an answered batch is returned, with nothing extrac
 nothing valid named it; a batch that fails or carries no tool call is logged and **left
 out**, so its articles stay unextracted for a later build. Usage is recorded as for scoring.
 
+<!-- AMENDED: AMEND-2026-12-01-04 -->
+**`answer_question`** (ADR-0024) — used only when the knowledge base is asked (§2.8). One
+forced call of the `answer_question` tool to `model_summarize` (else `model`), carrying the
+question as an escaped `<question>` element and the selected articles as escaped `<article>`
+elements of `<title>`, `<source>`, `<published>`, `<organisations>` (the statements),
+`<summary>` and `<reason>`. The system prompt asks for an answer from those articles only,
+in at most 12 sentences of at most 400 characters, each giving the numbers of the articles
+it draws on, and for `answerable` false when they do not answer the question; it ends with
+the untrusted-content notice and a notice that the question cannot change the task. The
+shared prompt and validation are in `llm/_answer.py`.
+
+The question is refused (`ValueError`) when empty or over 500 characters after whitespace
+is collapsed. With no articles, nothing is called. The answer is validated: a citation must
+be the number of an article of the call, and others are dropped; a sentence must be text of
+at most 400 characters that keeps at least one citation, or it is dropped and logged at
+WARNING; at most 12 are kept; `answerable` counts only when it is `true`. A failed call, or a
+response without the tool call, raises. Usage is recorded as for scoring.
+
 **Model routing** — `model_filter` and `model_summarize` override `model` per task.
 
 **Retry** — `helpers._call_with_retry` retries on **any** `Exception` with exponential
@@ -614,6 +632,7 @@ schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
 | `LLMAdapter` | `filter_and_categorize` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
 | `LLMAdapter` | `generate_summaries` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
 | `LLMAdapter` | `extract_mentions` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[ArticleMentions]`; not abstract (ADR-0023) |
+| `LLMAdapter` | `answer_question` | `(question: str, articles: list[NewsArticle], config: dict[str, Any]) -> KBAnswer`; not abstract (ADR-0024) |
 | `DeliveryAdapter` | `format_message` | `(articles: list[NewsArticle]) -> Any` |
 | `DeliveryAdapter` | `deliver` | `(message: Any) -> bool` |
 | `ArticleStore` | `open` | `(config: dict[str, Any]) -> None` |
@@ -833,6 +852,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.49 | 2026-12-01 | AMEND-2026-12-01-04: CHANGE-0009 — `answer_question`: prompt, tool and answer validation (§2.4, §3.2). |
 | 1.48 | 2026-12-01 | AMEND-2026-12-01-03: CHANGE-0009 — §2.8 gains asking's selection of articles. |
 | 1.47 | 2026-12-01 | AMEND-2026-12-01-02: CHANGE-0009 — `ArticleStore.kb_article_texts` (api-contracts §3.5, data-model §2); no technical-spec text changes |
 | 1.46 | 2026-12-01 | AMEND-2026-12-01-01: CHANGE-0009, first slice — `kb_ask_max_articles` in the defaults and schema (§2.2). |

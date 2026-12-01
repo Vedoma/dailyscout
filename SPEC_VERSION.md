@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.48 |
+| **Spec Version** | 1.49 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-01 |
 | **Spec Owner** | Vedoma |
@@ -85,6 +85,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.46 | AMEND-2026-12-01-01 | 2026-12-01 | Vedoma | CHANGE-0009, first slice: `kb_ask_max_articles` in the defaults and schema | TASK-045 |
 | 1.47 | AMEND-2026-12-01-02 | 2026-12-01 | Vedoma | CHANGE-0009: `ArticleStore.kb_article_texts` | TASK-046 |
 | 1.48 | AMEND-2026-12-01-03 | 2026-12-01 | Vedoma | CHANGE-0009: selection of the articles for a question | TASK-047 |
+| 1.49 | AMEND-2026-12-01-04 | 2026-12-01 | Vedoma | CHANGE-0009: `answer_question`, its prompt and validation | TASK-048 |
+
+### AMEND-2026-12-01-04
+
+- **Version bump:** 1.48 → 1.49
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §2.4 gains `answer_question`: one
+  forced call on `model_summarize`, the framed question and articles, and the validation
+  (citations from the call only, uncited sentences dropped, at most 12 sentences of at most
+  400 characters, questions at most 500). api-contracts §3.2 gains the method, `KBAnswer`
+  and `AnswerSentence`; §3.2's index row is added.
+- **Affected tasks:** TASK-048
 
 ### AMEND-2026-12-01-03
 
