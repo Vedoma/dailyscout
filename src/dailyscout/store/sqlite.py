@@ -17,6 +17,7 @@ justify one.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import sqlite3
@@ -393,26 +394,23 @@ class SQLiteArticleStore(ArticleStore):
     def kb_article_texts(
         self, links: list[str]
     ) -> dict[str, tuple[str | None, str | None]]:
-        connection = self._require_connection()
-        texts: dict[str, tuple[str | None, str | None]] = {}
-        unique = sorted(set(links))
-        # Chunked to stay well inside SQLite's limit on bound parameters.
-        for start in range(0, len(unique), 500):
-            chunk = unique[start : start + 500]
-            marks = ", ".join("?" * len(chunk))
-            for row in connection.execute(
-                f"""
-                SELECT d.link, d.summary, d.reasoning FROM delivered_articles AS d
-                WHERE d.link IN ({marks})
-                  AND d.id = (
-                      SELECT MAX(e.id) FROM delivered_articles AS e
-                      WHERE e.link = d.link
-                  )
-                """,  # noqa: S608 - only placeholders are interpolated
-                chunk,
-            ):
-                texts[row["link"]] = (row["summary"], row["reasoning"])
-        return texts
+        # The links travel as one JSON parameter, so any number fits in a
+        # single query with nothing interpolated into the SQL.
+        rows = (
+            self._require_connection()
+            .execute(
+                """
+            SELECT d.link, d.summary, d.reasoning FROM delivered_articles AS d
+            WHERE d.link IN (SELECT value FROM json_each(?))
+              AND d.id = (
+                  SELECT MAX(e.id) FROM delivered_articles AS e WHERE e.link = d.link
+              )
+            """,
+                (json.dumps(sorted(set(links))),),
+            )
+            .fetchall()
+        )
+        return {row["link"]: (row["summary"], row["reasoning"]) for row in rows}
 
     def close(self) -> None:
         if self._connection is not None:

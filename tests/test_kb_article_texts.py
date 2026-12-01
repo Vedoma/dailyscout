@@ -72,7 +72,7 @@ def test_unknown_and_pruned_links_are_absent(store) -> None:
     assert set(texts) == {"https://ex.com/new"}
 
 
-def test_more_links_than_one_query_binds(store) -> None:
+def test_many_links_in_one_call(store) -> None:
     store.record_delivery([_article(f"a{i}") for i in range(1200)])
 
     links = [f"https://ex.com/a{i}" for i in range(1200)]
