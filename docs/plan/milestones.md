@@ -23,11 +23,12 @@
 | M3 | Reader context | §2.4 | Stated situation drives scoring and framing | The same articles produce different output for different stated contexts | — |
 | M4 | Breadth and depth | §2.2, §2.3, §2.4 | More source types, combined in one run; optional full-article text | A run draws on several source types; with fetching on, summaries come from article text rather than a teaser | — |
 | M5 | Knowledge base | §2.1, §2.2, §2.4, §4, §5 | `dailyscout kb build`: delivered history rendered to linked Markdown pages | After a month of runs, recurring and watched organisations, the reader's interests and each month have pages whose every statement links its article; a rebuild is free and identical | — |
+| M6 | Asking the knowledge base | §2.1, §2.2, §2.4, §5 | `dailyscout kb ask` and `dailyscout kb serve`, an MCP server | A question is answered in one bounded call, every sentence citing an article the model was given; a question matching nothing costs nothing; the MCP server changes nothing and reads no file a client names | — |
 
 After M4 the brief describes an accumulating knowledge base, framed in
 [`brief-knowledge-base.md`](../product/brief-knowledge-base.md) (accepted 2026-11-30) and
-designed in ADR-0023. M5 builds it; asking it questions (the brief's question 6) is a later
-milestone, not yet planned.
+designed in ADR-0023. M5 builds it. M6 asks it questions, from the CLI and over MCP, as the
+brief's answer to question 6 decided; ADR-0024 designs it.
 
 ## Milestone 0 — Extensibility and honest failure
 
@@ -165,13 +166,44 @@ does.
 **Ordering within M5.** Settings and the store come first and are independent of each other;
 extraction needs the settings, rendering needs the store, and the command joins them.
 
+## Milestone 6 — Asking the knowledge base
+
+**Spec sections:** §2.1 (CLI), §2.2 (Configuration), §2.4 (LLM adapters), §5 (Security), and
+the knowledge-base section
+**Depends on:** M5 (the records it reads), ADR-0019 (untrusted content), ADR-0020 (usage
+reporting)
+**Exit criteria:** `dailyscout kb ask QUESTION` and the MCP server's `ask` tool answer from at
+most `kb_ask_max_articles` stored articles in one model call. Every sentence shown cites an
+article the model was given, and a question sharing no word with the history costs no call.
+The MCP server's `search` and `read_page` call no model, and no tool writes anything or reads
+a file a client names. Answer quality is not claimed: measuring it needs a labelled
+evaluation like ADR-0021's.
+
+### Deliverables
+
+- [ ] `kb_ask_max_articles`, validated
+- [ ] Stored summaries and reasons readable by link
+- [ ] Deterministic selection of the articles for a question
+- [ ] `answer_question` on the LLM adapters, validated per ADR-0019
+- [ ] `dailyscout kb ask`
+- [ ] The optional `mcp` extra
+- [ ] `dailyscout kb serve`: `search`, `read_page`, `ask`
+- [ ] Documentation
+
+**Why now:** M5 organised the history, but the reader still has to read the pages to learn
+anything. The brief's outcome 5 — questions get grounded answers — is the remaining promise.
+
+**Ordering within M6.** The setting, the store method, the answer call and the extra are
+independent. Selection needs the store method; `kb ask` joins selection and the answer; the
+server wraps what `kb ask` does.
+
 ## Critical Path
 
 ```
 M0 (registry + config) ──▶ M1 (memory) ──▶ M2 (reports)
                        ├─▶ M3 (context)
                        └─▶ M4 (breadth and depth)
-M1 + M3 ──────────────────────▶ M5 (knowledge base)
+M1 + M3 ──────────────────────▶ M5 (knowledge base) ──▶ M6 (asking)
 ```
 
 M3 depends only on M0, so it can run in parallel with M1 if there is capacity. M2 is the only
@@ -184,7 +216,8 @@ milestone with a hard upstream dependency on M1.
 | Storage choice proves wrong later | High — migrating a live store is expensive | Record the decision as an ADR and keep the store behind an interface from the first commit |
 | The registry breaks optional extras | High — a wrong move here breaks installs without extras | ADR-0010's lazy registration exists for exactly this; a test must assert an unselected adapter's module is never imported |
 | Unknown-name errors break existing configs | Medium — a typo that silently worked will now fail | Intended, but it is a breaking change and needs a changelog entry, not a quiet ship |
-| Scope drift within the knowledge base | Medium — synthesis, asking, aliases and re-extraction all pull at it | ADR-0023 bounds M5 to extraction and deterministic rendering; asking is a later milestone with its own ADR |
+| Scope drift within the knowledge base | Medium — synthesis, asking, aliases and re-extraction all pull at it | ADR-0023 bounds M5 to extraction and deterministic rendering; ADR-0024 bounds M6 to lexical selection, one cited answer and three read-only MCP tools |
+| An MCP client steered by stored text | Medium — another program's model reads third-party text the server returns | Results are framed as data in every tool description; the server itself can change nothing and read no file a client names |
 | Knowledge-base cost on a large history | Medium — a first build over 90 days sends ~900 articles | `kb_max_articles_per_build` (default 300) spreads it; each build logs its usage and what is left |
 | A third-party API changes or closes | Medium — a source silently returns nothing | Each source fails per-source and is logged, never aborting a run; Reddit's API terms are checked before its adapter is designed |
 | Article fetching is impolite or costly | Medium — publishers block the tool; token cost rises | Off by default; `robots.txt` and a per-host bound decided in its ADR; teaser fallback |
@@ -204,3 +237,4 @@ milestone with a hard upstream dependency on M1.
 | M4 | Reddit API access and terms | **Decided** — ADR-0016: no built-in Reddit source |
 | M4 | Article text extraction, politeness and its optional dependency | **Decided** — ADR-0017 |
 | M5 | Knowledge-base format, storage and build operation — a public contract | **Decided** — ADR-0023 |
+| M6 | How a question is answered, the CLI command and the MCP server — a public contract | **Decided** — ADR-0024 |
