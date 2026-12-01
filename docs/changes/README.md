@@ -20,7 +20,7 @@ One row per change, active or archived. The Status must match the change's `prop
 | [CHANGE-0006](./archive/CHANGE-0006-combined-sources/) | Several sources in one run | Delivered | Spec 1.25–1.27 |
 | [CHANGE-0007](./archive/CHANGE-0007-article-text/) | Summaries from the article's own text | Delivered | Spec 1.29–1.31 |
 | [CHANGE-0008](./archive/CHANGE-0008-knowledge-base/) | A knowledge base built from delivered history | Delivered | Spec 1.40–1.45 |
-| [CHANGE-0009](./CHANGE-0009-kb-asking/) | Asking the knowledge base | Proposed | — |
+| [CHANGE-0009](./archive/CHANGE-0009-kb-asking/) | Asking the knowledge base | Delivered | Spec 1.46–1.53 |
 
 ## Lifecycle
 

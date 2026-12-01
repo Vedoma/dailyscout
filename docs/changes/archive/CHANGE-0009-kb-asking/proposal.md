@@ -1,6 +1,6 @@
 # CHANGE-0009: Asking the knowledge base
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-12-01
 
 ## Why
