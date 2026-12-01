@@ -212,7 +212,7 @@ def report(config: str | None, since: str) -> None:
 
 @cli.group()
 def kb() -> None:
-    """Linked Markdown pages built from what has been delivered."""
+    """Build, ask and serve the knowledge base of what has been delivered."""
 
 
 @kb.command(name="build")
