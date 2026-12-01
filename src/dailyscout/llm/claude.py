@@ -15,7 +15,7 @@ from anthropic import Anthropic
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
-from . import _extract
+from . import _answer, _extract
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -25,7 +25,7 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
-from .base import ArticleMentions, LLMAdapter
+from .base import ArticleMentions, KBAnswer, LLMAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -293,6 +293,48 @@ class ClaudeAdapter(LLMAdapter):
 
         return _extract.extract_in_batches(
             articles, config, model, request, parse, self._record_response_usage
+        )
+
+    def answer_question(
+        self,
+        question: str,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> KBAnswer:
+        """Answer from the knowledge base with one forced tool call (ADR-0024)."""
+        model: str = config.get(
+            "model_summarize", config.get("model", "claude-sonnet-4-20250514")
+        )
+        tool = {
+            "name": _answer.TOOL_NAME,
+            "description": _answer.TOOL_DESCRIPTION,
+            "input_schema": _answer.tool_parameters(),
+        }
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._client.messages.create(  # type: ignore[call-overload]
+                model=m,
+                max_tokens=2000,
+                system=system,
+                tools=[tool],
+                tool_choice={"type": "tool", "name": _answer.TOOL_NAME},
+                messages=[{"role": "user", "content": prompt}],
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            for block in response.content:
+                if block.type == "tool_use" and block.name == _answer.TOOL_NAME:
+                    return dict(block.input)
+            return None
+
+        return _answer.answer_with(
+            question,
+            articles,
+            config,
+            model,
+            request,
+            parse,
+            self._record_response_usage,
         )
 
     def _record_response_usage(self, model: str, response: Any) -> None:

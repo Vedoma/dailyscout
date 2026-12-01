@@ -57,6 +57,43 @@ class ArticleMentions:
     themes: list[str] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class AnswerSentence:
+    """One sentence of an answer and the articles it draws on (ADR-0024).
+
+    ``articles`` are 1-based numbers into :attr:`KBAnswer.articles`, at least
+    one, each once, in the order the model gave them.
+    """
+
+    text: str
+    articles: tuple[int, ...]
+
+
+@dataclass
+class KBAnswer:
+    """The validated answer to a question about the knowledge base (ADR-0024).
+
+    Attributes:
+        articles: The articles the model was given, as they were passed in.
+        answerable: Whether the model said the articles answer the question.
+        sentences: The sentences that survived validation, each citing at
+            least one of ``articles``.
+    """
+
+    articles: list[NewsArticle]
+    answerable: bool = False
+    sentences: list[AnswerSentence] = field(default_factory=list)
+
+    @property
+    def answered(self) -> bool:
+        """True when there is something to show: answerable, with a sentence."""
+        return self.answerable and bool(self.sentences)
+
+    def cited(self) -> list[int]:
+        """The article numbers cited anywhere, ascending."""
+        return sorted({n for sentence in self.sentences for n in sentence.articles})
+
+
 #: Usage per model name, as :meth:`LLMAdapter.usage` returns it.
 LLMUsage = dict[str, ModelUsage]
 
@@ -175,4 +212,28 @@ class LLMAdapter(ABC):
         """
         raise NotImplementedError(
             f"{type(self).__name__} does not support the knowledge base"
+        )
+
+    def answer_question(
+        self,
+        question: str,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> KBAnswer:
+        """Answer *question* from *articles* alone, citing them (ADR-0024).
+
+        Not abstract, so an adapter written before asking keeps working;
+        asking reports that it is unsupported.
+
+        Args:
+            question: The reader's question, at most 500 characters.
+            articles: The selected articles, numbered from 1 in this order.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            The validated answer: every sentence cites at least one of
+            *articles*. Raises if the provider call fails.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support asking the knowledge base"
         )

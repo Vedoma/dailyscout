@@ -17,7 +17,7 @@ from typing import Any
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
-from . import _extract
+from . import _answer, _extract
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -27,7 +27,7 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
-from .base import ArticleMentions, LLMAdapter
+from .base import ArticleMentions, KBAnswer, LLMAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -381,6 +381,56 @@ class GeminiAdapter(LLMAdapter):
 
         return _extract.extract_in_batches(
             articles, config, model, request, parse, self._record_response_usage
+        )
+
+    def answer_question(
+        self,
+        question: str,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> KBAnswer:
+        """Answer from the knowledge base with one forced call (ADR-0024)."""
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
+        tool = self._types.Tool(
+            function_declarations=[
+                self._types.FunctionDeclaration(
+                    name=_answer.TOOL_NAME,
+                    description=_answer.TOOL_DESCRIPTION,
+                    parameters=_gemini_schema(self._types, _answer.tool_parameters()),
+                )
+            ]
+        )
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._client.models.generate_content(
+                model=m,
+                contents=[{"role": "user", "parts": [{"text": prompt}]}],
+                config=self._types.GenerateContentConfig(
+                    system_instruction=system,
+                    tools=[tool],
+                    tool_config=self._types.ToolConfig(
+                        function_calling_config=self._types.FunctionCallingConfig(
+                            mode="ANY",
+                            allowed_function_names=[_answer.TOOL_NAME],
+                        )
+                    ),
+                ),
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            part = response.candidates[0].content.parts[0]
+            if not part.function_call:
+                return None
+            return dict(part.function_call.args)
+
+        return _answer.answer_with(
+            question,
+            articles,
+            config,
+            model,
+            request,
+            parse,
+            self._record_response_usage,
         )
 
     def _record_response_usage(self, model: str, response: Any) -> None:

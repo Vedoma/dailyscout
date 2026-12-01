@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.48 | **Last Updated:** 2026-12-01
+**Spec Version:** 1.49 | **Last Updated:** 2026-12-01
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1116,15 +1116,15 @@ Decomposed after ADR-0024 (CHANGE-0009).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the one model operation asking needs.
 
 **Acceptance Criteria:**
-- [ ] `LLMAdapter.answer_question` exists, non-abstract, raising `NotImplementedError` by default; `KBAnswer` is public; the four built-ins implement it with one forced tool call using `model_summarize`, else `model`
-- [ ] Articles are framed as ADR-0019's escaped `<article>` elements and the question as an escaped `<question>` element, per `@AC-ask-7`
-- [ ] Citations outside the call are dropped; a sentence left uncited is dropped and logged; at most 12 sentences of at most 400 characters, per `@AC-ask-2`
-- [ ] `answerable` false, or no surviving sentence, gives an unanswered result, per `@AC-ask-4`; usage is recorded (ADR-0020), per `@AC-ask-5`
+- [x] `LLMAdapter.answer_question` exists, non-abstract, raising `NotImplementedError` by default; `KBAnswer` is public; the four built-ins implement it with one forced tool call using `model_summarize`, else `model`
+- [x] Articles are framed as ADR-0019's escaped `<article>` elements and the question as an escaped `<question>` element, per `@AC-ask-7`
+- [x] Citations outside the call are dropped; a sentence left uncited is dropped and logged; at most 12 sentences of at most 400 characters, per `@AC-ask-2`
+- [x] `answerable` false, or no surviving sentence, gives an unanswered result, per `@AC-ask-4`; usage is recorded (ADR-0020), per `@AC-ask-5`
 
 **Do Not:** select articles or print anything.
 
@@ -1274,7 +1274,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 5 |
+| To Do | 4 |
 | In Progress | 0 |
-| Done | 40 |
+| Done | 41 |
 | Blocked | 0 |
