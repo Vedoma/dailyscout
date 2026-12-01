@@ -197,10 +197,17 @@ def test_every_abstract_method_is_in_the_contract(base):
 
 
 @pytest.mark.parametrize(
-    "method", ["kb_pending", "kb_pending_count", "kb_record_build", "kb_snapshot"]
+    "method",
+    [
+        "kb_pending",
+        "kb_pending_count",
+        "kb_record_build",
+        "kb_snapshot",
+        "kb_article_texts",
+    ],
 )
 def test_the_knowledge_base_store_methods_are_in_the_contract(method):
-    """Not abstract, so the test above cannot see them (ADR-0023)."""
+    """Not abstract, so the test above cannot see them (ADR-0023, ADR-0024)."""
     assert hasattr(ArticleStore, method)
     assert f"def {method}(" in CONTRACTS
 

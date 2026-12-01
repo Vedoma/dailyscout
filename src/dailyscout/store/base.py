@@ -180,3 +180,14 @@ class ArticleStore(ABC):
     def kb_snapshot(self) -> KBSnapshot:
         """Return every citation, mention and build, in a fixed order."""
         raise self._kb_unsupported()
+
+    def kb_article_texts(
+        self, links: list[str]
+    ) -> dict[str, tuple[str | None, str | None]]:
+        """Return ``{link: (summary, reason)}`` for each link still in history.
+
+        The latest delivery's values; a pruned or unknown link is absent
+        (ADR-0024). The default returns nothing, so a store without it still
+        answers questions, from the knowledge-base statements alone.
+        """
+        return {}

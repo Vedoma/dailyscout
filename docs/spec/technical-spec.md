@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.46 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.47 | **Status:** Draft | **Last Updated:** 2026-12-01
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -810,6 +810,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.47 | 2026-12-01 | AMEND-2026-12-01-02: CHANGE-0009 — `ArticleStore.kb_article_texts` (api-contracts §3.5, data-model §2); no technical-spec text changes |
 | 1.46 | 2026-12-01 | AMEND-2026-12-01-01: CHANGE-0009, first slice — `kb_ask_max_articles` in the defaults and schema (§2.2). |
 | 1.45 | 2026-11-30 | AMEND-2026-11-30-06: CHANGE-0008 delivered — §1, §5, §6, §7 audited for `kb build`. Completes M5 in code. |
 | 1.44 | 2026-11-30 | AMEND-2026-11-30-05: CHANGE-0008, fifth slice — `dailyscout kb build` (§2.1, §2.8). |

@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.20 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.21 | **Status:** Draft | **Last Updated:** 2026-12-01
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -302,6 +302,9 @@ def kb_pending(self, limit: int) -> list[KBPending]: ...
 def kb_pending_count(self) -> int: ...
 def kb_record_build(self, finished_at: str, extracted: list[KBPending], mentions: list[KBMention]) -> int | None: ...
 def kb_snapshot(self) -> KBSnapshot: ...
+
+# Asking the knowledge base (ADR-0024); not abstract.
+def kb_article_texts(self, links: list[str]) -> dict[str, tuple[str | None, str | None]]: ...
 ```
 
 <!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-11-30-04 -->
@@ -314,6 +317,12 @@ one transaction, a build, a `KBCitation` and an extracted mark for every article
 or `None` having recorded nothing when `extracted` is empty. `kb_snapshot` returns every
 citation and mention, each with its `build_id`, and every build, in a fixed order. The
 dataclasses live in `dailyscout.store.base`.
+
+<!-- AMENDED: AMEND-2026-12-01-02 -->
+`kb_article_texts` returns `{link: (summary, reason)}` from the latest delivery of each given
+link still in history; a pruned or unknown link is absent. Unlike the methods above, its
+default returns an empty dict rather than raising, so a store without it still answers
+questions, from the knowledge-base statements alone.
 
 Remembers what has been delivered (ADR-0011). `open()` and `record_delivery()` raise
 `StoreError`, naming the store; the read methods let the backend's own errors (for SQLite,
@@ -367,6 +376,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.21 | 2026-12-01 | AMEND-2026-12-01-02: (CHANGE-0009): §3.5 adds `kb_article_texts`. |
 | 1.20 | 2026-12-01 | AMEND-2026-12-01-01: (CHANGE-0009): §2 adds `kb_ask_max_articles`. |
 | 1.19 | 2026-11-30 | AMEND-2026-11-30-06: (CHANGE-0008): §1, config resolution names `kb build`. |
 | 1.18 | 2026-11-30 | AMEND-2026-11-30-05: (CHANGE-0008): §1 adds `dailyscout kb build`. |
