@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.45 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.46 | **Status:** Draft | **Last Updated:** 2026-12-01
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -118,7 +118,7 @@ removed, then validates it — a **shallow, one-level merge**. The nested object
 `user_context`) have no defaults and are taken as supplied; there is no deep merge. With no
 file present, a copy of the defaults is returned.
 
-<!-- AMENDED: AMEND-2026-11-28-02, AMEND-2026-11-30-01 -->
+<!-- AMENDED: AMEND-2026-11-28-02, AMEND-2026-11-30-01, AMEND-2026-12-01-01 -->
 `_DEFAULT_CONFIG` (the complete set):
 
 | Key | Default |
@@ -140,6 +140,7 @@ file present, a copy of the defaults is returned.
 | `article_text_max_chars` | `4000` |
 | `kb_min_mentions` | `3` |
 | `kb_max_articles_per_build` | `300` |
+| `kb_ask_max_articles` | `20` |
 
 <!-- AMENDED: AMEND-2026-11-28-05 -->
 `source` is a non-empty string, or a non-empty list of distinct non-empty strings (ADR-0015).
@@ -161,6 +162,11 @@ string) configure the knowledge base (ADR-0023). They are validated by `check` l
 key, but read only by `dailyscout kb build`. An unset `kb_path` resolves, through
 `kb.resolve_kb_path`, to a `knowledge-base` directory beside the store file; resolving it
 creates nothing.
+
+<!-- AMENDED: AMEND-2026-12-01-01 -->
+`kb_ask_max_articles` (an integer ≥ 1) is the most articles one question to the knowledge
+base sends to the model (ADR-0024). It is validated by `check`, but read only when the
+knowledge base is asked.
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
@@ -804,6 +810,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.46 | 2026-12-01 | AMEND-2026-12-01-01: CHANGE-0009, first slice — `kb_ask_max_articles` in the defaults and schema (§2.2). |
 | 1.45 | 2026-11-30 | AMEND-2026-11-30-06: CHANGE-0008 delivered — §1, §5, §6, §7 audited for `kb build`. Completes M5 in code. |
 | 1.44 | 2026-11-30 | AMEND-2026-11-30-05: CHANGE-0008, fifth slice — `dailyscout kb build` (§2.1, §2.8). |
 | 1.43 | 2026-11-30 | AMEND-2026-11-30-04: CHANGE-0008, fourth slice — §2.8 the knowledge-base renderer; §3.2 lists the knowledge-base methods. |

@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.45 | **Last Updated:** 2026-11-30
+**Spec Version:** 1.46 | **Last Updated:** 2026-12-01
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1047,13 +1047,13 @@ Decomposed after ADR-0024 (CHANGE-0009).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** one new key; a wrong value must fail in `check`.
 
 **Acceptance Criteria:**
-- [ ] `kb_ask_max_articles` is an integer of at least 1, defaulting to 20
-- [ ] `dailyscout check` reports an invalid value with the others
+- [x] `kb_ask_max_articles` is an integer of at least 1, defaulting to 20
+- [x] `dailyscout check` reports an invalid value with the others
 
 **Do Not:** select or send anything; that is TASK-047 and TASK-048.
 
@@ -1274,7 +1274,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 8 |
+| To Do | 7 |
 | In Progress | 0 |
-| Done | 37 |
+| Done | 38 |
 | Blocked | 0 |

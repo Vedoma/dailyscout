@@ -89,6 +89,8 @@ SCHEMA: dict[str, Field] = {
     ),
     "kb_min_mentions": Field((int,), minimum=1),
     "kb_max_articles_per_build": Field((int,), minimum=1),
+    # Asking the knowledge base (ADR-0024); read only by `kb ask` and `kb serve`.
+    "kb_ask_max_articles": Field((int,), minimum=1),
 }
 
 # The reader profile (ADR-0013). Unlike top-level keys, an unknown field here is

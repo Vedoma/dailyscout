@@ -32,6 +32,7 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "article_text_max_chars": 4000,
     "kb_min_mentions": 3,
     "kb_max_articles_per_build": 300,
+    "kb_ask_max_articles": 20,
 }
 
 
