@@ -390,6 +390,30 @@ class SQLiteArticleStore(ArticleStore):
         ]
         return KBSnapshot(citations=citations, mentions=mentions, builds=builds)
 
+    def kb_article_texts(
+        self, links: list[str]
+    ) -> dict[str, tuple[str | None, str | None]]:
+        connection = self._require_connection()
+        texts: dict[str, tuple[str | None, str | None]] = {}
+        unique = sorted(set(links))
+        # Chunked to stay well inside SQLite's limit on bound parameters.
+        for start in range(0, len(unique), 500):
+            chunk = unique[start : start + 500]
+            marks = ", ".join("?" * len(chunk))
+            for row in connection.execute(
+                f"""
+                SELECT d.link, d.summary, d.reasoning FROM delivered_articles AS d
+                WHERE d.link IN ({marks})
+                  AND d.id = (
+                      SELECT MAX(e.id) FROM delivered_articles AS e
+                      WHERE e.link = d.link
+                  )
+                """,  # noqa: S608 - only placeholders are interpolated
+                chunk,
+            ):
+                texts[row["link"]] = (row["summary"], row["reasoning"])
+        return texts
+
     def close(self) -> None:
         if self._connection is not None:
             self._connection.close()
