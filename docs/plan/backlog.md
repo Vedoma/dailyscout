@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.46 | **Last Updated:** 2026-12-01
+**Spec Version:** 1.47 | **Last Updated:** 2026-12-01
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1069,14 +1069,14 @@ Decomposed after ADR-0024 (CHANGE-0009).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** selection and answers use an article's summary and reason while its history is retained.
 
 **Acceptance Criteria:**
-- [ ] `ArticleStore.kb_article_texts(links)` exists, non-abstract, returning an empty dict by default
-- [ ] `SQLiteArticleStore` returns the summary and reason of the latest delivery of each link still in history, and nothing for a pruned one, per `@AC-ask-6`
-- [ ] The store's schema is unchanged
+- [x] `ArticleStore.kb_article_texts(links)` exists, non-abstract, returning an empty dict by default
+- [x] `SQLiteArticleStore` returns the summary and reason of the latest delivery of each link still in history, and nothing for a pruned one, per `@AC-ask-6`
+- [x] The store's schema is unchanged
 
 **Do Not:** write anything.
 
@@ -1274,7 +1274,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 7 |
+| To Do | 6 |
 | In Progress | 0 |
-| Done | 38 |
+| Done | 39 |
 | Blocked | 0 |
