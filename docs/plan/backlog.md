@@ -5,11 +5,11 @@
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
 > deliverable decomposed after its ADR; all are done. M5, the knowledge base, is decomposed
-> after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later milestone and is not
-> decomposed until its ADR exists.
+> after ADR-0023 (CHANGE-0008), and M6, asking it, after ADR-0024 (CHANGE-0009).
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-045**. TASK-044 is defined in
+> The next free id is **TASK-054**. TASK-053 is defined in
+> `docs/changes/CHANGE-0009-kb-asking/tasks.md`. TASK-044 is defined in
 > `docs/changes/archive/CHANGE-0008-knowledge-base/tasks.md`. TASK-037 is defined in
 > `docs/changes/archive/CHANGE-0007-article-text/tasks.md`. TASK-032 is defined in
 > `docs/changes/archive/CHANGE-0006-combined-sources/tasks.md`. TASK-028 is defined in
@@ -1033,6 +1033,197 @@ Decomposed after ADR-0023 (CHANGE-0008). Asking the knowledge base is a later mi
 
 ---
 
+## Milestone 6 — Asking the knowledge base
+
+Decomposed after ADR-0024 (CHANGE-0009).
+
+### TASK-045: Validate the asking setting
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0024 (Interfaces and configuration), technical-spec §2.2 |
+| **ADR Reference** | ADR-0024 |
+| **Milestone** | 6 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** one new key; a wrong value must fail in `check`.
+
+**Acceptance Criteria:**
+- [ ] `kb_ask_max_articles` is an integer of at least 1, defaulting to 20
+- [ ] `dailyscout check` reports an invalid value with the others
+
+**Do Not:** select or send anything; that is TASK-047 and TASK-048.
+
+---
+
+### TASK-046: Read stored summaries and reasons by link
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0024 (Interfaces and configuration), api-contracts §3.5 |
+| **ADR Reference** | ADR-0024 |
+| **Milestone** | 6 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** selection and answers use an article's summary and reason while its history is retained.
+
+**Acceptance Criteria:**
+- [ ] `ArticleStore.kb_article_texts(links)` exists, non-abstract, returning an empty dict by default
+- [ ] `SQLiteArticleStore` returns the summary and reason of the latest delivery of each link still in history, and nothing for a pruned one, per `@AC-ask-6`
+- [ ] The store's schema is unchanged
+
+**Do Not:** write anything.
+
+---
+
+### TASK-047: Select the articles for a question
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0024 (Finding the articles), technical-spec knowledge-base section |
+| **ADR Reference** | ADR-0024 |
+| **Milestone** | 6 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-045, TASK-046 |
+| **Status** | To Do |
+
+**Context:** deterministic, offline selection of what one question sends.
+
+**Acceptance Criteria:**
+- [ ] One document per cited article: title, source, organisation names and statements, themes, and the stored summary and reason while retained
+- [ ] BM25 (`k1` 1.2, `b` 0.75) over case-folded `\w+` tokens; an organisation named in the question as whole words, ignoring case, puts all its articles first, newest first, per `@AC-ask-1`
+- [ ] Ties newest first, then by link; the same store and question always select the same articles, at most `kb_ask_max_articles`, per `@AC-ask-5`
+- [ ] A question sharing no token with any document selects nothing, per `@AC-ask-3`
+
+**Do Not:** call a model.
+
+---
+
+### TASK-048: Answer a question with cited sentences
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0024 (Answering), technical-spec §2.4, api-contracts §3.2 |
+| **ADR Reference** | ADR-0024 |
+| **Milestone** | 6 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** the one model operation asking needs.
+
+**Acceptance Criteria:**
+- [ ] `LLMAdapter.answer_question` exists, non-abstract, raising `NotImplementedError` by default; `KBAnswer` is public; the four built-ins implement it with one forced tool call using `model_summarize`, else `model`
+- [ ] Articles are framed as ADR-0019's escaped `<article>` elements and the question as an escaped `<question>` element, per `@AC-ask-7`
+- [ ] Citations outside the call are dropped; a sentence left uncited is dropped and logged; at most 12 sentences of at most 400 characters, per `@AC-ask-2`
+- [ ] `answerable` false, or no surviving sentence, gives an unanswered result, per `@AC-ask-4`; usage is recorded (ADR-0020), per `@AC-ask-5`
+
+**Do Not:** select articles or print anything.
+
+---
+
+### TASK-049: Add `dailyscout kb ask`
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0024 (What is shown, The CLI command), technical-spec §2.1 |
+| **ADR Reference** | ADR-0024 |
+| **Milestone** | 6 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-047, TASK-048 |
+| **Status** | To Do |
+
+**Context:** the command that selects, answers and prints.
+
+**Acceptance Criteria:**
+- [ ] Prints each sentence with its citation numbers, then the cited articles' title, source, delivery date and link, per `@AC-ask-1` and `@AC-ask-6`
+- [ ] Control characters other than newline are removed from everything printed, per `@AC-ask-7`
+- [ ] Nothing selected: says the knowledge base holds nothing about it, no model call, exit 0, per `@AC-ask-3`; unanswered: says so, exit 0, per `@AC-ask-4`
+- [ ] No knowledge base built: says to run `dailyscout kb build` first, exit 1, no call, per `@AC-ask-11`; a question over 500 characters, or a configuration, store or provider failure, exits 1
+
+**Do Not:** start a server.
+
+---
+
+### TASK-050: Add the optional `mcp` extra
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0024 (The MCP server), pyproject.toml |
+| **ADR Reference** | ADR-0024 |
+| **Milestone** | 6 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** a dependency change, reviewed on its own.
+
+**Acceptance Criteria:**
+- [ ] `pip install "dailyscout[mcp]"` installs the official MCP Python SDK; the core dependencies are unchanged
+- [ ] CI installs the extra, so the server's tests run
+- [ ] Nothing outside `kb serve` imports it
+
+**Do Not:** write the server.
+
+---
+
+### TASK-051: Add `dailyscout kb serve`, a read-only MCP server
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0024 (The MCP server), api-contracts |
+| **ADR Reference** | ADR-0024 |
+| **Milestone** | 6 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-049, TASK-050 |
+| **Status** | To Do |
+
+**Context:** the same reading and asking, offered to other agents over stdio.
+
+**Acceptance Criteria:**
+- [ ] `search`, `read_page` and `ask` return what selection, `kb build` and `kb ask` produce for the same request, per `@AC-ask-8`; `search` and `read_page` call no model
+- [ ] Each call opens and closes the store; no tool writes; `read_page` renders in memory and refuses every path outside the rendered set, per `@AC-ask-9`
+- [ ] Every tool description states that results contain third-party text, to be treated as data; logs go to stderr
+- [ ] Without the extra, `kb serve` exits 1 naming the install command, before opening anything, per `@AC-ask-10`
+
+**Do Not:** offer an HTTP transport or any tool that writes.
+
+---
+
+### TASK-052: Document asking
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0024 (Compliance) |
+| **ADR Reference** | ADR-0024 |
+| **Milestone** | 6 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-051 |
+| **Status** | To Do |
+
+**Context:** the guide, the references and the CHANGELOG.
+
+**Acceptance Criteria:**
+- [ ] The knowledge-base guide explains asking from the CLI and over MCP, with a client configuration example, cost, and what an answer does not promise
+- [ ] The configuration and CLI references document the key and the commands
+- [ ] CHANGELOG records it under *Added*
+
+**Do Not:** claim answers are correct or complete — nothing measures that.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -1066,6 +1257,13 @@ graph TD
     T040 --> T042["TASK-042<br/>kb build"]
     T041 --> T042
     T042 --> T043["TASK-043<br/>KB docs"]
+    T045["TASK-045<br/>Ask setting"] --> T047["TASK-047<br/>Select"]
+    T046["TASK-046<br/>Stored texts"] --> T047
+    T047 --> T049["TASK-049<br/>kb ask"]
+    T048["TASK-048<br/>Answer call"] --> T049
+    T049 --> T051["TASK-051<br/>kb serve"]
+    T050["TASK-050<br/>mcp extra"] --> T051
+    T051 --> T052["TASK-052<br/>Ask docs"]
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -1076,7 +1274,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 8 |
 | In Progress | 0 |
 | Done | 37 |
 | Blocked | 0 |
