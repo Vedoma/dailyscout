@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.51 |
+| **Spec Version** | 1.52 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-01 |
 | **Spec Owner** | Vedoma |
@@ -88,6 +88,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.49 | AMEND-2026-12-01-04 | 2026-12-01 | Vedoma | CHANGE-0009: `answer_question`, its prompt and validation | TASK-048 |
 | 1.50 | AMEND-2026-12-01-05 | 2026-12-01 | Vedoma | CHANGE-0009: `dailyscout kb ask` | TASK-049 |
 | 1.51 | AMEND-2026-12-01-06 | 2026-12-01 | Vedoma | CHANGE-0009: the optional `mcp` extra | TASK-050 |
+| 1.52 | AMEND-2026-12-01-07 | 2026-12-01 | Vedoma | CHANGE-0009: `dailyscout kb serve`, the read-only MCP server | TASK-051 |
+
+### AMEND-2026-12-01-07
+
+- **Version bump:** 1.51 → 1.52
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §2.1 lists `kb serve`; §2.8 gains the
+  server (the missing-extra exit, stdio only, the three tools, read-only by construction);
+  §5 covers it. api-contracts §1 gains `dailyscout kb serve` and its tools as a public
+  contract, and §5 adds the tools to what SemVer covers.
+- **Affected tasks:** TASK-051
 
 ### AMEND-2026-12-01-06
 

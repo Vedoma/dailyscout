@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.23 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.24 | **Status:** Draft | **Last Updated:** 2026-12-01
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -26,7 +26,7 @@ Console script: `dailyscout = "dailyscout.cli:cli"`.
 | `--verbose` | flag | `false` | Root log level `DEBUG` |
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-Config resolution, shared by `run`, `check`, `report`, `kb build` and `kb ask`: `--config` → `$DAILYSCOUT_CONFIG` →
+Config resolution, shared by `run`, `check`, `report` and the `kb` subcommands: `--config` → `$DAILYSCOUT_CONFIG` →
 `config.json` in the working directory → built-in defaults. Only that implicit
 `config.json` may be absent: **a file named by `--config` or `$DAILYSCOUT_CONFIG` that does
 not exist is an error** (exit `1`, naming the path).
@@ -118,6 +118,29 @@ once, and not at all when no stored article shares a word with the question. Exi
 it prints an answer, says the knowledge base holds nothing about the question, or says the
 articles do not answer it; exits `1` when no knowledge base has been built, the question is
 empty or too long, or the configuration, store, provider or call fails. Writes nothing.
+
+### `dailyscout kb serve`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file to load, resolved as for `run` |
+| `--verbose` | flag | `false` | Root log level `DEBUG` |
+
+<!-- AMENDED: AMEND-2026-12-01-07 -->
+Serves the knowledge base to an MCP client over stdio until it disconnects (ADR-0024,
+technical-spec §2.8); needs the `mcp` extra (`pip install "dailyscout[mcp]"`). Exits `1`
+without the extra, naming that command, or with an invalid configuration; `0` when the
+client disconnects. Logs go to stderr. Its tools are a public contract:
+
+| Tool | Arguments | Result |
+|---|---|---|
+| `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "statements": [{"organisation", "statement"}], "themes", "summary", "reason"}]}` |
+| `read_page` | `path: str` | `{"path", "markdown"}` |
+| `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sources": [{"number", "title", "link", "source", "delivered"}]}` |
+
+`link` is `null` unless it is `http(s)`; `source`, `summary` and `reason` may be `null`;
+`message` is `null` when answered. A problem is a tool error carrying one line. No tool
+writes anything.
 
 ## 2. Configuration Schema
 
@@ -381,6 +404,7 @@ in the message.
 
 ## 5. Compatibility Notes
 
+<!-- AMENDED: AMEND-2026-12-01-07 -->
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 <!-- AMENDED: AMEND-2026-11-29-01 -->
 **From 0.5.0, the CLI (§1), the configuration schema (§2) and the adapter interfaces (§3)
@@ -395,7 +419,7 @@ major (ADR-0018):
 
 Covered: command names, options and exit codes; configuration key names, types, accepted
 values and defaults; the four base classes, the registration functions and the entry-point
-group names. Not covered: log text, prompt wording and the layout of delivered and reported
+group names; the MCP server's tool names, arguments and result fields (§1). Not covered: log text, prompt wording and the layout of delivered and reported
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
@@ -407,6 +431,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.24 | 2026-12-01 | AMEND-2026-12-01-07: (CHANGE-0009): §1 adds `dailyscout kb serve` and its MCP tools; §5 covers them. |
 | 1.23 | 2026-12-01 | AMEND-2026-12-01-05: (CHANGE-0009): §1 adds `dailyscout kb ask`. |
 | 1.22 | 2026-12-01 | AMEND-2026-12-01-04: (CHANGE-0009): §3.2 adds `answer_question`, `KBAnswer` and `AnswerSentence`. |
 | 1.21 | 2026-12-01 | AMEND-2026-12-01-02: (CHANGE-0009): §3.5 adds `kb_article_texts`. |

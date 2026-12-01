@@ -4,7 +4,7 @@
 """Click CLI entry-point for Daily Scout.
 
 Provides the ``dailyscout`` console script with ``run``, ``init``, ``check``,
-``report``, ``kb build`` and ``kb ask`` subcommands.  Registered via ``[project.scripts]`` in ``pyproject.toml``.
+``report``, ``kb build``, ``kb ask`` and ``kb serve`` subcommands.  Registered via ``[project.scripts]`` in ``pyproject.toml``.
 """
 
 import json
@@ -247,6 +247,21 @@ def kb_ask(question: str, config: str | None, verbose: bool) -> None:
     raise SystemExit(
         ask_main(question=question, config_path=config_path, verbose=verbose)
     )
+
+
+@kb.command(name="serve")
+@click.option("--config", default=None, help="Path to config file.")
+@click.option("--verbose", is_flag=True, help="Set log level to DEBUG.")
+def kb_serve(config: str | None, verbose: bool) -> None:
+    """Serve the knowledge base to MCP clients over stdio, read-only.
+
+    Offers search and read_page, which call no model, and ask. Needs the
+    optional MCP SDK: pip install "dailyscout[mcp]".
+    """
+    from .kb.serve import main as serve_main
+
+    config_path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
+    raise SystemExit(serve_main(config_path=config_path, verbose=verbose))
 
 
 @cli.command(name="validate")

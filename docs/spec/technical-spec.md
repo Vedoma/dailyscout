@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.51 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.52 | **Status:** Draft | **Last Updated:** 2026-12-01
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -105,10 +105,11 @@ Group `dailyscout` with six commands, one of them an alias and one a group of su
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
-<!-- AMENDED: AMEND-2026-12-01-05 -->
+<!-- AMENDED: AMEND-2026-12-01-05, AMEND-2026-12-01-07 -->
 - **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
   as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
-  **`kb ask QUESTION`** answers a question from it. See §2.8.
+  **`kb ask QUESTION`** answers a question from it. **`kb serve`** offers it to MCP clients
+  over stdio. See §2.8.
 
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
@@ -633,6 +634,28 @@ It exits `1`, with a one-line error, for an invalid configuration, an unknown or
 store, a store or LLM adapter without support, a missing credential or SDK, or a failed
 call. It writes nothing. `search` and `ask` in `kb/ask.py` are what the MCP server calls.
 
+<!-- AMENDED: AMEND-2026-12-01-07 -->
+**The MCP server** (`kb/serve.py`, `dailyscout kb serve`) first imports the MCP SDK (the
+`mcp` extra, §1.2); without it, it logs the install command and exits `1` before loading the
+configuration (`@AC-ask-10`). It then loads the configuration (exit `1` if invalid) and
+serves over **stdio only** until the client disconnects; every log line goes to stderr,
+because stdout carries the protocol. It offers three tools, each annotated read-only and
+non-destructive, each described as returning third-party text to be treated as data:
+
+| Tool | Arguments | Returns | Model |
+|---|---|---|---|
+| `search` | `query`, `limit` (optional; capped at `kb_ask_max_articles`) | `articles`: the selection above, each with `number`, `title`, `link`, `source`, `delivered`, `statements` (`organisation`, `statement`), `themes`, `summary`, `reason` | none |
+| `read_page` | `path` | `path` and `markdown`: the page exactly as `kb build` writes it | none |
+| `ask` | `question` | `status` (`answered`, `nothing` or `unanswered`), `message`, `sentences` (`text`, `sources`) and `sources` (`number`, `title`, `link`, `source`, `delivered`), numbered as `kb ask` prints them | one call at most |
+
+They return what selection, `kb build` and `kb ask` produce for the same request
+(`@AC-ask-8`). **Read-only by construction** (`@AC-ask-9`): each call opens the store, reads
+and closes it; no tool writes; `read_page` renders every page in memory and looks `path` up
+among them, so no path reaches the filesystem, and an unknown one is a tool error pointing
+to `index.md`. Text fields have control characters removed, and a link that is not
+`http(s)` is returned as `null`. Every problem `kb ask` reports in one line is a tool error
+with that line. Opening the store migrates an older schema in place, as every command does.
+
 ## 3. API Contracts
 
 Daily Scout exposes **no HTTP API**. Its public contract is (a) the CLI, (b) the JSON config
@@ -785,6 +808,12 @@ cited article's title, link, source and dates outlive its delivered history (`@A
   only articles of the call, and an uncited sentence is dropped (§2.4). The terminal output
   has every control character removed, so stored text cannot move the cursor, recolour,
   erase or hide a hyperlink; a URL inside a sentence stays plain text.
+<!-- AMENDED: AMEND-2026-12-01-07 -->
+- **The MCP server** (§2.8) is another reader of that text: its tool descriptions frame
+  results as third-party data, and it strips control characters and non-`http(s)` links.
+  It speaks only stdio, so it opens no network listener, and none of its tools can write or
+  read a file a client names. What a client's own model does with the results is outside its
+  control (ADR-0024).
 - **Residual risk**, accepted in ADR-0019: the model can still be steered by an article to
   favour or colour that article; articles sent in one call can influence each other; and a
   bare URL in a summary may be auto-linked by Slack, Google Chat or a mail client.
@@ -885,6 +914,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.52 | 2026-12-01 | AMEND-2026-12-01-07: CHANGE-0009 — `dailyscout kb serve`, the read-only MCP server (§2.1, §2.8, §5). |
 | 1.51 | 2026-12-01 | AMEND-2026-12-01-06: CHANGE-0009 — the optional `mcp` extra (§1.2). |
 | 1.50 | 2026-12-01 | AMEND-2026-12-01-05: CHANGE-0009 — `dailyscout kb ask` (§2.1, §2.8, §5). |
 | 1.49 | 2026-12-01 | AMEND-2026-12-01-04: CHANGE-0009 — `answer_question`: prompt, tool and answer validation (§2.4, §3.2). |

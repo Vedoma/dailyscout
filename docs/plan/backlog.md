@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.51 | **Last Updated:** 2026-12-01
+**Spec Version:** 1.52 | **Last Updated:** 2026-12-01
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1187,15 +1187,15 @@ Decomposed after ADR-0024 (CHANGE-0009).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-049, TASK-050 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the same reading and asking, offered to other agents over stdio.
 
 **Acceptance Criteria:**
-- [ ] `search`, `read_page` and `ask` return what selection, `kb build` and `kb ask` produce for the same request, per `@AC-ask-8`; `search` and `read_page` call no model
-- [ ] Each call opens and closes the store; no tool writes; `read_page` renders in memory and refuses every path outside the rendered set, per `@AC-ask-9`
-- [ ] Every tool description states that results contain third-party text, to be treated as data; logs go to stderr
-- [ ] Without the extra, `kb serve` exits 1 naming the install command, before opening anything, per `@AC-ask-10`
+- [x] `search`, `read_page` and `ask` return what selection, `kb build` and `kb ask` produce for the same request, per `@AC-ask-8`; `search` and `read_page` call no model
+- [x] Each call opens and closes the store; no tool writes; `read_page` renders in memory and refuses every path outside the rendered set, per `@AC-ask-9`
+- [x] Every tool description states that results contain third-party text, to be treated as data; logs go to stderr
+- [x] Without the extra, `kb serve` exits 1 naming the install command, before opening anything, per `@AC-ask-10`
 
 **Do Not:** offer an HTTP transport or any tool that writes.
 
@@ -1274,7 +1274,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 43 |
+| Done | 44 |
 | Blocked | 0 |
