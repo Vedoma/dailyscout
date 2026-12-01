@@ -177,18 +177,21 @@ most `kb_ask_max_articles` stored articles in one model call. Every sentence sho
 article the model was given, and a question sharing no word with the history costs no call.
 The MCP server's `search` and `read_page` call no model, and no tool writes anything or reads
 a file a client names. Answer quality is not claimed: measuring it needs a labelled
-evaluation like ADR-0021's.
+evaluation like ADR-0021's. **Met in code and tests** — CHANGE-0009 (#302 … #317). Every
+criterion is exercised end to end against a real store and build with a stand-in model, and
+the server through the MCP SDK's own client in process; it was also run once by hand as a
+real stdio subprocess. No answer has yet been produced by a real provider.
 
 ### Deliverables
 
-- [ ] `kb_ask_max_articles`, validated
-- [ ] Stored summaries and reasons readable by link
-- [ ] Deterministic selection of the articles for a question
-- [ ] `answer_question` on the LLM adapters, validated per ADR-0019
-- [ ] `dailyscout kb ask`
-- [ ] The optional `mcp` extra
-- [ ] `dailyscout kb serve`: `search`, `read_page`, `ask`
-- [ ] Documentation
+- [x] `kb_ask_max_articles`, validated
+- [x] Stored summaries and reasons readable by link
+- [x] Deterministic selection of the articles for a question
+- [x] `answer_question` on the LLM adapters, validated per ADR-0019
+- [x] `dailyscout kb ask`
+- [x] The optional `mcp` extra
+- [x] `dailyscout kb serve`: `search`, `read_page`, `ask`
+- [x] Documentation
 
 **Why now:** M5 organised the history, but the reader still has to read the pages to learn
 anything. The brief's outcome 5 — questions get grounded answers — is the remaining promise.
