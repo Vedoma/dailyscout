@@ -20,6 +20,7 @@ AI-powered news curation platform — fetch articles from RSS feeds and Hacker N
 - **No repeats** — delivered articles are remembered in a local SQLite file, so a later run never sends the same story twice; history is pruned after `retention_days` (default 90)
 - **Period reports** — `dailyscout report --since 2w` prints, as Markdown, what was delivered over a past window and why each article was selected
 - **A knowledge base you own** — `dailyscout kb build` turns delivered history into linked Markdown pages: one per recurring or watched organisation, per profile interest and per month, every statement citing its article. Each article goes to the model once; rebuilding is free, and your own `notes/` are never touched
+- **Ask it questions** — `dailyscout kb ask "…"` answers from your delivered articles alone, every sentence citing its sources, in one model call; `dailyscout kb serve` offers the same to other agents and editors over MCP, read-only
 - **Multi-platform delivery** — Slack (Block Kit), Microsoft Teams (Adaptive Cards), Google Chat, or plain-text/HTML email over SMTP
 - **Safe with untrusted feeds** — article text reaches the model marked as data, the model's answers are validated, and every output escapes titles and summaries, so a hostile feed item cannot ping your channel or plant a link
 - **Visible cost** — each run logs its model calls and input/output tokens per model, and how long it took
@@ -52,7 +53,7 @@ Then sync the project (creates a virtualenv and installs all dependencies):
 uv sync
 ```
 
-Optional providers and features are extras: `--extra openai`, `--extra gemini`, `--extra litellm`, and `--extra fulltext` for article text.
+Optional providers and features are extras: `--extra openai`, `--extra gemini`, `--extra litellm`, `--extra fulltext` for article text, and `--extra mcp` for the MCP server.
 
 ### 2. Configure
 
@@ -93,6 +94,7 @@ uv run dailyscout check      # validate config.json, list the variables it needs
 uv run dailyscout run        # fetch, filter, summarise, deliver
 uv run dailyscout report     # what was delivered over the last 30 days
 uv run dailyscout kb build   # update the knowledge base from delivered articles
+uv run dailyscout kb ask "What has Acme done lately?"   # a cited answer from it
 ```
 
 ## Configuration

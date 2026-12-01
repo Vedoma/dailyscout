@@ -1211,14 +1211,14 @@ Decomposed after ADR-0024 (CHANGE-0009).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-051 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the guide, the references and the CHANGELOG.
 
 **Acceptance Criteria:**
-- [ ] The knowledge-base guide explains asking from the CLI and over MCP, with a client configuration example, cost, and what an answer does not promise
-- [ ] The configuration and CLI references document the key and the commands
-- [ ] CHANGELOG records it under *Added*
+- [x] The knowledge-base guide explains asking from the CLI and over MCP, with a client configuration example, cost, and what an answer does not promise
+- [x] The configuration and CLI references document the key and the commands
+- [x] CHANGELOG records it under *Added*
 
 **Do Not:** claim answers are correct or complete — nothing measures that.
 
@@ -1274,7 +1274,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 44 |
+| Done | 45 |
 | Blocked | 0 |
