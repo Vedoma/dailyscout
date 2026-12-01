@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.52 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.53 | **Status:** Draft | **Last Updated:** 2026-12-01
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -28,14 +28,20 @@ Daily Scout is a **single-shot batch CLI**. One invocation fetches articles from
 configured sources — RSS feeds, Hacker News, or both — asks an LLM
 to filter and score them, asks the LLM to summarise the survivors, renders a digest, and
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-posts it to one chat or email destination. The process then exits. There is no daemon,
-scheduler or server; **the only state between runs is the article store** (§4.3), which
-remembers what has been delivered.
+posts it to one chat or email destination. The process then exits. Nothing runs between
+invocations and nothing listens on the network; **the only state between runs is the
+article store** (§4.3), which remembers what has been delivered.
 
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 A separate invocation, `dailyscout kb build` (§2.8), turns that history into a knowledge base
 of Markdown pages. It is scheduled by the reader, never by `run`; its pages are derived from
 the store and can be deleted and rebuilt from it.
+
+<!-- AMENDED: AMEND-2026-12-01-08 -->
+`dailyscout kb ask` answers a question from the knowledge base in one invocation.
+`dailyscout kb serve` is the only process that keeps running: an MCP server that a client
+starts and talks to over stdio, which reads the store on each request, writes nothing, and
+exits when the client disconnects.
 
 ### 1.1 Architecture Diagram
 
@@ -846,14 +852,22 @@ batches on `model_filter`, at most `kb_max_articles_per_build` (default 300) per
 logs its usage and duration the same way. Rendering and writing call no model; a build with
 nothing new costs no model call.
 
+<!-- AMENDED: AMEND-2026-12-01-08 -->
+A question to the knowledge base (`kb ask`, or the MCP server's `ask` tool) costs at most one
+call on `model_summarize`, carrying at most `kb_ask_max_articles` (default 20) articles, and
+none when no stored article shares a word with it; its usage is logged the same way.
+Selection reads every citation and mention in memory, which is linear in the size of the
+knowledge base. The MCP server's `search` and `read_page` call no model.
+
 [OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run token budget — to be set
 from the measured runs above (NFR-008).
 
 ## 7. Environment Configuration
 
+<!-- AMENDED: AMEND-2026-12-01-08 -->
 | Variable | Consumed by | Required when |
 |---|---|---|
-| `DAILYSCOUT_CONFIG` | `cli.py` | optional; `run`, `check`/`validate`, `report`, `kb build` |
+| `DAILYSCOUT_CONFIG` | `cli.py` | optional; `run`, `check`/`validate`, `report`, `kb build`, `kb ask`, `kb serve` |
 | `ANTHROPIC_API_KEY` | Claude adapter | `llm_provider = "claude"` (the default) |
 | `OPENAI_API_KEY` | OpenAI adapter | `llm_provider = "openai"` |
 | `GOOGLE_API_KEY` | Gemini adapter | `llm_provider = "gemini"` |
@@ -874,6 +888,10 @@ so **the `litellm` path performs no key check** and fails later than the others.
 Anthropic, OpenAI, Google Gemini and LiteLLM (LLM); Slack, Microsoft Teams and Google Chat
 incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search API. All are outbound-only. No
 integration is retried at the delivery layer, and only HTTP 200 counts as success.
+
+<!-- AMENDED: AMEND-2026-12-01-08 -->
+An MCP client reaches `dailyscout kb serve` over stdio, as a process it starts, never over
+the network (§2.8).
 
 ## 9. Open Technical Questions
 
@@ -914,6 +932,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.53 | 2026-12-01 | AMEND-2026-12-01-08: CHANGE-0009 delivered — asking the knowledge base; §1, §6, §7 and §8 audited. |
 | 1.52 | 2026-12-01 | AMEND-2026-12-01-07: CHANGE-0009 — `dailyscout kb serve`, the read-only MCP server (§2.1, §2.8, §5). |
 | 1.51 | 2026-12-01 | AMEND-2026-12-01-06: CHANGE-0009 — the optional `mcp` extra (§1.2). |
 | 1.50 | 2026-12-01 | AMEND-2026-12-01-05: CHANGE-0009 — `dailyscout kb ask` (§2.1, §2.8, §5). |

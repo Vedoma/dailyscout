@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.52 |
+| **Spec Version** | 1.53 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-01 |
 | **Spec Owner** | Vedoma |
@@ -89,6 +89,23 @@ change folds its delta into the spec and records the amendment here:
 | 1.50 | AMEND-2026-12-01-05 | 2026-12-01 | Vedoma | CHANGE-0009: `dailyscout kb ask` | TASK-049 |
 | 1.51 | AMEND-2026-12-01-06 | 2026-12-01 | Vedoma | CHANGE-0009: the optional `mcp` extra | TASK-050 |
 | 1.52 | AMEND-2026-12-01-07 | 2026-12-01 | Vedoma | CHANGE-0009: `dailyscout kb serve`, the read-only MCP server | TASK-051 |
+| 1.53 | AMEND-2026-12-01-08 | 2026-12-01 | Vedoma | CHANGE-0009 delivered: asking the knowledge base; spec audited; M6 met in code (#318) | TASK-045 … TASK-053 |
+
+### AMEND-2026-12-01-08
+
+- **Version bump:** 1.52 → 1.53
+- **Changed sections:** technical-spec §1, §6, §7, §8
+- **Reason:** CHANGE-0009 delivered (ADR-0024). Its slices were folded with the code
+  (AMEND-2026-12-01-01 … -07); this is the delivery audit. It completes milestone M6 in code.
+- **Previous text:** §1 said there was no server; §6 knew nothing of asking's cost; §7 listed
+  `DAILYSCOUT_CONFIG` for four commands; §8 said nothing of how an MCP client connects.
+- **New text:** §1 names `kb ask` and `kb serve` as the one long-running, stdio-only,
+  write-free process; §6 bounds a question to one call of `kb_ask_max_articles` articles;
+  §7 lists every `kb` subcommand; §8 says an MCP client connects over stdio, never the
+  network.
+- **Affected backlog tasks:** TASK-045 … TASK-053
+- **ADR impact:** completes ADR-0024's Compliance items.
+- **Risk:** LOW — documentation only.
 
 ### AMEND-2026-12-01-07
 

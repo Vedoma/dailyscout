@@ -168,6 +168,8 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "file written by a different version is",  # v1 migrates (ADR-0023)
         "No migration path exists yet",  # same claim in data-model §6
         "Group `dailyscout` with five commands",  # kb (CHANGE-0008)
+        "There is no daemon,\nscheduler or server",  # kb serve (CHANGE-0009)
+        "a group whose one subcommand",  # kb ask, kb serve (CHANGE-0009)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
