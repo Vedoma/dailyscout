@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.47 | **Last Updated:** 2026-12-01
+**Spec Version:** 1.48 | **Last Updated:** 2026-12-01
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1092,15 +1092,15 @@ Decomposed after ADR-0024 (CHANGE-0009).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-045, TASK-046 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** deterministic, offline selection of what one question sends.
 
 **Acceptance Criteria:**
-- [ ] One document per cited article: title, source, organisation names and statements, themes, and the stored summary and reason while retained
-- [ ] BM25 (`k1` 1.2, `b` 0.75) over case-folded `\w+` tokens; an organisation named in the question as whole words, ignoring case, puts all its articles first, newest first, per `@AC-ask-1`
-- [ ] Ties newest first, then by link; the same store and question always select the same articles, at most `kb_ask_max_articles`, per `@AC-ask-5`
-- [ ] A question sharing no token with any document selects nothing, per `@AC-ask-3`
+- [x] One document per cited article: title, source, organisation names and statements, themes, and the stored summary and reason while retained
+- [x] BM25 (`k1` 1.2, `b` 0.75) over case-folded `\w+` tokens; an organisation named in the question as whole words, ignoring case, puts all its articles first, newest first, per `@AC-ask-1`
+- [x] Ties newest first, then by link; the same store and question always select the same articles, at most `kb_ask_max_articles`, per `@AC-ask-5`
+- [x] A question sharing no token with any document selects nothing, per `@AC-ask-3`
 
 **Do Not:** call a model.
 
@@ -1274,7 +1274,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 6 |
+| To Do | 5 |
 | In Progress | 0 |
-| Done | 39 |
+| Done | 40 |
 | Blocked | 0 |

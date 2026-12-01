@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.47 |
+| **Spec Version** | 1.48 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-01 |
 | **Spec Owner** | Vedoma |
@@ -84,6 +84,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.45 | AMEND-2026-11-30-06 | 2026-11-30 | Vedoma | CHANGE-0008 delivered: the knowledge base; spec audited; PRD NFR-009 records the exception; M5 met in code (#294) | TASK-038 … TASK-044 |
 | 1.46 | AMEND-2026-12-01-01 | 2026-12-01 | Vedoma | CHANGE-0009, first slice: `kb_ask_max_articles` in the defaults and schema | TASK-045 |
 | 1.47 | AMEND-2026-12-01-02 | 2026-12-01 | Vedoma | CHANGE-0009: `ArticleStore.kb_article_texts` | TASK-046 |
+| 1.48 | AMEND-2026-12-01-03 | 2026-12-01 | Vedoma | CHANGE-0009: selection of the articles for a question | TASK-047 |
+
+### AMEND-2026-12-01-03
+
+- **Version bump:** 1.47 → 1.48
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §2.8 gains *Asking* and its
+  selection: one document per citation, named organisations first, BM25 for the rest,
+  deterministic ties, the `kb_ask_max_articles` bound, and nothing selected without a
+  shared token.
+- **Affected tasks:** TASK-047
 
 ### AMEND-2026-12-01-02
 
