@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.47 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.48 | **Status:** Draft | **Last Updated:** 2026-12-01
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -565,6 +565,29 @@ an ownership conflict, or a build in which no pending article could be extracted
 writing whatever the store already supports). It logs `Knowledge base build finished in N s`
 on exit.
 
+<!-- AMENDED: AMEND-2026-12-01-03 -->
+**Asking** (ADR-0024, `docs/spec/behavior/knowledge-base-asking.feature`) answers a question
+from a selection of the cited articles.
+
+**Selection** (`kb/select.py`) is pure and deterministic, like rendering:
+
+- **Documents.** One per citation. Each holds the title, the source, every organisation
+  name and statement, every matched theme and, while the article's history is retained, its
+  stored summary and reason (`ArticleStore.kb_article_texts`).
+- **Tokens.** Case-folded Unicode `\w+` words, for the question and the documents alike.
+- **Named organisations first.** An organisation whose name occurs in the question as
+  consecutive whole tokens puts all its articles first, newest delivery first
+  (`@AC-ask-1`).
+- **Then by score.** The other documents rank by BM25 (`k1` 1.2, `b` 0.75), ties newest
+  delivery first and then by link. A document with no token in common with the question is
+  never selected, so a question sharing no word with the history selects nothing
+  (`@AC-ask-3`).
+- **Bound.** At most `kb_ask_max_articles` documents are kept (`@AC-ask-5`).
+
+A selected document reaches the model as an article whose `description` lists its
+statements as `Name: statement` lines; a pruned article has an empty summary and reason
+(`@AC-ask-6`).
+
 ## 3. API Contracts
 
 Daily Scout exposes **no HTTP API**. Its public contract is (a) the CLI, (b) the JSON config
@@ -810,6 +833,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.48 | 2026-12-01 | AMEND-2026-12-01-03: CHANGE-0009 — §2.8 gains asking's selection of articles. |
 | 1.47 | 2026-12-01 | AMEND-2026-12-01-02: CHANGE-0009 — `ArticleStore.kb_article_texts` (api-contracts §3.5, data-model §2); no technical-spec text changes |
 | 1.46 | 2026-12-01 | AMEND-2026-12-01-01: CHANGE-0009, first slice — `kb_ask_max_articles` in the defaults and schema (§2.2). |
 | 1.45 | 2026-11-30 | AMEND-2026-11-30-06: CHANGE-0008 delivered — §1, §5, §6, §7 audited for `kb build`. Completes M5 in code. |
