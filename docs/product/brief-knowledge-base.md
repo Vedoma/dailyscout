@@ -1,7 +1,7 @@
 # Product Brief — Direction After M4: The Knowledge Base
 
-**Version:** 0.2 | **Date:** 2026-11-30 | **Author:** Vedoma
-**Status:** Accepted direction (2026-11-30); questions 1–5 resolved, 6–8 go to the design ADR
+**Version:** 0.3 | **Date:** 2026-12-01 | **Author:** Vedoma
+**Status:** Accepted direction (2026-11-30); all questions resolved
 **Parent:** [`brief.md`](./brief.md), whose value proposition this continues
 
 > **Scope (constitution C11).** This covers the Apache 2.0 core only: one configuration, one
@@ -108,9 +108,7 @@ of model output and would need an evaluation like ADR-0021's before they can be 
 
 | # | Question | Owner | Due Date |
 | --- | --- | --- | --- |
-| 6 | **Asking.** A CLI command, an MCP server so other agents and editors can query it, or both? | Vedoma | Before the milestone that adds asking |
-| 7 | **Untrusted content that persists.** ADR-0019 bounds hostile text within one run; in a knowledge base it persists. Is ADR-0019 enough? | Vedoma | In the design ADR |
-| 8 | **Cost.** Building pages means model calls over history. Per-build budget, and a bound for a first build over 90 days? | Vedoma | In the design ADR |
+| — | None open. | — | — |
 
 ### Resolved
 
@@ -121,6 +119,9 @@ of model output and would need an evaluation like ADR-0021's before they can be 
 | 3. Update policy | Updates apply directly; each one is recorded in a change log naming the pages changed and the articles that changed them | 2026-11-30 |
 | 4. Retention | Citations outlive the 90-day pruning: the minimal record of each cited article (title, link, source, date) is kept as long as the knowledge base cites it | 2026-11-30 |
 | 5. What it is built from | Delivered articles' summaries and reasons — what is stored today. Whether to store more is revisited once the first knowledge base exists | 2026-11-30 |
+| 6. Asking | Both: a CLI command, and an MCP server so other agents and editors can query it. How each works is decided in the asking milestone's ADR | 2026-12-01 |
+| 7. Untrusted content that persists | ADR-0019's boundaries apply to stored and extracted text; a steered statement persists, which is why every statement is cited (ADR-0023) | 2026-11-29 |
+| 8. Cost | One scoring-sized call per `batch_size` new articles, at most `kb_max_articles_per_build` per build (ADR-0023) | 2026-11-29 |
 
 ## What comes next
 
