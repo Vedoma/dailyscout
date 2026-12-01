@@ -32,6 +32,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0021](0021-relevance-evaluation.md) | Relevance Is Measured by an Opt-in, Labelled Evaluation | accepted |
 | [0022](0022-category-string-contract.md) | `category` Stays a String with Three Meaningful Values | accepted |
 | [0023](0023-knowledge-base-format.md) | The Knowledge Base — Extracted Mentions in the Store, Rendered to Plain Markdown | accepted |
+| [0024](0024-asking-the-knowledge-base.md) | Asking the Knowledge Base — Retrieval in Code, One Cited Answer, a CLI Command and a Read-Only MCP Server | proposed |
 
 ## Creating a New ADR
 
