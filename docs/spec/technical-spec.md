@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.50 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.51 | **Status:** Draft | **Last Updated:** 2026-12-01
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -60,6 +60,7 @@ flowchart TD
 Adapters are constructed **before** any network work, so a missing credential fails fast
 rather than after a full fetch.
 
+<!-- AMENDED: AMEND-2026-12-01-06 -->
 ### 1.2 Technology Stack
 
 | Layer | Choice | Notes |
@@ -71,6 +72,7 @@ rather than after a full fetch.
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
 | Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` extras | Lazily imported, guarded `ImportError` |
 | Article text | `fulltext` extra (`trafilatura`) | Needed only with `fetch_article_text`; checked before any work (ADR-0017) |
+| MCP server | `mcp` extra (`mcp>=2.3,<3`, the official SDK) | Needed only by `dailyscout kb serve`, the only module that imports it (ADR-0024) |
 | Email | stdlib `smtplib` / `email.mime` | STARTTLS, or implicit TLS on port 465; `timeout=30` |
 | Build | hatchling | Wheel packages `src/dailyscout` only |
 | Quality | ruff, mypy (non-strict), bandit, pytest + syrupy | Coverage gate 80%, CI-only |
@@ -883,6 +885,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.51 | 2026-12-01 | AMEND-2026-12-01-06: CHANGE-0009 — the optional `mcp` extra (§1.2). |
 | 1.50 | 2026-12-01 | AMEND-2026-12-01-05: CHANGE-0009 — `dailyscout kb ask` (§2.1, §2.8, §5). |
 | 1.49 | 2026-12-01 | AMEND-2026-12-01-04: CHANGE-0009 — `answer_question`: prompt, tool and answer validation (§2.4, §3.2). |
 | 1.48 | 2026-12-01 | AMEND-2026-12-01-03: CHANGE-0009 — §2.8 gains asking's selection of articles. |

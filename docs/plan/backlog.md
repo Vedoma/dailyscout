@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.50 | **Last Updated:** 2026-12-01
+**Spec Version:** 1.51 | **Last Updated:** 2026-12-01
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1164,14 +1164,14 @@ Decomposed after ADR-0024 (CHANGE-0009).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** a dependency change, reviewed on its own.
 
 **Acceptance Criteria:**
-- [ ] `pip install "dailyscout[mcp]"` installs the official MCP Python SDK; the core dependencies are unchanged
-- [ ] CI installs the extra, so the server's tests run
-- [ ] Nothing outside `kb serve` imports it
+- [x] `pip install "dailyscout[mcp]"` installs the official MCP Python SDK; the core dependencies are unchanged
+- [x] CI installs the extra, so the server's tests run
+- [x] Nothing outside `kb serve` imports it
 
 **Do Not:** write the server.
 
@@ -1274,7 +1274,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 42 |
+| Done | 43 |
 | Blocked | 0 |
