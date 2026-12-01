@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.49 | **Last Updated:** 2026-12-01
+**Spec Version:** 1.50 | **Last Updated:** 2026-12-01
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1140,15 +1140,15 @@ Decomposed after ADR-0024 (CHANGE-0009).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-047, TASK-048 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the command that selects, answers and prints.
 
 **Acceptance Criteria:**
-- [ ] Prints each sentence with its citation numbers, then the cited articles' title, source, delivery date and link, per `@AC-ask-1` and `@AC-ask-6`
-- [ ] Control characters other than newline are removed from everything printed, per `@AC-ask-7`
-- [ ] Nothing selected: says the knowledge base holds nothing about it, no model call, exit 0, per `@AC-ask-3`; unanswered: says so, exit 0, per `@AC-ask-4`
-- [ ] No knowledge base built: says to run `dailyscout kb build` first, exit 1, no call, per `@AC-ask-11`; a question over 500 characters, or a configuration, store or provider failure, exits 1
+- [x] Prints each sentence with its citation numbers, then the cited articles' title, source, delivery date and link, per `@AC-ask-1` and `@AC-ask-6`
+- [x] Control characters other than newline are removed from everything printed, per `@AC-ask-7`
+- [x] Nothing selected: says the knowledge base holds nothing about it, no model call, exit 0, per `@AC-ask-3`; unanswered: says so, exit 0, per `@AC-ask-4`
+- [x] No knowledge base built: says to run `dailyscout kb build` first, exit 1, no call, per `@AC-ask-11`; a question over 500 characters, or a configuration, store or provider failure, exits 1
 
 **Do Not:** start a server.
 
@@ -1274,7 +1274,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 41 |
+| Done | 42 |
 | Blocked | 0 |
