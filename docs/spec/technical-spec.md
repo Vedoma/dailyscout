@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.49 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.50 | **Status:** Draft | **Last Updated:** 2026-12-01
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -103,8 +103,10 @@ Group `dailyscout` with six commands, one of them an alias and one a group of su
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
-- **`kb`** — a group whose one subcommand, `kb build`, takes `--config PATH` and
-  `--verbose` and builds or updates the knowledge base. See §2.8. `run` never calls it.
+<!-- AMENDED: AMEND-2026-12-01-05 -->
+- **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
+  as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
+  **`kb ask QUESTION`** answers a question from it. See §2.8.
 
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
@@ -606,6 +608,29 @@ A selected document reaches the model as an article whose `description` lists it
 statements as `Name: statement` lines; a pruned article has an empty summary and reason
 (`@AC-ask-6`).
 
+<!-- AMENDED: AMEND-2026-12-01-05 -->
+**The command** (`kb/ask.py`, `dailyscout kb ask QUESTION`) loads the configuration, refuses
+an empty question or one over 500 characters, opens the store, then:
+
+1. **No knowledge base.** With nothing cited, it says to run `dailyscout kb build` first and
+   exits `1` (`@AC-ask-11`). No LLM adapter is constructed.
+2. **Select** (above). With nothing selected it prints that the knowledge base holds nothing
+   about the question and exits `0`; no LLM adapter is constructed (`@AC-ask-3`).
+3. **Answer.** The LLM adapter is constructed and `answer_question` (§2.4) is called once
+   with the selected articles. Model usage is logged as for a run.
+4. **Print** to stdout. An answer prints each sentence followed by its citation numbers in
+   brackets, renumbered from 1 in selection order, then `Sources:` and, per cited article,
+   `[n] title — source, delivered YYYY-MM-DD` and, for an `http(s)` link only, the link on
+   the next line (`@AC-ask-1`). When the model marks the question unanswerable, or no
+   sentence survives validation, it prints that the knowledge base does not answer the
+   question and how many articles matched, and exits `0` (`@AC-ask-4`). Every printed
+   field from the store or the model is put on one line and has its control characters
+   (Unicode category `Cc`) removed (`@AC-ask-7`).
+
+It exits `1`, with a one-line error, for an invalid configuration, an unknown or unopenable
+store, a store or LLM adapter without support, a missing credential or SDK, or a failed
+call. It writes nothing. `search` and `ask` in `kb/ask.py` are what the MCP server calls.
+
 ## 3. API Contracts
 
 Daily Scout exposes **no HTTP API**. Its public contract is (a) the CLI, (b) the JSON config
@@ -752,6 +777,12 @@ cited article's title, link, source and dates outlive its delivered history (`@A
   answers are validated and length-capped (§2.4); and every page escapes what it shows, with
   only `http(s)` links live. A statement an article steered persists in the store, which
   nothing prunes; every statement cites its article, so it can be traced.
+<!-- AMENDED: AMEND-2026-12-01-05 -->
+- **Asking** (§2.8) frames the question as well as the articles: the question is an escaped
+  `<question>` element under a notice that it cannot change the task. The answer may cite
+  only articles of the call, and an uncited sentence is dropped (§2.4). The terminal output
+  has every control character removed, so stored text cannot move the cursor, recolour,
+  erase or hide a hyperlink; a URL inside a sentence stays plain text.
 - **Residual risk**, accepted in ADR-0019: the model can still be steered by an article to
   favour or colour that article; articles sent in one call can influence each other; and a
   bare URL in a summary may be auto-linked by Slack, Google Chat or a mail client.
@@ -852,6 +883,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.50 | 2026-12-01 | AMEND-2026-12-01-05: CHANGE-0009 — `dailyscout kb ask` (§2.1, §2.8, §5). |
 | 1.49 | 2026-12-01 | AMEND-2026-12-01-04: CHANGE-0009 — `answer_question`: prompt, tool and answer validation (§2.4, §3.2). |
 | 1.48 | 2026-12-01 | AMEND-2026-12-01-03: CHANGE-0009 — §2.8 gains asking's selection of articles. |
 | 1.47 | 2026-12-01 | AMEND-2026-12-01-02: CHANGE-0009 — `ArticleStore.kb_article_texts` (api-contracts §3.5, data-model §2); no technical-spec text changes |

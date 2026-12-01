@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.22 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.23 | **Status:** Draft | **Last Updated:** 2026-12-01
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -26,7 +26,7 @@ Console script: `dailyscout = "dailyscout.cli:cli"`.
 | `--verbose` | flag | `false` | Root log level `DEBUG` |
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-Config resolution, shared by `run`, `check`, `report` and `kb build`: `--config` → `$DAILYSCOUT_CONFIG` →
+Config resolution, shared by `run`, `check`, `report`, `kb build` and `kb ask`: `--config` → `$DAILYSCOUT_CONFIG` →
 `config.json` in the working directory → built-in defaults. Only that implicit
 `config.json` may be absent: **a file named by `--config` or `$DAILYSCOUT_CONFIG` that does
 not exist is an error** (exit `1`, naming the path).
@@ -101,6 +101,23 @@ every page from the store. Exits `0` on success, including when there is nothing
 from yet, and `1` on an invalid configuration, a store or provider that cannot be used or
 does not support the knowledge base, a file in the way that the build did not write, or a
 build in which no new article could be extracted. Never invoked by `run`.
+
+### `dailyscout kb ask QUESTION`
+
+| Argument / option | Type | Default | Behaviour |
+|---|---|---|---|
+| `QUESTION` | string | — | The question; at most 500 characters |
+| `--config` | path string | `None` | Config file to load, resolved as for `run` |
+| `--verbose` | flag | `false` | Root log level `DEBUG` |
+
+<!-- AMENDED: AMEND-2026-12-01-05 -->
+Answers the question from the knowledge base (ADR-0024, technical-spec §2.8) and prints
+plain text to stdout: each sentence with its citation numbers, then `Sources:` listing each
+cited article's title, source, delivery date and `http(s)` link. Calls the model at most
+once, and not at all when no stored article shares a word with the question. Exits `0` when
+it prints an answer, says the knowledge base holds nothing about the question, or says the
+articles do not answer it; exits `1` when no knowledge base has been built, the question is
+empty or too long, or the configuration, store, provider or call fails. Writes nothing.
 
 ## 2. Configuration Schema
 
@@ -390,6 +407,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.23 | 2026-12-01 | AMEND-2026-12-01-05: (CHANGE-0009): §1 adds `dailyscout kb ask`. |
 | 1.22 | 2026-12-01 | AMEND-2026-12-01-04: (CHANGE-0009): §3.2 adds `answer_question`, `KBAnswer` and `AnswerSentence`. |
 | 1.21 | 2026-12-01 | AMEND-2026-12-01-02: (CHANGE-0009): §3.5 adds `kb_article_texts`. |
 | 1.20 | 2026-12-01 | AMEND-2026-12-01-01: (CHANGE-0009): §2 adds `kb_ask_max_articles`. |

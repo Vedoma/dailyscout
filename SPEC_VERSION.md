@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.49 |
+| **Spec Version** | 1.50 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-01 |
 | **Spec Owner** | Vedoma |
@@ -86,6 +86,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.47 | AMEND-2026-12-01-02 | 2026-12-01 | Vedoma | CHANGE-0009: `ArticleStore.kb_article_texts` | TASK-046 |
 | 1.48 | AMEND-2026-12-01-03 | 2026-12-01 | Vedoma | CHANGE-0009: selection of the articles for a question | TASK-047 |
 | 1.49 | AMEND-2026-12-01-04 | 2026-12-01 | Vedoma | CHANGE-0009: `answer_question`, its prompt and validation | TASK-048 |
+| 1.50 | AMEND-2026-12-01-05 | 2026-12-01 | Vedoma | CHANGE-0009: `dailyscout kb ask` | TASK-049 |
+
+### AMEND-2026-12-01-05
+
+- **Version bump:** 1.49 → 1.50
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §2.1 lists `kb ask`; §2.8 gains the
+  command: no knowledge base, nothing selected, the one call, the printed answer, exit codes;
+  §5 covers the framed question and the control-character stripping. api-contracts §1 gains
+  `dailyscout kb ask`.
+- **Affected tasks:** TASK-049
 
 ### AMEND-2026-12-01-04
 
