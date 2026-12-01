@@ -14,7 +14,7 @@ Options:
 Commands:
   check     Validate a config file without running the pipeline.
   init      Scaffold a starter config.json in the current directory.
-  kb        Linked Markdown pages built from what has been delivered.
+  kb        Build, ask and serve the knowledge base of what has been delivered.
   report    Report what was delivered over a past period.
   run       Execute the full pipeline: fetch → filter → summarise → deliver.
   validate  Alias for check.
@@ -158,6 +158,53 @@ Sends each delivered article not yet extracted to the scoring model, at most
 | --- | --- |
 | `0` | Built, or nothing delivered yet to build from |
 | `1` | Invalid configuration; the store or provider cannot be used, or does not support the knowledge base; a file the build did not write is where a page would go; or no new article could be extracted |
+| `2` | Command-line usage error |
+
+## `dailyscout kb ask`
+
+Answer a question from the [knowledge base](../guides/knowledge-base.md#asking-it-a-question),
+citing the articles each sentence comes from.
+
+```
+Usage: dailyscout kb ask [OPTIONS] QUESTION
+
+Options:
+  --config TEXT  Path to config file.
+  --verbose      Set log level to DEBUG.
+```
+
+Picks at most `kb_ask_max_articles` stored articles that match the question and asks your
+summarising model once, from those alone. Prints each sentence with its source numbers, then
+the sources. A question that matches no stored article calls no model. The question is at
+most 500 characters.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Answered; or nothing stored matches the question; or the matching articles do not answer it |
+| `1` | No knowledge base built yet; an empty or over-long question; invalid configuration; or the store, provider or model call failed |
+| `2` | Command-line usage error |
+
+## `dailyscout kb serve`
+
+Offer the knowledge base to an MCP client over stdio, read-only
+([guide](../guides/knowledge-base.md#from-another-agent-or-editor-mcp)). Needs the `mcp`
+extra: `pip install "dailyscout[mcp]"`.
+
+```
+Usage: dailyscout kb serve [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+  --verbose      Set log level to DEBUG.
+```
+
+Runs until the client disconnects; logs go to stderr. Its tools are `search` and
+`read_page`, which call no model, and `ask`.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The client disconnected |
+| `1` | The `mcp` extra is not installed, or the configuration is invalid |
 | `2` | Command-line usage error |
 
 ## Common use cases

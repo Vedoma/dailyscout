@@ -48,6 +48,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `kb_path` | string | _(unset)_ | Where `dailyscout kb build` writes the knowledge base. Defaults to a `knowledge-base` directory beside the store file. See [Knowledge base](../guides/knowledge-base.md). |
 | `kb_min_mentions` | integer | `3` | Delivered articles an organisation needs before it gets a knowledge-base page; a `profile.watch` entry needs one. At least 1. |
 | `kb_max_articles_per_build` | integer | `300` | Most articles one `kb build` sends to the model; the rest wait for the next build. At least 1. |
+| `kb_ask_max_articles` | integer | `20` | Most stored articles one question sends to the model, from `kb ask` or the MCP server's `ask` tool. At least 1. |
 
 !!! note "Validation and unknown names"
     The configuration is validated before anything runs. Wrong types, out-of-range values and

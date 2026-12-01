@@ -28,6 +28,8 @@ uv sync --extra litellm   # LiteLLM (Ollama, Groq, and 100+ providers)
 
 To have summaries written from each article's own text rather than its feed teaser, add
 `uv sync --extra fulltext` and see [Article text](../reference/configuration.md#article-text).
+To query your [knowledge base](../guides/knowledge-base.md) from another agent or editor
+over MCP, add `uv sync --extra mcp`.
 
 ## Scaffold your config
 
@@ -107,7 +109,7 @@ not send them again; `uv run dailyscout report` shows what was delivered and why
 | `No new articles since the last run. Exiting.` | Everything fetched was already delivered in an earlier run | Expected on frequent runs; widen `hours_back` or wait for new articles |
 | `No relevant articles after filtering.` | `min_relevance_score` is too high, or the reader `profile` is too narrow | Lower `min_relevance_score` (default: 5) or broaden `profile.interests` |
 | `429 / rate limit error` | Free-tier API rate limit hit | Increase `batch_sleep_seconds` (e.g. `2.0` for Groq) |
-| `openai package is required for OpenAIAdapter. Install it with: …` | Optional extra not installed | `uv sync --extra openai` (or `gemini` / `litellm` / `fulltext`) |
+| `openai package is required for OpenAIAdapter. Install it with: …` | Optional extra not installed | `uv sync --extra openai` (or `gemini` / `litellm` / `fulltext` / `mcp`) |
 | `SLACK_WEBHOOK_URL not set` | Webhook env var missing | `export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."` |
 
 !!! warning "Free-tier rate limits"
