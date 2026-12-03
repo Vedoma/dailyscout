@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.29 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.30 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -192,6 +192,7 @@ Unknown top-level keys warn rather than fail.
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday` (ADR-0025) |
 | `delivery_day` | int | `1` | The day of the month of a monthly delivery; 1–28 (ADR-0025) |
 | `collect_max_per_run` | int | `30` | Most relevant articles a weekly or monthly run collects; ≥ 1 (ADR-0025) |
+| `prices` | object | *(absent)* | The reader's prices: `currency` (three letters, default `USD`) and `models` (`{name: {"input": n, "output": n}}`, per million tokens, ≥ 0). Unknown fields are errors (ADR-0026) |
 
 `profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. **An unknown field
@@ -473,6 +474,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.30 | 2026-12-04 | AMEND-2026-12-04-01: (CHANGE-0011): §2 adds `prices`. |
 | 1.29 | 2026-12-03 | AMEND-2026-12-03-07: (CHANGE-0010): §1, `report` lists collected articles. |
 | 1.28 | 2026-12-03 | AMEND-2026-12-03-06: (CHANGE-0010): §1, `check` shows the schedule and the next delivery. |
 | 1.27 | 2026-12-03 | AMEND-2026-12-03-04: (CHANGE-0010): §3.3 adds `format_period_message`. |

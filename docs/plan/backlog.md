@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.61 | **Last Updated:** 2026-12-03
+**Spec Version:** 1.62 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1428,14 +1428,14 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** prices are the reader's; they must be well formed.
 
 **Acceptance Criteria:**
-- [ ] `prices.currency` is three letters, defaulting to `USD`; `prices.models` maps model names to non-negative `input` and `output` per million tokens
-- [ ] `dailyscout check` reports invalid prices, and warns for each of `model`, `model_filter` and `model_summarize` that has no price
-- [ ] No price is bundled or fetched
+- [x] `prices.currency` is three letters, defaulting to `USD`; `prices.models` maps model names to non-negative `input` and `output` per million tokens
+- [x] `dailyscout check` reports invalid prices, and warns for each of `model`, `model_filter` and `model_summarize` that has no price
+- [x] No price is bundled or fetched
 
 **Do Not:** compute a cost.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 5 |
+| To Do | 4 |
 | In Progress | 0 |
-| Done | 53 |
+| Done | 54 |
 | Blocked | 0 |
