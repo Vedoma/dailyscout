@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.32 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.33 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -195,7 +195,7 @@ Unknown top-level keys warn rather than fail.
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
 | `store` | string | `"sqlite"` | Selects the article store backend |
 | `store_path` | string | *(`$XDG_DATA_HOME/dailyscout/articles.db`, else `~/.local/share/dailyscout/articles.db`, on every platform)* | Article store location |
-| `retention_days` | int | `90` | History older than this is pruned |
+| `retention_days` | int | `365` | History older than this is pruned (90 before ADR-0027) |
 | `hn_min_points` | int | `100` | Hacker News — a story needs at least this many points; ≥ 0 (ADR-0014) |
 | `hn_max_stories` | int | `30` | Hacker News — at most this many stories per run; 1–1000 (ADR-0014) |
 | `fetch_article_text` | bool | `false` | Read each digest article's page before summarising; needs the `fulltext` extra (ADR-0017) |
@@ -501,6 +501,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.33 | 2026-12-04 | AMEND-2026-12-04-07: (CHANGE-0012): §2, `retention_days` defaults to 365. |
 | 1.32 | 2026-12-04 | AMEND-2026-12-04-04: (CHANGE-0011): §1 adds `dailyscout cost`. |
 | 1.31 | 2026-12-04 | AMEND-2026-12-04-03: (CHANGE-0011): §3.5 adds `record_usage`, `usage_between` and `UsageEntry`. |
 | 1.30 | 2026-12-04 | AMEND-2026-12-04-01: (CHANGE-0011): §2 adds `prices`. |

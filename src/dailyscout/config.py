@@ -25,7 +25,7 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "model": "claude-sonnet-4-20250514",
     "retry_max_attempts": 3,
     "store": "sqlite",
-    "retention_days": 90,
+    "retention_days": 365,
     "hn_min_points": 100,
     "hn_max_stories": 30,
     "fetch_article_text": False,

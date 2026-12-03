@@ -15,12 +15,12 @@ store is not corruption: the next run re-delivers recent articles once and carri
 ```json
 {
   "store_path": "/var/lib/dailyscout/articles.db",
-  "retention_days": 90
+  "retention_days": 365
 }
 ```
 
 `store_path` defaults to `$XDG_DATA_HOME/dailyscout/articles.db`, or
-`~/.local/share/dailyscout/articles.db`. `retention_days` defaults to 90; history older than
+`~/.local/share/dailyscout/articles.db`. `retention_days` defaults to 365; history older than
 that is pruned automatically after a successful run.
 
 ## Weekly or monthly delivery

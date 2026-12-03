@@ -15,7 +15,9 @@ them, plus one backfill:
 - version 2 adds the knowledge-base tables (ADR-0023);
 - version 3 adds collected articles and the delivery log (ADR-0025), and
   backfills the log from the runs already recorded;
-- version 4 adds the usage ledger (ADR-0026).
+- version 4 adds the usage ledger (ADR-0026);
+- version 5 adds a ``text`` column to delivered and collected articles
+  (ADR-0027), the first step that alters an existing table.
 
 No general migration framework exists: additive steps do not justify one.
 """
@@ -44,10 +46,17 @@ from .base import (
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 4
+SCHEMA_VERSION = 5
 
 # Versions this build can open, migrating them to SCHEMA_VERSION.
-_MIGRATABLE = {1, 2, 3}
+_MIGRATABLE = {1, 2, 3, 4}
+
+# Columns added to tables that already existed, by the version that added
+# them; CREATE TABLE IF NOT EXISTS cannot add a column to an existing table.
+_ADDED_COLUMNS = {
+    "delivered_articles": [("text", "TEXT")],
+    "collected_articles": [("text", "TEXT")],
+}
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_version (
@@ -72,7 +81,8 @@ CREATE TABLE IF NOT EXISTS delivered_articles (
     category        TEXT,
     reasoning       TEXT,
     summary         TEXT,
-    delivered_at    TEXT    NOT NULL
+    delivered_at    TEXT    NOT NULL,
+    text            TEXT
 );
 
 -- Keeps "have I delivered this link?" constant-time as history grows.
@@ -123,7 +133,8 @@ CREATE TABLE IF NOT EXISTS collected_articles (
     category        TEXT,
     reasoning       TEXT,
     summary         TEXT,
-    collected_at    TEXT    NOT NULL
+    collected_at    TEXT    NOT NULL,
+    text            TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_collected_link ON collected_articles(link);
@@ -215,6 +226,7 @@ class SQLiteArticleStore(ArticleStore):
                     # rows are untouched.
                     if row["version"] < 3:
                         self._connection.execute(_BACKFILL_DELIVERIES)
+                    _add_missing_columns(self._connection)
                     self._connection.execute(
                         "UPDATE schema_version SET version = ?", (SCHEMA_VERSION,)
                     )
@@ -274,8 +286,8 @@ class SQLiteArticleStore(ArticleStore):
                     INSERT INTO delivered_articles (
                         run_id, link, title, description, published, source,
                         region, relevance_score, category, reasoning, summary,
-                        delivered_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        delivered_at, text
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     [
                         (
@@ -291,6 +303,7 @@ class SQLiteArticleStore(ArticleStore):
                             a.reasoning,
                             a.summary,
                             now,
+                            a.text,
                         )
                         for a in articles
                     ],
@@ -370,8 +383,8 @@ class SQLiteArticleStore(ArticleStore):
                     INSERT INTO collected_articles (
                         link, title, description, published, source, region,
                         relevance_score, category, reasoning, summary,
-                        collected_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        collected_at, text
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     """,
                     [
                         (
@@ -386,6 +399,7 @@ class SQLiteArticleStore(ArticleStore):
                             a.reasoning,
                             a.summary,
                             when,
+                            a.text,
                         )
                         for a in articles
                     ],
@@ -665,6 +679,16 @@ class SQLiteArticleStore(ArticleStore):
             self._connection = None
 
 
+def _add_missing_columns(connection: sqlite3.Connection) -> None:
+    """Add every column of ``_ADDED_COLUMNS`` an older table lacks."""
+    for table, columns in _ADDED_COLUMNS.items():
+        existing = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+        for name, kind in columns:
+            if name not in existing:
+                # Names come from the fixed table above, never from input.
+                connection.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")  # nosec B608
+
+
 def read_last_delivery(path: str) -> datetime | None:
     """The latest delivery recorded in the store at *path*, read-only.
 
@@ -718,4 +742,5 @@ def _article(row: sqlite3.Row) -> NewsArticle:
         category=row["category"],
         reasoning=row["reasoning"],
         summary=row["summary"],
+        text=row["text"] if "text" in row.keys() else None,
     )

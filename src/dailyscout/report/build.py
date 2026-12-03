@@ -95,7 +95,7 @@ def build_report(
     # A silent clamp would make a 180-day report against 90-day retention
     # understate the period and read as though the sector went quiet
     # (@AC-report-9).
-    retention_days = config.get("retention_days", 90)
+    retention_days = config.get("retention_days", 365)
     retention_start = end - timedelta(days=retention_days)
     truncated = requested_start < retention_start
     start = retention_start if truncated else requested_start

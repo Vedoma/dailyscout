@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.14 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.15 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -49,10 +49,10 @@ erDiagram
         int  run_id       "runs.id, ON DELETE CASCADE"
         text link         "NOT NULL, indexed"
         text delivered_at "NOT NULL, indexed"
-        text other_fields "every NewsArticle field"
+        text other_fields "every NewsArticle field, text included"
     }
     SCHEMA_VERSION {
-        int  version      "4"
+        int  version      "5"
     }
     USAGE_LEDGER {
         int  id           "primary key"
@@ -65,7 +65,7 @@ erDiagram
         int  id           "primary key"
         text link         "NOT NULL, indexed"
         text collected_at "NOT NULL, indexed"
-        text other_fields "every NewsArticle field"
+        text other_fields "every NewsArticle field, text included"
     }
     DELIVERIES {
         int  id           "primary key"
@@ -129,7 +129,7 @@ validators, no `__post_init__`.
 | `category` | `Optional[str]` | `None` | LLM filter | Documented `Tech \| Business \| Skip`; unconstrained at runtime |
 | `reasoning` | `Optional[str]` | `None` | LLM filter | Shown in period reports; not in delivery payloads (ADR-0013) |
 | `summary` | `Optional[str]` | `None` | LLM summarise | Falls back to `description[:200] + "…"` |
-| `text` | `Optional[str]` | `None` | source, or article-text step | The article's own text, capped at `article_text_max_chars`: the feed entry's content when it carries one (ADR-0027), else the page's with `fetch_article_text` (ADR-0017). **In memory only — never stored** |
+| `text` | `Optional[str]` | `None` | source, or article-text step | The article's own text, capped at `article_text_max_chars`: the feed entry's content when it carries one (ADR-0027), else the page's with `fetch_article_text` (ADR-0017). Stored with the article (ADR-0027) |
 
 **Two distinct timestamps are conflated.** `published` retains the feed's raw string for
 display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple,
@@ -207,7 +207,9 @@ requires: an entry whose category is not a string, or whose score is not a numbe
 
 ## 5. Retention
 
-Delivered articles are retained for `retention_days` (default **90**), then hard-deleted.
+<!-- AMENDED: AMEND-2026-12-04-07 -->
+Delivered articles are retained for `retention_days` (default **365**; 90 before ADR-0027),
+then hard-deleted, with their text.
 There is no soft delete: the store exists to answer "have I shown this?", and a tombstone
 would answer it just as well while growing without bound.
 
@@ -227,15 +229,17 @@ delivery.
 ## 6. Schema Versioning
 
 <!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03 -->
-The store records a schema version from its first release; the current version is **4**. An
+The store records a schema version from its first release; the current version is **5**. An
 older file is **migrated in place** on open, in one transaction: the tables of every later
 version are created (the `kb_*` tables for 2, `collected_articles` and `deliveries` for 3,
-`usage_ledger` for 4),
+`usage_ledger` for 4), the `text` column is added to `delivered_articles` and
+`collected_articles` where missing (5),
 `deliveries` is filled with one row per existing run, and the version is updated. No existing
 row changes. A file written by a newer version is **refused with an error** rather than
 misread.
 
-There is no general migration framework: every step so far only adds tables.
+There is no general migration framework: every step adds tables, or, from 5, a column a
+table lacks.
 
 ## 7. Data Validation Rules
 
@@ -252,6 +256,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.15 | 2026-12-04 | AMEND-2026-12-04-07: (CHANGE-0012): `text` stored; schema version 5; retention 365. |
 | 1.14 | 2026-12-04 | AMEND-2026-12-04-06: (CHANGE-0012): §2.1 — `text` may come from the feed. |
 | 1.13 | 2026-12-04 | AMEND-2026-12-04-03: (CHANGE-0011): `usage_ledger`; schema version 4. |
 | 1.12 | 2026-12-03 | AMEND-2026-12-03-08: (CHANGE-0010): §2.2, §5 — the scheduled lifecycle; pruning after scheduled runs. |

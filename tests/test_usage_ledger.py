@@ -77,7 +77,7 @@ class TestLedger:
         store.open({})
         store.record_usage("run", _usage(a=(1, 1, 1)), at=T0)
 
-        assert SCHEMA_VERSION == 4
+        assert SCHEMA_VERSION >= 4
         assert len(store.usage_between(T0, T0 + timedelta(seconds=1))) == 1
         store.close()
 

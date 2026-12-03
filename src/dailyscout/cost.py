@@ -245,7 +245,7 @@ def period_cost(
 
     end = now or datetime.now(timezone.utc)
     requested = end - since
-    retention_start = end - timedelta(days=config.get("retention_days", 90))
+    retention_start = end - timedelta(days=config.get("retention_days", 365))
     truncated = requested < retention_start
     start = retention_start if truncated else requested
     store = create_store(config)

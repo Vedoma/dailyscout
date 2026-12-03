@@ -26,9 +26,10 @@ class NewsArticle:
             Populated by :meth:`LLMAdapter.filter_and_categorize`.
         summary: Two-to-three sentence summary of the article.
             Populated by :meth:`LLMAdapter.generate_summaries`.
-        text: The article's own text, fetched for summarising when
-            ``fetch_article_text`` is on (ADR-0017). Held in memory only,
-            never stored.
+        text: The article's own text: its feed's content (ADR-0027), or its
+            page's when ``fetch_article_text`` is on (ADR-0017). Capped at
+            ``article_text_max_chars``, and kept with the article in the
+            store (ADR-0027).
     """
 
     title: str

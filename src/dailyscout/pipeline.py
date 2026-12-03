@@ -358,7 +358,7 @@ def _prune(store: Any, config: dict) -> None:
     pruning failure is logged and swallowed — the digest has already been
     delivered by this point.
     """
-    days = config.get("retention_days", 90)
+    days = config.get("retention_days", 365)
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     try:
         removed = store.prune(cutoff)

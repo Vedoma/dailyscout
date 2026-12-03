@@ -1,6 +1,6 @@
 # Product Requirements Document: Daily Scout
 
-**Version:** 1.5 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.6 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Brief Reference:** [docs/product/brief.md](./brief.md) | **Author:** Vedoma
 
 > **Scope (C11).** The Apache 2.0 core only. Hosting, multi-tenancy and commercial
@@ -121,7 +121,8 @@ assume more.
 - An article delivered in one run is not delivered again in a later run whose window
   overlaps. This directly changes pinned behaviour `@AC-digest-8`, which currently records
   the opposite as accepted.
-- Retention is bounded, defaulting to **90 days**, and the bound is user-configurable.
+- Retention is bounded, defaulting to **365 days** (90 until ADR-0027 kept text for a year),
+  and the bound is user-configurable.
   Chosen to cover monthly and quarterly reporting while keeping a self-hosted store small;
   a shorter default would undercut the trend reporting that motivates memory in the first
   place.
@@ -235,4 +236,5 @@ excluded (§3.6). Nothing here describes or plans a commercial product built on 
 | 1.2 | 2026-11-29 | AMEND-2026-11-29-05: NFR-008 is measured (ADR-0020, #258); its target stays open until real runs exist. |
 | 1.3 | 2026-11-29 | AMEND-2026-11-29-06: Objective 3 and US-004 gain a method and a target (ADR-0021, #261); brief Q1 resolved. |
 | 1.4 | 2026-11-30 | AMEND-2026-11-30-06: NFR-009 records the knowledge base's exception to pruning (ADR-0023, CHANGE-0008). |
+| 1.6 | 2026-12-04 | AMEND-2026-12-04-07: US-006's retention default is 365 days (ADR-0027, CHANGE-0012). |
 | 1.5 | 2026-12-04 | AMEND-2026-12-04-05: NFR-008 is costed from the reader's prices (ADR-0026, CHANGE-0011); its target stays open. |
