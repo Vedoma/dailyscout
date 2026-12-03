@@ -84,8 +84,9 @@ def test_no_links_returns_nothing(store) -> None:
     assert store.kb_article_texts([]) == {}
 
 
-def test_the_schema_is_unchanged() -> None:
-    assert SCHEMA_VERSION == 2
+def test_it_needs_no_table_beyond_version_2() -> None:
+    """ADR-0024 added no table; later versions only add their own."""
+    assert SCHEMA_VERSION >= 2
 
 
 def test_a_third_party_store_returns_nothing_by_default() -> None:

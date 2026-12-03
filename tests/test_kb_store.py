@@ -76,7 +76,7 @@ class TestMigration:
         version = store._require_connection().execute(
             "SELECT version FROM schema_version"
         ).fetchall()
-        assert [tuple(r) for r in version] == [(SCHEMA_VERSION,)] == [(2,)]
+        assert [tuple(r) for r in version] == [(SCHEMA_VERSION,)]
         assert store.has_delivered("https://ex.com/old")
         assert [p.article.title for p in store.kb_pending(10)] == ["Old story"]
         store.close()
@@ -91,7 +91,9 @@ class TestMigration:
         assert {"kb_builds", "kb_citations", "kb_extracted", "kb_mentions"} <= tables
 
     def test_a_newer_version_is_still_refused(self, store, tmp_path) -> None:
-        store._require_connection().execute("UPDATE schema_version SET version = 3")
+        store._require_connection().execute(
+            "UPDATE schema_version SET version = ?", (SCHEMA_VERSION + 1,)
+        )
         store._require_connection().commit()
         store.close()
 
