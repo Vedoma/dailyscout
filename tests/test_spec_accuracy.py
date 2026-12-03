@@ -170,6 +170,9 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "Group `dailyscout` with five commands",  # kb (CHANGE-0008)
         "There is no daemon,\nscheduler or server",  # kb serve (CHANGE-0009)
         "a group whose one subcommand",  # kb ask, kb serve (CHANGE-0009)
+        "built they are read by nothing",  # run reads the schedule (CHANGE-0010)
+        "The pipeline does not use it yet",  # same, §2.6 (CHANGE-0010)
+        "last delivery. Nothing reads them yet",  # same, §4.3 (CHANGE-0010)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):

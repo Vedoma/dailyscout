@@ -16,7 +16,7 @@ the calendar, the schedule does not drift (``@AC-schedule-4``).
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from .config_schema import WEEKDAYS
@@ -97,3 +97,21 @@ def is_due(
     if last_delivery is None:
         return True
     return last_delivery < latest_boundary(config, now)
+
+
+def period_title(config: dict[str, Any], start: date, end: date) -> str:
+    """The heading of a scheduled delivery covering *start* to *end*.
+
+    For example ``Weekly Tech & Business Digest — 24 November – 1 December
+    2026``; a period within one day names that day alone.
+    """
+    name = f"{schedule_of(config).capitalize()} Tech & Business Digest"
+    if start >= end:
+        return f"{name} — {end.day} {end:%B %Y}"
+    if start.year != end.year:
+        span = f"{start.day} {start:%B %Y} – {end.day} {end:%B %Y}"
+    elif start.month != end.month:
+        span = f"{start.day} {start:%B} – {end.day} {end:%B %Y}"
+    else:
+        span = f"{start.day}–{end.day} {end:%B %Y}"
+    return f"{name} — {span}"

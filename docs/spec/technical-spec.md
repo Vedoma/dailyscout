@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.57 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.58 | **Status:** Draft | **Last Updated:** 2026-12-03
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -186,8 +186,7 @@ knowledge base is asked.
 <!-- AMENDED: AMEND-2026-12-03-01 -->
 `delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`), `delivery_weekday` (a lowercase
 weekday name), `delivery_day` (1–28) and `collect_max_per_run` (an integer ≥ 1) configure
-scheduled delivery (ADR-0025). They are validated by `check`; until scheduled delivery is
-built they are read by nothing.
+scheduled delivery (ADR-0025). They are validated by `check` and read by `run` (§2.6).
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
@@ -506,13 +505,38 @@ stdout, and returns before summarisation. It still opens the store and skips art
 delivered, but records nothing.
 
 <!-- AMENDED: AMEND-2026-12-03-02 -->
+<!-- AMENDED: AMEND-2026-12-03-05 -->
+**With `delivery_schedule` absent or `daily`**, `run` is the sequence above, unchanged in
+what it does and stores (`@AC-schedule-1`). **With `weekly` or `monthly`** (ADR-0025):
+
+- **Refusal.** A store whose `supports_collection()` is false is refused after it is
+  opened and before anything is fetched, naming the store and the schedule; exit 1
+  (`@AC-schedule-10`).
+- **Collecting.** A run fetches, drops links already delivered or collected
+  (`@AC-schedule-5`), and scores the rest with `top_n_stories` replaced by
+  `collect_max_per_run` for the adapters' top-N cut. It fetches article text when
+  configured, summarises, and records the result as collected (`@AC-schedule-2`). Finding
+  nothing, or nothing new, is logged and is not a failure. A dry run prints what would be
+  collected and returns 0 having recorded nothing.
+- **Delivering when due.** When `is_due` holds for the store's `last_delivery_at`, the period
+  is `collected_since` the last delivery (everything, when there has been none). Its first
+  `top_n_stories` articles are formatted with `format_period_message` under `period_title`
+  from the last delivery's date (or today's) to today, delivered, and recorded as delivered
+  (`@AC-schedule-3`). The rest stay collected; a later period starts after this delivery,
+  so they never reach a later digest (`@AC-schedule-6`). A failed delivery records nothing
+  and exits 1, so the next run delivers the period again (`@AC-schedule-7`). An empty period
+  records an empty delivery and logs that it had nothing to deliver (`@AC-schedule-8`).
+- **Not due.** The run logs the date of the next delivery and exits 0.
+- **Afterwards,** history is pruned as for a daily run.
+
 `schedule.py` holds the arithmetic of scheduled delivery (ADR-0025), pure, with the clock
 and the last delivery as arguments. A **boundary** is 00:00 UTC of a scheduled day: every
 `delivery_weekday` for `weekly`, every `delivery_day` for `monthly`, every day for `daily`.
 `latest_boundary` is the last one at or before a time and `next_boundary` the first after it.
 A delivery **is due** when there has never been one or the last is older than the latest
 boundary, so a late run still delivers and the next boundary follows the calendar
-(`@AC-schedule-4`). The pipeline does not use it yet.
+(`@AC-schedule-4`). `period_title` names a delivery's period, for example *Weekly Tech &
+Business Digest — 24 November – 1 December 2026*.
 
 ### 2.7 Reporting (`report/`)
 
@@ -812,7 +836,8 @@ For scheduled delivery (ADR-0025) the store also keeps **collected articles**, w
 field a delivered one has and the time of collection, and a **delivery log** with one row per
 delivery, including an empty one that closed a period with nothing to send. Collected
 articles are pruned by `retention_days` like delivered ones; the delivery log is pruned too,
-except its latest row, so a schedule never forgets its last delivery. Nothing reads them yet.
+except its latest row, so a schedule never forgets its last delivery. A weekly or monthly
+`run` writes and reads them (§2.6).
 
 ## 5. Security Specification
 
@@ -967,6 +992,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.58 | 2026-12-03 | AMEND-2026-12-03-05: CHANGE-0010, fifth slice — collecting every run and delivering when due (§2.6). |
 | 1.57 | 2026-12-03 | AMEND-2026-12-03-04: CHANGE-0010, fourth slice — `format_period_message` on the delivery adapters (§2.5). |
 | 1.56 | 2026-12-03 | AMEND-2026-12-03-03: CHANGE-0010, third slice — collected articles and the delivery log, schema version 3 (§4.3). |
 | 1.55 | 2026-12-03 | AMEND-2026-12-03-02: CHANGE-0010, second slice — `schedule.py`, when a delivery is due (§2.6). |

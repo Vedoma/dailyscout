@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.57 |
+| **Spec Version** | 1.58 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-03 |
 | **Spec Owner** | Vedoma |
@@ -94,6 +94,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.55 | AMEND-2026-12-03-02 | 2026-12-03 | Vedoma | CHANGE-0010, second slice: when a delivery is due | TASK-055 |
 | 1.56 | AMEND-2026-12-03-03 | 2026-12-03 | Vedoma | CHANGE-0010, third slice: collected articles and the delivery log (schema version 3) | TASK-056 |
 | 1.57 | AMEND-2026-12-03-04 | 2026-12-03 | Vedoma | CHANGE-0010, fourth slice: period titles on the delivery adapters | TASK-057 |
+| 1.58 | AMEND-2026-12-03-05 | 2026-12-03 | Vedoma | CHANGE-0010, fifth slice: collecting every run and delivering when due | TASK-058 |
+
+### AMEND-2026-12-03-05
+
+- **Version bump:** 1.57 → 1.58
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.6: a weekly or monthly `run`
+  collects, then delivers the period when due; §2.2 and §4.3 now name `run` as the reader of
+  the settings and tables; `period_title` is added to `schedule.py`.
+- **Affected tasks:** TASK-058
 
 ### AMEND-2026-12-03-04
 
