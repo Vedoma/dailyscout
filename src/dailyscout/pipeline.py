@@ -11,6 +11,7 @@ from typing import Any
 
 from .article_text import add_article_text, missing_extra
 from .config import ConfigError, load_config
+from .cost import cost_lines
 from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
 from .models import NewsArticle
@@ -170,7 +171,7 @@ def _run(
             add_article_text(filtered, config)
         summarized = llm.generate_summaries(filtered, config)
     finally:
-        _log_usage(llm)
+        _log_usage(llm, config)
 
     message = delivery.format_message(summarized)
 
@@ -247,7 +248,7 @@ def _collect_and_deliver(
                     add_article_text(filtered, config)
                 summarized = llm.generate_summaries(filtered, config)
         finally:
-            _log_usage(llm)
+            _log_usage(llm, config)
         try:
             store.record_collection(summarized, at=now)
         except StoreError as exc:
@@ -316,8 +317,11 @@ def _collect_and_deliver(
     return 0
 
 
-def _log_usage(llm: LLMAdapter) -> None:
-    """Log what the model work used, per model (ADR-0020, ``@AC-usage-1``)."""
+def _log_usage(llm: LLMAdapter, config: dict[str, Any] | None = None) -> None:
+    """Log what the model work used, per model (ADR-0020, ``@AC-usage-1``).
+
+    With *config*, also what it cost at the reader's prices (ADR-0026).
+    """
     usage = llm.usage()
     if not usage:
         logger.info("LLM usage: not reported by this provider")
@@ -330,6 +334,9 @@ def _log_usage(llm: LLMAdapter) -> None:
         if used.calls_without_counts:
             line += f" (no counts for {used.calls_without_counts} call(s))"
         logger.info("%s", line)
+    if config is not None:
+        for line in cost_lines(usage, config):
+            logger.info("%s", line)
 
 
 def _prune(store: Any, config: dict) -> None:
