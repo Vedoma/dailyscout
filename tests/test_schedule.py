@@ -8,7 +8,7 @@ particular: a missed run delays the delivery without skipping it, and the
 schedule follows the calendar rather than the late run.
 """
 
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
 import pytest
 
@@ -17,6 +17,7 @@ from src.dailyscout.schedule import (
     is_scheduled,
     latest_boundary,
     next_boundary,
+    period_title,
     schedule_of,
 )
 
@@ -135,3 +136,17 @@ class TestDaily:
 
         assert latest_boundary({}, now) == at("2026-12-03T00:00:00")
         assert next_boundary({}, now) == at("2026-12-04T00:00:00")
+
+
+class TestPeriodTitle:
+    @pytest.mark.parametrize(
+        ("config", "start", "end", "title"),
+        [
+            (WEEKLY, date(2026, 11, 24), date(2026, 11, 30), "Weekly Tech & Business Digest — 24–30 November 2026"),
+            (WEEKLY, date(2026, 11, 24), date(2026, 12, 1), "Weekly Tech & Business Digest — 24 November – 1 December 2026"),
+            (MONTHLY, date(2026, 12, 1), date(2027, 1, 1), "Monthly Tech & Business Digest — 1 December 2026 – 1 January 2027"),
+            (WEEKLY, date(2026, 12, 3), date(2026, 12, 3), "Weekly Tech & Business Digest — 3 December 2026"),
+        ],
+    )
+    def test_titles(self, config, start, end, title) -> None:
+        assert period_title(config, start, end) == title
