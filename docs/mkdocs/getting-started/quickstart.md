@@ -2,6 +2,11 @@
 
 Get Daily Scout running in under five minutes.
 
+!!! tip "Using an AI agent?"
+    Ask it to follow [Set up Daily Scout with your agent](../guides/agent-setup.md) instead.
+    It asks what you follow, writes and checks the configuration, and shows you a dry run
+    before anything is delivered.
+
 ## Prerequisites
 
 - **Python 3.11+** (check with `python --version`)
