@@ -13,6 +13,7 @@ from .article_text import add_article_text, missing_extra
 from .config import ConfigError, load_config
 from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
+from .models import NewsArticle
 from .plugins import (
     AdapterNotFoundError,
     MissingCredentialError,
@@ -22,6 +23,7 @@ from .plugins import (
     create_store,
 )
 from .profile import resolve_profile
+from .schedule import is_due, is_scheduled, next_boundary, period_title, schedule_of
 from .sources.base import SourceAdapter
 from .store.base import ArticleStore, StoreError
 
@@ -105,7 +107,21 @@ def main(
         logger.error("%s", exc)
         return 1
 
+    # A weekly or monthly schedule keeps articles between runs; a store that
+    # cannot would silently deliver nothing, so it is refused before fetching
+    # (ADR-0025, @AC-schedule-10).
+    if is_scheduled(config) and not store.supports_collection():
+        logger.error(
+            "%s cannot keep collected articles, which a %s delivery_schedule "
+            "needs. Use the sqlite store, or set delivery_schedule to daily.",
+            type(store).__name__,
+            schedule_of(config),
+        )
+        return 1
+
     try:
+        if is_scheduled(config):
+            return _collect_and_deliver(config, source, llm, delivery, store, dry_run)
         return _run(config, source, llm, delivery, store, dry_run)
     finally:
         logger.info("Run finished in %d s", round(time.monotonic() - started))
@@ -179,6 +195,123 @@ def _run(
     _prune(store, config)
     store.close()
 
+    logger.info("Done!")
+    return 0
+
+
+def _collect_and_deliver(
+    config: dict[str, Any],
+    source: SourceAdapter,
+    llm: LLMAdapter,
+    delivery: DeliveryAdapter | None,
+    store: ArticleStore,
+    dry_run: bool,
+) -> int:
+    """A weekly or monthly run: collect, then deliver if a delivery is due.
+
+    Every run collects what is new and relevant (``@AC-schedule-2``). The run
+    that finds a delivery due delivers the period's best articles; the rest
+    stay collected, for reports, and never reach a later digest (ADR-0025).
+    """
+    now = datetime.now(timezone.utc)
+    articles = source.fetch(config)
+    if not articles:
+        logger.warning("No articles found.")
+
+    before = len(articles)
+    articles = [
+        a
+        for a in articles
+        if not store.has_delivered(a.link) and not store.has_collected(a.link)
+    ]
+    if before != len(articles):
+        logger.info(
+            "Skipping %d article(s) already collected or delivered",
+            before - len(articles),
+        )
+
+    if articles:
+        # The adapters' top-N cut keeps the collection bound instead.
+        bound: int = config.get("collect_max_per_run", 30)
+        collecting = {**config, "top_n_stories": bound}
+        summarized: list[NewsArticle] = []
+        try:
+            filtered = llm.filter_and_categorize(articles, collecting)
+            if dry_run:
+                print(f"[dry-run] {len(filtered)} articles would be collected:")
+                for article in filtered:
+                    print(f"  [{article.category}] {article.title}")
+                return 0
+            if filtered:
+                if config.get("fetch_article_text"):
+                    add_article_text(filtered, config)
+                summarized = llm.generate_summaries(filtered, config)
+        finally:
+            _log_usage(llm)
+        try:
+            store.record_collection(summarized, at=now)
+        except StoreError as exc:
+            logger.error("%s", exc)
+            return 1
+        logger.info("Collected %d article(s)", len(summarized))
+    elif dry_run:
+        print("[dry-run] 0 articles would be collected.")
+        return 0
+    else:
+        logger.info("Nothing new to collect.")
+
+    last = store.last_delivery_at()
+    if not is_due(config, last, now):
+        logger.info(
+            "Next %s delivery is due on %s.",
+            schedule_of(config),
+            next_boundary(config, now).strftime("%Y-%m-%d"),
+        )
+        _prune(store, config)
+        store.close()
+        return 0
+
+    period = store.collected_since(last or datetime.min.replace(tzinfo=timezone.utc))
+    if not period:
+        # Closing the period keeps the next run from delivering a one-day
+        # digest mid-period (@AC-schedule-8).
+        try:
+            store.record_empty_delivery(at=now)
+        except StoreError as exc:
+            logger.error("%s", exc)
+            return 1
+        logger.info("The period had nothing to deliver.")
+        _prune(store, config)
+        store.close()
+        return 0
+
+    if delivery is None:  # pragma: no cover — dry runs returned above
+        return 1
+    top_n: int = config.get("top_n_stories", 10)
+    picked = period[:top_n]
+    title = period_title(config, (last or now).date(), now.date())
+    message = delivery.format_period_message(picked, title)
+    if not delivery.deliver(message):
+        # Nothing is recorded, so the next run delivers this period again
+        # with whatever it collects meanwhile (@AC-schedule-7).
+        return 1
+    try:
+        store.record_delivery(picked)
+    except StoreError as exc:
+        logger.error(
+            "The digest was delivered, but could not be recorded: %s. "
+            "The next run may deliver these %d article(s) again.",
+            exc,
+            len(picked),
+        )
+        return 1
+    logger.info(
+        "Delivered %d of %d article(s) collected in the period.",
+        len(picked),
+        len(period),
+    )
+    _prune(store, config)
+    store.close()
     logger.info("Done!")
     return 0
 
