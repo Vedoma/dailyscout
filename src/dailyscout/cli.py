@@ -275,6 +275,44 @@ def report(config: str | None, since: str) -> None:
     click.echo(render_markdown(articles, period, undelivered), nl=False)
 
 
+@cli.command()
+@click.option("--config", default=None, help="Path to config file.")
+@click.option(
+    "--since", default="30d", help="How far back to cost: 7d, 2w, 3m. Default 30d."
+)
+def cost(config: str | None, since: str) -> None:
+    """Show what Daily Scout cost over a past period, at your prices.
+
+    Reads the usage ledger only: tokens kept by run, kb build and kb ask,
+    costed at the prices configured now (ADR-0026). An empty period is a
+    successful answer.
+    """
+    from .config import ConfigError, load_config
+    from .cost import period_cost
+    from .plugins import AdapterNotFoundError
+    from .report.build import InvalidPeriodError, parse_period
+    from .store.base import StoreError
+
+    path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
+    try:
+        window = parse_period(since)
+    except InvalidPeriodError as exc:
+        raise click.ClickException(str(exc)) from None
+    try:
+        resolved = load_config(path)
+    except ConfigError as exc:
+        raise click.ClickException(str(exc)) from None
+    except json.JSONDecodeError as exc:
+        raise click.ClickException(
+            f"{path or 'config.json'} is not valid JSON: {exc}"
+        ) from None
+    try:
+        text = period_cost(resolved, window)
+    except (StoreError, AdapterNotFoundError, NotImplementedError) as exc:
+        raise click.ClickException(str(exc)) from None
+    click.echo(text, nl=False)
+
+
 @cli.group()
 def kb() -> None:
     """Build, ask and serve the knowledge base of what has been delivered."""

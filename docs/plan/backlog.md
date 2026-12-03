@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.64 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.65 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1498,14 +1498,14 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-064, TASK-065 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the reader sees a period's cost.
 
 **Acceptance Criteria:**
-- [ ] `dailyscout cost [--since 30d]` prints the period, the total, per model (calls, tokens, cost or no price) and per command, per `@AC-cost-4`
-- [ ] It prints the average per day and a 30-day month at that average; an empty period exits 0
-- [ ] The period syntax and retention notice are `report`'s; costs use the prices configured now, per `@AC-cost-5`
+- [x] `dailyscout cost [--since 30d]` prints the period, the total, per model (calls, tokens, cost or no price) and per command, per `@AC-cost-4`
+- [x] It prints the average per day and a 30-day month at that average; an empty period exits 0
+- [x] The period syntax and retention notice are `report`'s; costs use the prices configured now, per `@AC-cost-5`
 
 **Do Not:** deliver anything.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 56 |
+| Done | 57 |
 | Blocked | 0 |

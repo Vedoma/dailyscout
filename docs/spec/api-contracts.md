@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.31 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.32 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -96,6 +96,22 @@ success — **including an empty period**, since
 "nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
 parsed, the configuration is invalid or not valid JSON, the `store` name is unknown, or the
 store cannot be opened or read — each as a one-line error naming the cause.
+
+### `dailyscout cost`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file, resolved as for `report` |
+| `--since` | period | `30d` | How far back: `7d`, `2w` or `3m`, as for `report` |
+
+<!-- AMENDED: AMEND-2026-12-04-04 -->
+Prints, as plain text on stdout, what Daily Scout cost over the window, from the usage
+ledger costed at the prices configured now (ADR-0026): a `Total:` line, a `By model:` list
+(calls, input and output tokens, cost or `no price`), a `By command:` list, and, when
+anything is priced, `Average per day:` and `A 30-day month at that average:`. Amounts are
+`<n.nnnn> <currency>`. Reads only; contacts no provider. Exits `0` on success, including an
+empty window (`No usage was kept in this period.`), and `1` on an invalid period or
+configuration, or a store that cannot be opened or keeps no usage.
 
 ### `dailyscout kb build`
 
@@ -485,6 +501,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.32 | 2026-12-04 | AMEND-2026-12-04-04: (CHANGE-0011): §1 adds `dailyscout cost`. |
 | 1.31 | 2026-12-04 | AMEND-2026-12-04-03: (CHANGE-0011): §3.5 adds `record_usage`, `usage_between` and `UsageEntry`. |
 | 1.30 | 2026-12-04 | AMEND-2026-12-04-01: (CHANGE-0011): §2 adds `prices`. |
 | 1.29 | 2026-12-03 | AMEND-2026-12-03-07: (CHANGE-0010): §1, `report` lists collected articles. |

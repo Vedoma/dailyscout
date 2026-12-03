@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.64 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.65 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -94,8 +94,8 @@ rather than after a full fetch.
 ### 2.1 CLI (`cli.py`)
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-<!-- AMENDED: AMEND-2026-11-30-05 -->
-Group `dailyscout` with six commands, one of them an alias and one a group of subcommands. Commands exit `0` on success and
+<!-- AMENDED: AMEND-2026-11-30-05, AMEND-2026-12-04-04 -->
+Group `dailyscout` with seven commands, one of them an alias and one a group of subcommands. Commands exit `0` on success and
 `1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
@@ -124,6 +124,16 @@ Group `dailyscout` with six commands, one of them an alias and one a group of su
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
+<!-- AMENDED: AMEND-2026-12-04-04 -->
+- **`cost`** — options `--config PATH`, `--since PERIOD` (default `30d`, `report`'s syntax).
+  Prints, as plain text, what the usage ledger holds for the window, costed at the prices
+  configured now (ADR-0026, `@AC-cost-4`, `@AC-cost-5`): the total, saying which unpriced
+  models it leaves out; per model, the calls, input and output tokens and cost or `no
+  price`; per command (`run`, `kb build`, `kb ask`); and, when anything is priced, the
+  average per day over the days since the window's first entry and a 30-day month at that
+  average. Without `prices` it shows tokens only. A window past `retention_days` is clamped
+  and says so. An empty window exits `0`; an invalid period or configuration, or a store
+  that cannot be opened or keeps no usage, exits `1` with one line.
 <!-- AMENDED: AMEND-2026-12-01-05, AMEND-2026-12-01-07 -->
 - **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
   as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
@@ -1042,6 +1052,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.65 | 2026-12-04 | AMEND-2026-12-04-04: CHANGE-0011, fourth slice — `dailyscout cost` (§2.1). |
 | 1.64 | 2026-12-04 | AMEND-2026-12-04-03: CHANGE-0011, third slice — the usage ledger, schema version 4 (§4.3). |
 | 1.63 | 2026-12-04 | AMEND-2026-12-04-02: CHANGE-0011, second slice — each command logs its cost (§6). |
 | 1.62 | 2026-12-04 | AMEND-2026-12-04-01: CHANGE-0011, first slice — `prices` validated; `check` names unpriced models (§2.2). |
