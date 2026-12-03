@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.57 | **Last Updated:** 2026-12-03
+**Spec Version:** 1.58 | **Last Updated:** 2026-12-03
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1335,16 +1335,16 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-055, TASK-056, TASK-057 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the pipeline change; daily stays as it is.
 
 **Acceptance Criteria:**
-- [ ] Without a schedule or with `daily`, a run's behaviour and stored records are unchanged, per `@AC-schedule-1`
-- [ ] Otherwise a run drops links already delivered or collected, keeps at most `collect_max_per_run` scored articles, summarises and collects them, per `@AC-schedule-2` and `@AC-schedule-5`
-- [ ] When due, the `top_n_stories` highest-scored articles collected since the last delivery are delivered under a period title and recorded as delivered; the log says when the next delivery is when none is due, per `@AC-schedule-3`
-- [ ] A failed delivery records nothing; an empty period records an empty delivery and says so; left-out articles never reach a later digest, per `@AC-schedule-6` … `@AC-schedule-8`
-- [ ] A store without collection fails before fetching on a scheduled configuration, naming it, per `@AC-schedule-10`
+- [x] Without a schedule or with `daily`, a run's behaviour and stored records are unchanged, per `@AC-schedule-1`
+- [x] Otherwise a run drops links already delivered or collected, keeps at most `collect_max_per_run` scored articles, summarises and collects them, per `@AC-schedule-2` and `@AC-schedule-5`
+- [x] When due, the `top_n_stories` highest-scored articles collected since the last delivery are delivered under a period title and recorded as delivered; the log says when the next delivery is when none is due, per `@AC-schedule-3`
+- [x] A failed delivery records nothing; an empty period records an empty delivery and says so; left-out articles never reach a later digest, per `@AC-schedule-6` … `@AC-schedule-8`
+- [x] A store without collection fails before fetching on a scheduled configuration, naming it, per `@AC-schedule-10`
 
 **Do Not:** build the knowledge base from collected articles.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 9 |
+| To Do | 8 |
 | In Progress | 0 |
-| Done | 49 |
+| Done | 50 |
 | Blocked | 0 |
