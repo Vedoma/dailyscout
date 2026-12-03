@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.56 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.57 | **Status:** Draft | **Last Updated:** 2026-12-03
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -439,6 +439,14 @@ Four implementations resolved through the delivery registry by `delivery_platfor
 unrecognised value raises an error listing the registered names. A missing credential fails
 the same way for every adapter, including email, which previously raised `KeyError` from
 `from_env` rather than producing a build failure.
+
+<!-- AMENDED: AMEND-2026-12-03-04 -->
+Each built-in adapter's `format_message` is its `format_period_message` with the daily
+heading, *Daily Tech & Business Digest* and the date, so daily output is unchanged. A
+scheduled delivery passes a title naming its period instead (ADR-0025); it becomes Slack's
+`plain_text` header, Teams' first `TextBlock`, Google Chat's bold first line (with `<` and
+`>` replaced as for any text), and the email's subject, plain-text first line and HTML `<h1>`
+(HTML-escaped).
 
 <!-- AMENDED: AMEND-2026-11-27-14 -->
 All four partition articles into `Tech` and `Business`, and render any other category —
@@ -959,6 +967,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.57 | 2026-12-03 | AMEND-2026-12-03-04: CHANGE-0010, fourth slice — `format_period_message` on the delivery adapters (§2.5). |
 | 1.56 | 2026-12-03 | AMEND-2026-12-03-03: CHANGE-0010, third slice — collected articles and the delivery log, schema version 3 (§4.3). |
 | 1.55 | 2026-12-03 | AMEND-2026-12-03-02: CHANGE-0010, second slice — `schedule.py`, when a delivery is due (§2.6). |
 | 1.54 | 2026-12-03 | AMEND-2026-12-03-01: CHANGE-0010, first slice — the schedule settings in the defaults and schema (§2.2). |

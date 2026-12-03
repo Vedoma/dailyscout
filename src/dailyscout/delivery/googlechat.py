@@ -47,6 +47,15 @@ class GoogleChatAdapter(DeliveryAdapter):
         Returns:
             A ``{"text": "..."}`` dictionary ready for the webhook POST.
         """
+        return self.format_period_message(
+            articles,
+            f"Daily Tech & Business Digest — {datetime.now().strftime('%B %d, %Y')}",
+        )
+
+    def format_period_message(
+        self, articles: list[NewsArticle], title: str
+    ) -> dict[str, Any]:
+        """Format articles as a Google Chat text message headed by *title*."""
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
         # A category the LLM invented (or none at all) still reaches the
@@ -55,7 +64,7 @@ class GoogleChatAdapter(DeliveryAdapter):
         other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
 
         lines = [
-            f"*Daily Tech & Business Digest — {datetime.now().strftime('%B %d, %Y')}*",
+            f"*{chat_text(title)}*",
             "",
         ]
 
