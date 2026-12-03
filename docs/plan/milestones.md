@@ -25,7 +25,7 @@
 | M5 | Knowledge base | §2.1, §2.2, §2.4, §4, §5 | `dailyscout kb build`: delivered history rendered to linked Markdown pages | After a month of runs, recurring and watched organisations, the reader's interests and each month have pages whose every statement links its article; a rebuild is free and identical | — |
 | M6 | Asking the knowledge base | §2.1, §2.2, §2.4, §5 | `dailyscout kb ask` and `dailyscout kb serve`, an MCP server | A question is answered in one bounded call, every sentence citing an article the model was given; a question matching nothing costs nothing; the MCP server changes nothing and reads no file a client names | — |
 | M7 | Collect continuously, deliver on a schedule, know the cost | §2.1, §2.2, §2.3, §2.6, §4, §6 | `delivery_schedule`; collected articles; `dailyscout cost` | With a weekly or monthly schedule, every run collects and the first run on or after the delivery day delivers the period, losing nothing to a missed run or a failed delivery; every run states its cost from the reader's prices, and a period's cost is shown | — |
-| M8 | Substack, YouTube and blogs | §2.2, §2.3, §2.4, §4, §5 | Feed text kept; Substack login; YouTube video analysis; `dailyscout discover` | Planned after M7 (ADR-0027) | — |
+| M8 | Substack, YouTube and blogs | §2.1, §2.2, §2.3, §2.4, §2.7, §4, §5 | Feed text kept; Substack login; YouTube video analysis; `dailyscout discover` | A Substack post, a blog post and a YouTube video are read from their feeds with their text; paid Substack posts are read in full with the reader's login, sent to Substack only; relevant videos are watched by a Gemini model within a per-run bound; a page's feed is found from its address; text is kept for a year and readable in a report | — |
 | M9 | X | §2.2, §2.3, §5 | The `x` source with a monthly budget | Planned after M8 (ADR-0028) | — |
 
 After M4 the brief describes an accumulating knowledge base, framed in
@@ -247,6 +247,39 @@ before it can be budgeted.
 the store: the schedule takes schema version 3, cost version 4. Within the schedule, the
 settings, the arithmetic, the store and the period titles come before the pipeline; `check`
 and `report` follow the store.
+
+## Milestone 8 — Substack, YouTube and blogs
+
+**Spec sections:** §2.1 (CLI), §2.2 (Configuration), §2.3 (Sources), §2.4 (LLM adapters),
+§2.7 (Reporting), §4 (Data Model), §5 (Security)
+**Depends on:** M7 (collection and the usage ledger), ADR-0017 (article text), ADR-0019
+(untrusted content)
+**Exit criteria:** every feed entry's own content becomes the article's text, capped, and
+summaries use it. With `SUBSTACK_SID`, posts on `*.substack.com` that passed scoring are read
+in full, the cookie reaching no other host, redirects included. With
+`youtube_video_analysis`, at most `youtube_max_videos_per_run` relevant videos are watched by
+`youtube_video_model`, a failure keeping the description. `dailyscout discover URL` prints a
+page's feed entries and writes nothing. Delivered and collected articles keep their capped
+text, `retention_days` defaults to 365, and `report --with-text` shows it.
+
+### Deliverables
+
+- [ ] Feed content kept as article text
+- [ ] Stored text (schema version 5) and a one-year default retention
+- [ ] `report --with-text`
+- [ ] Paid Substack posts with the reader's login
+- [ ] The YouTube settings, and `describe_video` on the Gemini adapter
+- [ ] Watching relevant videos
+- [ ] `dailyscout discover`
+- [ ] Documentation
+
+**Why now:** M7 made collection and its cost visible; these are the sources the reader asked
+for first (the brief's answer 6), and all but X are free to read.
+
+**Ordering within M8.** Feed text, the YouTube settings, `describe_video` and `discover` are
+independent. Stored text comes after feed text, and `report --with-text` after stored text.
+The Substack login builds on the article-text fetcher. Watching videos needs the settings and
+`describe_video`.
 
 ## Critical Path
 
