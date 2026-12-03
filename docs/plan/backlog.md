@@ -1521,13 +1521,13 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-066 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** readers and their agents need to set prices.
 
 **Acceptance Criteria:**
-- [ ] The configuration reference, CLI reference and agent setup guide describe `prices`, the cost lines and `dailyscout cost`, and tell the agent to look current prices up
-- [ ] CHANGELOG has an Added entry
+- [x] The configuration reference, CLI reference and agent setup guide describe `prices`, the cost lines and `dailyscout cost`, and tell the agent to look current prices up
+- [x] CHANGELOG has an Added entry
 
 **Do Not:** state any provider's price as fact.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 57 |
+| Done | 58 |
 | Blocked | 0 |

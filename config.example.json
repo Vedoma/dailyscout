@@ -63,6 +63,7 @@
   "delivery_weekday": "monday",
   "delivery_day": 1,
   "collect_max_per_run": 30,
+  "_prices_comment": "Optional: your prices per million tokens, so each run states its cost. Daily Scout bundles none: look up your provider's current prices and key each model by its name as the log shows it. currency is a label only. Example: \"prices\": {\"currency\": \"USD\", \"models\": {\"claude-sonnet-4-20250514\": {\"input\": 3.0, \"output\": 15.0}}}. See dailyscout cost.",
   "_batch_sleep_comment": "Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. 2.0 for Groq). Set to 0.0 for local Ollama.",
   "batch_sleep_seconds": 1.0,
 

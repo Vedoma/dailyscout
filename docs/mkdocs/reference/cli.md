@@ -13,6 +13,7 @@ Options:
 
 Commands:
   check     Validate a config file without running the pipeline.
+  cost      Show what Daily Scout cost over a past period, at your prices.
   init      Scaffold a starter config.json in the current directory.
   kb        Build, ask and serve the knowledge base of what has been delivered.
   report    Report what was delivered over a past period.
@@ -145,6 +146,42 @@ It contacts no feed, delivers nothing, and leaves stored history untouched. A pe
 nothing was delivered is a successful answer and exits `0`. If the window reaches further
 back than `retention_days` keeps, the report covers what is retained and says so, rather than
 silently understating the period. `m` means 30 days.
+
+## `dailyscout cost`
+
+Show what Daily Scout cost over a past period, at your [prices](configuration.md#cost).
+
+```
+Usage: dailyscout cost [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+  --since TEXT   How far back to cost: 7d, 2w, 3m. Default 30d.
+```
+
+```
+Daily Scout cost: 2026-11-04 to 2026-12-04
+
+Total: 2.1840 USD
+
+By model:
+  claude-sonnet-4-20250514: 93 call(s), 412,000 input / 61,000 output tokens — 2.1510 USD
+  claude-haiku-4-5: 4 call(s), 21,000 input / 2,400 output tokens — 0.0330 USD
+
+By command:
+  run: 1.9020 USD
+  kb build: 0.2490 USD
+  kb ask: 0.0330 USD
+
+Average per day: 0.0728 USD over 30 day(s).
+A 30-day month at that average: 2.1840 USD.
+```
+
+It reads the usage that `run`, `kb build` and `kb ask` kept in the store, and costs it at the
+prices configured now. A model without a price is shown as `no price` and left out of the
+totals; with no `prices` at all, only tokens are shown. The average is over the days since
+the period's first entry. The period works as for `report`, including the notice when it
+reaches past `retention_days`. A period with no usage exits `0`.
 
 ## `dailyscout kb build`
 
