@@ -151,6 +151,8 @@ def check(config: str | None) -> None:
         click.echo(f"\nReader profile: {described}.")
     else:
         click.echo("\nNo reader profile: articles are judged for general interest.")
+    if resolved.get("delivery_schedule", "daily") != "daily":
+        click.echo(f"\n{_schedule_summary(resolved)}")
     click.echo("\nEnvironment variables this configuration requires:")
     for target, variables in required_credentials(resolved).items():
         if variables:
@@ -160,6 +162,53 @@ def check(config: str | None) -> None:
         else:
             click.echo(f"  {target:<24} (none)")
     click.echo("\nValues are never read or displayed — only whether each name is set.")
+
+
+def _schedule_summary(config: dict[str, Any]) -> str:
+    """The schedule and when its next delivery is, for ``check`` (ADR-0025).
+
+    Read from the SQLite store's file without opening it for writing, so
+    ``check`` creates nothing; another store's history is not read.
+    """
+    from datetime import datetime, timezone
+
+    from .schedule import is_due, latest_boundary, next_boundary, schedule_of
+    from .store.base import StoreError
+    from .store.sqlite import default_store_path, read_last_delivery
+
+    schedule = schedule_of(config)
+    when = (
+        f"every {config.get('delivery_weekday', 'monday').capitalize()}"
+        if schedule == "weekly"
+        else f"on day {config.get('delivery_day', 1)} of every month"
+    )
+    lines = [f"Delivery schedule: {schedule}, {when}, at 00:00 UTC."]
+    now = datetime.now(timezone.utc)
+    if config.get("store", "sqlite") != "sqlite":
+        lines.append(
+            f"Next delivery: {next_boundary(config, now):%Y-%m-%d}, unless "
+            "the store's history says one is due sooner."
+        )
+        return "\n".join(lines)
+    path = config.get("store_path") or default_store_path()
+    try:
+        last = read_last_delivery(path)
+    except StoreError as exc:
+        lines.append(f"Next delivery: unknown — {exc}")
+        return "\n".join(lines)
+    if last is None:
+        lines.append("Next delivery: the next run (nothing has been delivered yet).")
+    elif is_due(config, last, now):
+        lines.append(
+            f"Next delivery: the next run (due since "
+            f"{latest_boundary(config, now):%Y-%m-%d}; last delivered {last:%Y-%m-%d})."
+        )
+    else:
+        lines.append(
+            f"Next delivery: {next_boundary(config, now):%Y-%m-%d} "
+            f"(last delivered {last:%Y-%m-%d})."
+        )
+    return "\n".join(lines)
 
 
 @cli.command()

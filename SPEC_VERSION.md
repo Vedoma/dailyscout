@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.58 |
+| **Spec Version** | 1.59 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-03 |
 | **Spec Owner** | Vedoma |
@@ -95,6 +95,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.56 | AMEND-2026-12-03-03 | 2026-12-03 | Vedoma | CHANGE-0010, third slice: collected articles and the delivery log (schema version 3) | TASK-056 |
 | 1.57 | AMEND-2026-12-03-04 | 2026-12-03 | Vedoma | CHANGE-0010, fourth slice: period titles on the delivery adapters | TASK-057 |
 | 1.58 | AMEND-2026-12-03-05 | 2026-12-03 | Vedoma | CHANGE-0010, fifth slice: collecting every run and delivering when due | TASK-058 |
+| 1.59 | AMEND-2026-12-03-06 | 2026-12-03 | Vedoma | CHANGE-0010, sixth slice: `check` shows the schedule and the next delivery | TASK-059 |
+
+### AMEND-2026-12-03-06
+
+- **Version bump:** 1.58 → 1.59
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.1 and api-contracts §1: `check`
+  prints the schedule and the next delivery for a weekly or monthly schedule, reading the
+  last delivery read-only.
+- **Affected tasks:** TASK-059
 
 ### AMEND-2026-12-03-05
 
