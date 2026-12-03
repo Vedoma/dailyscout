@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.60 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.61 | **Status:** Draft | **Last Updated:** 2026-12-03
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -31,6 +31,12 @@ to filter and score them, asks the LLM to summarise the survivors, renders a dig
 posts it to one chat or email destination. The process then exits. Nothing runs between
 invocations and nothing listens on the network; **the only state between runs is the
 article store** (§4.3), which remembers what has been delivered.
+
+<!-- AMENDED: AMEND-2026-12-03-08 -->
+With a weekly or monthly `delivery_schedule` (§2.6, ADR-0025) an invocation still fetches,
+scores and summarises, but keeps the result in the store as **collected**, and posts only
+when a delivery is due: then one digest of the period's best collected articles. The
+reader's scheduler still starts every run; Daily Scout keeps no clock of its own.
 
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 A separate invocation, `dailyscout kb build` (§2.8), turns that history into a knowledge base
@@ -821,7 +827,8 @@ delivery does not silently lose stories nobody read.
 
 Retention defaults to **90 days** (`retention_days`) and the location (`store_path`) to
 `$XDG_DATA_HOME/dailyscout/articles.db`, falling back to `~/.local/share/dailyscout/articles.db`
-on every platform. Pruning runs automatically after a successful delivery; a pruning
+on every platform. Pruning runs automatically after a successful delivery, and after every
+weekly or monthly run that ends without error, whether or not it delivered; a pruning
 failure is logged and does not fail the run.
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
@@ -1005,6 +1012,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.61 | 2026-12-03 | AMEND-2026-12-03-08: CHANGE-0010 delivered — collect every run, deliver on a schedule; spec audited (§1, §4.3). |
 | 1.60 | 2026-12-03 | AMEND-2026-12-03-07: CHANGE-0010, seventh slice — reports cover collected articles (§2.7). |
 | 1.59 | 2026-12-03 | AMEND-2026-12-03-06: CHANGE-0010, sixth slice — `check` shows the schedule and the next delivery (§2.1). |
 | 1.58 | 2026-12-03 | AMEND-2026-12-03-05: CHANGE-0010, fifth slice — collecting every run and delivering when due (§2.6). |

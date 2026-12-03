@@ -1,6 +1,6 @@
 # CHANGE-0010: Collect every run, deliver on a schedule
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-12-03
 
 ## Why

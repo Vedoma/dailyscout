@@ -26,8 +26,8 @@ The behavioural prerequisite is delivered: `docs/spec/behavior/scheduled-deliver
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-058, TASK-059, TASK-060, TASK-061 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] The spec is audited against the running code for claims this change made false
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived
