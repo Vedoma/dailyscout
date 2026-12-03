@@ -55,6 +55,7 @@ nav:
       - Configuration: reference/configuration.md
       - CLI Reference: reference/cli.md
   - Guides:
+      - Set Up with Your Agent: guides/agent-setup.md
       - Scheduled Runs: guides/scheduled-runs.md
       - Knowledge Base: guides/knowledge-base.md
       - Custom LLM Adapter: guides/custom-llm-adapter.md

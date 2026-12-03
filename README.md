@@ -39,6 +39,8 @@ Each layer is an abstract base class resolved by name through a registry — add
 
 ## Quick Start
 
+> **Using an AI agent?** Ask it to follow [Set up Daily Scout with your agent](https://vedoma.github.io/dailyscout/guides/agent-setup/): it interviews you, writes and checks the configuration, keeps your secrets out of files, and shows you a dry run before anything is delivered.
+
 ### 1. Install
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) if you haven't already:
