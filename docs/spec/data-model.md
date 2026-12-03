@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.11 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.12 | **Status:** Draft | **Last Updated:** 2026-12-03
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -137,6 +137,14 @@ add_article_text()                 → text set in place on survivors whose page
 LLMAdapter.generate_summaries()    → summary set in place (guaranteed non-None on return)
 DeliveryAdapter.format_message()   → read-only projection into a platform payload
 ArticleStore.record_delivery()     → persisted after a successful deliver(); prune() follows
+
+With a weekly or monthly delivery_schedule (ADR-0025):
+ArticleStore.has_collected()       → articles already collected are dropped as well
+LLMAdapter.filter_and_categorize() → truncated to collect_max_per_run instead of top_n
+ArticleStore.record_collection()   → the summarised articles kept as collected
+ArticleStore.collected_since()     → when a delivery is due: the period, best first;
+                                     its first top_n go to format_period_message(),
+                                     then record_delivery(); or record_empty_delivery()
 ```
 
 Within a run every mutation is **in place** on the same objects. The report path is the
@@ -190,7 +198,8 @@ Delivered articles are retained for `retention_days` (default **90**), then hard
 There is no soft delete: the store exists to answer "have I shown this?", and a tombstone
 would answer it just as well while growing without bound.
 
-Pruning runs automatically after a successful delivery and removes only records strictly
+Pruning runs automatically after a successful delivery, and after every weekly or monthly
+run that ends without error (ADR-0025), and removes only records strictly
 older than the bound. A run whose articles have all been pruned is removed with them.
 
 <!-- AMENDED: AMEND-2026-11-30-02 -->
@@ -229,6 +238,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.12 | 2026-12-03 | AMEND-2026-12-03-08: (CHANGE-0010): §2.2, §5 — the scheduled lifecycle; pruning after scheduled runs. |
 | 1.11 | 2026-12-03 | AMEND-2026-12-03-03: (CHANGE-0010): §1, §5, §6 — `collected_articles` and `deliveries`; schema version 3. |
 | 1.10 | 2026-12-01 | AMEND-2026-12-01-02: (CHANGE-0009): §2 — asking reads summaries and reasons through `kb_article_texts`. |
 | 1.9 | 2026-11-30 | AMEND-2026-11-30-06: (CHANGE-0008): §2.2, the knowledge-base build after delivery. |

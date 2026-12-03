@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.60 |
+| **Spec Version** | 1.61 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-03 |
 | **Spec Owner** | Vedoma |
@@ -97,6 +97,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.58 | AMEND-2026-12-03-05 | 2026-12-03 | Vedoma | CHANGE-0010, fifth slice: collecting every run and delivering when due | TASK-058 |
 | 1.59 | AMEND-2026-12-03-06 | 2026-12-03 | Vedoma | CHANGE-0010, sixth slice: `check` shows the schedule and the next delivery | TASK-059 |
 | 1.60 | AMEND-2026-12-03-07 | 2026-12-03 | Vedoma | CHANGE-0010, seventh slice: reports cover collected articles | TASK-060 |
+| 1.61 | AMEND-2026-12-03-08 | 2026-12-03 | Vedoma | CHANGE-0010 delivered: collect every run, deliver on a schedule; spec audited | TASK-054 … TASK-062 |
+
+### AMEND-2026-12-03-08
+
+- **Version bump:** 1.60 → 1.61
+- **Change:** CHANGE-0010 (ADR-0025) delivered. Audit of the spec against the code:
+  technical-spec §1 now says a weekly or monthly run collects and posts only when due;
+  §4.3 and data-model §5 say pruning also follows every scheduled run; data-model §2.2's
+  lifecycle gains the scheduled path. The change is archived.
+- **Affected tasks:** TASK-054 … TASK-062
 
 ### AMEND-2026-12-03-07
 
