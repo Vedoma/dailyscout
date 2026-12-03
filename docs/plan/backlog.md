@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.62 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.63 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1451,14 +1451,14 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | TASK-063 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the money beside ADR-0020's usage lines.
 
 **Acceptance Criteria:**
-- [ ] A pure function costs usage at given prices, per model and in total, and names unpriced models
-- [ ] `run`, `kb build` and `kb ask` log a cost line per priced model and a total, per `@AC-cost-1`
-- [ ] An unpriced model is reported with its tokens and named as unpriced, never costed at zero, per `@AC-cost-2`
+- [x] A pure function costs usage at given prices, per model and in total, and names unpriced models
+- [x] `run`, `kb build` and `kb ask` log a cost line per priced model and a total, per `@AC-cost-1`
+- [x] An unpriced model is reported with its tokens and named as unpriced, never costed at zero, per `@AC-cost-2`
 
 **Do Not:** keep anything; that is TASK-065.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 54 |
+| Done | 55 |
 | Blocked | 0 |

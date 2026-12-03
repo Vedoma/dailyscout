@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.62 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.63 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -925,8 +925,15 @@ summarising, or after filtering in a dry run or when nothing survived) one line 
 `LLM usage: <model> — <calls> call(s), <input> input / <output> output tokens`. The counts
 are the provider's own, recorded by each built-in adapter from its SDK's response
 (ADR-0020); a response without counts is reported as missing, and an adapter that records
-nothing is logged as `LLM usage: not reported by this provider`. Tokens are not converted to
-money. Observed shape: runtime is
+nothing is logged as `LLM usage: not reported by this provider`. <!-- AMENDED: AMEND-2026-12-04-02 -->
+After the usage lines, the cost (ADR-0026, `cost.py`): with `prices` configured, one line per
+model, `LLM cost: <model> — <amount> <currency>` (four decimals) or `— no price configured`,
+then `Total cost: <amount> <currency>`, adding `(leaves out unpriced: …)` when a model has no
+price, or `Total cost: not stated, because no model used has a price`
+(`@AC-cost-1`, `@AC-cost-2`). An unpriced model is never costed at zero. Without `prices`,
+one line says `LLM cost: not stated, because no prices are configured`. The cost is the
+input and output tokens times the configured per-million prices, computed from the usage and
+the configuration alone. Observed shape: runtime is
 dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation call, with
 `batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
 fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 24 bundled feeds can
@@ -940,13 +947,14 @@ prompt grows by up to `article_text_max_chars` per article.
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 `dailyscout kb build` sends each delivered article to the model once, in `batch_size`
 batches on `model_filter`, at most `kb_max_articles_per_build` (default 300) per build, and
-logs its usage and duration the same way. Rendering and writing call no model; a build with
+logs its usage, cost and duration the same way. Rendering and writing call no model; a build with
 nothing new costs no model call.
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
 A question to the knowledge base (`kb ask`, or the MCP server's `ask` tool) costs at most one
 call on `model_summarize`, carrying at most `kb_ask_max_articles` (default 20) articles, and
-none when no stored article shares a word with it; its usage is logged the same way.
+none when no stored article shares a word with it; its usage and cost are logged the same
+way.
 Selection reads every citation and mention in memory, which is linear in the size of the
 knowledge base. The MCP server's `search` and `read_page` call no model.
 
@@ -1023,6 +1031,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.63 | 2026-12-04 | AMEND-2026-12-04-02: CHANGE-0011, second slice — each command logs its cost (§6). |
 | 1.62 | 2026-12-04 | AMEND-2026-12-04-01: CHANGE-0011, first slice — `prices` validated; `check` names unpriced models (§2.2). |
 | 1.61 | 2026-12-03 | AMEND-2026-12-03-08: CHANGE-0010 delivered — collect every run, deliver on a schedule; spec audited (§1, §4.3). |
 | 1.60 | 2026-12-03 | AMEND-2026-12-03-07: CHANGE-0010, seventh slice — reports cover collected articles (§2.7). |

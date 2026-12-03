@@ -148,7 +148,7 @@ def ask(store: ArticleStore, config: dict[str, Any], question: str) -> AskResult
     except Exception as exc:  # noqa: BLE001 - reported as one line, exit 1
         raise AskError(f"Asking the model failed: {exc}") from None
     finally:
-        _log_usage(llm)
+        _log_usage(llm, config)
     return AskResult(question, selected, answer)
 
 
