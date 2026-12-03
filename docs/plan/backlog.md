@@ -1,14 +1,18 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.53 | **Last Updated:** 2026-12-01
+**Spec Version:** 1.53 | **Last Updated:** 2026-12-03
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
 > deliverable decomposed after its ADR; all are done. M5, the knowledge base, is decomposed
-> after ADR-0023 (CHANGE-0008), and M6, asking it, after ADR-0024 (CHANGE-0009).
+> after ADR-0023 (CHANGE-0008), and M6, asking it, after ADR-0024 (CHANGE-0009). M7 is
+> decomposed after ADR-0025 and ADR-0026 (CHANGE-0010, CHANGE-0011). M8 and M9 have accepted
+> ADRs (0027, 0028) and are decomposed when they are next.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-054**. TASK-053 is defined in
+> The next free id is **TASK-069**. TASK-062 and TASK-068 are defined in
+> `docs/changes/CHANGE-0010-scheduled-delivery/tasks.md` and
+> `docs/changes/CHANGE-0011-run-cost/tasks.md`. TASK-053 is defined in
 > `docs/changes/archive/CHANGE-0009-kb-asking/tasks.md`. TASK-044 is defined in
 > `docs/changes/archive/CHANGE-0008-knowledge-base/tasks.md`. TASK-037 is defined in
 > `docs/changes/archive/CHANGE-0007-article-text/tasks.md`. TASK-032 is defined in
@@ -1224,6 +1228,311 @@ Decomposed after ADR-0024 (CHANGE-0009).
 
 ---
 
+## Milestone 7 — Collect continuously, deliver on a schedule, know the cost
+
+Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
+
+### TASK-054: Validate the schedule settings
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0025 (Configuration), technical-spec §2.2 |
+| **ADR Reference** | ADR-0025 |
+| **Milestone** | 7 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** four new keys; a wrong value must fail in `check`.
+
+**Acceptance Criteria:**
+- [ ] `delivery_schedule` is `daily`, `weekly` or `monthly`, defaulting to `daily`; `delivery_weekday` is a weekday name, defaulting to `monday`; `delivery_day` is an integer from 1 to 28, defaulting to 1
+- [ ] `collect_max_per_run` is an integer of at least 1, defaulting to 30
+- [ ] `dailyscout check` reports every invalid value with the others
+
+**Do Not:** change what a run does; that is TASK-058.
+
+---
+
+### TASK-055: Compute when a delivery is due
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0025 (Then, a delivery if one is due) |
+| **ADR Reference** | ADR-0025 |
+| **Milestone** | 7 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | TASK-054 |
+| **Status** | To Do |
+
+**Context:** pure schedule arithmetic, tested apart from the pipeline.
+
+**Acceptance Criteria:**
+- [ ] For a schedule and a time, the latest scheduled boundary at or before it and the next one after it, at 00:00 UTC
+- [ ] Due when there has never been a delivery or the last delivery is older than the latest boundary; a run a day late is due, and the next boundary follows the calendar, per `@AC-schedule-4`
+- [ ] Tested across a missed day, a month end, a year end and a leap day
+
+**Do Not:** read the store or the clock; both are inputs.
+
+---
+
+### TASK-056: Keep collected articles in the store
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0025 (What is kept; Interfaces), api-contracts §3.5, data-model |
+| **ADR Reference** | ADR-0025 |
+| **Milestone** | 7 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** the store half of collection, as schema version 3.
+
+**Acceptance Criteria:**
+- [ ] `ArticleStore` gains non-abstract `record_collection`, `has_collected`, `collected_since`, `collected_between`, `last_delivery_at`, `record_empty_delivery` and `supports_collection` (false by default)
+- [ ] `SQLiteArticleStore` implements them; a version-2 file is migrated in place, and an older one through every step
+- [ ] An empty delivery closes a period without articles; collected articles are pruned by `retention_days`
+- [ ] Delivered history and the knowledge-base tables are unchanged
+
+**Do Not:** change the pipeline.
+
+---
+
+### TASK-057: Title a delivery with its period
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0025 (Interfaces), api-contracts §3.3 |
+| **ADR Reference** | ADR-0025 |
+| **Milestone** | 7 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** a scheduled digest says which period it covers.
+
+**Acceptance Criteria:**
+- [ ] `DeliveryAdapter.format_period_message(articles, title)` exists, non-abstract, returning `format_message(articles)` by default
+- [ ] Slack, Teams, Google Chat and email use the title in place of their daily heading; their daily output is unchanged
+- [ ] The title is escaped for each platform like any other text
+
+**Do Not:** decide the title's wording; the pipeline passes it.
+
+---
+
+### TASK-058: Collect every run and deliver when due
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0025 (weekly and monthly), technical-spec §2.6 |
+| **ADR Reference** | ADR-0025 |
+| **Milestone** | 7 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | TASK-055, TASK-056, TASK-057 |
+| **Status** | To Do |
+
+**Context:** the pipeline change; daily stays as it is.
+
+**Acceptance Criteria:**
+- [ ] Without a schedule or with `daily`, a run's behaviour and stored records are unchanged, per `@AC-schedule-1`
+- [ ] Otherwise a run drops links already delivered or collected, keeps at most `collect_max_per_run` scored articles, summarises and collects them, per `@AC-schedule-2` and `@AC-schedule-5`
+- [ ] When due, the `top_n_stories` highest-scored articles collected since the last delivery are delivered under a period title and recorded as delivered; the log says when the next delivery is when none is due, per `@AC-schedule-3`
+- [ ] A failed delivery records nothing; an empty period records an empty delivery and says so; left-out articles never reach a later digest, per `@AC-schedule-6` … `@AC-schedule-8`
+- [ ] A store without collection fails before fetching on a scheduled configuration, naming it, per `@AC-schedule-10`
+
+**Do Not:** build the knowledge base from collected articles.
+
+---
+
+### TASK-059: Show the schedule in `check`
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0025 (Checking the configuration), technical-spec §2.1 |
+| **ADR Reference** | ADR-0025 |
+| **Milestone** | 7 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-055, TASK-056 |
+| **Status** | To Do |
+
+**Context:** the reader can see when the next delivery is.
+
+**Acceptance Criteria:**
+- [ ] For a weekly or monthly schedule, `check` prints the schedule and the date of the next delivery, per `@AC-schedule-9`
+- [ ] The date uses the store's last delivery when the store exists, and says the first run delivers when there has been none
+- [ ] `check` opens the store read-only and creates nothing
+
+**Do Not:** fetch or deliver.
+
+---
+
+### TASK-060: Report everything collected
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0025 (A period report covers everything collected), technical-spec §2.6 |
+| **ADR Reference** | ADR-0025 |
+| **Milestone** | 7 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-056 |
+| **Status** | To Do |
+
+**Context:** a period report draws on everything collected, per the brief's outcome 2.
+
+**Acceptance Criteria:**
+- [ ] `dailyscout report` lists every article delivered or collected in its window, once per link, per `@AC-schedule-6`
+- [ ] The header states how many were delivered and how many collected but not delivered
+- [ ] Rendering stays deterministic, per `@AC-report-3`, and a store without collection reports deliveries as before
+
+**Do Not:** change the knowledge base.
+
+---
+
+### TASK-061: Document scheduled delivery
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0025 |
+| **ADR Reference** | ADR-0025 |
+| **Milestone** | 7 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-058, TASK-059, TASK-060 |
+| **Status** | To Do |
+
+**Context:** readers and their agents need to know the keys and the rhythm.
+
+**Acceptance Criteria:**
+- [ ] The configuration reference, CLI reference, scheduled-runs guide and agent setup guide describe the schedule, collection and its cost
+- [ ] CHANGELOG has an Added entry
+
+**Do Not:** document cost; that is TASK-067.
+
+---
+
+### TASK-063: Validate `prices` and warn about unpriced models
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0026 (Prices come from configuration), technical-spec §2.2 |
+| **ADR Reference** | ADR-0026 |
+| **Milestone** | 7 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** prices are the reader's; they must be well formed.
+
+**Acceptance Criteria:**
+- [ ] `prices.currency` is three letters, defaulting to `USD`; `prices.models` maps model names to non-negative `input` and `output` per million tokens
+- [ ] `dailyscout check` reports invalid prices, and warns for each of `model`, `model_filter` and `model_summarize` that has no price
+- [ ] No price is bundled or fetched
+
+**Do Not:** compute a cost.
+
+---
+
+### TASK-064: Log each command's cost
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0026 (Every run states its cost) |
+| **ADR Reference** | ADR-0026 |
+| **Milestone** | 7 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | TASK-063 |
+| **Status** | To Do |
+
+**Context:** the money beside ADR-0020's usage lines.
+
+**Acceptance Criteria:**
+- [ ] A pure function costs usage at given prices, per model and in total, and names unpriced models
+- [ ] `run`, `kb build` and `kb ask` log a cost line per priced model and a total, per `@AC-cost-1`
+- [ ] An unpriced model is reported with its tokens and named as unpriced, never costed at zero, per `@AC-cost-2`
+
+**Do Not:** keep anything; that is TASK-065.
+
+---
+
+### TASK-065: Keep usage in a ledger
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0026 (Usage is kept in a ledger), api-contracts §3.5, data-model |
+| **ADR Reference** | ADR-0026 |
+| **Milestone** | 7 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-056 |
+| **Status** | To Do |
+
+**Context:** a period's cost needs usage that outlives the log, as schema version 4.
+
+**Acceptance Criteria:**
+- [ ] `ArticleStore.record_usage(command, usage)` and `usage_between(start, end)` exist, non-abstract; by default nothing is kept
+- [ ] `SQLiteArticleStore` keeps when, the command, the model, calls, input and output tokens and calls without counts; a version-3 file migrates in place; entries are pruned by `retention_days`
+- [ ] `run`, `kb build` and `kb ask` record their usage, per `@AC-cost-3`; `kb serve` records nothing, per `@AC-ask-9`
+- [ ] A failure to keep usage warns and never fails a delivered run, per `@AC-cost-6`
+
+**Do Not:** store money; costs are computed when read, per `@AC-cost-5`.
+
+---
+
+### TASK-066: Add `dailyscout cost`
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0026 (dailyscout cost), technical-spec §2.1 |
+| **ADR Reference** | ADR-0026 |
+| **Milestone** | 7 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-064, TASK-065 |
+| **Status** | To Do |
+
+**Context:** the reader sees a period's cost.
+
+**Acceptance Criteria:**
+- [ ] `dailyscout cost [--since 30d]` prints the period, the total, per model (calls, tokens, cost or no price) and per command, per `@AC-cost-4`
+- [ ] It prints the average per day and a 30-day month at that average; an empty period exits 0
+- [ ] The period syntax and retention notice are `report`'s; costs use the prices configured now, per `@AC-cost-5`
+
+**Do Not:** deliver anything.
+
+---
+
+### TASK-067: Document cost
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0026 |
+| **ADR Reference** | ADR-0026 |
+| **Milestone** | 7 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-066 |
+| **Status** | To Do |
+
+**Context:** readers and their agents need to set prices.
+
+**Acceptance Criteria:**
+- [ ] The configuration reference, CLI reference and agent setup guide describe `prices`, the cost lines and `dailyscout cost`, and tell the agent to look current prices up
+- [ ] CHANGELOG has an Added entry
+
+**Do Not:** state any provider's price as fact.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -1264,6 +1573,21 @@ graph TD
     T049 --> T051["TASK-051<br/>kb serve"]
     T050["TASK-050<br/>mcp extra"] --> T051
     T051 --> T052["TASK-052<br/>Ask docs"]
+    T054["TASK-054<br/>Schedule settings"] --> T055["TASK-055<br/>When due"]
+    T055 --> T058["TASK-058<br/>Collect and deliver"]
+    T056["TASK-056<br/>Store v3"] --> T058
+    T057["TASK-057<br/>Period titles"] --> T058
+    T055 --> T059["TASK-059<br/>check schedule"]
+    T056 --> T059
+    T056 --> T060["TASK-060<br/>Report collected"]
+    T058 --> T061["TASK-061<br/>Schedule docs"]
+    T059 --> T061
+    T060 --> T061
+    T063["TASK-063<br/>prices"] --> T064["TASK-064<br/>Cost lines"]
+    T056 --> T065["TASK-065<br/>Ledger v4"]
+    T064 --> T066["TASK-066<br/>cost command"]
+    T065 --> T066
+    T066 --> T067["TASK-067<br/>Cost docs"]
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -1274,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 13 |
 | In Progress | 0 |
 | Done | 45 |
 | Blocked | 0 |
