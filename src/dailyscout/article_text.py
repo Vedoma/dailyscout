@@ -59,6 +59,10 @@ def add_article_text(
     limit: int = config.get("article_text_max_chars", 4000)
     fetcher = fetcher or ArticleTextFetcher()
     for article in articles:
+        # A feed that carried the article's content already gave its text
+        # (ADR-0027); its page is not read again.
+        if article.text:
+            continue
         text = fetcher.text(article.link)
         if text:
             article.text = text[:limit]

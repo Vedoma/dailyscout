@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.66 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.67 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -294,6 +294,13 @@ Per entry, in order:
 3. **Title dedup** — case-insensitive, whitespace-trimmed exact match. No punctuation
    normalisation, no fuzzy matching.
 4. Construct `NewsArticle` with `description = strip_html(raw)[:500]`.
+   <!-- AMENDED: AMEND-2026-12-04-06 --> When the entry carries its own content
+   (`content:encoded` in RSS, `content` in Atom, both read as feedparser's
+   `entry.content`), `text` is that content converted by `helpers.html_to_text` — block
+   elements end a line, whitespace collapses, script and style content is dropped — and
+   capped at `article_text_max_chars`; otherwise `text` is unset (ADR-0027, `@AC-pub-1`). A
+   Substack post, or a blog that publishes its posts in full, is therefore summarised from its
+   own text with no page fetched.
 
 Within a run, articles are deduplicated by URL and normalised title. **Across runs**, an
 article already delivered is excluded using the article store (§4.3), so overlapping
@@ -402,7 +409,8 @@ article's link (§2.5).
 
 **Article text for summaries** (ADR-0017). With `fetch_article_text` on, the articles that
 survived filtering — at most `top_n_stories` — have their pages read after filtering and
-before summarising, never in a dry run. `article_text.ArticleTextFetcher` reads each page:
+before summarising, never in a dry run. <!-- AMENDED: AMEND-2026-12-04-06 --> An article that
+already has text from its feed (§2.3) is skipped. `article_text.ArticleTextFetcher` reads each page:
 
 - `robots.txt` is read once per host per run and matched against agent `dailyscout`; a
   disallowed page is not requested. A `robots.txt` answering 401 or 403 refuses the host;
@@ -1052,6 +1060,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.67 | 2026-12-04 | AMEND-2026-12-04-06: CHANGE-0012, first slice — feed content as article text (§2.3). |
 | 1.66 | 2026-12-04 | AMEND-2026-12-04-05: CHANGE-0011 delivered — what Daily Scout costs; spec audited; M7 met in code (§2.2). |
 | 1.65 | 2026-12-04 | AMEND-2026-12-04-04: CHANGE-0011, fourth slice — `dailyscout cost` (§2.1). |
 | 1.64 | 2026-12-04 | AMEND-2026-12-04-03: CHANGE-0011, third slice — the usage ledger, schema version 4 (§4.3). |

@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.66 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.67 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1548,15 +1548,15 @@ Decomposed after ADR-0027 (CHANGE-0012).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Substack and many blogs carry the whole post in their feed; it is ignored today.
 
 **Acceptance Criteria:**
-- [ ] The RSS source sets `text` from an entry's `content:encoded` or Atom `content`, converted to plain text and capped at `article_text_max_chars`; `description` stays the 500-character teaser, per `@AC-pub-1`
-- [ ] Summarising uses it as it uses fetched text (ADR-0017)
-- [ ] `fetch_article_text` fetches pages only for articles without text
-- [ ] An entry without content keeps `text` unset
+- [x] The RSS source sets `text` from an entry's `content:encoded` or Atom `content`, converted to plain text and capped at `article_text_max_chars`; `description` stays the 500-character teaser, per `@AC-pub-1`
+- [x] Summarising uses it as it uses fetched text (ADR-0017)
+- [x] `fetch_article_text` fetches pages only for articles without text
+- [x] An entry without content keeps `text` unset
 
 **Do Not:** store the text; that is TASK-070.
 
@@ -1824,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 9 |
+| To Do | 8 |
 | In Progress | 0 |
-| Done | 58 |
+| Done | 59 |
 | Blocked | 0 |
