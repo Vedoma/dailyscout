@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.61 |
+| **Spec Version** | 1.62 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-03 |
+| **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -98,6 +98,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.59 | AMEND-2026-12-03-06 | 2026-12-03 | Vedoma | CHANGE-0010, sixth slice: `check` shows the schedule and the next delivery | TASK-059 |
 | 1.60 | AMEND-2026-12-03-07 | 2026-12-03 | Vedoma | CHANGE-0010, seventh slice: reports cover collected articles | TASK-060 |
 | 1.61 | AMEND-2026-12-03-08 | 2026-12-03 | Vedoma | CHANGE-0010 delivered: collect every run, deliver on a schedule; spec audited | TASK-054 … TASK-062 |
+| 1.62 | AMEND-2026-12-04-01 | 2026-12-04 | Vedoma | CHANGE-0011, first slice: `prices`, validated; `check` names unpriced models | TASK-063 |
+
+### AMEND-2026-12-04-01
+
+- **Version bump:** 1.61 → 1.62
+- **Change:** CHANGE-0011 (ADR-0026). technical-spec §2.1 and §2.2 and api-contracts §2:
+  `prices` with `currency` and `models`, validated field by field; `check` reports the
+  priced models and warns about unpriced configured ones.
+- **Affected tasks:** TASK-063
 
 ### AMEND-2026-12-03-08
 

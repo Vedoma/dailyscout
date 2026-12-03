@@ -112,6 +112,8 @@ SCHEMA: dict[str, Field] = {
     # 28 at most, so that every month has the day.
     "delivery_day": Field((int,), minimum=1, maximum=28),
     "collect_max_per_run": Field((int,), minimum=1),
+    # The reader's prices (ADR-0026); nothing is bundled or fetched.
+    "prices": Field((dict,), note="validated field by field; see validate_prices"),
 }
 
 # The reader profile (ADR-0013). Unlike top-level keys, an unknown field here is
@@ -159,6 +161,72 @@ def validate_profile(profile: dict[str, Any]) -> list[str]:
                 problems.append(
                     f"profile.{key}[{index}]: expected a non-empty string, got {item!r}"
                 )
+    return problems
+
+
+#: The fields of ``prices`` (ADR-0026).
+PRICE_FIELDS = ("currency", "models")
+
+#: The fields of one model's price, per million tokens.
+MODEL_PRICE_FIELDS = ("input", "output")
+
+
+def validate_prices(prices: dict[str, Any]) -> list[str]:
+    """Return one problem per invalid entry in ``prices`` (ADR-0026).
+
+    ``currency`` is a three-letter label; ``models`` maps each model name to a
+    non-negative ``input`` and ``output`` price per million tokens. An unknown
+    field is an error, as in ``profile``: a misspelt ``modles`` would leave
+    every run unpriced without saying why.
+    """
+    problems: list[str] = []
+    for key in sorted(prices):
+        if key not in PRICE_FIELDS:
+            problems.append(
+                f"prices.{key}: unknown field. Expected one of: "
+                + ", ".join(PRICE_FIELDS)
+            )
+    currency = prices.get("currency", "USD")
+    if not (
+        isinstance(currency, str)
+        and len(currency) == 3
+        and currency.isascii()
+        and currency.isalpha()
+    ):
+        problems.append(
+            f"prices.currency: expected three letters such as USD, got {currency!r}"
+        )
+    models = prices.get("models", {})
+    if not isinstance(models, dict):
+        problems.append(
+            f"prices.models: expected an object, got {type(models).__name__}"
+        )
+        return problems
+    for name, price in sorted(models.items()):
+        label = f"prices.models.{name}"
+        if not name.strip():
+            problems.append("prices.models: a model name must not be empty")
+            continue
+        if not isinstance(price, dict):
+            problems.append(
+                f"{label}: expected an object with input and output, "
+                f"got {type(price).__name__}"
+            )
+            continue
+        for field_name in sorted(set(price) - set(MODEL_PRICE_FIELDS)):
+            problems.append(
+                f"{label}.{field_name}: unknown field. Expected input and output"
+            )
+        for field_name in MODEL_PRICE_FIELDS:
+            value = price.get(field_name)
+            if value is None:
+                problems.append(f"{label}.{field_name}: required but missing")
+            elif isinstance(value, bool) or not isinstance(value, (int, float)):
+                problems.append(
+                    f"{label}.{field_name}: expected a number, got {value!r}"
+                )
+            elif value < 0:
+                problems.append(f"{label}.{field_name}: must be >= 0, got {value}")
     return problems
 
 
@@ -242,6 +310,8 @@ def validate(config: dict[str, Any]) -> list[str]:
 
         if key == "profile":
             problems.extend(validate_profile(value))
+        if key == "prices":
+            problems.extend(validate_prices(value))
         if key == "source" and isinstance(value, list):
             problems.extend(validate_source(value))
 

@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.61 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.62 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -117,7 +117,10 @@ Group `dailyscout` with six commands, one of them an alias and one a group of su
   `delivery_schedule`, it also shows the schedule and the next delivery: a date, or "the next
   run" when one is due or nothing has been delivered (`@AC-schedule-9`). The last delivery
   is read from the SQLite store's file opened read-only; a missing file is read as no
-  delivery, and nothing is created or migrated.
+  delivery, and nothing is created or migrated. <!-- AMENDED: AMEND-2026-12-04-01 --> It
+  says how many models `prices` prices and warns, with `!`, about each configured model
+  (`model_filter` and `model_summarize`, each falling back to `model`) that has none; with
+  no `prices`, it says runs report tokens, not cost.
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
@@ -197,6 +200,14 @@ knowledge base is asked.
 `delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`), `delivery_weekday` (a lowercase
 weekday name), `delivery_day` (1–28) and `collect_max_per_run` (an integer ≥ 1) configure
 scheduled delivery (ADR-0025). They are validated by `check` and read by `run` (§2.6).
+
+<!-- AMENDED: AMEND-2026-12-04-01 -->
+`prices` (absent by default; ADR-0026) is the reader's price table: `currency`, a
+three-letter label defaulting to `USD` that is never converted, and `models`, mapping each
+model name to non-negative `input` and `output` prices per million tokens. It is validated
+field by field like `profile`: an unknown field, a missing or negative price, or a
+non-number is an error naming it. **No price is bundled or fetched.** `cost.py` reads it;
+until the cost of a run is reported, only `check` does.
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
@@ -1012,6 +1023,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.62 | 2026-12-04 | AMEND-2026-12-04-01: CHANGE-0011, first slice — `prices` validated; `check` names unpriced models (§2.2). |
 | 1.61 | 2026-12-03 | AMEND-2026-12-03-08: CHANGE-0010 delivered — collect every run, deliver on a schedule; spec audited (§1, §4.3). |
 | 1.60 | 2026-12-03 | AMEND-2026-12-03-07: CHANGE-0010, seventh slice — reports cover collected articles (§2.7). |
 | 1.59 | 2026-12-03 | AMEND-2026-12-03-06: CHANGE-0010, sixth slice — `check` shows the schedule and the next delivery (§2.1). |
