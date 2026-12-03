@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.68 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.69 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -122,7 +122,8 @@ Group `dailyscout` with seven commands, one of them an alias and one a group of 
   (`model_filter` and `model_summarize`, each falling back to `model`) that has none; with
   no `prices`, it says runs report tokens, not cost.
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
-- **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
+- **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`), `--with-text`
+  (flag; AMEND-2026-12-04-08). Prints a Markdown
   period report from stored history to stdout. See §2.7.
 <!-- AMENDED: AMEND-2026-12-04-04 -->
 - **`cost`** — options `--config PATH`, `--since PERIOD` (default `30d`, `report`'s syntax).
@@ -626,6 +627,12 @@ ordered by score, the delivered first among equal scores, keeping the store's or
 each, so output stays deterministic. A store without collection, or a daily configuration,
 reports deliveries exactly as before.
 
+<!-- AMENDED: AMEND-2026-12-04-08 -->
+**With `--with-text`** (ADR-0027, `@AC-pub-10`), each entry that has stored text shows it after
+its summary and reason, as a Markdown quote: one quoted line per paragraph, each escaped as
+literally as any other stored field, so the text cannot add a link, image, HTML or heading.
+The entry keeps its link to the original. Without the flag the output is unchanged.
+
 <!-- AMENDED: AMEND-2026-11-30-04 -->
 ### 2.8 Knowledge base (`kb/`)
 
@@ -1069,6 +1076,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.69 | 2026-12-04 | AMEND-2026-12-04-08: CHANGE-0012, third slice — `report --with-text` (§2.7). |
 | 1.68 | 2026-12-04 | AMEND-2026-12-04-07: CHANGE-0012, second slice — stored text, schema version 5, retention 365 (§4.3). |
 | 1.67 | 2026-12-04 | AMEND-2026-12-04-06: CHANGE-0012, first slice — feed content as article text (§2.3). |
 | 1.66 | 2026-12-04 | AMEND-2026-12-04-05: CHANGE-0011 delivered — what Daily Scout costs; spec audited; M7 met in code (§2.2). |

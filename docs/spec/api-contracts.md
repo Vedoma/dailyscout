@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.33 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.34 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -86,6 +86,7 @@ file, read-only; `check` never creates or changes it.
 |---|---|---|---|
 | `--config` | path string | `None` | Config file to load |
 | `--since` | period | `30d` | How far back to report: `7d`, `2w`, `3m` |
+| `--with-text` | flag | `false` | Show each article's stored text below its summary, quoted and escaped (ADR-0027) |
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 Prints a Markdown period report from stored history to stdout. **Contacts no source and
@@ -501,6 +502,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.34 | 2026-12-04 | AMEND-2026-12-04-08: (CHANGE-0012): §1, `report --with-text`. |
 | 1.33 | 2026-12-04 | AMEND-2026-12-04-07: (CHANGE-0012): §2, `retention_days` defaults to 365. |
 | 1.32 | 2026-12-04 | AMEND-2026-12-04-04: (CHANGE-0011): §1 adds `dailyscout cost`. |
 | 1.31 | 2026-12-04 | AMEND-2026-12-04-03: (CHANGE-0011): §3.5 adds `record_usage`, `usage_between` and `UsageEntry`. |

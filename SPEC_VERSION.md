@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.68 |
+| **Spec Version** | 1.69 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -105,6 +105,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.66 | AMEND-2026-12-04-05 | 2026-12-04 | Vedoma | CHANGE-0011 delivered: what Daily Scout costs; spec audited; M7 met in code | TASK-063 … TASK-068 |
 | 1.67 | AMEND-2026-12-04-06 | 2026-12-04 | Vedoma | CHANGE-0012, first slice: feed content as article text | TASK-069 |
 | 1.68 | AMEND-2026-12-04-07 | 2026-12-04 | Vedoma | CHANGE-0012, second slice: stored text (schema version 5) and a one-year retention default | TASK-070 |
+| 1.69 | AMEND-2026-12-04-08 | 2026-12-04 | Vedoma | CHANGE-0012, third slice: `report --with-text` | TASK-071 |
+
+### AMEND-2026-12-04-08
+
+- **Version bump:** 1.68 → 1.69
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.1 and §2.7 and api-contracts §1:
+  `report --with-text` shows each article's stored text, quoted and escaped.
+- **Affected tasks:** TASK-071
 
 ### AMEND-2026-12-04-07
 
