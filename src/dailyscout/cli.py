@@ -232,7 +232,12 @@ def _schedule_summary(config: dict[str, Any]) -> str:
 @click.option(
     "--since", default="30d", help="How far back to report: 7d, 2w, 3m. Default 30d."
 )
-def report(config: str | None, since: str) -> None:
+@click.option(
+    "--with-text",
+    is_flag=True,
+    help="Show each article's stored text below its summary.",
+)
+def report(config: str | None, since: str, with_text: bool) -> None:
     """Report what was delivered over a past period.
 
     Reads stored history only: no source is contacted and no digest is
@@ -272,7 +277,9 @@ def report(config: str | None, since: str) -> None:
         # for a period in which nothing happened.
         raise click.ClickException(str(exc)) from None
 
-    click.echo(render_markdown(articles, period, undelivered), nl=False)
+    click.echo(
+        render_markdown(articles, period, undelivered, with_text=with_text), nl=False
+    )
 
 
 @cli.command()

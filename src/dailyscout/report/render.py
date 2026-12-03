@@ -54,6 +54,7 @@ def render_markdown(
     articles: list[NewsArticle],
     period: ReportPeriod,
     undelivered: list[NewsArticle] | None = None,
+    with_text: bool = False,
 ) -> str:
     """Render ``articles`` as a Markdown report covering ``period``.
 
@@ -67,6 +68,8 @@ def render_markdown(
         undelivered: Articles collected in the window but never delivered
             (ADR-0025). Each is listed among the others, by score, marked as
             not delivered, and the header counts them apart.
+        with_text: Show each article's stored text below its summary
+            (ADR-0027), quoted paragraph by paragraph.
 
     Returns:
         A Markdown document.  For an empty ``articles`` list this is a statement
@@ -104,7 +107,7 @@ def render_markdown(
         lines.append(f"## {category}")
         lines.append("")
         for article in group:
-            lines.extend(_entry(article, id(article) in not_delivered))
+            lines.extend(_entry(article, id(article) in not_delivered, with_text))
         lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"
@@ -131,7 +134,9 @@ def _grouped(articles: list[NewsArticle]) -> list[tuple[str, list[NewsArticle]]]
     return ordered
 
 
-def _entry(article: NewsArticle, not_delivered: bool = False) -> list[str]:
+def _entry(
+    article: NewsArticle, not_delivered: bool = False, with_text: bool = False
+) -> list[str]:
     """Render one article. The source link is mandatory (C12)."""
     # Everything but the link is untrusted text: rendered literally, so it
     # cannot add a link, image, HTML or a heading to the report (ADR-0019).
@@ -160,6 +165,16 @@ def _entry(article: NewsArticle, not_delivered: bool = False) -> list[str]:
         # v0.4.0, and it was never shown. A report is where it belongs: a
         # document read deliberately, not a notification skimmed (ADR-0013).
         lines.append(f"  *Why selected:* {markdown_text(article.reasoning)}")
+    if with_text and article.text and article.text.strip():
+        # Each paragraph is escaped like any stored field (ADR-0019) and
+        # quoted, so the text reads as the original's words, not the report's.
+        paragraphs = [p for p in article.text.split("\n") if p.strip()]
+        lines.append("")
+        for index, paragraph in enumerate(paragraphs):
+            if index:
+                lines.append("  >")
+            lines.append(f"  > {markdown_text(paragraph)}")
+        lines.append("")
     return lines
 
 
