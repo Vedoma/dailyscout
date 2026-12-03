@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.10 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.11 | **Status:** Draft | **Last Updated:** 2026-12-03
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -25,6 +25,13 @@ marks each such article so it is sent once, `kb_mentions` holds each organisatio
 extracted from it, unique per `(link, kind, name)`, and `kb_builds` each build that sent at
 least one article.
 
+<!-- AMENDED: AMEND-2026-12-03-03 -->
+For scheduled delivery (ADR-0025), `collected_articles` holds what a weekly or monthly run
+collected, with every `NewsArticle` field and `collected_at`, keyed by an id and indexed by
+`link` and `collected_at`. `deliveries` logs every delivery, `articles` being how many it
+held (0 for an empty one that closed a period). Neither references `runs`: a collected
+article may never be delivered, and an empty delivery has no run.
+
 ```mermaid
 erDiagram
     RUNS ||--o{ DELIVERED_ARTICLES : "delivered in"
@@ -40,7 +47,18 @@ erDiagram
         text other_fields "every NewsArticle field"
     }
     SCHEMA_VERSION {
-        int  version      "2"
+        int  version      "3"
+    }
+    COLLECTED_ARTICLES {
+        int  id           "primary key"
+        text link         "NOT NULL, indexed"
+        text collected_at "NOT NULL, indexed"
+        text other_fields "every NewsArticle field"
+    }
+    DELIVERIES {
+        int  id           "primary key"
+        text delivered_at "NOT NULL"
+        int  articles     "0 for an empty delivery"
     }
     KB_BUILDS ||--o{ KB_EXTRACTED : "sent in"
     KB_BUILDS ||--o{ KB_MENTIONS : "extracted in"
@@ -179,15 +197,22 @@ older than the bound. A run whose articles have all been pruned is removed with 
 **The `kb_*` tables are not pruned** (ADR-0023): they keep a few rows per delivered article,
 so that citations outlive history. This is a deliberate exception to bounded growth.
 
+<!-- AMENDED: AMEND-2026-12-03-03 -->
+Collected articles are pruned by the same bound. The `deliveries` log is pruned too, except
+its latest row, which is kept whatever its age so that a schedule always knows its last
+delivery.
+
 ## 6. Schema Versioning
 
-<!-- AMENDED: AMEND-2026-11-30-02 -->
-The store records a schema version from its first release; the current version is **2**. A
-version-1 file is **migrated in place** on open: the `kb_*` tables are created and the
-version updated, in one transaction, and no existing row changes. A file written by a newer
-version is **refused with an error** rather than misread.
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03 -->
+The store records a schema version from its first release; the current version is **3**. An
+older file is **migrated in place** on open, in one transaction: the tables of every later
+version are created (the `kb_*` tables for 2, `collected_articles` and `deliveries` for 3),
+`deliveries` is filled with one row per existing run, and the version is updated. No existing
+row changes. A file written by a newer version is **refused with an error** rather than
+misread.
 
-There is no general migration framework: the one step so far only adds tables.
+There is no general migration framework: every step so far only adds tables.
 
 ## 7. Data Validation Rules
 
@@ -204,6 +229,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.11 | 2026-12-03 | AMEND-2026-12-03-03: (CHANGE-0010): §1, §5, §6 — `collected_articles` and `deliveries`; schema version 3. |
 | 1.10 | 2026-12-01 | AMEND-2026-12-01-02: (CHANGE-0009): §2 — asking reads summaries and reasons through `kb_article_texts`. |
 | 1.9 | 2026-11-30 | AMEND-2026-11-30-06: (CHANGE-0008): §2.2, the knowledge-base build after delivery. |
 | 1.8 | 2026-11-30 | AMEND-2026-11-30-02: (CHANGE-0008): §1, §5, §6 — the `kb_*` tables, exempt from pruning; schema version 2, migrated in place from 1. |

@@ -191,3 +191,44 @@ class ArticleStore(ABC):
         answers questions, from the knowledge-base statements alone.
         """
         return {}
+
+    # Collection and scheduled delivery (ADR-0025). Not abstract, so a
+    # third-party store keeps working; a weekly or monthly schedule with a
+    # store that does not support them fails before fetching.
+    def supports_collection(self) -> bool:
+        """Whether this store implements every collection method below."""
+        return False
+
+    def _collection_unsupported(self) -> NotImplementedError:
+        return NotImplementedError(
+            f"{type(self).__name__} does not support collecting articles"
+        )
+
+    def record_collection(
+        self, articles: list[NewsArticle], at: datetime | None = None
+    ) -> None:
+        """Keep ``articles`` as collected at ``at`` (now by default)."""
+        raise self._collection_unsupported()
+
+    def has_collected(self, link: str) -> bool:
+        """Return whether ``link`` has been collected."""
+        raise self._collection_unsupported()
+
+    def collected_since(self, start: datetime) -> list[NewsArticle]:
+        """Return the articles collected after ``start`` and never delivered.
+
+        Highest score first; ties earliest collected, then by link.
+        """
+        raise self._collection_unsupported()
+
+    def collected_between(self, start: datetime, end: datetime) -> list[NewsArticle]:
+        """Return the articles collected in ``[start, end)``, delivered or not."""
+        raise self._collection_unsupported()
+
+    def last_delivery_at(self) -> datetime | None:
+        """Return when the latest delivery, empty or not, was recorded."""
+        raise self._collection_unsupported()
+
+    def record_empty_delivery(self, at: datetime | None = None) -> None:
+        """Record a delivery of nothing, closing a period that collected nothing."""
+        raise self._collection_unsupported()

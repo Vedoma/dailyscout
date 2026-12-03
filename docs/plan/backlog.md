@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.55 | **Last Updated:** 2026-12-03
+**Spec Version:** 1.56 | **Last Updated:** 2026-12-03
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1288,15 +1288,15 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the store half of collection, as schema version 3.
 
 **Acceptance Criteria:**
-- [ ] `ArticleStore` gains non-abstract `record_collection`, `has_collected`, `collected_since`, `collected_between`, `last_delivery_at`, `record_empty_delivery` and `supports_collection` (false by default)
-- [ ] `SQLiteArticleStore` implements them; a version-2 file is migrated in place, and an older one through every step
-- [ ] An empty delivery closes a period without articles; collected articles are pruned by `retention_days`
-- [ ] Delivered history and the knowledge-base tables are unchanged
+- [x] `ArticleStore` gains non-abstract `record_collection`, `has_collected`, `collected_since`, `collected_between`, `last_delivery_at`, `record_empty_delivery` and `supports_collection` (false by default)
+- [x] `SQLiteArticleStore` implements them; a version-2 file is migrated in place, and an older one through every step
+- [x] An empty delivery closes a period without articles; collected articles are pruned by `retention_days`
+- [x] Delivered history and the knowledge-base tables are unchanged
 
 **Do Not:** change the pipeline.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 11 |
+| To Do | 10 |
 | In Progress | 0 |
-| Done | 47 |
+| Done | 48 |
 | Blocked | 0 |

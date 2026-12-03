@@ -9,10 +9,14 @@ and transactions — where a flat file degrades exactly as history accumulates,
 which is the point of having it.
 
 The schema version is written from the first release so a later change has
-somewhere to stand.  Version 2 adds the knowledge-base tables (ADR-0023); a
-version-1 file is migrated in place by creating them, since nothing existing
-changes.  No general migration framework exists: one additive step does not
-justify one.
+somewhere to stand.  Each version only adds tables, so migrating means creating
+them, plus one backfill:
+
+- version 2 adds the knowledge-base tables (ADR-0023);
+- version 3 adds collected articles and the delivery log (ADR-0025), and
+  backfills the log from the runs already recorded.
+
+No general migration framework exists: additive steps do not justify one.
 """
 
 from __future__ import annotations
@@ -38,10 +42,10 @@ from .base import (
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 2
+SCHEMA_VERSION = 3
 
 # Versions this build can open, migrating them to SCHEMA_VERSION.
-_MIGRATABLE = {1}
+_MIGRATABLE = {1, 2}
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS schema_version (
@@ -102,6 +106,42 @@ CREATE TABLE IF NOT EXISTS kb_mentions (
     build_id  INTEGER NOT NULL REFERENCES kb_builds(id),
     UNIQUE (link, kind, name)
 );
+
+-- Collection and scheduled delivery (ADR-0025). Collected articles are what a
+-- weekly or monthly run scored and summarised; a delivery takes from them.
+CREATE TABLE IF NOT EXISTS collected_articles (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    link            TEXT    NOT NULL,
+    title           TEXT    NOT NULL,
+    description     TEXT,
+    published       TEXT,
+    source          TEXT,
+    region          TEXT,
+    relevance_score INTEGER,
+    category        TEXT,
+    reasoning       TEXT,
+    summary         TEXT,
+    collected_at    TEXT    NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_collected_link ON collected_articles(link);
+CREATE INDEX IF NOT EXISTS idx_collected_at ON collected_articles(collected_at);
+
+-- Every delivery, including an empty one that closed a period with nothing to
+-- send. Pruning keeps the latest, so a schedule never forgets its last one.
+CREATE TABLE IF NOT EXISTS deliveries (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    delivered_at TEXT    NOT NULL,
+    articles     INTEGER NOT NULL
+);
+"""
+
+# The delivery log of a store older than version 3, rebuilt from its runs.
+_BACKFILL_DELIVERIES = """
+INSERT INTO deliveries (delivered_at, articles)
+SELECT r.delivered_at, COUNT(d.id) FROM runs AS r
+LEFT JOIN delivered_articles AS d ON d.run_id = r.id
+GROUP BY r.id ORDER BY r.delivered_at, r.id
 """
 
 
@@ -155,8 +195,10 @@ class SQLiteArticleStore(ArticleStore):
                         (SCHEMA_VERSION,),
                     )
                 elif row["version"] in _MIGRATABLE:
-                    # The script above has created the kb_* tables; existing
+                    # The script above has created the new tables; existing
                     # rows are untouched.
+                    if row["version"] < 3:
+                        self._connection.execute(_BACKFILL_DELIVERIES)
                     self._connection.execute(
                         "UPDATE schema_version SET version = ?", (SCHEMA_VERSION,)
                     )
@@ -207,6 +249,10 @@ class SQLiteArticleStore(ArticleStore):
                     "INSERT INTO runs (delivered_at) VALUES (?)", (now,)
                 )
                 run_id = cursor.lastrowid
+                connection.execute(
+                    "INSERT INTO deliveries (delivered_at, articles) VALUES (?, ?)",
+                    (now, len(articles)),
+                )
                 connection.executemany(
                     """
                     INSERT INTO delivered_articles (
@@ -268,7 +314,130 @@ class SQLiteArticleStore(ArticleStore):
                 WHERE id NOT IN (SELECT DISTINCT run_id FROM delivered_articles)
                 """
             )
+            removed += (
+                connection.execute(
+                    "DELETE FROM collected_articles WHERE collected_at < ?",
+                    (older_than.isoformat(),),
+                ).rowcount
+                or 0
+            )
+            # The latest delivery is kept whatever its age: forgetting it would
+            # make a scheduled delivery due again at once.
+            connection.execute(
+                """
+                DELETE FROM deliveries
+                WHERE delivered_at < ?
+                  AND id != (SELECT MAX(id) FROM deliveries)
+                """,
+                (older_than.isoformat(),),
+            )
         return removed
+
+    def supports_collection(self) -> bool:
+        return True
+
+    def record_collection(
+        self, articles: list[NewsArticle], at: datetime | None = None
+    ) -> None:
+        if not articles:
+            return
+        when = _utc(at or datetime.now(timezone.utc))
+        try:
+            with self._require_connection() as connection:
+                connection.executemany(
+                    """
+                    INSERT INTO collected_articles (
+                        link, title, description, published, source, region,
+                        relevance_score, category, reasoning, summary,
+                        collected_at
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    [
+                        (
+                            a.link,
+                            a.title,
+                            a.description,
+                            a.published,
+                            a.source,
+                            a.region,
+                            a.relevance_score,
+                            a.category,
+                            a.reasoning,
+                            a.summary,
+                            when,
+                        )
+                        for a in articles
+                    ],
+                )
+        except sqlite3.Error as exc:
+            raise StoreError(
+                f"Could not record collected articles in {self._path}: {exc}"
+            ) from exc
+
+    def has_collected(self, link: str) -> bool:
+        if not link:
+            return False
+        row = (
+            self._require_connection()
+            .execute("SELECT 1 FROM collected_articles WHERE link = ? LIMIT 1", (link,))
+            .fetchone()
+        )
+        return row is not None
+
+    def collected_since(self, start: datetime) -> list[NewsArticle]:
+        rows = (
+            self._require_connection()
+            .execute(
+                """
+            SELECT * FROM collected_articles AS c
+            WHERE c.collected_at > ?
+              AND c.link NOT IN (SELECT link FROM delivered_articles)
+              AND c.id = (
+                  SELECT MIN(e.id) FROM collected_articles AS e WHERE e.link = c.link
+              )
+            ORDER BY c.relevance_score DESC, c.collected_at, c.link
+            """,
+                (_utc(start),),
+            )
+            .fetchall()
+        )
+        return [_article(row) for row in rows]
+
+    def collected_between(self, start: datetime, end: datetime) -> list[NewsArticle]:
+        rows = (
+            self._require_connection()
+            .execute(
+                """
+            SELECT * FROM collected_articles
+            WHERE collected_at >= ? AND collected_at < ?
+            ORDER BY relevance_score DESC, collected_at DESC
+            """,
+                (_utc(start), _utc(end)),
+            )
+            .fetchall()
+        )
+        return [_article(row) for row in rows]
+
+    def last_delivery_at(self) -> datetime | None:
+        row = (
+            self._require_connection()
+            .execute("SELECT MAX(delivered_at) FROM deliveries")
+            .fetchone()
+        )
+        return datetime.fromisoformat(row[0]) if row[0] else None
+
+    def record_empty_delivery(self, at: datetime | None = None) -> None:
+        when = _utc(at or datetime.now(timezone.utc))
+        try:
+            with self._require_connection() as connection:
+                connection.execute(
+                    "INSERT INTO deliveries (delivered_at, articles) VALUES (?, 0)",
+                    (when,),
+                )
+        except sqlite3.Error as exc:
+            raise StoreError(
+                f"Could not record an empty delivery in {self._path}: {exc}"
+            ) from exc
 
     def kb_pending(self, limit: int) -> list[KBPending]:
         rows = (
@@ -416,6 +585,11 @@ class SQLiteArticleStore(ArticleStore):
         if self._connection is not None:
             self._connection.close()
             self._connection = None
+
+
+def _utc(moment: datetime) -> str:
+    """*moment* as UTC ISO text, so stored times compare correctly as strings."""
+    return moment.astimezone(timezone.utc).isoformat()
 
 
 def _article(row: sqlite3.Row) -> NewsArticle:
