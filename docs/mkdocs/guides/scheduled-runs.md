@@ -23,6 +23,27 @@ store is not corruption: the next run re-delivers recent articles once and carri
 `~/.local/share/dailyscout/articles.db`. `retention_days` defaults to 90; history older than
 that is pruned automatically after a successful run.
 
+## Weekly or monthly delivery
+
+Keep running Daily Scout **every day**, even if you want your news weekly or monthly. Set
+`delivery_schedule` and every run collects; the first run on or after the delivery day sends
+the period's best articles:
+
+```json
+{
+  "delivery_schedule": "monthly",
+  "delivery_day": 1,
+  "top_n_stories": 30
+}
+```
+
+One daily cron entry, like the one below, serves every schedule. A run that misses the
+delivery day delivers on the next run instead. `dailyscout check` shows when the next
+delivery is. See [Delivery schedule](../reference/configuration.md#delivery-schedule).
+
+Keep `retention_days` longer than your schedule's period, so a monthly report can see the
+whole month.
+
 ## cron
 
 ```cron

@@ -1406,13 +1406,13 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-058, TASK-059, TASK-060 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** readers and their agents need to know the keys and the rhythm.
 
 **Acceptance Criteria:**
-- [ ] The configuration reference, CLI reference, scheduled-runs guide and agent setup guide describe the schedule, collection and its cost
-- [ ] CHANGELOG has an Added entry
+- [x] The configuration reference, CLI reference, scheduled-runs guide and agent setup guide describe the schedule, collection and its cost
+- [x] CHANGELOG has an Added entry
 
 **Do Not:** document cost; that is TASK-067.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 6 |
+| To Do | 5 |
 | In Progress | 0 |
-| Done | 52 |
+| Done | 53 |
 | Blocked | 0 |

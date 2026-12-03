@@ -56,8 +56,13 @@ Options:
 
 | Code | Meaning |
 |---|---|
-| `0` | Pipeline completed successfully; digest delivered (or dry-run printed). |
-| `1` | An error occurred — missing API key, no articles found, LLM failure, or delivery failure. Details are logged to stderr. |
+| `0` | Pipeline completed successfully; digest delivered (or dry-run printed). With a weekly or monthly schedule, also a run that only collected, or found nothing new. |
+| `1` | An error occurred — missing API key, no articles found, LLM failure, or delivery failure. Details are logged to stderr. With a weekly or monthly schedule, finding no articles is not an error. |
+
+With a weekly or monthly [delivery schedule](configuration.md#delivery-schedule), `run`
+collects on every run and delivers only when a delivery is due; its log says how many
+articles it collected and when the next delivery is. A dry run prints what would be
+collected and keeps nothing.
 
 ## `dailyscout init`
 
@@ -131,6 +136,10 @@ Prints a Markdown report to stdout, so it pipes into a file or a pager:
 ```bash
 uv run dailyscout report --since 2w > report.md
 ```
+
+With a weekly or monthly [delivery schedule](configuration.md#delivery-schedule), the report
+also lists the articles collected in the period that no digest held, marked *collected, not
+delivered*, and its header counts them apart.
 
 It contacts no feed, delivers nothing, and leaves stored history untouched. A period in which
 nothing was delivered is a successful answer and exits `0`. If the window reaches further
