@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.62 |
+| **Spec Version** | 1.63 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -99,6 +99,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.60 | AMEND-2026-12-03-07 | 2026-12-03 | Vedoma | CHANGE-0010, seventh slice: reports cover collected articles | TASK-060 |
 | 1.61 | AMEND-2026-12-03-08 | 2026-12-03 | Vedoma | CHANGE-0010 delivered: collect every run, deliver on a schedule; spec audited | TASK-054 … TASK-062 |
 | 1.62 | AMEND-2026-12-04-01 | 2026-12-04 | Vedoma | CHANGE-0011, first slice: `prices`, validated; `check` names unpriced models | TASK-063 |
+| 1.63 | AMEND-2026-12-04-02 | 2026-12-04 | Vedoma | CHANGE-0011, second slice: each command logs its cost | TASK-064 |
+
+### AMEND-2026-12-04-02
+
+- **Version bump:** 1.62 → 1.63
+- **Change:** CHANGE-0011 (ADR-0026). technical-spec §6: `run`, `kb build` and `kb ask`
+  log a cost per model and a total from `prices`, naming unpriced models; the sentence
+  "Tokens are not converted to money" is replaced.
+- **Affected tasks:** TASK-064
 
 ### AMEND-2026-12-04-01
 
