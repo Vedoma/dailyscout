@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.71 |
+| **Spec Version** | 1.72 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -108,6 +108,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.69 | AMEND-2026-12-04-08 | 2026-12-04 | Vedoma | CHANGE-0012, third slice: `report --with-text` | TASK-071 |
 | 1.70 | AMEND-2026-12-04-09 | 2026-12-04 | Vedoma | CHANGE-0012, fourth slice: paid Substack posts with the reader's login | TASK-072 |
 | 1.71 | AMEND-2026-12-04-10 | 2026-12-04 | Vedoma | CHANGE-0012, fifth slice: the YouTube settings | TASK-073 |
+| 1.72 | AMEND-2026-12-04-11 | 2026-12-04 | Vedoma | CHANGE-0012, sixth slice: `describe_video` on the Gemini adapter | TASK-074 |
+
+### AMEND-2026-12-04-11
+
+- **Version bump:** 1.71 → 1.72
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.4 and api-contracts §3.2:
+  `LLMAdapter.describe_video`, non-abstract, implemented by Gemini at low media resolution
+  with the video framed as untrusted.
+- **Affected tasks:** TASK-074
 
 ### AMEND-2026-12-04-10
 

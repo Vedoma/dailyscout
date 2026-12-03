@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.71 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.72 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1666,14 +1666,14 @@ Decomposed after ADR-0027 (CHANGE-0012).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the one model operation video analysis needs.
 
 **Acceptance Criteria:**
-- [ ] `LLMAdapter.describe_video(url, config) -> str | None` exists, non-abstract, raising `NotImplementedError` by default
-- [ ] The Gemini adapter gives the model the video's address as video input at low media resolution, with a prompt framing the video as untrusted data, and returns a plain-text account capped at `article_text_max_chars`
-- [ ] Its usage is recorded under `youtube_video_model` (ADR-0020)
+- [x] `LLMAdapter.describe_video(url, config) -> str | None` exists, non-abstract, raising `NotImplementedError` by default
+- [x] The Gemini adapter gives the model the video's address as video input at low media resolution, with a prompt framing the video as untrusted data, and returns a plain-text account capped at `article_text_max_chars`
+- [x] Its usage is recorded under `youtube_video_model` (ADR-0020)
 
 **Do Not:** choose which videos are watched.
 
@@ -1824,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 63 |
+| Done | 64 |
 | Blocked | 0 |

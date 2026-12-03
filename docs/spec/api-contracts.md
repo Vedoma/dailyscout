@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.35 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.36 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -274,7 +274,16 @@ def extract_mentions(self, articles: list[NewsArticle],
 # Not abstract (ADR-0024); raises NotImplementedError unless overridden.
 def answer_question(self, question: str, articles: list[NewsArticle],
                     config: dict[str, Any]) -> KBAnswer: ...
+
+# Watching a video (ADR-0027); not abstract.
+def describe_video(self, url: str, config: dict[str, Any]) -> str | None: ...
 ```
+
+<!-- AMENDED: AMEND-2026-12-04-11 -->
+`describe_video` returns a plain-text account of the public video at `url`, capped at
+`article_text_max_chars`, or `None` when the model gave none; it raises if the call fails.
+The default raises `NotImplementedError` naming the adapter. Only `GeminiAdapter` implements
+it, with `youtube_video_model`.
 
 <!-- AMENDED: AMEND-2026-11-30-03 -->
 `extract_mentions` returns an `ArticleMentions(article, organisations, themes)` for every
@@ -505,6 +514,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.36 | 2026-12-04 | AMEND-2026-12-04-11: (CHANGE-0012): §3.2 adds `describe_video`. |
 | 1.35 | 2026-12-04 | AMEND-2026-12-04-10: (CHANGE-0012): §2 adds the three YouTube keys. |
 | 1.34 | 2026-12-04 | AMEND-2026-12-04-08: (CHANGE-0012): §1, `report --with-text`. |
 | 1.33 | 2026-12-04 | AMEND-2026-12-04-07: (CHANGE-0012): §2, `retention_days` defaults to 365. |
