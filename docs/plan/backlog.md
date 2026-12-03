@@ -6,11 +6,12 @@
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
 > deliverable decomposed after its ADR; all are done. M5, the knowledge base, is decomposed
 > after ADR-0023 (CHANGE-0008), and M6, asking it, after ADR-0024 (CHANGE-0009). M7 is
-> decomposed after ADR-0025 and ADR-0026 (CHANGE-0010, CHANGE-0011). M8 and M9 have accepted
-> ADRs (0027, 0028) and are decomposed when they are next.
+> decomposed after ADR-0025 and ADR-0026 (CHANGE-0010, CHANGE-0011), and M8 after ADR-0027
+> (CHANGE-0012). M9 has an accepted ADR (0028) and is decomposed when it is next.
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-069**. TASK-062 and TASK-068 are defined in
+> The next free id is **TASK-079**. TASK-078 is defined in
+> `docs/changes/CHANGE-0012-publication-sources/tasks.md`. TASK-062 and TASK-068 are defined in
 > `docs/changes/archive/CHANGE-0010-scheduled-delivery/tasks.md` and
 > `docs/changes/archive/CHANGE-0011-run-cost/tasks.md`. TASK-053 is defined in
 > `docs/changes/archive/CHANGE-0009-kb-asking/tasks.md`. TASK-044 is defined in
@@ -1533,6 +1534,221 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 
 ---
 
+## Milestone 8 — Substack, YouTube and blogs
+
+Decomposed after ADR-0027 (CHANGE-0012).
+
+### TASK-069: Keep each feed entry's content as article text
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0027 (Every feed's own text is read), technical-spec §2.3 |
+| **ADR Reference** | ADR-0027 |
+| **Milestone** | 8 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** Substack and many blogs carry the whole post in their feed; it is ignored today.
+
+**Acceptance Criteria:**
+- [ ] The RSS source sets `text` from an entry's `content:encoded` or Atom `content`, converted to plain text and capped at `article_text_max_chars`; `description` stays the 500-character teaser, per `@AC-pub-1`
+- [ ] Summarising uses it as it uses fetched text (ADR-0017)
+- [ ] `fetch_article_text` fetches pages only for articles without text
+- [ ] An entry without content keeps `text` unset
+
+**Do Not:** store the text; that is TASK-070.
+
+---
+
+### TASK-070: Keep article text in the store, for a year by default
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0027 (Text is kept), technical-spec §4.3, data-model |
+| **ADR Reference** | ADR-0027 |
+| **Milestone** | 8 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-069 |
+| **Status** | To Do |
+
+**Context:** the brief asks for each item's full version, kept a year.
+
+**Acceptance Criteria:**
+- [ ] Delivered and collected articles store their `text`, capped at `article_text_max_chars`; schema version 5 adds the column and migrates in place, per `@AC-pub-11`
+- [ ] Articles read back from the store carry their text
+- [ ] `retention_days` defaults to 365; a configuration that sets it keeps its value
+- [ ] ADR-0017's status history records that its storage clause is superseded
+
+**Do Not:** show the text anywhere; that is TASK-071.
+
+---
+
+### TASK-071: Show stored text in a report
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0027 (Reading it back), technical-spec §2.7 |
+| **ADR Reference** | ADR-0027 |
+| **Milestone** | 8 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-070 |
+| **Status** | To Do |
+
+**Context:** the reader reads an item's full version without opening the platform.
+
+**Acceptance Criteria:**
+- [ ] `dailyscout report --with-text` shows each article's stored text below its summary, per `@AC-pub-10`
+- [ ] The text is rendered literally, as every other stored field (ADR-0019), keeping its paragraphs, and the original's link stays
+- [ ] Without the flag the report is unchanged
+
+**Do Not:** add text to digests.
+
+---
+
+### TASK-072: Read paid Substack posts with the reader's login
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0027 (Substack), technical-spec §2.3, §5 |
+| **ADR Reference** | ADR-0027 |
+| **Milestone** | 8 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-069 |
+| **Status** | To Do |
+
+**Context:** a paid post's feed carries only a preview.
+
+**Acceptance Criteria:**
+- [ ] Without `SUBSTACK_SID`, a Substack post is scored and summarised from its feed, per `@AC-pub-2`
+- [ ] With it, each article on an `https://*.substack.com` host that passed scoring is fetched by the article-text fetcher with the `substack.sid` cookie, honouring robots.txt, and its text replaces the preview, per `@AC-pub-3`
+- [ ] The cookie is sent to no other host, including after a redirect, and is never logged
+- [ ] A set `SUBSTACK_SID` without the `fulltext` extra fails before fetching; `check` lists the variable as optional
+
+**Do Not:** log in, or read custom-domain posts with the cookie.
+
+---
+
+### TASK-073: Validate the YouTube settings
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0027 (YouTube), technical-spec §2.2 |
+| **ADR Reference** | ADR-0027 |
+| **Milestone** | 8 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** three new keys; video analysis must be refused when it cannot run.
+
+**Acceptance Criteria:**
+- [ ] `youtube_video_analysis` (boolean, default false), `youtube_video_model` (non-empty string, no default) and `youtube_max_videos_per_run` (integer ≥ 1, default 3) are validated
+- [ ] Analysis on without `youtube_video_model` is a problem `check` reports
+- [ ] With analysis on, `check` lists `GOOGLE_API_KEY`, and a missing `gemini` extra is a problem naming it
+
+**Do Not:** call a model.
+
+---
+
+### TASK-074: Describe a video with the Gemini adapter
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0027 (YouTube), technical-spec §2.4, api-contracts §3.2 |
+| **ADR Reference** | ADR-0027 |
+| **Milestone** | 8 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** the one model operation video analysis needs.
+
+**Acceptance Criteria:**
+- [ ] `LLMAdapter.describe_video(url, config) -> str | None` exists, non-abstract, raising `NotImplementedError` by default
+- [ ] The Gemini adapter gives the model the video's address as video input at low media resolution, with a prompt framing the video as untrusted data, and returns a plain-text account capped at `article_text_max_chars`
+- [ ] Its usage is recorded under `youtube_video_model` (ADR-0020)
+
+**Do Not:** choose which videos are watched.
+
+---
+
+### TASK-075: Watch relevant videos
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0027 (YouTube), technical-spec §2.6 |
+| **ADR Reference** | ADR-0027 |
+| **Milestone** | 8 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-073, TASK-074 |
+| **Status** | To Do |
+
+**Context:** the pipeline half of video analysis, in daily and scheduled runs alike.
+
+**Acceptance Criteria:**
+- [ ] With analysis off, no video model is created or called, per `@AC-pub-4`
+- [ ] With it on, after scoring, the highest-scored YouTube articles up to `youtube_max_videos_per_run` are described and the account becomes their text, per `@AC-pub-5` and `@AC-pub-6`
+- [ ] A failed or empty description keeps the description, and the run continues, per `@AC-pub-7`
+- [ ] The video model's usage is logged, costed and kept like any other
+
+**Do Not:** watch a video that did not pass scoring.
+
+---
+
+### TASK-076: Add `dailyscout discover`
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0027 (Blogs: dailyscout discover), technical-spec §2.1 |
+| **ADR Reference** | ADR-0027 |
+| **Milestone** | 8 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** readers and agents find a page's feed without reading its HTML.
+
+**Acceptance Criteria:**
+- [ ] `dailyscout discover URL` fetches the page once, bounded like a feed, and prints as JSON the feed entries its `<link rel="alternate">` RSS or Atom tags name, in page order, per `@AC-pub-8`
+- [ ] A YouTube `/channel/UC…` address maps to its feed without a fetch; a URL that is itself a feed is reported as one
+- [ ] A page with no feed says so and exits 1, suggesting a YouTube `/channel/` address on a consent page, per `@AC-pub-9`
+- [ ] It writes nothing
+
+**Do Not:** add the entry to the feed file.
+
+---
+
+### TASK-077: Document Substack, YouTube and blogs
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0027 |
+| **ADR Reference** | ADR-0027 |
+| **Milestone** | 8 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-071, TASK-072, TASK-075, TASK-076 |
+| **Status** | To Do |
+
+**Context:** readers and their agents need to add these sources.
+
+**Acceptance Criteria:**
+- [ ] The configuration reference, CLI reference and agent setup guide describe adding Substack, YouTube and blog feeds, `discover`, the Substack login, video analysis and its cost, stored text and `--with-text`
+- [ ] CHANGELOG has Added entries, and the retention default change is called out
+
+**Do Not:** name a Gemini model as a recommendation that will date.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -1588,6 +1804,16 @@ graph TD
     T064 --> T066["TASK-066<br/>cost command"]
     T065 --> T066
     T066 --> T067["TASK-067<br/>Cost docs"]
+    T069["TASK-069<br/>Feed text"] --> T070["TASK-070<br/>Store text v5"]
+    T070 --> T071["TASK-071<br/>report --with-text"]
+    T069 --> T072["TASK-072<br/>Substack login"]
+    T073["TASK-073<br/>YouTube settings"] --> T075["TASK-075<br/>Watch videos"]
+    T074["TASK-074<br/>describe_video"] --> T075
+    T076["TASK-076<br/>discover"]
+    T071 --> T077["TASK-077<br/>Source docs"]
+    T072 --> T077
+    T075 --> T077
+    T076 --> T077
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -1598,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 9 |
 | In Progress | 0 |
 | Done | 58 |
 | Blocked | 0 |
