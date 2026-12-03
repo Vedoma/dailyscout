@@ -174,6 +174,7 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "The pipeline does not use it yet",  # same, §2.6 (CHANGE-0010)
         "last delivery. Nothing reads them yet",  # same, §4.3 (CHANGE-0010)
         "Tokens are not converted to\nmoney",  # cost lines (CHANGE-0011)
+        "call. It writes nothing. `search`",  # kb ask keeps usage (CHANGE-0011)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):

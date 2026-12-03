@@ -89,6 +89,23 @@ class KBBuild:
 
 
 @dataclass(frozen=True)
+class UsageEntry:
+    """What one command used of one model, as kept in the usage ledger (ADR-0026).
+
+    Tokens, never money: a period is costed at the prices configured when it
+    is read, so a corrected price corrects history.
+    """
+
+    recorded_at: datetime
+    command: str
+    model: str
+    calls: int
+    input_tokens: int
+    output_tokens: int
+    calls_without_counts: int = 0
+
+
+@dataclass(frozen=True)
 class KBSnapshot:
     """Everything the knowledge base is rendered from, in a fixed order."""
 
@@ -232,3 +249,17 @@ class ArticleStore(ABC):
     def record_empty_delivery(self, at: datetime | None = None) -> None:
         """Record a delivery of nothing, closing a period that collected nothing."""
         raise self._collection_unsupported()
+
+    # The usage ledger (ADR-0026). Not abstract: a store without it keeps no
+    # usage, and `dailyscout cost` says so.
+    def record_usage(
+        self, command: str, usage: dict[str, Any], at: datetime | None = None
+    ) -> None:
+        """Keep what *command* used, ``{model: ModelUsage}``, at *at* (now).
+
+        The default keeps nothing.
+        """
+
+    def usage_between(self, start: datetime, end: datetime) -> list[UsageEntry]:
+        """Return the usage kept in ``[start, end)``, oldest first."""
+        raise NotImplementedError(f"{type(self).__name__} does not keep usage")

@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.63 |
+| **Spec Version** | 1.64 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -100,6 +100,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.61 | AMEND-2026-12-03-08 | 2026-12-03 | Vedoma | CHANGE-0010 delivered: collect every run, deliver on a schedule; spec audited | TASK-054 … TASK-062 |
 | 1.62 | AMEND-2026-12-04-01 | 2026-12-04 | Vedoma | CHANGE-0011, first slice: `prices`, validated; `check` names unpriced models | TASK-063 |
 | 1.63 | AMEND-2026-12-04-02 | 2026-12-04 | Vedoma | CHANGE-0011, second slice: each command logs its cost | TASK-064 |
+| 1.64 | AMEND-2026-12-04-03 | 2026-12-04 | Vedoma | CHANGE-0011, third slice: the usage ledger (schema version 4) | TASK-065 |
+
+### AMEND-2026-12-04-03
+
+- **Version bump:** 1.63 → 1.64
+- **Change:** CHANGE-0011 (ADR-0026). technical-spec §2.8 and §4.3, api-contracts §3.5 and
+  data-model §1, §2.3, §5, §6: schema version 4 adds `usage_ledger`; `run`, `kb build` and
+  `kb ask` keep their usage in it, `kb serve` none; `kb ask` now writes only the ledger.
+- **Affected tasks:** TASK-065
 
 ### AMEND-2026-12-04-02
 

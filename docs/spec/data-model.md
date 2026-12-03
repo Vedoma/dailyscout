@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.12 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.13 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -32,6 +32,11 @@ collected, with every `NewsArticle` field and `collected_at`, keyed by an id and
 held (0 for an empty one that closed a period). Neither references `runs`: a collected
 article may never be delivered, and an empty delivery has no run.
 
+<!-- AMENDED: AMEND-2026-12-04-03 -->
+`usage_ledger` (ADR-0026) holds one row per model each time `run`, `kb build` or `kb ask`
+used one: `recorded_at`, `command`, `model`, `calls`, `input_tokens`, `output_tokens` and
+`calls_without_counts`, indexed by `recorded_at`. It references nothing and holds no money.
+
 ```mermaid
 erDiagram
     RUNS ||--o{ DELIVERED_ARTICLES : "delivered in"
@@ -47,7 +52,14 @@ erDiagram
         text other_fields "every NewsArticle field"
     }
     SCHEMA_VERSION {
-        int  version      "3"
+        int  version      "4"
+    }
+    USAGE_LEDGER {
+        int  id           "primary key"
+        text recorded_at  "NOT NULL, indexed"
+        text command      "run, kb build or kb ask"
+        text model        "NOT NULL"
+        int  tokens       "calls, input, output, without counts"
     }
     COLLECTED_ARTICLES {
         int  id           "primary key"
@@ -159,8 +171,9 @@ changes a `delivered_articles` row.
 
 <!-- AMENDED: AMEND-2026-12-01-02 -->
 Asking the knowledge base (ADR-0024) reads `kb_snapshot()` and, for the articles still in
-history, their `summary` and `reasoning` through `ArticleStore.kb_article_texts()`. It
-writes nothing.
+history, their `summary` and `reasoning` through `ArticleStore.kb_article_texts()`.
+<!-- AMENDED: AMEND-2026-12-04-03 --> It writes only its usage to `usage_ledger`; the MCP
+server's `ask` writes nothing.
 
 ## 3. Key Invariants
 
@@ -207,16 +220,17 @@ older than the bound. A run whose articles have all been pruned is removed with 
 so that citations outlive history. This is a deliberate exception to bounded growth.
 
 <!-- AMENDED: AMEND-2026-12-03-03 -->
-Collected articles are pruned by the same bound. The `deliveries` log is pruned too, except
+Collected articles and `usage_ledger` rows are pruned by the same bound. The `deliveries` log is pruned too, except
 its latest row, which is kept whatever its age so that a schedule always knows its last
 delivery.
 
 ## 6. Schema Versioning
 
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03 -->
-The store records a schema version from its first release; the current version is **3**. An
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03 -->
+The store records a schema version from its first release; the current version is **4**. An
 older file is **migrated in place** on open, in one transaction: the tables of every later
-version are created (the `kb_*` tables for 2, `collected_articles` and `deliveries` for 3),
+version are created (the `kb_*` tables for 2, `collected_articles` and `deliveries` for 3,
+`usage_ledger` for 4),
 `deliveries` is filled with one row per existing run, and the version is updated. No existing
 row changes. A file written by a newer version is **refused with an error** rather than
 misread.
@@ -238,6 +252,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.13 | 2026-12-04 | AMEND-2026-12-04-03: (CHANGE-0011): `usage_ledger`; schema version 4. |
 | 1.12 | 2026-12-03 | AMEND-2026-12-03-08: (CHANGE-0010): §2.2, §5 — the scheduled lifecycle; pruning after scheduled runs. |
 | 1.11 | 2026-12-03 | AMEND-2026-12-03-03: (CHANGE-0010): §1, §5, §6 — `collected_articles` and `deliveries`; schema version 3. |
 | 1.10 | 2026-12-01 | AMEND-2026-12-01-02: (CHANGE-0009): §2 — asking reads summaries and reasons through `kb_article_texts`. |
