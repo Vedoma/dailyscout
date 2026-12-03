@@ -50,7 +50,11 @@ class ReportPeriod:
     truncated_by_retention: bool = False
 
 
-def render_markdown(articles: list[NewsArticle], period: ReportPeriod) -> str:
+def render_markdown(
+    articles: list[NewsArticle],
+    period: ReportPeriod,
+    undelivered: list[NewsArticle] | None = None,
+) -> str:
     """Render ``articles`` as a Markdown report covering ``period``.
 
     Pure: the same inputs always produce the same output.
@@ -60,6 +64,9 @@ def render_markdown(articles: list[NewsArticle], period: ReportPeriod) -> str:
             Ordering is the caller's -- it comes from the store query, not from
             anything decided here.
         period: The window being reported on.
+        undelivered: Articles collected in the window but never delivered
+            (ADR-0025). Each is listed among the others, by score, marked as
+            not delivered, and the header counts them apart.
 
     Returns:
         A Markdown document.  For an empty ``articles`` list this is a statement
@@ -78,20 +85,26 @@ def render_markdown(articles: list[NewsArticle], period: ReportPeriod) -> str:
             "",
         ]
 
-    if not articles:
+    undelivered = undelivered or []
+    if not articles and not undelivered:
         lines += ["Nothing was delivered in this period.", ""]
         return "\n".join(lines)
 
-    lines += [
-        f"{len(articles)} article{'s' if len(articles) != 1 else ''} delivered.",
-        "",
-    ]
+    count = f"{len(articles)} article{'s' if len(articles) != 1 else ''} delivered"
+    if undelivered:
+        count += f"; {len(undelivered)} more collected but not delivered"
+    lines += [f"{count}.", ""]
 
-    for category, group in _grouped(articles):
+    # Delivered first among equal scores; sorted() is stable, so the store's
+    # order is kept within each and the output stays deterministic.
+    marked = [(a, False) for a in articles] + [(a, True) for a in undelivered]
+    marked.sort(key=lambda pair: -(pair[0].relevance_score or 0))
+    not_delivered = {id(a) for a, flag in marked if flag}
+    for category, group in _grouped([a for a, _ in marked]):
         lines.append(f"## {category}")
         lines.append("")
         for article in group:
-            lines.extend(_entry(article))
+            lines.extend(_entry(article, id(article) in not_delivered))
         lines.append("")
 
     return "\n".join(lines).rstrip() + "\n"
@@ -118,7 +131,7 @@ def _grouped(articles: list[NewsArticle]) -> list[tuple[str, list[NewsArticle]]]
     return ordered
 
 
-def _entry(article: NewsArticle) -> list[str]:
+def _entry(article: NewsArticle, not_delivered: bool = False) -> list[str]:
     """Render one article. The source link is mandatory (C12)."""
     # Everything but the link is untrusted text: rendered literally, so it
     # cannot add a link, image, HTML or a heading to the report (ADR-0019).
@@ -134,6 +147,8 @@ def _entry(article: NewsArticle) -> list[str]:
         meta.append(f"score {article.relevance_score}/10")
     if article.region:
         meta.append(markdown_text(article.region))
+    if not_delivered:
+        meta.append("collected, not delivered")
 
     lines = [heading]
     if meta:

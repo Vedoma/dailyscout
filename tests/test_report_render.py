@@ -172,5 +172,5 @@ class TestReasoningEndToEnd:
         store.record_delivery([_article("Alpha", reasoning="Matters to a fintech PM.")])
         store.close()
 
-        articles, period = build_report({"store_path": path}, timedelta(days=1))
+        articles, period, _ = build_report({"store_path": path}, timedelta(days=1))
         assert "*Why selected:* Matters to a fintech PM." in render_markdown(articles, period)
