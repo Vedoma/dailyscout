@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.26 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.27 | **Status:** Draft | **Last Updated:** 2026-12-03
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -285,7 +285,16 @@ def format_message(self, articles: list[NewsArticle]) -> Any: ...
 
 @abstractmethod
 def deliver(self, message: Any) -> bool: ...
+
+# Scheduled delivery (ADR-0025); not abstract.
+def format_period_message(self, articles: list[NewsArticle], title: str) -> Any: ...
 ```
+
+<!-- AMENDED: AMEND-2026-12-03-04 -->
+`format_period_message` formats a scheduled delivery headed by `title`, which names its
+period. By default it returns `format_message(articles)`, so an adapter written before it
+delivers a scheduled digest without the heading. The four built-ins use the title in place
+of their daily heading.
 
 `format_message` returns a platform-specific payload — the base type is `Any`; the webhook
 adapters narrow it to `dict[str, Any]` and `EmailAdapter` to `MIMEMultipart`. `deliver`
@@ -454,6 +463,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.27 | 2026-12-03 | AMEND-2026-12-03-04: (CHANGE-0010): §3.3 adds `format_period_message`. |
 | 1.26 | 2026-12-03 | AMEND-2026-12-03-03: (CHANGE-0010): §3.5 adds the seven collection methods. |
 | 1.25 | 2026-12-03 | AMEND-2026-12-03-01: (CHANGE-0010): §2 adds the four schedule settings. |
 | 1.24 | 2026-12-01 | AMEND-2026-12-01-07: (CHANGE-0009): §1 adds `dailyscout kb serve` and its MCP tools; §5 covers them. |

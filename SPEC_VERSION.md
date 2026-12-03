@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.56 |
+| **Spec Version** | 1.57 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-03 |
 | **Spec Owner** | Vedoma |
@@ -93,6 +93,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.54 | AMEND-2026-12-03-01 | 2026-12-03 | Vedoma | CHANGE-0010, first slice: the schedule settings in the defaults and schema | TASK-054 |
 | 1.55 | AMEND-2026-12-03-02 | 2026-12-03 | Vedoma | CHANGE-0010, second slice: when a delivery is due | TASK-055 |
 | 1.56 | AMEND-2026-12-03-03 | 2026-12-03 | Vedoma | CHANGE-0010, third slice: collected articles and the delivery log (schema version 3) | TASK-056 |
+| 1.57 | AMEND-2026-12-03-04 | 2026-12-03 | Vedoma | CHANGE-0010, fourth slice: period titles on the delivery adapters | TASK-057 |
+
+### AMEND-2026-12-03-04
+
+- **Version bump:** 1.56 → 1.57
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.5 and api-contracts §3.3:
+  `DeliveryAdapter.format_period_message(articles, title)`, non-abstract; the four built-ins
+  put the title where the daily heading goes.
+- **Affected tasks:** TASK-057
 
 ### AMEND-2026-12-03-03
 

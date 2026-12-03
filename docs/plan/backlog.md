@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.56 | **Last Updated:** 2026-12-03
+**Spec Version:** 1.57 | **Last Updated:** 2026-12-03
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1312,14 +1312,14 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** a scheduled digest says which period it covers.
 
 **Acceptance Criteria:**
-- [ ] `DeliveryAdapter.format_period_message(articles, title)` exists, non-abstract, returning `format_message(articles)` by default
-- [ ] Slack, Teams, Google Chat and email use the title in place of their daily heading; their daily output is unchanged
-- [ ] The title is escaped for each platform like any other text
+- [x] `DeliveryAdapter.format_period_message(articles, title)` exists, non-abstract, returning `format_message(articles)` by default
+- [x] Slack, Teams, Google Chat and email use the title in place of their daily heading; their daily output is unchanged
+- [x] The title is escaped for each platform like any other text
 
 **Do Not:** decide the title's wording; the pipeline passes it.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 10 |
+| To Do | 9 |
 | In Progress | 0 |
-| Done | 48 |
+| Done | 49 |
 | Blocked | 0 |
