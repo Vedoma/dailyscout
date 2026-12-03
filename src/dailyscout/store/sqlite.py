@@ -587,6 +587,42 @@ class SQLiteArticleStore(ArticleStore):
             self._connection = None
 
 
+def read_last_delivery(path: str) -> datetime | None:
+    """The latest delivery recorded in the store at *path*, read-only.
+
+    For ``dailyscout check``, which must create nothing: a missing file means
+    no delivery yet, and the file is opened read-only, so no table is added
+    and nothing is migrated. A store older than version 3 has no delivery log,
+    so its runs are read instead.
+
+    Raises:
+        StoreError: If the file exists but cannot be read.
+    """
+    if not Path(path).is_file():
+        return None
+    try:
+        connection = sqlite3.connect(f"{Path(path).as_uri()}?mode=ro", uri=True)
+        try:
+            tables = {
+                row[0]
+                for row in connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type = 'table'"
+                )
+            }
+            if "deliveries" in tables:
+                query = "SELECT MAX(delivered_at) FROM deliveries"
+            elif "runs" in tables:
+                query = "SELECT MAX(delivered_at) FROM runs"
+            else:
+                return None
+            row = connection.execute(query).fetchone()
+        finally:
+            connection.close()
+    except sqlite3.Error as exc:
+        raise StoreError(f"Cannot read the article store at {path}: {exc}") from exc
+    return datetime.fromisoformat(row[0]) if row and row[0] else None
+
+
 def _utc(moment: datetime) -> str:
     """*moment* as UTC ISO text, so stored times compare correctly as strings."""
     return moment.astimezone(timezone.utc).isoformat()
