@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.69 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.70 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -407,6 +407,16 @@ comment count and any post text, at most 500 characters (§2.3). This is an **ac
 limitation**, not a defect: adding the URL alone would change little, since the provider
 calls fetch nothing; and C12 holds regardless, because every renderer attaches each
 article's link (§2.5).
+
+<!-- AMENDED: AMEND-2026-12-04-09 -->
+**Paid Substack posts** (ADR-0027). With `SUBSTACK_SID` set, `add_substack_text` runs after
+scoring, before `add_article_text`, on the surviving articles whose link is an `https` page on
+a `*.substack.com` host: each is fetched by `ArticleTextFetcher` with the `substack.sid`
+cookie, `robots.txt` honoured as for any page, and its extracted text, capped, replaces the
+feed's preview (`@AC-pub-3`). A page that cannot be read keeps the preview. Without the
+variable nothing changes (`@AC-pub-2`). It needs the `fulltext` extra, checked before
+anything is fetched like `fetch_article_text`; `check` lists the variable as optional,
+set or not. A publication on its own domain is read from its feed alone.
 
 **Article text for summaries** (ADR-0017). With `fetch_article_text` on, the articles that
 survived filtering — at most `top_n_stories` — have their pages read after filtering and
@@ -919,6 +929,12 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
 
 - **Credentials** come exclusively from environment variables; none are read from the config
   file. Constitution C7 holds today.
+<!-- AMENDED: AMEND-2026-12-04-09 -->
+- **The reader's Substack cookie** (`SUBSTACK_SID`, ADR-0027) is sent only to `https` hosts
+  ending in `.substack.com`. With it, the fetcher follows redirects by hand, at most five,
+  and checks every hop before sending the cookie; a redirect anywhere else ends the fetch
+  without following it. A link to any other host is never fetched with it, and its value
+  is never logged or printed.
 - **Bandit** runs in CI over `src/` (not `tests/`).
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 <!-- AMENDED: AMEND-2026-11-27-15 -->
@@ -1021,6 +1037,7 @@ from the measured runs above (NFR-008).
 | `EMAIL_SMTP_HOST`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`, `EMAIL_TO` | Email adapter | `delivery_platform = "email"` |
 | `EMAIL_SMTP_PORT` | Email adapter | optional, default `587` |
 | `XDG_DATA_HOME` | SQLite store | optional; base of the default `store_path` |
+| `SUBSTACK_SID` | `article_text.py` | optional; the reader's own `substack.sid` cookie, to read paid Substack posts in full (ADR-0027) |
 
 `LiteLLMAdapter` reads no credential variable itself (it only defaults
 `LITELLM_LOCAL_MODEL_COST_MAP=True`, so LiteLLM does not download its price list on import);
@@ -1076,6 +1093,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.70 | 2026-12-04 | AMEND-2026-12-04-09: CHANGE-0012, fourth slice — paid Substack posts with the reader's login (§2.4, §5, §7). |
 | 1.69 | 2026-12-04 | AMEND-2026-12-04-08: CHANGE-0012, third slice — `report --with-text` (§2.7). |
 | 1.68 | 2026-12-04 | AMEND-2026-12-04-07: CHANGE-0012, second slice — stored text, schema version 5, retention 365 (§4.3). |
 | 1.67 | 2026-12-04 | AMEND-2026-12-04-06: CHANGE-0012, first slice — feed content as article text (§2.3). |

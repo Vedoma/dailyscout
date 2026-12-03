@@ -9,7 +9,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
-from .article_text import add_article_text, missing_extra
+from .article_text import add_article_text, add_substack_text, missing_extra
 from .config import ConfigError, load_config
 from .cost import cost_lines
 from .delivery.base import DeliveryAdapter
@@ -167,6 +167,8 @@ def _run(
         if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
             return 1
         # Only now, for the articles that made the digest (ADR-0017).
+        # The reader's login replaces a paid post's preview (ADR-0027).
+        add_substack_text(filtered, config)
         if config.get("fetch_article_text"):
             add_article_text(filtered, config)
         summarized = llm.generate_summaries(filtered, config)
@@ -244,6 +246,7 @@ def _collect_and_deliver(
                     print(f"  [{article.category}] {article.title}")
                 return 0
             if filtered:
+                add_substack_text(filtered, config)
                 if config.get("fetch_article_text"):
                     add_article_text(filtered, config)
                 summarized = llm.generate_summaries(filtered, config)

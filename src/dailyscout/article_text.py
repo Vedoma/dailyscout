@@ -9,6 +9,7 @@ Off unless ``fetch_article_text`` is set. Text extraction needs the optional
 
 import importlib.util
 import logging
+import os
 from typing import Any
 from urllib.parse import SplitResult, urlsplit
 from urllib.robotparser import RobotFileParser
@@ -31,18 +32,78 @@ MISSING_EXTRA = (
 )
 
 
+#: The environment variable holding the reader's own ``substack.sid`` cookie.
+SUBSTACK_ENV = "SUBSTACK_SID"
+
+MISSING_EXTRA_FOR_SUBSTACK = (
+    f"{SUBSTACK_ENV} is set, and reading paid Substack posts needs the optional "
+    'trafilatura package. Install it with: pip install "dailyscout[fulltext]" '
+    f"(in a source checkout: uv sync --extra fulltext), or unset {SUBSTACK_ENV}"
+)
+
+
+def substack_login() -> str | None:
+    """The reader's Substack cookie value, or ``None`` when not configured."""
+    value = os.environ.get(SUBSTACK_ENV, "").strip()
+    return value or None
+
+
+def is_substack_link(url: str) -> bool:
+    """Whether *url* is an https page on a ``*.substack.com`` host (ADR-0027).
+
+    The one place the reader's cookie may go. A publication on its own domain
+    is not one: its cookie is not Substack's.
+    """
+    parts = urlsplit(url or "")
+    host = (parts.hostname or "").lower()
+    return parts.scheme == "https" and host.endswith(".substack.com")
+
+
 def missing_extra(config: dict[str, Any]) -> str | None:
-    """The problem to report when article text is on but cannot be extracted.
+    """The problem to report when article text is wanted but cannot be extracted.
+
+    Wanted when ``fetch_article_text`` is on, or when the reader's Substack
+    login is set (ADR-0027).
 
     Returns:
-        A one-line problem naming the extra, or ``None`` when article text is
-        off or the extra is installed.
+        A one-line problem naming the extra, or ``None`` when no article text
+        is wanted or the extra is installed.
     """
-    if not config.get("fetch_article_text"):
+    if importlib.util.find_spec(EXTRACTOR_MODULE) is not None:
         return None
-    if importlib.util.find_spec(EXTRACTOR_MODULE) is None:
+    if config.get("fetch_article_text"):
         return MISSING_EXTRA
+    if substack_login():
+        return MISSING_EXTRA_FOR_SUBSTACK
     return None
+
+
+def add_substack_text(
+    articles: list[NewsArticle],
+    config: dict[str, Any],
+    fetcher: "ArticleTextFetcher | None" = None,
+) -> None:
+    """Read each Substack article in full with the reader's login, in place.
+
+    Called for the articles that survived scoring, only when ``SUBSTACK_SID``
+    is set. A post's text, which for a paid post is the feed's preview, is
+    replaced by its full text when the page can be read; otherwise it stays.
+    """
+    cookie = substack_login()
+    if cookie is None:
+        return
+    posts = [a for a in articles if is_substack_link(a.link)]
+    if not posts:
+        return
+    limit: int = config.get("article_text_max_chars", 4000)
+    fetcher = fetcher or ArticleTextFetcher()
+    read = 0
+    for article in posts:
+        text = fetcher.text(article.link, substack_cookie=cookie)
+        if text:
+            article.text = text[:limit]
+            read += 1
+    logger.info("Substack: read %d of %d post(s) with your login", read, len(posts))
 
 
 def add_article_text(
@@ -86,6 +147,9 @@ PAGE_DEADLINE_SECONDS = 30
 #: Larger responses are not parsed.
 MAX_PAGE_BYTES = 2 * 1024 * 1024
 
+#: Most redirects followed while the reader's Substack cookie is attached.
+MAX_REDIRECTS = 5
+
 #: Shorter extractions are a menu, a cookie notice or a paywall stub, not an
 #: article; the teaser serves the model better.
 MIN_TEXT_CHARS = 200
@@ -110,8 +174,14 @@ class ArticleTextFetcher:
             "User-Agent": f"{ROBOTS_AGENT}/{__version__} (+https://github.com/Vedoma/dailyscout)"
         }
 
-    def text(self, url: str) -> str | None:
-        """The article text at *url*, or ``None`` with the reason logged at INFO."""
+    def text(self, url: str, substack_cookie: str | None = None) -> str | None:
+        """The article text at *url*, or ``None`` with the reason logged at INFO.
+
+        With *substack_cookie*, the reader's ``substack.sid``, it is sent with
+        the request only while every URL on the way, redirects included, is
+        on a ``*.substack.com`` host; anything else refuses the page. The
+        value is never logged.
+        """
         parts = urlsplit(url)
         if parts.scheme not in ("http", "https") or not parts.netloc:
             logger.info(
@@ -121,9 +191,14 @@ class ArticleTextFetcher:
         if not self._allowed(parts, url):
             logger.info("Article text skipped for %s: disallowed by robots.txt", url)
             return None
+        if substack_cookie is not None and not is_substack_link(url):
+            logger.info("Article text skipped for %s: not a Substack page", url)
+            return None
         try:
             html = run_with_deadline(
-                lambda: self._download(url), PAGE_DEADLINE_SECONDS, f"article {url}"
+                lambda: self._download(url, substack_cookie),
+                PAGE_DEADLINE_SECONDS,
+                f"article {url}",
             )
         except Exception as exc:
             logger.info("Article text unavailable for %s: %s", url, exc)
@@ -169,22 +244,45 @@ class ArticleTextFetcher:
         parser.parse(response.text.splitlines())
         return parser
 
-    def _download(self, url: str) -> str:
-        with requests.get(
-            url, timeout=SOCKET_TIMEOUT_SECONDS, headers=self._headers, stream=True
-        ) as response:
-            response.raise_for_status()
-            content_type = response.headers.get("Content-Type", "")
-            if not content_type.lower().startswith("text/html"):
-                raise _Unreadable(f"not HTML ({content_type or 'no content type'})")
-            body = b""
-            for chunk in response.iter_content(64 * 1024):
-                body += chunk
-                if len(body) > MAX_PAGE_BYTES:
-                    raise _Unreadable(
-                        f"larger than {MAX_PAGE_BYTES // (1024 * 1024)} MB"
-                    )
-            return body.decode(response.encoding or "utf-8", errors="replace")
+    def _download(self, url: str, substack_cookie: str | None = None) -> str:
+        if substack_cookie is None:
+            with requests.get(
+                url, timeout=SOCKET_TIMEOUT_SECONDS, headers=self._headers, stream=True
+            ) as response:
+                return self._read_html(response)
+        # With the reader's cookie, redirects are followed by hand so that every
+        # hop is checked before the cookie is sent to it.
+        headers = {**self._headers, "Cookie": f"substack.sid={substack_cookie}"}
+        for _ in range(MAX_REDIRECTS + 1):
+            with requests.get(
+                url,
+                timeout=SOCKET_TIMEOUT_SECONDS,
+                headers=headers,
+                stream=True,
+                allow_redirects=False,
+            ) as response:
+                if not response.is_redirect:
+                    return self._read_html(response)
+                location = requests.compat.urljoin(
+                    url, response.headers.get("Location", "")
+                )
+            if not is_substack_link(location):
+                raise _Unreadable("redirected away from Substack; not followed")
+            url = location
+        raise _Unreadable("too many redirects")
+
+    @staticmethod
+    def _read_html(response: requests.Response) -> str:
+        response.raise_for_status()
+        content_type = response.headers.get("Content-Type", "")
+        if not content_type.lower().startswith("text/html"):
+            raise _Unreadable(f"not HTML ({content_type or 'no content type'})")
+        body = b""
+        for chunk in response.iter_content(64 * 1024):
+            body += chunk
+            if len(body) > MAX_PAGE_BYTES:
+                raise _Unreadable(f"larger than {MAX_PAGE_BYTES // (1024 * 1024)} MB")
+        return body.decode(response.encoding or "utf-8", errors="replace")
 
 
 def _extract(html: str, url: str) -> str | None:

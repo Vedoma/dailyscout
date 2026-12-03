@@ -177,6 +177,13 @@ def check(config: str | None) -> None:
                 click.echo(f"  {target:<24} {variable:<28} [{state}]")
         else:
             click.echo(f"  {target:<24} (none)")
+    from .article_text import SUBSTACK_ENV
+
+    state = "set" if os.environ.get(SUBSTACK_ENV) else "not set"
+    click.echo(
+        f"  {'optional':<24} {SUBSTACK_ENV:<28} [{state}] "
+        "— your Substack login, to read paid posts in full"
+    )
     click.echo("\nValues are never read or displayed — only whether each name is set.")
 
 
