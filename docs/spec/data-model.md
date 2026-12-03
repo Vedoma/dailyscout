@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.13 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.14 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -129,7 +129,7 @@ validators, no `__post_init__`.
 | `category` | `Optional[str]` | `None` | LLM filter | Documented `Tech \| Business \| Skip`; unconstrained at runtime |
 | `reasoning` | `Optional[str]` | `None` | LLM filter | Shown in period reports; not in delivery payloads (ADR-0013) |
 | `summary` | `Optional[str]` | `None` | LLM summarise | Falls back to `description[:200] + "…"` |
-| `text` | `Optional[str]` | `None` | article-text step | The article's own text, capped at `article_text_max_chars`; only with `fetch_article_text` (ADR-0017). **In memory only — never stored** |
+| `text` | `Optional[str]` | `None` | source, or article-text step | The article's own text, capped at `article_text_max_chars`: the feed entry's content when it carries one (ADR-0027), else the page's with `fetch_article_text` (ADR-0017). **In memory only — never stored** |
 
 **Two distinct timestamps are conflated.** `published` retains the feed's raw string for
 display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple,
@@ -252,6 +252,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.14 | 2026-12-04 | AMEND-2026-12-04-06: (CHANGE-0012): §2.1 — `text` may come from the feed. |
 | 1.13 | 2026-12-04 | AMEND-2026-12-04-03: (CHANGE-0011): `usage_ledger`; schema version 4. |
 | 1.12 | 2026-12-03 | AMEND-2026-12-03-08: (CHANGE-0010): §2.2, §5 — the scheduled lifecycle; pruning after scheduled runs. |
 | 1.11 | 2026-12-03 | AMEND-2026-12-03-03: (CHANGE-0010): §1, §5, §6 — `collected_articles` and `deliveries`; schema version 3. |

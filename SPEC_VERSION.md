@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.66 |
+| **Spec Version** | 1.67 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -103,6 +103,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.64 | AMEND-2026-12-04-03 | 2026-12-04 | Vedoma | CHANGE-0011, third slice: the usage ledger (schema version 4) | TASK-065 |
 | 1.65 | AMEND-2026-12-04-04 | 2026-12-04 | Vedoma | CHANGE-0011, fourth slice: `dailyscout cost` | TASK-066 |
 | 1.66 | AMEND-2026-12-04-05 | 2026-12-04 | Vedoma | CHANGE-0011 delivered: what Daily Scout costs; spec audited; M7 met in code | TASK-063 … TASK-068 |
+| 1.67 | AMEND-2026-12-04-06 | 2026-12-04 | Vedoma | CHANGE-0012, first slice: feed content as article text | TASK-069 |
+
+### AMEND-2026-12-04-06
+
+- **Version bump:** 1.66 → 1.67
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.3 and §2.4 and data-model §2.1:
+  the RSS source keeps an entry's own content as `text`, capped; page fetching skips
+  articles that have it.
+- **Affected tasks:** TASK-069
 
 ### AMEND-2026-12-04-05
 
