@@ -15,7 +15,7 @@ import feedparser
 import requests
 
 from ..config import load_feed_sources
-from ..helpers import run_with_deadline, strip_html
+from ..helpers import html_to_text, run_with_deadline, strip_html
 from ..models import NewsArticle
 from .base import SourceAdapter
 
@@ -63,13 +63,14 @@ class RSSSource(SourceAdapter):
         """
         hours_back: int = config.get("hours_back", 24)
         entries_per_feed: int = config.get("entries_per_feed", 20)
+        text_limit: int = config.get("article_text_max_chars", 4000)
 
         # An explicit constructor argument wins, so programmatic callers and
         # tests keep full control; otherwise the config key decides, and
         # failing that the feed file bundled with the package is used.
         feed_path = self._feed_path or config.get("feed_path")
         sources = load_feed_sources(feed_path)
-        return _fetch_articles(sources, hours_back, entries_per_feed)
+        return _fetch_articles(sources, hours_back, entries_per_feed, text_limit)
 
 
 def _parse_feed(url: str) -> Any:
@@ -122,10 +123,25 @@ def _download(url: str) -> tuple[bytes, dict[str, str]]:
     return response.content, headers
 
 
+def _entry_text(entry: Any, limit: int) -> str | None:
+    """The entry's own content as plain text, capped; ``None`` without any.
+
+    ``content:encoded`` (RSS) and Atom ``content`` both arrive as
+    ``entry.content``, a list of parts; a Substack post or a full-text blog
+    carries the whole post there (ADR-0027).
+    """
+    parts = entry.get("content") or []
+    text = "\n\n".join(
+        html_to_text(part.get("value", "")) for part in parts if part.get("value")
+    ).strip()
+    return text[:limit] if text else None
+
+
 def _fetch_articles(
     sources: dict[str, list[dict]],
     hours_back: int,
     entries_per_feed: int,
+    text_limit: int = 4000,
 ) -> list[NewsArticle]:
     """Fetch and de-duplicate articles across all feeds.
 
@@ -134,6 +150,8 @@ def _fetch_articles(
             :func:`~dailyscout.config.load_feed_sources`.
         hours_back: Only include articles published within this many hours.
         entries_per_feed: Maximum entries to read from each feed.
+        text_limit: Longest text kept from an entry's own content
+            (``article_text_max_chars``).
 
     Returns:
         De-duplicated list of :class:`~dailyscout.models.NewsArticle` instances.
@@ -184,6 +202,7 @@ def _fetch_articles(
                             published=entry.get("published", "Unknown"),
                             source=feed_config["name"],
                             region=region,
+                            text=_entry_text(entry, text_limit),
                         )
                     )
 
