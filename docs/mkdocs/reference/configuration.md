@@ -27,7 +27,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `model_filter` | string | _(unset)_ | Model used for the relevance-filtering step. Falls back to `model` if omitted. See [Model routing](#model-routing). |
 | `model_summarize` | string | _(unset)_ | Model used for summary generation. Falls back to `model` if omitted. See [Model routing](#model-routing). |
 | `delivery_platform` | string | `"slack"` | Delivery backend. One of: `slack`, `teams`, `googlechat`, `email`. |
-| `top_n_stories` | integer | `10` | Maximum number of articles to include in the final digest. |
+| `top_n_stories` | integer | `10` | Maximum number of articles in one delivery: the daily digest, or a weekly or monthly one. |
 | `hours_back` | integer | `24` | Only consider articles published within this many hours. |
 | `min_relevance_score` | integer | `5` | Articles with a relevance score below this threshold are discarded. Range 0–10. |
 | `batch_size` | integer | `5` | Number of articles sent to the LLM per filter request. |
@@ -49,6 +49,10 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `kb_min_mentions` | integer | `3` | Delivered articles an organisation needs before it gets a knowledge-base page; a `profile.watch` entry needs one. At least 1. |
 | `kb_max_articles_per_build` | integer | `300` | Most articles one `kb build` sends to the model; the rest wait for the next build. At least 1. |
 | `kb_ask_max_articles` | integer | `20` | Most stored articles one question sends to the model, from `kb ask` or the MCP server's `ask` tool. At least 1. |
+| `delivery_schedule` | string | `"daily"` | When `run` delivers: `daily` (every run), `weekly` or `monthly`. See [Delivery schedule](#delivery-schedule). |
+| `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday`. |
+| `delivery_day` | integer | `1` | The day of the month of a monthly delivery. Range 1–28, so every month has it. |
+| `collect_max_per_run` | integer | `30` | With a weekly or monthly schedule, the most relevant articles one run keeps. At least 1. |
 
 !!! note "Validation and unknown names"
     The configuration is validated before anything runs. Wrong types, out-of-range values and
@@ -319,6 +323,55 @@ Secrets are always provided via environment variables — they must never be wri
 | `EMAIL_FROM` | `delivery_platform=email` |
 | `EMAIL_TO` | `delivery_platform=email` (comma-separated for multiple recipients) |
 | `DAILYSCOUT_CONFIG` | Optional — path to config file, overrides default `config.json` location |
+
+## Delivery schedule
+
+By default every `dailyscout run` delivers a digest. To get your news weekly or monthly
+instead, set a schedule and keep running Daily Scout every day (ADR-0025):
+
+```json
+{
+  "delivery_schedule": "weekly",
+  "delivery_weekday": "monday",
+  "top_n_stories": 25,
+  "collect_max_per_run": 30
+}
+```
+
+With a weekly or monthly schedule:
+
+- **Every run collects.** It fetches, scores and summarises up to `collect_max_per_run`
+  relevant articles it has not seen before, and keeps them in the store. It delivers
+  nothing.
+- **The first run on or after the delivery day delivers.** It sends the `top_n_stories`
+  highest-scored articles collected since the last delivery, titled with the period, for
+  example *Weekly Tech & Business Digest — 24 November – 1 December 2026*. A delivery is
+  due at 00:00 UTC of `delivery_weekday` (weekly) or `delivery_day` (monthly).
+- **Nothing is lost.**
+  - A missed run delays the delivery to the next run; it does not skip a week.
+  - A failed delivery is retried by the next run, with whatever it collected meanwhile.
+  - Articles that did not fit in the digest stay in the store, and
+    [`dailyscout report`](cli.md#dailyscout-report) lists them, marked *collected, not
+    delivered*.
+- **The very first run delivers at once,** so you can see the configuration works; the
+  schedule applies from then on.
+- **A period with nothing relevant** sends no message and is closed, so the next run does
+  not send a one-day digest.
+
+`dailyscout check` shows the schedule and the date of the next delivery.
+
+!!! note "What collecting costs"
+    A collecting run summarises up to `collect_max_per_run` articles where a daily run
+    summarises `top_n_stories`, so with the defaults it can cost up to three times as much
+    per run. Lower `collect_max_per_run`, or raise `min_relevance_score`, to spend less.
+    The log's `LLM usage:` lines show what each run used.
+
+!!! note "Times are UTC"
+    A Monday delivery is due at 00:00 UTC, which is Sunday evening in the Americas. A run
+    scheduled after that time on the delivery day delivers the same day.
+
+The store must support collection. The built-in SQLite store does; a third-party store that
+does not is refused before anything is fetched.
 
 ## Article text
 

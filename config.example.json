@@ -57,6 +57,12 @@
   "min_relevance_score": 5,
   "top_n_stories": 10,
   "retry_max_attempts": 3,
+
+  "_delivery_schedule_comment": "When run delivers: daily (every run), weekly (on delivery_weekday) or monthly (on delivery_day, 1-28). Keep running Daily Scout every day: with weekly or monthly, each run collects up to collect_max_per_run relevant articles and the first run on or after the delivery day (00:00 UTC) sends the top_n_stories best of the period. Raise top_n_stories for a longer period.",
+  "delivery_schedule": "daily",
+  "delivery_weekday": "monday",
+  "delivery_day": 1,
+  "collect_max_per_run": 30,
   "_batch_sleep_comment": "Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. 2.0 for Groq). Set to 0.0 for local Ollama.",
   "batch_sleep_seconds": 1.0,
 

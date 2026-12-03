@@ -53,7 +53,8 @@ Ask in plain language. Never ask them to write JSON. You need:
    region, the topics that matter to them, the topics to leave out, and the companies or
    organisations to watch. These become the reader profile, which every article is scored
    against.
-2. **Where the digest should go.** Slack, Microsoft Teams, Google Chat or email.
+2. **Where the digest should go, and how often.** Slack, Microsoft Teams, Google Chat or
+   email; every day, once a week (which day) or once a month (which day of the month).
 3. **Which model to use.** Claude, OpenAI, Gemini, or a local model through LiteLLM.
 4. **Which sources.** The bundled news feeds, Hacker News, both, or their own list of
    feeds.
@@ -73,6 +74,10 @@ This writes a starter `config.json`. Edit it with the answers from step 2:
   [LLM provider examples](../reference/configuration.md#llm-provider-examples));
 - `delivery_platform` (see
   [Delivery platform examples](../reference/configuration.md#delivery-platform-examples));
+- `delivery_schedule`, with `delivery_weekday` or `delivery_day`, when they want weekly or
+  monthly news (see
+  [Delivery schedule](../reference/configuration.md#delivery-schedule)); raise
+  `top_n_stories` to match the longer period, for example 25 for weekly;
 - `profile`, with the fields described in
   [Reader profile](../reference/configuration.md#reader-profile);
 - `source`, and `feed_path` for their own feed file (see
@@ -133,6 +138,10 @@ uv run dailyscout run
 Daily Scout runs when something starts it, and exits. Set up one of the recipes in
 [Scheduled runs](scheduled-runs.md): cron, a systemd timer, Docker or GitHub Actions. Keep
 the store at a fixed path, so it remembers what it has delivered between runs.
+
+Schedule it **daily, whatever the delivery schedule**. With a weekly or monthly schedule,
+each run collects and only the run on or after the delivery day delivers. Show the person
+the `Next delivery:` line from `dailyscout check`, so they know when to expect it.
 
 ### 9. Optional: the knowledge base, for the person and for you
 
