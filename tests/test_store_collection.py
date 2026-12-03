@@ -180,9 +180,8 @@ class TestMigration:
         store = SQLiteArticleStore(path=str(path))
         store.open({})
 
-        assert SCHEMA_VERSION == 3
         version = store._require_connection().execute("SELECT version FROM schema_version")
-        assert version.fetchone()[0] == 3
+        assert version.fetchone()[0] == SCHEMA_VERSION >= 3
         assert store.last_delivery_at() == datetime(2026, 10, 2, 8, tzinfo=timezone.utc)
         counts = store._require_connection().execute(
             "SELECT articles FROM deliveries ORDER BY id"
