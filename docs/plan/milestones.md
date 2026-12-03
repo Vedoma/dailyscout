@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.53 | **Last Updated:** 2026-12-01
+**Spec Version:** 1.53 | **Last Updated:** 2026-12-03
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -24,11 +24,21 @@
 | M4 | Breadth and depth | §2.2, §2.3, §2.4 | More source types, combined in one run; optional full-article text | A run draws on several source types; with fetching on, summaries come from article text rather than a teaser | — |
 | M5 | Knowledge base | §2.1, §2.2, §2.4, §4, §5 | `dailyscout kb build`: delivered history rendered to linked Markdown pages | After a month of runs, recurring and watched organisations, the reader's interests and each month have pages whose every statement links its article; a rebuild is free and identical | — |
 | M6 | Asking the knowledge base | §2.1, §2.2, §2.4, §5 | `dailyscout kb ask` and `dailyscout kb serve`, an MCP server | A question is answered in one bounded call, every sentence citing an article the model was given; a question matching nothing costs nothing; the MCP server changes nothing and reads no file a client names | — |
+| M7 | Collect continuously, deliver on a schedule, know the cost | §2.1, §2.2, §2.3, §2.6, §4, §6 | `delivery_schedule`; collected articles; `dailyscout cost` | With a weekly or monthly schedule, every run collects and the first run on or after the delivery day delivers the period, losing nothing to a missed run or a failed delivery; every run states its cost from the reader's prices, and a period's cost is shown | — |
+| M8 | Substack, YouTube and blogs | §2.2, §2.3, §2.4, §4, §5 | Feed text kept; Substack login; YouTube video analysis; `dailyscout discover` | Planned after M7 (ADR-0027) | — |
+| M9 | X | §2.2, §2.3, §5 | The `x` source with a monthly budget | Planned after M8 (ADR-0028) | — |
 
 After M4 the brief describes an accumulating knowledge base, framed in
 [`brief-knowledge-base.md`](../product/brief-knowledge-base.md) (accepted 2026-11-30) and
 designed in ADR-0023. M5 builds it. M6 asks it questions, from the CLI and over MCP, as the
 brief's answer to question 6 decided; ADR-0024 designs it.
+
+After M6 the direction is
+[`brief-social-sources.md`](../product/brief-social-sources.md) (accepted 2026-12-03): read
+the sources where the reader's market talks, collect continuously, deliver on the reader's
+schedule, keep the full text and show the cost. M7 changes the rhythm and makes cost visible
+(ADR-0025, ADR-0026); every source after it feeds that collection. M8 adds Substack, YouTube
+and blogs (ADR-0027) and M9 adds X (ADR-0028); each is decomposed when it is next.
 
 ## Milestone 0 — Extensibility and honest failure
 
@@ -200,6 +210,40 @@ anything. The brief's outcome 5 — questions get grounded answers — is the re
 independent. Selection needs the store method; `kb ask` joins selection and the answer; the
 server wraps what `kb ask` does.
 
+## Milestone 7 — Collect continuously, deliver on a schedule, know the cost
+
+**Spec sections:** §2.1 (CLI), §2.2 (Configuration), §2.3 (Delivery), §2.6 (Orchestration),
+§4 (Data Model), §6 (Non-functional: cost)
+**Depends on:** M1 (the store), M2 (reports), ADR-0020 (usage reporting)
+**Exit criteria:** with `delivery_schedule` absent or `daily`, a run behaves exactly as
+before. With `weekly` or `monthly`, every run collects up to `collect_max_per_run` relevant
+articles, and the first run on or after the scheduled day delivers the period's
+`top_n_stories` best, titled with the period. A missed run delays the delivery without
+skipping it; a failed delivery keeps the period; a period report includes everything
+collected. Every run, `kb build` and `kb ask` log their cost from `prices`, naming any
+unpriced model; `dailyscout cost` shows a period's total, per model and per command, and a
+30-day projection.
+
+### Deliverables
+
+- [ ] The schedule settings and their arithmetic
+- [ ] Collected articles in the store (schema version 3)
+- [ ] Period titles on the delivery adapters
+- [ ] Collecting every run and delivering when due
+- [ ] `check` shows the next delivery; `report` covers collected articles
+- [ ] `prices`, validated; each run's cost logged
+- [ ] The usage ledger (schema version 4) and `dailyscout cost`
+- [ ] Documentation
+
+**Why now:** every source the brief asks for would otherwise arrive into a daily digest the
+reader wants to stop receiving, and the first paid source (X) needs cost to be visible
+before it can be budgeted.
+
+**Ordering within M7.** CHANGE-0010 (schedule) and CHANGE-0011 (cost) are independent until
+the store: the schedule takes schema version 3, cost version 4. Within the schedule, the
+settings, the arithmetic, the store and the period titles come before the pipeline; `check`
+and `report` follow the store.
+
 ## Critical Path
 
 ```
@@ -207,6 +251,7 @@ M0 (registry + config) ──▶ M1 (memory) ──▶ M2 (reports)
                        ├─▶ M3 (context)
                        └─▶ M4 (breadth and depth)
 M1 + M3 ──────────────────────▶ M5 (knowledge base) ──▶ M6 (asking)
+M1 + M2 ──────────────────────▶ M7 (schedule + cost) ──▶ M8 (Substack, YouTube, blogs) ──▶ M9 (X)
 ```
 
 M3 depends only on M0, so it can run in parallel with M1 if there is capacity. M2 is the only
@@ -225,6 +270,8 @@ milestone with a hard upstream dependency on M1.
 | A third-party API changes or closes | Medium — a source silently returns nothing | Each source fails per-source and is logged, never aborting a run; Reddit's API terms are checked before its adapter is designed |
 | Article fetching is impolite or costly | Medium — publishers block the tool; token cost rises | Off by default; `robots.txt` and a per-host bound decided in its ADR; teaser fallback |
 | Growth of an unattended store | Low — bounded by retention | NFR-009 requires automatic pruning, tested |
+| Collecting costs more than a daily digest | Medium — up to `collect_max_per_run` summaries per run instead of `top_n_stories` | Bounded by configuration and made visible by the cost report (ADR-0026) before any paid source arrives |
+| A stated cost is wrong | Medium — a reader budgets on it | Prices come only from the reader's configuration; an unpriced model is named, never costed at zero; costs are recomputed from kept tokens, so a corrected price corrects history |
 
 ## Decisions Required Before Each Milestone
 
@@ -241,3 +288,7 @@ milestone with a hard upstream dependency on M1.
 | M4 | Article text extraction, politeness and its optional dependency | **Decided** — ADR-0017 |
 | M5 | Knowledge-base format, storage and build operation — a public contract | **Decided** — ADR-0023 |
 | M6 | How a question is answered, the CLI command and the MCP server — a public contract | **Decided** — ADR-0024 |
+| M7 | When a delivery is due, what is collected and kept — a public contract | **Decided** — ADR-0025 |
+| M7 | Where prices come from and how usage is kept | **Decided** — ADR-0026 |
+| M8 | How Substack, YouTube and blogs are read, and how text is kept | **Decided** — ADR-0027 |
+| M9 | The X API, its configuration and its budget | **Decided** — ADR-0028 |
