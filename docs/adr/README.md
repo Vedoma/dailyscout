@@ -34,6 +34,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0023](0023-knowledge-base-format.md) | The Knowledge Base — Extracted Mentions in the Store, Rendered to Plain Markdown | accepted |
 | [0024](0024-asking-the-knowledge-base.md) | Asking the Knowledge Base — Retrieval in Code, One Cited Answer, a CLI Command and a Read-Only MCP Server | accepted |
 | [0025](0025-scheduled-delivery.md) | Collecting Every Run, Delivering on a Schedule | accepted |
+| [0026](0026-run-cost.md) | What Daily Scout Costs — Reader's Prices, a Usage Ledger and `dailyscout cost` | proposed |
 
 ## Creating a New ADR
 
