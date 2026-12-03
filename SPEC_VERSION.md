@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.64 |
+| **Spec Version** | 1.65 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -101,6 +101,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.62 | AMEND-2026-12-04-01 | 2026-12-04 | Vedoma | CHANGE-0011, first slice: `prices`, validated; `check` names unpriced models | TASK-063 |
 | 1.63 | AMEND-2026-12-04-02 | 2026-12-04 | Vedoma | CHANGE-0011, second slice: each command logs its cost | TASK-064 |
 | 1.64 | AMEND-2026-12-04-03 | 2026-12-04 | Vedoma | CHANGE-0011, third slice: the usage ledger (schema version 4) | TASK-065 |
+| 1.65 | AMEND-2026-12-04-04 | 2026-12-04 | Vedoma | CHANGE-0011, fourth slice: `dailyscout cost` | TASK-066 |
+
+### AMEND-2026-12-04-04
+
+- **Version bump:** 1.64 → 1.65
+- **Change:** CHANGE-0011 (ADR-0026). technical-spec §2.1 and api-contracts §1 add `cost`,
+  the seventh command: a window's cost from the ledger at today's prices, per model and
+  per command, with a daily average and a 30-day projection.
+- **Affected tasks:** TASK-066
 
 ### AMEND-2026-12-04-03
 
