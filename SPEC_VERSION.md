@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.70 |
+| **Spec Version** | 1.71 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -107,6 +107,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.68 | AMEND-2026-12-04-07 | 2026-12-04 | Vedoma | CHANGE-0012, second slice: stored text (schema version 5) and a one-year retention default | TASK-070 |
 | 1.69 | AMEND-2026-12-04-08 | 2026-12-04 | Vedoma | CHANGE-0012, third slice: `report --with-text` | TASK-071 |
 | 1.70 | AMEND-2026-12-04-09 | 2026-12-04 | Vedoma | CHANGE-0012, fourth slice: paid Substack posts with the reader's login | TASK-072 |
+| 1.71 | AMEND-2026-12-04-10 | 2026-12-04 | Vedoma | CHANGE-0012, fifth slice: the YouTube settings | TASK-073 |
+
+### AMEND-2026-12-04-10
+
+- **Version bump:** 1.70 → 1.71
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.2 and api-contracts §2: the three
+  YouTube keys; analysis without a model is a problem; with analysis on, `GOOGLE_API_KEY`
+  and the `gemini` extra are required.
+- **Affected tasks:** TASK-073
 
 ### AMEND-2026-12-04-09
 

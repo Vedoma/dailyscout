@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.34 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.35 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -209,6 +209,9 @@ Unknown top-level keys warn rather than fail.
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday` (ADR-0025) |
 | `delivery_day` | int | `1` | The day of the month of a monthly delivery; 1–28 (ADR-0025) |
 | `collect_max_per_run` | int | `30` | Most relevant articles a weekly or monthly run collects; ≥ 1 (ADR-0025) |
+| `youtube_video_analysis` | bool | `false` | Watch relevant YouTube videos with a Gemini model (ADR-0027) |
+| `youtube_video_model` | string | *(absent)* | The Gemini model that watches them; required when analysis is on (ADR-0027) |
+| `youtube_max_videos_per_run` | int | `3` | Most videos watched per run; ≥ 1 (ADR-0027) |
 | `prices` | object | *(absent)* | The reader's prices: `currency` (three letters, default `USD`) and `models` (`{name: {"input": n, "output": n}}`, per million tokens, ≥ 0). Unknown fields are errors (ADR-0026) |
 
 `profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
@@ -502,6 +505,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.35 | 2026-12-04 | AMEND-2026-12-04-10: (CHANGE-0012): §2 adds the three YouTube keys. |
 | 1.34 | 2026-12-04 | AMEND-2026-12-04-08: (CHANGE-0012): §1, `report --with-text`. |
 | 1.33 | 2026-12-04 | AMEND-2026-12-04-07: (CHANGE-0012): §2, `retention_days` defaults to 365. |
 | 1.32 | 2026-12-04 | AMEND-2026-12-04-04: (CHANGE-0011): §1 adds `dailyscout cost`. |
