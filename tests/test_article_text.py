@@ -247,7 +247,7 @@ class TestFetcher:
         release = threading.Event()
         monkeypatch.setattr(article_text, "PAGE_DEADLINE_SECONDS", 0.05)
         monkeypatch.setattr(
-            ArticleTextFetcher, "_download", lambda self, url: release.wait(5)
+            ArticleTextFetcher, "_download", lambda self, url, cookie=None: release.wait(5)
         )
         try:
             with caplog.at_level(logging.INFO):
