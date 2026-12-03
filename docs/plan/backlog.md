@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.68 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.69 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1596,14 +1596,14 @@ Decomposed after ADR-0027 (CHANGE-0012).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-070 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the reader reads an item's full version without opening the platform.
 
 **Acceptance Criteria:**
-- [ ] `dailyscout report --with-text` shows each article's stored text below its summary, per `@AC-pub-10`
-- [ ] The text is rendered literally, as every other stored field (ADR-0019), keeping its paragraphs, and the original's link stays
-- [ ] Without the flag the report is unchanged
+- [x] `dailyscout report --with-text` shows each article's stored text below its summary, per `@AC-pub-10`
+- [x] The text is rendered literally, as every other stored field (ADR-0019), keeping its paragraphs, and the original's link stays
+- [x] Without the flag the report is unchanged
 
 **Do Not:** add text to digests.
 
@@ -1824,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 7 |
+| To Do | 6 |
 | In Progress | 0 |
-| Done | 60 |
+| Done | 61 |
 | Blocked | 0 |
