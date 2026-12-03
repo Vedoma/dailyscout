@@ -112,6 +112,13 @@ SCHEMA: dict[str, Field] = {
     # 28 at most, so that every month has the day.
     "delivery_day": Field((int,), minimum=1, maximum=28),
     "collect_max_per_run": Field((int,), minimum=1),
+    # YouTube video analysis (ADR-0027); off by default, and no model is
+    # assumed, because model names change faster than releases.
+    "youtube_video_analysis": Field((bool,)),
+    "youtube_video_model": Field(
+        (str,), note="a Gemini model; required with analysis on"
+    ),
+    "youtube_max_videos_per_run": Field((int,), minimum=1),
     # The reader's prices (ADR-0026); nothing is bundled or fetched.
     "prices": Field((dict,), note="validated field by field; see validate_prices"),
 }
@@ -319,6 +326,14 @@ def validate(config: dict[str, Any]) -> list[str]:
         if spec.required and key not in config:
             problems.append(f"{key}: required but missing")
 
+    if config.get("youtube_video_analysis") is True and not config.get(
+        "youtube_video_model"
+    ):
+        problems.append(
+            "youtube_video_model: required when youtube_video_analysis is on; "
+            "name a current Gemini model"
+        )
+
     return problems
 
 
@@ -338,6 +353,9 @@ def required_credentials(config: dict[str, Any]) -> dict[str, list[str]]:
     result: dict[str, list[str]] = {}
     for kind, (name, table) in wanted.items():
         result[f"{kind}:{name}"] = list(table.get(name, []))
+    if config.get("youtube_video_analysis") is True:
+        # Videos are watched by Gemini whatever llm_provider is (ADR-0027).
+        result["video:gemini"] = list(_LLM_CREDENTIALS["gemini"])
     return result
 
 

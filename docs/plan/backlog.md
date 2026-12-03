@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.70 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.71 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1643,14 +1643,14 @@ Decomposed after ADR-0027 (CHANGE-0012).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** three new keys; video analysis must be refused when it cannot run.
 
 **Acceptance Criteria:**
-- [ ] `youtube_video_analysis` (boolean, default false), `youtube_video_model` (non-empty string, no default) and `youtube_max_videos_per_run` (integer ≥ 1, default 3) are validated
-- [ ] Analysis on without `youtube_video_model` is a problem `check` reports
-- [ ] With analysis on, `check` lists `GOOGLE_API_KEY`, and a missing `gemini` extra is a problem naming it
+- [x] `youtube_video_analysis` (boolean, default false), `youtube_video_model` (non-empty string, no default) and `youtube_max_videos_per_run` (integer ≥ 1, default 3) are validated
+- [x] Analysis on without `youtube_video_model` is a problem `check` reports
+- [x] With analysis on, `check` lists `GOOGLE_API_KEY`, and a missing `gemini` extra is a problem naming it
 
 **Do Not:** call a model.
 
@@ -1824,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 5 |
+| To Do | 4 |
 | In Progress | 0 |
-| Done | 62 |
+| Done | 63 |
 | Blocked | 0 |

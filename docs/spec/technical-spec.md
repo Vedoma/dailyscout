@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.70 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.71 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -180,6 +180,8 @@ file present, a copy of the defaults is returned.
 | `delivery_weekday` | `"monday"` |
 | `delivery_day` | `1` |
 | `collect_max_per_run` | `30` |
+| `youtube_video_analysis` | `false` |
+| `youtube_max_videos_per_run` | `3` |
 
 <!-- AMENDED: AMEND-2026-11-28-05 -->
 `source` is a non-empty string, or a non-empty list of distinct non-empty strings (ADR-0015).
@@ -213,6 +215,14 @@ weekday name), `delivery_day` (1–28) and `collect_max_per_run` (an integer ≥
 scheduled delivery (ADR-0025). They are validated by `check` and read by `run` (§2.6).
 
 <!-- AMENDED: AMEND-2026-12-04-01 -->
+<!-- AMENDED: AMEND-2026-12-04-10 -->
+`youtube_video_analysis` (boolean), `youtube_video_model` (a non-empty string, with **no
+default**: model names change faster than releases) and `youtube_max_videos_per_run` (an
+integer ≥ 1) configure watching YouTube videos (ADR-0027). With analysis on and no model,
+`check` reports a problem. With analysis on, `check` lists `GOOGLE_API_KEY` under
+`video:gemini` whatever `llm_provider` is, and both `check` and `run` report a missing
+`gemini` extra before anything is fetched. Until videos are watched, nothing else reads them.
+
 `prices` (absent by default; ADR-0026) is the reader's price table: `currency`, a
 three-letter label defaulting to `USD` that is never converted, and `models`, mapping each
 model name to non-negative `input` and `output` prices per million tokens. It is validated
@@ -1093,6 +1103,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.71 | 2026-12-04 | AMEND-2026-12-04-10: CHANGE-0012, fifth slice — the YouTube settings (§2.2). |
 | 1.70 | 2026-12-04 | AMEND-2026-12-04-09: CHANGE-0012, fourth slice — paid Substack posts with the reader's login (§2.4, §5, §7). |
 | 1.69 | 2026-12-04 | AMEND-2026-12-04-08: CHANGE-0012, third slice — `report --with-text` (§2.7). |
 | 1.68 | 2026-12-04 | AMEND-2026-12-04-07: CHANGE-0012, second slice — stored text, schema version 5, retention 365 (§4.3). |
