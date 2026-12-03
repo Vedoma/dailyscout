@@ -11,7 +11,7 @@
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
 > The next free id is **TASK-069**. TASK-062 and TASK-068 are defined in
-> `docs/changes/CHANGE-0010-scheduled-delivery/tasks.md` and
+> `docs/changes/archive/CHANGE-0010-scheduled-delivery/tasks.md` and
 > `docs/changes/CHANGE-0011-run-cost/tasks.md`. TASK-053 is defined in
 > `docs/changes/archive/CHANGE-0009-kb-asking/tasks.md`. TASK-044 is defined in
 > `docs/changes/archive/CHANGE-0008-knowledge-base/tasks.md`. TASK-037 is defined in
