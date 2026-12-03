@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.54 | **Last Updated:** 2026-12-03
+**Spec Version:** 1.55 | **Last Updated:** 2026-12-03
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1265,14 +1265,14 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | TASK-054 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** pure schedule arithmetic, tested apart from the pipeline.
 
 **Acceptance Criteria:**
-- [ ] For a schedule and a time, the latest scheduled boundary at or before it and the next one after it, at 00:00 UTC
-- [ ] Due when there has never been a delivery or the last delivery is older than the latest boundary; a run a day late is due, and the next boundary follows the calendar, per `@AC-schedule-4`
-- [ ] Tested across a missed day, a month end, a year end and a leap day
+- [x] For a schedule and a time, the latest scheduled boundary at or before it and the next one after it, at 00:00 UTC
+- [x] Due when there has never been a delivery or the last delivery is older than the latest boundary; a run a day late is due, and the next boundary follows the calendar, per `@AC-schedule-4`
+- [x] Tested across a missed day, a month end, a year end and a leap day
 
 **Do Not:** read the store or the clock; both are inputs.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 12 |
+| To Do | 11 |
 | In Progress | 0 |
-| Done | 46 |
+| Done | 47 |
 | Blocked | 0 |

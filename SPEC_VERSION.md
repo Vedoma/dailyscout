@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.54 |
+| **Spec Version** | 1.55 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-03 |
 | **Spec Owner** | Vedoma |
@@ -91,6 +91,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.52 | AMEND-2026-12-01-07 | 2026-12-01 | Vedoma | CHANGE-0009: `dailyscout kb serve`, the read-only MCP server | TASK-051 |
 | 1.53 | AMEND-2026-12-01-08 | 2026-12-01 | Vedoma | CHANGE-0009 delivered: asking the knowledge base; spec audited; M6 met in code (#318) | TASK-045 … TASK-053 |
 | 1.54 | AMEND-2026-12-03-01 | 2026-12-03 | Vedoma | CHANGE-0010, first slice: the schedule settings in the defaults and schema | TASK-054 |
+| 1.55 | AMEND-2026-12-03-02 | 2026-12-03 | Vedoma | CHANGE-0010, second slice: when a delivery is due | TASK-055 |
+
+### AMEND-2026-12-03-02
+
+- **Version bump:** 1.54 → 1.55
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.6 gains `schedule.py`: boundaries
+  at 00:00 UTC and when a delivery is due.
+- **Affected tasks:** TASK-055
 
 ### AMEND-2026-12-03-01
 
