@@ -53,6 +53,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday`. |
 | `delivery_day` | integer | `1` | The day of the month of a monthly delivery. Range 1–28, so every month has it. |
 | `collect_max_per_run` | integer | `30` | With a weekly or monthly schedule, the most relevant articles one run keeps. At least 1. |
+| `prices` | object | _(unset)_ | Your prices per million tokens, so each run states its cost. Nothing is bundled. See [Cost](#cost). |
 
 !!! note "Validation and unknown names"
     The configuration is validated before anything runs. Wrong types, out-of-range values and
@@ -364,7 +365,7 @@ With a weekly or monthly schedule:
     A collecting run summarises up to `collect_max_per_run` articles where a daily run
     summarises `top_n_stories`, so with the defaults it can cost up to three times as much
     per run. Lower `collect_max_per_run`, or raise `min_relevance_score`, to spend less.
-    The log's `LLM usage:` lines show what each run used.
+    Each run's log states what it used and, with [prices](#cost), what it cost.
 
 !!! note "Times are UTC"
     A Monday delivery is due at 00:00 UTC, which is Sunday evening in the Americas. A run
@@ -372,6 +373,46 @@ With a weekly or monthly schedule:
 
 The store must support collection. The built-in SQLite store does; a third-party store that
 does not is refused before anything is fetched.
+
+## Cost
+
+Daily Scout states what each run costs, from **your** prices (ADR-0026). It ships no price
+table and fetches none: providers change prices without notice and contracts differ, so any
+bundled number would be wrong. Look up your provider's current prices and set them per
+million tokens:
+
+```json
+{
+  "prices": {
+    "currency": "USD",
+    "models": {
+      "claude-sonnet-4-20250514": {"input": 3.00, "output": 15.00},
+      "claude-haiku-4-5": {"input": 1.00, "output": 5.00}
+    }
+  }
+}
+```
+
+The figures above are an example only. Key each model by its name exactly as the log's
+`LLM usage:` lines show it. `currency` is a label (three letters, `USD` by default); nothing
+is converted. A misspelt field, or a negative or missing price, is an error.
+
+Every `run`, `kb build` and `kb ask` then logs its cost after its usage:
+
+```
+LLM usage: claude-sonnet-4-20250514 — 3 call(s), 12,400 input / 2,100 output tokens
+LLM cost: claude-sonnet-4-20250514 — 0.0687 USD
+Total cost: 0.0687 USD
+```
+
+A model without a price is named as `no price configured` and left out of the total, never
+counted as zero. `dailyscout check` warns about each configured model that has no price.
+
+The tokens are also kept in the store, so
+[`dailyscout cost`](cli.md#dailyscout-cost) can show any past period: the total, per model,
+per command, the average per day and what a 30-day month costs at that rate. Costs are
+always worked out at the prices configured now, so correcting a price corrects history. The
+MCP server's `ask` tool is not counted.
 
 ## Article text
 

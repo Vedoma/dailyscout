@@ -86,7 +86,7 @@ What happens at each stage:
 | **Fetch** | `INFO Fetching from EMEA sources…`, one line per feed, then `INFO Total articles fetched: N` — feeds are fetched one after another, each bounded to 30 seconds |
 | **Filter** | `INFO Filtering articles with Claude…`, then `INFO Filtered to N relevant articles` — the LLM scores each article for relevance, in batches of `batch_size` |
 | **Output** | `[dry-run] N articles passed filtering:` — filtered article titles printed to stdout |
-| **Usage** | `INFO LLM usage: <model> — N call(s), X input / Y output tokens`, one line per model, then `INFO Run finished in N s` |
+| **Usage** | `INFO LLM usage: <model> — N call(s), X input / Y output tokens`, one line per model, then its cost when [prices](../reference/configuration.md#cost) are set, then `INFO Run finished in N s` |
 
 !!! tip "Tip: skip delivery in CI"
     Use `--dry-run` in pull-request workflows to verify the pipeline end-to-end without
