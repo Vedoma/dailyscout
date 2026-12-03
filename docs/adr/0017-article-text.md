@@ -10,6 +10,8 @@ decision-makers: [akei9]
 
 - 2026-11-28 - proposed by @akei9
 - 2026-11-28 - accepted by @akei9 (#237)
+- 2026-12-04 - its "never stored" clause superseded by ADR-0027: article text is kept with
+  the article
 
 ## Context
 
