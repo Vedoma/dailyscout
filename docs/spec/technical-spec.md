@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.67 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.68 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -167,7 +167,7 @@ file present, a copy of the defaults is returned.
 | `model` | `"claude-sonnet-4-20250514"` |
 | `retry_max_attempts` | `3` |
 | `store` | `"sqlite"` |
-| `retention_days` | `90` |
+| `retention_days` | `365` |
 | `hn_min_points` | `100` |
 | `hn_max_stories` | `30` |
 | `fetch_article_text` | `false` |
@@ -425,8 +425,9 @@ already has text from its feed (§2.3) is skipped. `article_text.ArticleTextFetc
 
 The text, capped at `article_text_max_chars`, is set on `NewsArticle.text` and given to the
 summarising prompt as the article's `<text>` field. Without it the prompt has no such field. Scoring prompts,
-delivery payloads and the summary fallback (the description) are unaffected, and the text is
-never stored.
+delivery payloads and the summary fallback (the description) are unaffected.
+<!-- AMENDED: AMEND-2026-12-04-07 --> The text is kept with the article in the store (§4.3,
+ADR-0027, which supersedes ADR-0017's "never stored").
 
 <!-- AMENDED: AMEND-2026-11-30-03 -->
 **`extract_mentions`** (ADR-0023) — used only by `dailyscout kb build`, never by a run.
@@ -856,7 +857,8 @@ Recorded per run: the run itself, and each **delivered** article with its score,
 summary. Articles fetched but not delivered are **not** recorded as seen, so a failed
 delivery does not silently lose stories nobody read.
 
-Retention defaults to **90 days** (`retention_days`) and the location (`store_path`) to
+<!-- AMENDED: AMEND-2026-12-04-07 -->
+Retention defaults to **365 days** (`retention_days`; 90 before ADR-0027) and the location (`store_path`) to
 `$XDG_DATA_HOME/dailyscout/articles.db`, falling back to `~/.local/share/dailyscout/articles.db`
 on every platform. Pruning runs automatically after a successful delivery, and after every
 weekly or monthly run that ends without error, whether or not it delivered; a pruning
@@ -870,11 +872,18 @@ run logs an error naming the store and warning that those articles may be delive
 and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03 -->
-A schema version is recorded from the first release. The current version is **4**: opening
-an older file migrates it in place by adding the tables of every later version, leaving every
-existing row untouched, and, from version 2 or earlier, filling the delivery log from the
-runs already recorded. A file written by a newer version is refused rather than misread.
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07 -->
+A schema version is recorded from the first release. The current version is **5**: opening
+an older file migrates it in place by adding the tables of every later version and the
+`text` column to delivered and collected articles, leaving every existing value untouched,
+and, from version 2 or earlier, filling the delivery log from the runs already recorded. A
+file written by a newer version is refused rather than misread.
+
+<!-- AMENDED: AMEND-2026-12-04-07 -->
+**Delivered and collected articles keep their text** (ADR-0027, `@AC-pub-11`): the
+`NewsArticle.text` they carried, from the feed or the page, already capped at
+`article_text_max_chars`, or nothing. Articles read back carry it. It is pruned with its
+article.
 
 <!-- AMENDED: AMEND-2026-12-04-03 -->
 The store keeps a **usage ledger** (ADR-0026): one row per model each time `run`, `kb build`
@@ -1060,6 +1069,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.68 | 2026-12-04 | AMEND-2026-12-04-07: CHANGE-0012, second slice — stored text, schema version 5, retention 365 (§4.3). |
 | 1.67 | 2026-12-04 | AMEND-2026-12-04-06: CHANGE-0012, first slice — feed content as article text (§2.3). |
 | 1.66 | 2026-12-04 | AMEND-2026-12-04-05: CHANGE-0011 delivered — what Daily Scout costs; spec audited; M7 met in code (§2.2). |
 | 1.65 | 2026-12-04 | AMEND-2026-12-04-04: CHANGE-0011, fourth slice — `dailyscout cost` (§2.1). |

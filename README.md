@@ -17,7 +17,7 @@ AI-powered news curation platform — fetch articles from RSS feeds and Hacker N
 - **Sources** — 24 bundled RSS feeds across APAC, EMEA and US/NORAM, your own feed file, and Hacker News; list several and they are combined, with duplicates removed
 - **Scoring for your reader** — describe who is reading in a `profile` (role, sector, region, interests, topics to ignore, organisations to watch) and articles are judged against that situation; with no profile they are scored for general interest
 - **Concise summaries** — 2–3 sentences written for busy professionals, optionally from the article's own text rather than the feed's teaser (`fetch_article_text`, with the `fulltext` extra)
-- **No repeats** — delivered articles are remembered in a local SQLite file, so a later run never sends the same story twice; history is pruned after `retention_days` (default 90)
+- **No repeats** — delivered articles are remembered in a local SQLite file, so a later run never sends the same story twice; history is pruned after `retention_days` (default 365)
 - **Period reports** — `dailyscout report --since 2w` prints, as Markdown, what was delivered over a past window and why each article was selected
 - **A knowledge base you own** — `dailyscout kb build` turns delivered history into linked Markdown pages: one per recurring or watched organisation, per profile interest and per month, every statement citing its article. Each article goes to the model once; rebuilding is free, and your own `notes/` are never touched
 - **Ask it questions** — `dailyscout kb ask "…"` answers from your delivered articles alone, every sentence citing its sources, in one model call; `dailyscout kb serve` offers the same to other agents and editors over MCP, read-only
@@ -116,7 +116,7 @@ uv run dailyscout kb ask "What has Acme done lately?"   # a cited answer from it
 | `min_relevance_score` | `5` | Minimum score (0–10) to include |
 | `fetch_article_text` | `false` | Summarise the digest's articles from their own text (needs the `fulltext` extra) |
 | `store_path` | `$XDG_DATA_HOME/dailyscout/articles.db` | Where delivered articles are remembered; keep it between scheduled runs |
-| `retention_days` | `90` | How long delivered articles are remembered, and how far back `report` can see |
+| `retention_days` | `365` | How long delivered articles and their text are remembered, and how far back `report` can see |
 | `kb_path` | beside `store_path` | Where `kb build` writes the knowledge base |
 
 A default set of feeds ships with the package; point `feed_path` at your own JSON file to replace it. Every key — batching, retries, Hacker News thresholds and the rest — is listed in the [configuration reference](https://vedoma.github.io/dailyscout/reference/configuration/), and `dailyscout check` validates a config without running anything.

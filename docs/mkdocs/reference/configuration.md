@@ -44,7 +44,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `article_text_max_chars` | integer | `4000` | Longest article text given to the model per article. Range 500–20000. |
 | `store` | string | `"sqlite"` | Article store backend. |
 | `store_path` | string | _(unset)_ | Article store location. Defaults to `$XDG_DATA_HOME/dailyscout/articles.db`, or `~/.local/share/dailyscout/articles.db`. |
-| `retention_days` | integer | `90` | History older than this is pruned automatically after a successful run. Also bounds how far back `dailyscout report` can see. |
+| `retention_days` | integer | `365` | History older than this is pruned automatically after a successful run, with the articles' text. Also bounds how far back `dailyscout report` can see. Was 90 before article text was kept. |
 | `kb_path` | string | _(unset)_ | Where `dailyscout kb build` writes the knowledge base. Defaults to a `knowledge-base` directory beside the store file. See [Knowledge base](../guides/knowledge-base.md). |
 | `kb_min_mentions` | integer | `3` | Delivered articles an organisation needs before it gets a knowledge-base page; a `profile.watch` entry needs one. At least 1. |
 | `kb_max_articles_per_build` | integer | `300` | Most articles one `kb build` sends to the model; the rest wait for the next build. At least 1. |
@@ -440,7 +440,7 @@ uv sync --extra fulltext      # or: pip install "dailyscout[fulltext]"
 - **It never fails the run.** A page that errors, times out, is disallowed, paywalled or has
   no readable text is summarised from its description as before, and the log says why
   (`Article text unavailable for …`). A summary line counts how many articles got their text.
-- **Nothing is stored.** The text is used for the summary and discarded; reports never see it.
+- **The text is kept** with the article in the store, for `retention_days`.
 - Summarising prompts grow by up to `article_text_max_chars` characters per article, so the
   summarising call costs more tokens.
 

@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.67 |
+| **Spec Version** | 1.68 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -104,6 +104,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.65 | AMEND-2026-12-04-04 | 2026-12-04 | Vedoma | CHANGE-0011, fourth slice: `dailyscout cost` | TASK-066 |
 | 1.66 | AMEND-2026-12-04-05 | 2026-12-04 | Vedoma | CHANGE-0011 delivered: what Daily Scout costs; spec audited; M7 met in code | TASK-063 … TASK-068 |
 | 1.67 | AMEND-2026-12-04-06 | 2026-12-04 | Vedoma | CHANGE-0012, first slice: feed content as article text | TASK-069 |
+| 1.68 | AMEND-2026-12-04-07 | 2026-12-04 | Vedoma | CHANGE-0012, second slice: stored text (schema version 5) and a one-year retention default | TASK-070 |
+
+### AMEND-2026-12-04-07
+
+- **Version bump:** 1.67 → 1.68
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.2, §2.4, §4.3; api-contracts §2;
+  data-model §1, §2.1, §5, §6; PRD US-006 (1.6): delivered and collected articles keep
+  their text (schema version 5, a column migration); `retention_days` defaults to 365.
+  ADR-0017's "never stored" is superseded.
+- **Affected tasks:** TASK-070
 
 ### AMEND-2026-12-04-06
 

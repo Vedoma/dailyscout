@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.67 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.68 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1572,15 +1572,15 @@ Decomposed after ADR-0027 (CHANGE-0012).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-069 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the brief asks for each item's full version, kept a year.
 
 **Acceptance Criteria:**
-- [ ] Delivered and collected articles store their `text`, capped at `article_text_max_chars`; schema version 5 adds the column and migrates in place, per `@AC-pub-11`
-- [ ] Articles read back from the store carry their text
-- [ ] `retention_days` defaults to 365; a configuration that sets it keeps its value
-- [ ] ADR-0017's status history records that its storage clause is superseded
+- [x] Delivered and collected articles store their `text`, capped at `article_text_max_chars`; schema version 5 adds the column and migrates in place, per `@AC-pub-11`
+- [x] Articles read back from the store carry their text
+- [x] `retention_days` defaults to 365; a configuration that sets it keeps its value
+- [x] ADR-0017's status history records that its storage clause is superseded
 
 **Do Not:** show the text anywhere; that is TASK-071.
 
@@ -1824,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 8 |
+| To Do | 7 |
 | In Progress | 0 |
-| Done | 59 |
+| Done | 60 |
 | Blocked | 0 |
