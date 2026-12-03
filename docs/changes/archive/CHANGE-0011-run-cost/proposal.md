@@ -1,6 +1,6 @@
 # CHANGE-0011: What Daily Scout costs
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-12-03
 
 ## Why

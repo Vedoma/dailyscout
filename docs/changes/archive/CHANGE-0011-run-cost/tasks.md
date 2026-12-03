@@ -25,9 +25,9 @@ The behavioural prerequisite is delivered: `docs/spec/behavior/run-cost.feature`
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-066, TASK-067 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
-- [ ] Milestone M7 is marked met, or what is missing is stated
+- [x] The spec is audited against the running code for claims this change made false
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] Milestone M7 is marked met, or what is missing is stated
