@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.24 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.25 | **Status:** Draft | **Last Updated:** 2026-12-03
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -178,6 +178,10 @@ Unknown top-level keys warn rather than fail.
 | `kb_min_mentions` | int | `3` | Distinct citing articles an organisation needs for a page; ≥ 1 (ADR-0023) |
 | `kb_max_articles_per_build` | int | `300` | Most articles one `kb build` sends to the model; ≥ 1 (ADR-0023) |
 | `kb_ask_max_articles` | int | `20` | Most articles one question to the knowledge base sends to the model; ≥ 1 (ADR-0024) |
+| `delivery_schedule` | string | `"daily"` | When a run delivers: `daily` (every run), `weekly` or `monthly` (ADR-0025) |
+| `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday` (ADR-0025) |
+| `delivery_day` | int | `1` | The day of the month of a monthly delivery; 1–28 (ADR-0025) |
+| `collect_max_per_run` | int | `30` | Most relevant articles a weekly or monthly run collects; ≥ 1 (ADR-0025) |
 
 `profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. **An unknown field
@@ -431,6 +435,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.25 | 2026-12-03 | AMEND-2026-12-03-01: (CHANGE-0010): §2 adds the four schedule settings. |
 | 1.24 | 2026-12-01 | AMEND-2026-12-01-07: (CHANGE-0009): §1 adds `dailyscout kb serve` and its MCP tools; §5 covers them. |
 | 1.23 | 2026-12-01 | AMEND-2026-12-01-05: (CHANGE-0009): §1 adds `dailyscout kb ask`. |
 | 1.22 | 2026-12-01 | AMEND-2026-12-01-04: (CHANGE-0009): §3.2 adds `answer_question`, `KBAnswer` and `AnswerSentence`. |

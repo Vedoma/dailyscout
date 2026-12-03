@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.53 | **Status:** Draft | **Last Updated:** 2026-12-01
+**Version:** 1.54 | **Status:** Draft | **Last Updated:** 2026-12-03
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -129,7 +129,7 @@ removed, then validates it — a **shallow, one-level merge**. The nested object
 `user_context`) have no defaults and are taken as supplied; there is no deep merge. With no
 file present, a copy of the defaults is returned.
 
-<!-- AMENDED: AMEND-2026-11-28-02, AMEND-2026-11-30-01, AMEND-2026-12-01-01 -->
+<!-- AMENDED: AMEND-2026-11-28-02, AMEND-2026-11-30-01, AMEND-2026-12-01-01, AMEND-2026-12-03-01 -->
 `_DEFAULT_CONFIG` (the complete set):
 
 | Key | Default |
@@ -152,6 +152,10 @@ file present, a copy of the defaults is returned.
 | `kb_min_mentions` | `3` |
 | `kb_max_articles_per_build` | `300` |
 | `kb_ask_max_articles` | `20` |
+| `delivery_schedule` | `"daily"` |
+| `delivery_weekday` | `"monday"` |
+| `delivery_day` | `1` |
+| `collect_max_per_run` | `30` |
 
 <!-- AMENDED: AMEND-2026-11-28-05 -->
 `source` is a non-empty string, or a non-empty list of distinct non-empty strings (ADR-0015).
@@ -179,6 +183,12 @@ creates nothing.
 base sends to the model (ADR-0024). It is validated by `check`, but read only when the
 knowledge base is asked.
 
+<!-- AMENDED: AMEND-2026-12-03-01 -->
+`delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`), `delivery_weekday` (a lowercase
+weekday name), `delivery_day` (1–28) and `collect_max_per_run` (an integer ≥ 1) configure
+scheduled delivery (ADR-0025). They are validated by `check`; until scheduled delivery is
+built they are read by nothing.
+
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
 `model_filter` / `model_summarize` (fall back to `model`), `feed_path` (the bundled feed
@@ -192,8 +202,8 @@ top-level keys, which warn, **an unknown field inside `profile` is an error** na
 misspelt field would otherwise silently leave the reader on general-interest scoring.
 
 Configuration is **validated against a declared schema** (`config_schema.py`) before any
-adapter is built or network call made. Wrong types, out-of-range values and empty strings are
-reported — all of them, not just the first — and `_`-prefixed documentation keys are stripped
+adapter is built or network call made. Wrong types, out-of-range values, empty strings and
+values outside a key's fixed set of names are reported — all of them, not just the first — and `_`-prefixed documentation keys are stripped
 rather than reaching the runtime config. An unknown key warns rather than failing, so a
 config written for a newer version still loads. `dailyscout check` runs this validation
 without executing the pipeline.
@@ -932,6 +942,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.54 | 2026-12-03 | AMEND-2026-12-03-01: CHANGE-0010, first slice — the schedule settings in the defaults and schema (§2.2). |
 | 1.53 | 2026-12-01 | AMEND-2026-12-01-08: CHANGE-0009 delivered — asking the knowledge base; §1, §6, §7 and §8 audited. |
 | 1.52 | 2026-12-01 | AMEND-2026-12-01-07: CHANGE-0009 — `dailyscout kb serve`, the read-only MCP server (§2.1, §2.8, §5). |
 | 1.51 | 2026-12-01 | AMEND-2026-12-01-06: CHANGE-0009 — the optional `mcp` extra (§1.2). |
