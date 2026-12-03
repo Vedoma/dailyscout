@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.27 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.28 | **Status:** Draft | **Last Updated:** 2026-12-03
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -70,6 +70,13 @@ as an unknown name. When there are no problems, it lists the environment variabl
 and delivery adapters require, each marked `[set]` or `[NOT SET]`; **values are never read
 or displayed**, so the output is safe to share. Makes no network call and constructs no
 adapter. Exits `1` on any problem.
+
+<!-- AMENDED: AMEND-2026-12-03-06 -->
+With `delivery_schedule` `weekly` or `monthly`, a valid configuration's output also has a
+`Delivery schedule:` line (the schedule, its day and `00:00 UTC`) and a `Next delivery:`
+line: the date of the next boundary with the last delivery's date, or `the next run` when
+a delivery is due or none has been made. The last delivery is read from the SQLite store's
+file, read-only; `check` never creates or changes it.
 
 `dailyscout validate` is an alias for `check`, with the same options and behaviour.
 
@@ -463,6 +470,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.28 | 2026-12-03 | AMEND-2026-12-03-06: (CHANGE-0010): §1, `check` shows the schedule and the next delivery. |
 | 1.27 | 2026-12-03 | AMEND-2026-12-03-04: (CHANGE-0010): §3.3 adds `format_period_message`. |
 | 1.26 | 2026-12-03 | AMEND-2026-12-03-03: (CHANGE-0010): §3.5 adds the seven collection methods. |
 | 1.25 | 2026-12-03 | AMEND-2026-12-03-01: (CHANGE-0010): §2 adds the four schedule settings. |

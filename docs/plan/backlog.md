@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.58 | **Last Updated:** 2026-12-03
+**Spec Version:** 1.59 | **Last Updated:** 2026-12-03
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1360,14 +1360,14 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-055, TASK-056 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the reader can see when the next delivery is.
 
 **Acceptance Criteria:**
-- [ ] For a weekly or monthly schedule, `check` prints the schedule and the date of the next delivery, per `@AC-schedule-9`
-- [ ] The date uses the store's last delivery when the store exists, and says the first run delivers when there has been none
-- [ ] `check` opens the store read-only and creates nothing
+- [x] For a weekly or monthly schedule, `check` prints the schedule and the date of the next delivery, per `@AC-schedule-9`
+- [x] The date uses the store's last delivery when the store exists, and says the first run delivers when there has been none
+- [x] `check` opens the store read-only and creates nothing
 
 **Do Not:** fetch or deliver.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 8 |
+| To Do | 7 |
 | In Progress | 0 |
-| Done | 50 |
+| Done | 51 |
 | Blocked | 0 |

@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.58 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.59 | **Status:** Draft | **Last Updated:** 2026-12-03
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -107,7 +107,11 @@ Group `dailyscout` with six commands, one of them an alias and one a group of su
   one is named by its index (`source[1]`). With `fetch_article_text` on, a missing `fulltext`
   extra is a problem naming it. Lists the environment variables the LLM and delivery
   adapters require, each marked set or not set; never prints a credential value. Makes no
-  network call.
+  network call. <!-- AMENDED: AMEND-2026-12-03-06 --> With a weekly or monthly
+  `delivery_schedule`, it also shows the schedule and the next delivery: a date, or "the next
+  run" when one is due or nothing has been delivered (`@AC-schedule-9`). The last delivery
+  is read from the SQLite store's file opened read-only; a missing file is read as no
+  delivery, and nothing is created or migrated.
 - **`validate`** — an alias for `check`, under the name a user is as likely to guess.
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`). Prints a Markdown
   period report from stored history to stdout. See §2.7.
@@ -992,6 +996,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.59 | 2026-12-03 | AMEND-2026-12-03-06: CHANGE-0010, sixth slice — `check` shows the schedule and the next delivery (§2.1). |
 | 1.58 | 2026-12-03 | AMEND-2026-12-03-05: CHANGE-0010, fifth slice — collecting every run and delivering when due (§2.6). |
 | 1.57 | 2026-12-03 | AMEND-2026-12-03-04: CHANGE-0010, fourth slice — `format_period_message` on the delivery adapters (§2.5). |
 | 1.56 | 2026-12-03 | AMEND-2026-12-03-03: CHANGE-0010, third slice — collected articles and the delivery log, schema version 3 (§4.3). |
