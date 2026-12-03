@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.55 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.56 | **Status:** Draft | **Last Updated:** 2026-12-03
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -787,16 +787,24 @@ run logs an error naming the store and warning that those articles may be delive
 and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
-<!-- AMENDED: AMEND-2026-11-30-02 -->
-A schema version is recorded from the first release. The current version is **2**: opening a
-version-1 file migrates it in place by adding the knowledge-base tables, leaving every
-existing row untouched. A file written by a newer version is refused rather than misread.
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03 -->
+A schema version is recorded from the first release. The current version is **3**: opening
+an older file migrates it in place by adding the tables of every later version, leaving every
+existing row untouched, and, from version 2 or earlier, filling the delivery log from the
+runs already recorded. A file written by a newer version is refused rather than misread.
 
 The store also holds what the knowledge base is built from (ADR-0023): the minimal citation
 of every article sent for extraction, the organisations and themes extracted from it, which
 articles were sent, and the builds that sent them. **Pruning never deletes these rows**, so a
 cited article's title, link, source and dates outlive its delivered history (`@AC-kb-4`).
 `ArticleStore` exposes them through four non-abstract `kb_*` methods (api-contracts §3.5).
+
+<!-- AMENDED: AMEND-2026-12-03-03 -->
+For scheduled delivery (ADR-0025) the store also keeps **collected articles**, with every
+field a delivered one has and the time of collection, and a **delivery log** with one row per
+delivery, including an empty one that closed a period with nothing to send. Collected
+articles are pruned by `retention_days` like delivered ones; the delivery log is pruned too,
+except its latest row, so a schedule never forgets its last delivery. Nothing reads them yet.
 
 ## 5. Security Specification
 
@@ -951,6 +959,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.56 | 2026-12-03 | AMEND-2026-12-03-03: CHANGE-0010, third slice — collected articles and the delivery log, schema version 3 (§4.3). |
 | 1.55 | 2026-12-03 | AMEND-2026-12-03-02: CHANGE-0010, second slice — `schedule.py`, when a delivery is due (§2.6). |
 | 1.54 | 2026-12-03 | AMEND-2026-12-03-01: CHANGE-0010, first slice — the schedule settings in the defaults and schema (§2.2). |
 | 1.53 | 2026-12-01 | AMEND-2026-12-01-08: CHANGE-0009 delivered — asking the knowledge base; §1, §6, §7 and §8 audited. |

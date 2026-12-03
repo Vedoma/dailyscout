@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.25 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.26 | **Status:** Draft | **Last Updated:** 2026-12-03
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -363,6 +363,15 @@ def kb_snapshot(self) -> KBSnapshot: ...
 
 # Asking the knowledge base (ADR-0024); not abstract.
 def kb_article_texts(self, links: list[str]) -> dict[str, tuple[str | None, str | None]]: ...
+
+# Collection and scheduled delivery (ADR-0025); not abstract.
+def supports_collection(self) -> bool: ...
+def record_collection(self, articles: list[NewsArticle], at: datetime | None = None) -> None: ...
+def has_collected(self, link: str) -> bool: ...
+def collected_since(self, start: datetime) -> list[NewsArticle]: ...
+def collected_between(self, start: datetime, end: datetime) -> list[NewsArticle]: ...
+def last_delivery_at(self) -> datetime | None: ...
+def record_empty_delivery(self, at: datetime | None = None) -> None: ...
 ```
 
 <!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-11-30-04 -->
@@ -381,6 +390,16 @@ dataclasses live in `dailyscout.store.base`.
 link still in history; a pruned or unknown link is absent. Unlike the methods above, its
 default returns an empty dict rather than raising, so a store without it still answers
 questions, from the knowledge-base statements alone.
+
+<!-- AMENDED: AMEND-2026-12-03-03 -->
+`supports_collection` returns `False` unless overridden, and the other collection methods
+raise `NotImplementedError` naming the store, so a store written before them keeps working
+and a weekly or monthly schedule can refuse it before fetching. `collected_since(start)`
+returns the articles collected after `start` and never delivered, one per link, highest score
+first, then earliest collected, then by link. `collected_between` returns everything collected
+in `[start, end)`, delivered or not. `last_delivery_at` is the latest delivery, empty or not,
+or `None`; `record_delivery` and `record_empty_delivery` both add to it. Times default to now
+and are compared in UTC.
 
 Remembers what has been delivered (ADR-0011). `open()` and `record_delivery()` raise
 `StoreError`, naming the store; the read methods let the backend's own errors (for SQLite,
@@ -435,6 +454,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.26 | 2026-12-03 | AMEND-2026-12-03-03: (CHANGE-0010): §3.5 adds the seven collection methods. |
 | 1.25 | 2026-12-03 | AMEND-2026-12-03-01: (CHANGE-0010): §2 adds the four schedule settings. |
 | 1.24 | 2026-12-01 | AMEND-2026-12-01-07: (CHANGE-0009): §1 adds `dailyscout kb serve` and its MCP tools; §5 covers them. |
 | 1.23 | 2026-12-01 | AMEND-2026-12-01-05: (CHANGE-0009): §1 adds `dailyscout kb ask`. |
