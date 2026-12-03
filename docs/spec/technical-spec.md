@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.54 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.55 | **Status:** Draft | **Last Updated:** 2026-12-03
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -497,6 +497,15 @@ configuration error (§2.2).
 stdout, and returns before summarisation. It still opens the store and skips articles already
 delivered, but records nothing.
 
+<!-- AMENDED: AMEND-2026-12-03-02 -->
+`schedule.py` holds the arithmetic of scheduled delivery (ADR-0025), pure, with the clock
+and the last delivery as arguments. A **boundary** is 00:00 UTC of a scheduled day: every
+`delivery_weekday` for `weekly`, every `delivery_day` for `monthly`, every day for `daily`.
+`latest_boundary` is the last one at or before a time and `next_boundary` the first after it.
+A delivery **is due** when there has never been one or the last is older than the latest
+boundary, so a late run still delivers and the next boundary follows the calendar
+(`@AC-schedule-4`). The pipeline does not use it yet.
+
 ### 2.7 Reporting (`report/`)
 
 A **report** answers "what happened over this period" from stored history. It is distinct
@@ -942,6 +951,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.55 | 2026-12-03 | AMEND-2026-12-03-02: CHANGE-0010, second slice — `schedule.py`, when a delivery is due (§2.6). |
 | 1.54 | 2026-12-03 | AMEND-2026-12-03-01: CHANGE-0010, first slice — the schedule settings in the defaults and schema (§2.2). |
 | 1.53 | 2026-12-01 | AMEND-2026-12-01-08: CHANGE-0009 delivered — asking the knowledge base; §1, §6, §7 and §8 audited. |
 | 1.52 | 2026-12-01 | AMEND-2026-12-01-07: CHANGE-0009 — `dailyscout kb serve`, the read-only MCP server (§2.1, §2.8, §5). |
