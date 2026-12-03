@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.63 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.64 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1474,15 +1474,15 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-056 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** a period's cost needs usage that outlives the log, as schema version 4.
 
 **Acceptance Criteria:**
-- [ ] `ArticleStore.record_usage(command, usage)` and `usage_between(start, end)` exist, non-abstract; by default nothing is kept
-- [ ] `SQLiteArticleStore` keeps when, the command, the model, calls, input and output tokens and calls without counts; a version-3 file migrates in place; entries are pruned by `retention_days`
-- [ ] `run`, `kb build` and `kb ask` record their usage, per `@AC-cost-3`; `kb serve` records nothing, per `@AC-ask-9`
-- [ ] A failure to keep usage warns and never fails a delivered run, per `@AC-cost-6`
+- [x] `ArticleStore.record_usage(command, usage)` and `usage_between(start, end)` exist, non-abstract; by default nothing is kept
+- [x] `SQLiteArticleStore` keeps when, the command, the model, calls, input and output tokens and calls without counts; a version-3 file migrates in place; entries are pruned by `retention_days`
+- [x] `run`, `kb build` and `kb ask` record their usage, per `@AC-cost-3`; `kb serve` records nothing, per `@AC-ask-9`
+- [x] A failure to keep usage warns and never fails a delivered run, per `@AC-cost-6`
 
 **Do Not:** store money; costs are computed when read, per `@AC-cost-5`.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 55 |
+| Done | 56 |
 | Blocked | 0 |

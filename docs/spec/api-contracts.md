@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.30 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.31 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -392,7 +392,18 @@ def collected_since(self, start: datetime) -> list[NewsArticle]: ...
 def collected_between(self, start: datetime, end: datetime) -> list[NewsArticle]: ...
 def last_delivery_at(self) -> datetime | None: ...
 def record_empty_delivery(self, at: datetime | None = None) -> None: ...
+
+# The usage ledger (ADR-0026); not abstract.
+def record_usage(self, command: str, usage: dict[str, ModelUsage], at: datetime | None = None) -> None: ...
+def usage_between(self, start: datetime, end: datetime) -> list[UsageEntry]: ...
 ```
+
+<!-- AMENDED: AMEND-2026-12-04-03 -->
+`record_usage` keeps what a command (`run`, `kb build` or `kb ask`) used of each model; by
+default it keeps nothing. `usage_between` returns the entries kept in `[start, end)`, oldest
+first, each a `UsageEntry(recorded_at, command, model, calls, input_tokens, output_tokens,
+calls_without_counts)` from `dailyscout.store.base`; by default it raises
+`NotImplementedError` naming the store. No money is stored.
 
 <!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-11-30-04 -->
 The `kb_*` methods raise `NotImplementedError` naming the store unless overridden, so a
@@ -474,6 +485,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.31 | 2026-12-04 | AMEND-2026-12-04-03: (CHANGE-0011): §3.5 adds `record_usage`, `usage_between` and `UsageEntry`. |
 | 1.30 | 2026-12-04 | AMEND-2026-12-04-01: (CHANGE-0011): §2 adds `prices`. |
 | 1.29 | 2026-12-03 | AMEND-2026-12-03-07: (CHANGE-0010): §1, `report` lists collected articles. |
 | 1.28 | 2026-12-03 | AMEND-2026-12-03-06: (CHANGE-0010): §1, `check` shows the schedule and the next delivery. |

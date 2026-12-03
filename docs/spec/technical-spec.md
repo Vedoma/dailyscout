@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.63 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.64 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -719,7 +719,9 @@ an empty question or one over 500 characters, opens the store, then:
 
 It exits `1`, with a one-line error, for an invalid configuration, an unknown or unopenable
 store, a store or LLM adapter without support, a missing credential or SDK, or a failed
-call. It writes nothing. `search` and `ask` in `kb/ask.py` are what the MCP server calls.
+call. <!-- AMENDED: AMEND-2026-12-04-03 --> It changes no article, citation, page or note: the
+only thing it writes is its usage, to the usage ledger (ADR-0026). `search` and `ask` in
+`kb/ask.py` are what the MCP server calls; the server's `ask` keeps no usage.
 
 <!-- AMENDED: AMEND-2026-12-01-07 -->
 **The MCP server** (`kb/serve.py`, `dailyscout kb serve`) first imports the MCP SDK (the
@@ -850,11 +852,20 @@ run logs an error naming the store and warning that those articles may be delive
 and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03 -->
-A schema version is recorded from the first release. The current version is **3**: opening
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03 -->
+A schema version is recorded from the first release. The current version is **4**: opening
 an older file migrates it in place by adding the tables of every later version, leaving every
 existing row untouched, and, from version 2 or earlier, filling the delivery log from the
 runs already recorded. A file written by a newer version is refused rather than misread.
+
+<!-- AMENDED: AMEND-2026-12-04-03 -->
+The store keeps a **usage ledger** (ADR-0026): one row per model each time `run`, `kb build`
+or `kb ask` used one, with when, the command, the calls, the input and output tokens and the
+calls without counts. Tokens, never money: a period is costed at the prices configured when
+it is read (`@AC-cost-5`). It is written when the command logs its usage, through
+`_log_usage`; a failure to write it is a warning and never fails the command
+(`@AC-cost-6`). The MCP server writes none. It is pruned by `retention_days`, and pruned rows
+are not counted in `prune()`'s result, which counts articles.
 
 The store also holds what the knowledge base is built from (ADR-0023): the minimal citation
 of every article sent for extraction, the organisations and themes extracted from it, which
@@ -1031,6 +1042,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.64 | 2026-12-04 | AMEND-2026-12-04-03: CHANGE-0011, third slice — the usage ledger, schema version 4 (§4.3). |
 | 1.63 | 2026-12-04 | AMEND-2026-12-04-02: CHANGE-0011, second slice — each command logs its cost (§6). |
 | 1.62 | 2026-12-04 | AMEND-2026-12-04-01: CHANGE-0011, first slice — `prices` validated; `check` names unpriced models (§2.2). |
 | 1.61 | 2026-12-03 | AMEND-2026-12-03-08: CHANGE-0010 delivered — collect every run, deliver on a schedule; spec audited (§1, §4.3). |
