@@ -21,6 +21,8 @@ One row per change, active or archived. The Status must match the change's `prop
 | [CHANGE-0007](./archive/CHANGE-0007-article-text/) | Summaries from the article's own text | Delivered | Spec 1.29–1.31 |
 | [CHANGE-0008](./archive/CHANGE-0008-knowledge-base/) | A knowledge base built from delivered history | Delivered | Spec 1.40–1.45 |
 | [CHANGE-0009](./archive/CHANGE-0009-kb-asking/) | Asking the knowledge base | Delivered | Spec 1.46–1.53 |
+| [CHANGE-0010](./CHANGE-0010-scheduled-delivery/) | Collect every run, deliver on a schedule | Proposed | — |
+| [CHANGE-0011](./CHANGE-0011-run-cost/) | What Daily Scout costs | Proposed | — |
 
 ## Lifecycle
 
