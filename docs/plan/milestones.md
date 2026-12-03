@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.65 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.66 | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -222,18 +222,22 @@ articles, and the first run on or after the scheduled day delivers the period's
 skipping it; a failed delivery keeps the period; a period report includes everything
 collected. Every run, `kb build` and `kb ask` log their cost from `prices`, naming any
 unpriced model; `dailyscout cost` shows a period's total, per model and per command, and a
-30-day projection.
+30-day projection. **Met in code and tests** — CHANGE-0010 (#333 … #350) and CHANGE-0011
+(#351 … #360). Each criterion is exercised against a real SQLite store with stand-in
+sources, models and delivery, and the schedule arithmetic across month and year ends. No
+scheduled delivery has yet run for a real week or month, and no cost has been checked
+against a provider's bill.
 
 ### Deliverables
 
-- [ ] The schedule settings and their arithmetic
-- [ ] Collected articles in the store (schema version 3)
-- [ ] Period titles on the delivery adapters
-- [ ] Collecting every run and delivering when due
-- [ ] `check` shows the next delivery; `report` covers collected articles
-- [ ] `prices`, validated; each run's cost logged
-- [ ] The usage ledger (schema version 4) and `dailyscout cost`
-- [ ] Documentation
+- [x] The schedule settings and their arithmetic
+- [x] Collected articles in the store (schema version 3)
+- [x] Period titles on the delivery adapters
+- [x] Collecting every run and delivering when due
+- [x] `check` shows the next delivery; `report` covers collected articles
+- [x] `prices`, validated; each run's cost logged
+- [x] The usage ledger (schema version 4) and `dailyscout cost`
+- [x] Documentation
 
 **Why now:** every source the brief asks for would otherwise arrive into a daily digest the
 reader wants to stop receiving, and the first paid source (X) needs cost to be visible

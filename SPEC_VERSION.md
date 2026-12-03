@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.65 |
+| **Spec Version** | 1.66 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -102,6 +102,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.63 | AMEND-2026-12-04-02 | 2026-12-04 | Vedoma | CHANGE-0011, second slice: each command logs its cost | TASK-064 |
 | 1.64 | AMEND-2026-12-04-03 | 2026-12-04 | Vedoma | CHANGE-0011, third slice: the usage ledger (schema version 4) | TASK-065 |
 | 1.65 | AMEND-2026-12-04-04 | 2026-12-04 | Vedoma | CHANGE-0011, fourth slice: `dailyscout cost` | TASK-066 |
+| 1.66 | AMEND-2026-12-04-05 | 2026-12-04 | Vedoma | CHANGE-0011 delivered: what Daily Scout costs; spec audited; M7 met in code | TASK-063 … TASK-068 |
+
+### AMEND-2026-12-04-05
+
+- **Version bump:** 1.65 → 1.66
+- **Change:** CHANGE-0011 (ADR-0026) delivered. Audit: technical-spec §2.2 now names every
+  reader of `prices`; PRD NFR-008 (1.5) records that cost is stated from the reader's
+  prices, its target still open. The change is archived; milestone M7 is met in code.
+- **Affected tasks:** TASK-063 … TASK-068
 
 ### AMEND-2026-12-04-04
 

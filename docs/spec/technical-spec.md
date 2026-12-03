@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.65 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.66 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -216,8 +216,8 @@ scheduled delivery (ADR-0025). They are validated by `check` and read by `run` (
 three-letter label defaulting to `USD` that is never converted, and `models`, mapping each
 model name to non-negative `input` and `output` prices per million tokens. It is validated
 field by field like `profile`: an unknown field, a missing or negative price, or a
-non-number is an error naming it. **No price is bundled or fetched.** `cost.py` reads it;
-until the cost of a run is reported, only `check` does.
+non-number is an error naming it. **No price is bundled or fetched.** `cost.py` reads it, for
+`check`, for the cost lines of `run`, `kb build` and `kb ask` (§6), and for `dailyscout cost`.
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
@@ -1052,6 +1052,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.66 | 2026-12-04 | AMEND-2026-12-04-05: CHANGE-0011 delivered — what Daily Scout costs; spec audited; M7 met in code (§2.2). |
 | 1.65 | 2026-12-04 | AMEND-2026-12-04-04: CHANGE-0011, fourth slice — `dailyscout cost` (§2.1). |
 | 1.64 | 2026-12-04 | AMEND-2026-12-04-03: CHANGE-0011, third slice — the usage ledger, schema version 4 (§4.3). |
 | 1.63 | 2026-12-04 | AMEND-2026-12-04-02: CHANGE-0011, second slice — each command logs its cost (§6). |

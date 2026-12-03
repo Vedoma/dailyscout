@@ -1,6 +1,6 @@
 # Product Requirements Document: Daily Scout
 
-**Version:** 1.4 | **Status:** Draft | **Last Updated:** 2026-11-30
+**Version:** 1.5 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Brief Reference:** [docs/product/brief.md](./brief.md) | **Author:** Vedoma
 
 > **Scope (C11).** The Apache 2.0 core only. Hosting, multi-tenancy and commercial
@@ -190,7 +190,7 @@ assume more.
 | NFR-005 | Selecting one LLM provider must not require another provider's SDK | Lazy registration (ADR-0010) |
 | NFR-006 | Test coverage stays at or above 80% | CI gate |
 | NFR-007 | Stored data remains inspectable and portable, not locked in an opaque format | C9; format decided by ADR |
-| NFR-008 | [OPEN - REQUIRES INPUT] Acceptable runtime and per-run LLM cost — measured since ADR-0020, target pending data | technical-spec §6: each run logs its duration and its calls and tokens per model |
+| NFR-008 | [OPEN - REQUIRES INPUT] Acceptable runtime and per-run LLM cost — measured since ADR-0020, costed from the reader's prices since ADR-0026, target pending data | technical-spec §6: each run logs its duration, its calls and tokens per model and, with `prices`, its cost; `dailyscout cost` totals a period |
 | NFR-009 | Stored history is pruned to the retention bound automatically, so an unattended install does not grow without limit. **Exception (ADR-0023):** the knowledge base's records (`kb_*` tables) are not pruned, so citations outlive history; they grow by a few rows per delivered article, about 10,000 a year at default settings | Test over a store containing records older than the bound; a test that pruning leaves the `kb_*` rows intact |
 
 ## 5. Constraints & Assumptions
@@ -235,3 +235,4 @@ excluded (§3.6). Nothing here describes or plans a commercial product built on 
 | 1.2 | 2026-11-29 | AMEND-2026-11-29-05: NFR-008 is measured (ADR-0020, #258); its target stays open until real runs exist. |
 | 1.3 | 2026-11-29 | AMEND-2026-11-29-06: Objective 3 and US-004 gain a method and a target (ADR-0021, #261); brief Q1 resolved. |
 | 1.4 | 2026-11-30 | AMEND-2026-11-30-06: NFR-009 records the knowledge base's exception to pruning (ADR-0023, CHANGE-0008). |
+| 1.5 | 2026-12-04 | AMEND-2026-12-04-05: NFR-008 is costed from the reader's prices (ADR-0026, CHANGE-0011); its target stays open. |
