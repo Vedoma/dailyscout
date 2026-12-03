@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.28 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.29 | **Status:** Draft | **Last Updated:** 2026-12-03
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -89,7 +89,10 @@ file, read-only; `check` never creates or changes it.
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 Prints a Markdown period report from stored history to stdout. **Contacts no source and
-constructs no delivery adapter.** Exits `0` on success — **including an empty period**, since
+constructs no delivery adapter.** <!-- AMENDED: AMEND-2026-12-03-07 --> Articles collected in
+the window by a weekly or monthly schedule but never delivered are listed too, marked
+*collected, not delivered*, and counted apart in the header (ADR-0025). Exits `0` on
+success — **including an empty period**, since
 "nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
 parsed, the configuration is invalid or not valid JSON, the `store` name is unknown, or the
 store cannot be opened or read — each as a one-line error naming the cause.
@@ -470,6 +473,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.29 | 2026-12-03 | AMEND-2026-12-03-07: (CHANGE-0010): §1, `report` lists collected articles. |
 | 1.28 | 2026-12-03 | AMEND-2026-12-03-06: (CHANGE-0010): §1, `check` shows the schedule and the next delivery. |
 | 1.27 | 2026-12-03 | AMEND-2026-12-03-04: (CHANGE-0010): §3.3 adds `format_period_message`. |
 | 1.26 | 2026-12-03 | AMEND-2026-12-03-03: (CHANGE-0010): §3.5 adds the seven collection methods. |

@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.59 |
+| **Spec Version** | 1.60 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-03 |
 | **Spec Owner** | Vedoma |
@@ -96,6 +96,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.57 | AMEND-2026-12-03-04 | 2026-12-03 | Vedoma | CHANGE-0010, fourth slice: period titles on the delivery adapters | TASK-057 |
 | 1.58 | AMEND-2026-12-03-05 | 2026-12-03 | Vedoma | CHANGE-0010, fifth slice: collecting every run and delivering when due | TASK-058 |
 | 1.59 | AMEND-2026-12-03-06 | 2026-12-03 | Vedoma | CHANGE-0010, sixth slice: `check` shows the schedule and the next delivery | TASK-059 |
+| 1.60 | AMEND-2026-12-03-07 | 2026-12-03 | Vedoma | CHANGE-0010, seventh slice: reports cover collected articles | TASK-060 |
+
+### AMEND-2026-12-03-07
+
+- **Version bump:** 1.59 → 1.60
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.7 and api-contracts §1: `report`
+  lists collected but undelivered articles, marked and counted apart.
+- **Affected tasks:** TASK-060
 
 ### AMEND-2026-12-03-06
 

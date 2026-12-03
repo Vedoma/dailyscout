@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.59 | **Last Updated:** 2026-12-03
+**Spec Version:** 1.60 | **Last Updated:** 2026-12-03
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1383,14 +1383,14 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | TASK-056 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** a period report draws on everything collected, per the brief's outcome 2.
 
 **Acceptance Criteria:**
-- [ ] `dailyscout report` lists every article delivered or collected in its window, once per link, per `@AC-schedule-6`
-- [ ] The header states how many were delivered and how many collected but not delivered
-- [ ] Rendering stays deterministic, per `@AC-report-3`, and a store without collection reports deliveries as before
+- [x] `dailyscout report` lists every article delivered or collected in its window, once per link, per `@AC-schedule-6`
+- [x] The header states how many were delivered and how many collected but not delivered
+- [x] Rendering stays deterministic, per `@AC-report-3`, and a store without collection reports deliveries as before
 
 **Do Not:** change the knowledge base.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 7 |
+| To Do | 6 |
 | In Progress | 0 |
-| Done | 51 |
+| Done | 52 |
 | Blocked | 0 |

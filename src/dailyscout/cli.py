@@ -250,13 +250,13 @@ def report(config: str | None, since: str) -> None:
         ) from None
 
     try:
-        articles, period = build_report(resolved, window)
+        articles, period, undelivered = build_report(resolved, window)
     except (StoreError, AdapterNotFoundError) as exc:
         # Naming the store matters: an unreadable store must not be mistaken
         # for a period in which nothing happened.
         raise click.ClickException(str(exc)) from None
 
-    click.echo(render_markdown(articles, period), nl=False)
+    click.echo(render_markdown(articles, period, undelivered), nl=False)
 
 
 @cli.group()

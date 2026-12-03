@@ -64,8 +64,13 @@ def build_report(
     config: dict[str, Any],
     since: timedelta,
     now: datetime | None = None,
-) -> tuple[list[NewsArticle], ReportPeriod]:
-    """Return the articles delivered in the window, and the window itself.
+) -> tuple[list[NewsArticle], ReportPeriod, list[NewsArticle]]:
+    """Return the articles delivered in the window, the window, and the rest.
+
+    The rest are the articles collected in the window by a weekly or monthly
+    schedule but never delivered (ADR-0025), one per link, so a report covers
+    everything collected and not only what a digest held. A store without
+    collection has none.
 
     Args:
         config: Pipeline configuration.
@@ -75,7 +80,8 @@ def build_report(
             rather than something read from the clock mid-render.
 
     Returns:
-        The articles, in the store's ordering, and the period they cover.
+        The delivered articles in the store's ordering, the period they cover,
+        and the collected articles not delivered, in the store's ordering.
 
     Raises:
         StoreError: If the store cannot be opened or read.  Deliberately not
@@ -98,9 +104,18 @@ def build_report(
     store.open(config)
     try:
         articles = store.delivered_between(start, end)
+        collected = (
+            store.collected_between(start, end) if store.supports_collection() else []
+        )
     finally:
         store.close()
 
-    return articles, ReportPeriod(
-        start=start, end=end, truncated_by_retention=truncated
-    )
+    seen = {article.link for article in articles}
+    undelivered: list[NewsArticle] = []
+    for article in collected:
+        if article.link not in seen:
+            seen.add(article.link)
+            undelivered.append(article)
+
+    period = ReportPeriod(start=start, end=end, truncated_by_retention=truncated)
+    return articles, period, undelivered

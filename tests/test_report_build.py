@@ -73,13 +73,13 @@ class TestWindow:
         _seed(store_path, [("Inside", NOW - timedelta(days=5)),
                            ("Outside", NOW - timedelta(days=60))])
 
-        articles, _ = build_report({"store_path": store_path}, timedelta(days=30), now=NOW)
+        articles, _, _ = build_report({"store_path": store_path}, timedelta(days=30), now=NOW)
 
         assert [a.title for a in articles] == ["Inside"]
 
     def test_period_reflects_the_requested_window(self, store_path) -> None:
         _seed(store_path, [])
-        _, period = build_report({"store_path": store_path}, timedelta(days=7), now=NOW)
+        _, period, _ = build_report({"store_path": store_path}, timedelta(days=7), now=NOW)
 
         assert period.end == NOW
         assert period.start == NOW - timedelta(days=7)
@@ -92,7 +92,7 @@ class TestRetentionTruncation:
     def test_window_beyond_retention_is_flagged(self, store_path) -> None:
         _seed(store_path, [("Recent", NOW - timedelta(days=5))])
 
-        _, period = build_report(
+        _, period, _ = build_report(
             {"store_path": store_path, "retention_days": 90},
             timedelta(days=180),
             now=NOW,
@@ -103,7 +103,7 @@ class TestRetentionTruncation:
 
     def test_window_within_retention_is_not_flagged(self, store_path) -> None:
         _seed(store_path, [])
-        _, period = build_report(
+        _, period, _ = build_report(
             {"store_path": store_path, "retention_days": 90}, timedelta(days=30), now=NOW
         )
         assert period.truncated_by_retention is False
@@ -165,7 +165,7 @@ class TestReadOnly:
         monkeypatch.setattr(plugins, "create_source", _boom)
         _seed(store_path, [("A", NOW - timedelta(days=1))])
 
-        articles, _ = build_report({"store_path": store_path}, timedelta(days=7), now=NOW)
+        articles, _, _ = build_report({"store_path": store_path}, timedelta(days=7), now=NOW)
         assert len(articles) == 1
 
     def test_no_network_call_is_made(self, store_path) -> None:
@@ -182,7 +182,7 @@ class TestEmptyAndFailure:
         """@AC-report-5 — an empty period is an answer, not a failure."""
         _seed(store_path, [("Old", NOW - timedelta(days=200))])
 
-        articles, period = build_report(
+        articles, period, _ = build_report(
             {"store_path": store_path}, timedelta(days=7), now=NOW
         )
 
@@ -191,7 +191,7 @@ class TestEmptyAndFailure:
 
     def test_reporting_before_anything_was_delivered(self, store_path) -> None:
         """@AC-report-6 — a new user gets an explanation, not a crash."""
-        articles, _ = build_report({"store_path": store_path}, timedelta(days=30), now=NOW)
+        articles, _, _ = build_report({"store_path": store_path}, timedelta(days=30), now=NOW)
         assert articles == []
 
     def test_unreadable_store_propagates(self, tmp_path) -> None:
@@ -215,7 +215,7 @@ class TestDeterminism:
     ) -> None:
         _seed(store_path, [("A", NOW - timedelta(days=1)), ("B", NOW - timedelta(days=2))])
 
-        first, _ = build_report({"store_path": store_path}, timedelta(days=30), now=NOW)
-        second, _ = build_report({"store_path": store_path}, timedelta(days=30), now=NOW)
+        first, _, _ = build_report({"store_path": store_path}, timedelta(days=30), now=NOW)
+        second, _, _ = build_report({"store_path": store_path}, timedelta(days=30), now=NOW)
 
         assert [a.title for a in first] == [a.title for a in second]
