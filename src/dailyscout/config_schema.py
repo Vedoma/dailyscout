@@ -49,6 +49,21 @@ class Field:
         return names
 
 
+#: The values of ``delivery_schedule`` (ADR-0025).
+SCHEDULES = ("daily", "weekly", "monthly")
+
+#: The values of ``delivery_weekday``, Monday first as in :mod:`datetime`.
+WEEKDAYS = (
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday",
+    "sunday",
+)
+
+
 # The documented contract, mirroring docs/spec/api-contracts.md §2.
 # Adapter names are NOT constrained here: the registry owns that vocabulary, and
 # a third-party adapter may legitimately register a name this table cannot know.
@@ -91,6 +106,12 @@ SCHEMA: dict[str, Field] = {
     "kb_max_articles_per_build": Field((int,), minimum=1),
     # Asking the knowledge base (ADR-0024); read only by `kb ask` and `kb serve`.
     "kb_ask_max_articles": Field((int,), minimum=1),
+    # Scheduled delivery (ADR-0025). Read by `run`; inert while daily.
+    "delivery_schedule": Field((str,), choices=SCHEDULES),
+    "delivery_weekday": Field((str,), choices=WEEKDAYS),
+    # 28 at most, so that every month has the day.
+    "delivery_day": Field((int,), minimum=1, maximum=28),
+    "collect_max_per_run": Field((int,), minimum=1),
 }
 
 # The reader profile (ADR-0013). Unlike top-level keys, an unknown field here is
@@ -214,6 +235,10 @@ def validate(config: dict[str, Any]) -> list[str]:
 
         if isinstance(value, str) and not value.strip():
             problems.append(f"{key}: must not be empty")
+        elif spec.choices and value not in spec.choices:
+            problems.append(
+                f"{key}: must be one of {', '.join(spec.choices)}, got {value!r}"
+            )
 
         if key == "profile":
             problems.extend(validate_profile(value))
