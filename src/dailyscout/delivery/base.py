@@ -45,6 +45,16 @@ class DeliveryAdapter(ABC):
         """
         ...
 
+    def format_period_message(self, articles: list[NewsArticle], title: str) -> Any:
+        """Format a scheduled delivery, headed by *title* (ADR-0025).
+
+        *title* names the period, such as ``Weekly digest — 24–30 November
+        2026``. The default ignores it and returns :meth:`format_message`, so
+        an adapter written before scheduled delivery still delivers, without
+        the heading.
+        """
+        return self.format_message(articles)
+
     @abstractmethod
     def deliver(self, message: Any) -> bool:
         """Send the formatted message to the destination platform.

@@ -47,6 +47,15 @@ class TeamsAdapter(DeliveryAdapter):
         Returns:
             An Adaptive Card ``message`` dict ready for the webhook POST.
         """
+        return self.format_period_message(
+            articles,
+            f"Daily Tech & Business Digest — {datetime.now().strftime('%B %d, %Y')}",
+        )
+
+    def format_period_message(
+        self, articles: list[NewsArticle], title: str
+    ) -> dict[str, Any]:
+        """Format articles as an Adaptive Card headed by *title*."""
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
         # A category the LLM invented (or none at all) still reaches the
@@ -59,7 +68,7 @@ class TeamsAdapter(DeliveryAdapter):
                 "type": "TextBlock",
                 "size": "Large",
                 "weight": "Bolder",
-                "text": f"Daily Tech & Business Digest — {datetime.now().strftime('%B %d, %Y')}",
+                "text": title,
             }
         ]
 

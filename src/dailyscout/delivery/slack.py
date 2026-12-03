@@ -53,6 +53,18 @@ class SlackAdapter(DeliveryAdapter):
         Returns:
             A ``{"blocks": [...]}`` dictionary ready for the webhook POST.
         """
+        return self.format_period_message(
+            articles,
+            f"Daily Tech & Business Digest - {datetime.now().strftime('%B %d, %Y')}",
+        )
+
+    def format_period_message(
+        self, articles: list[NewsArticle], title: str
+    ) -> dict[str, Any]:
+        """Format articles as a Block Kit message headed by *title*.
+
+        The header is a ``plain_text`` block, so the title needs no escaping.
+        """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
         # A category the LLM invented (or none at all) still reaches the
@@ -65,7 +77,7 @@ class SlackAdapter(DeliveryAdapter):
                 "type": "header",
                 "text": {
                     "type": "plain_text",
-                    "text": f"Daily Tech & Business Digest - {datetime.now().strftime('%B %d, %Y')}",
+                    "text": title,
                     "emoji": True,
                 },
             },

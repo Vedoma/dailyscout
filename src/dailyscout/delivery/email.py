@@ -112,31 +112,37 @@ class EmailAdapter(DeliveryAdapter):
             A :class:`~email.mime.multipart.MIMEMultipart` ``"alternative"``
             message with plain-text and HTML renderings.
         """
+        date_str = datetime.now().strftime("%B %d, %Y")
+        return self.format_period_message(
+            articles, f"Daily Tech & Business Digest — {date_str}"
+        )
+
+    def format_period_message(
+        self, articles: list[NewsArticle], title: str
+    ) -> MIMEMultipart:
+        """Format articles as an email whose subject and heading are *title*."""
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
         # A category the LLM invented (or none at all) still reaches the
         # reader: the article is delivered and recorded either way, so
         # dropping it here would lose it for good.
         other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
-        date_str = datetime.now().strftime("%B %d, %Y")
-        subject = f"Daily Tech & Business Digest — {date_str}"
-
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = subject
+        msg["Subject"] = title
         msg["From"] = self._from_addr
         msg["To"] = ", ".join(self._to_addrs)
 
         msg.attach(
             MIMEText(
                 self._plain_text(
-                    tech_articles, business_articles, other_articles, date_str
+                    tech_articles, business_articles, other_articles, title
                 ),
                 "plain",
             )
         )
         msg.attach(
             MIMEText(
-                self._html(tech_articles, business_articles, other_articles, date_str),
+                self._html(tech_articles, business_articles, other_articles, title),
                 "html",
             )
         )
@@ -188,9 +194,9 @@ class EmailAdapter(DeliveryAdapter):
         tech: list[NewsArticle],
         business: list[NewsArticle],
         other: list[NewsArticle],
-        date_str: str,
+        title: str,
     ) -> str:
-        lines = [f"Daily Tech & Business Digest — {date_str}", ""]
+        lines = [title, ""]
         for heading, group in (
             ("TECH NEWS", tech),
             ("BUSINESS NEWS", business),
@@ -223,7 +229,7 @@ class EmailAdapter(DeliveryAdapter):
         tech: list[NewsArticle],
         business: list[NewsArticle],
         other: list[NewsArticle],
-        date_str: str,
+        title: str,
     ) -> str:
         def row(a: NewsArticle) -> str:
             # Every interpolated value originates in feed content or in LLM
@@ -249,7 +255,7 @@ class EmailAdapter(DeliveryAdapter):
                 f"{rows}</table>"
             )
 
-        body = f"<h1>Daily Tech &amp; Business Digest — {html.escape(date_str)}</h1>"
+        body = f"<h1>{html.escape(title)}</h1>"
         if tech:
             body += section("🔧 Tech News", tech)
         if business:
