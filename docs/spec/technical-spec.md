@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.59 | **Status:** Draft | **Last Updated:** 2026-12-03
+**Version:** 1.60 | **Status:** Draft | **Last Updated:** 2026-12-03
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -581,6 +581,15 @@ went quiet.
 
 Periods are written `7d`, `2w` or `3m`; a month is 30 days, stated rather than guessed.
 
+<!-- AMENDED: AMEND-2026-12-03-07 -->
+**A report covers everything collected** (ADR-0025, `@AC-schedule-6`). Beside the articles
+delivered in the window, it lists those a weekly or monthly schedule collected in the window
+but never delivered, one per link, each marked *collected, not delivered*. The header counts
+them apart (`3 articles delivered; 5 more collected but not delivered.`). All entries are
+ordered by score, the delivered first among equal scores, keeping the store's order within
+each, so output stays deterministic. A store without collection, or a daily configuration,
+reports deliveries exactly as before.
+
 <!-- AMENDED: AMEND-2026-11-30-04 -->
 ### 2.8 Knowledge base (`kb/`)
 
@@ -996,6 +1005,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.60 | 2026-12-03 | AMEND-2026-12-03-07: CHANGE-0010, seventh slice — reports cover collected articles (§2.7). |
 | 1.59 | 2026-12-03 | AMEND-2026-12-03-06: CHANGE-0010, sixth slice — `check` shows the schedule and the next delivery (§2.1). |
 | 1.58 | 2026-12-03 | AMEND-2026-12-03-05: CHANGE-0010, fifth slice — collecting every run and delivering when due (§2.6). |
 | 1.57 | 2026-12-03 | AMEND-2026-12-03-04: CHANGE-0010, fourth slice — `format_period_message` on the delivery adapters (§2.5). |
