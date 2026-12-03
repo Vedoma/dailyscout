@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.69 |
+| **Spec Version** | 1.70 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -106,6 +106,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.67 | AMEND-2026-12-04-06 | 2026-12-04 | Vedoma | CHANGE-0012, first slice: feed content as article text | TASK-069 |
 | 1.68 | AMEND-2026-12-04-07 | 2026-12-04 | Vedoma | CHANGE-0012, second slice: stored text (schema version 5) and a one-year retention default | TASK-070 |
 | 1.69 | AMEND-2026-12-04-08 | 2026-12-04 | Vedoma | CHANGE-0012, third slice: `report --with-text` | TASK-071 |
+| 1.70 | AMEND-2026-12-04-09 | 2026-12-04 | Vedoma | CHANGE-0012, fourth slice: paid Substack posts with the reader's login | TASK-072 |
+
+### AMEND-2026-12-04-09
+
+- **Version bump:** 1.69 → 1.70
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.4, §5 and §7: `SUBSTACK_SID`,
+  read after scoring for `*.substack.com` posts, the cookie checked against every hop.
+- **Affected tasks:** TASK-072
 
 ### AMEND-2026-12-04-08
 

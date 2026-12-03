@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.69 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.70 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1619,15 +1619,15 @@ Decomposed after ADR-0027 (CHANGE-0012).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | TASK-069 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** a paid post's feed carries only a preview.
 
 **Acceptance Criteria:**
-- [ ] Without `SUBSTACK_SID`, a Substack post is scored and summarised from its feed, per `@AC-pub-2`
-- [ ] With it, each article on an `https://*.substack.com` host that passed scoring is fetched by the article-text fetcher with the `substack.sid` cookie, honouring robots.txt, and its text replaces the preview, per `@AC-pub-3`
-- [ ] The cookie is sent to no other host, including after a redirect, and is never logged
-- [ ] A set `SUBSTACK_SID` without the `fulltext` extra fails before fetching; `check` lists the variable as optional
+- [x] Without `SUBSTACK_SID`, a Substack post is scored and summarised from its feed, per `@AC-pub-2`
+- [x] With it, each article on an `https://*.substack.com` host that passed scoring is fetched by the article-text fetcher with the `substack.sid` cookie, honouring robots.txt, and its text replaces the preview, per `@AC-pub-3`
+- [x] The cookie is sent to no other host, including after a redirect, and is never logged
+- [x] A set `SUBSTACK_SID` without the `fulltext` extra fails before fetching; `check` lists the variable as optional
 
 **Do Not:** log in, or read custom-domain posts with the cookie.
 
@@ -1824,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 6 |
+| To Do | 5 |
 | In Progress | 0 |
-| Done | 61 |
+| Done | 62 |
 | Blocked | 0 |
