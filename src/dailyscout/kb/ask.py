@@ -115,8 +115,16 @@ def search(
     return select(documents(snapshot, texts), query, bound)
 
 
-def ask(store: ArticleStore, config: dict[str, Any], question: str) -> AskResult:
+def ask(
+    store: ArticleStore,
+    config: dict[str, Any],
+    question: str,
+    keep_usage: bool = True,
+) -> AskResult:
     """Select the articles for *question* and, if any, ask the model once.
+
+    With *keep_usage*, the call's usage is kept in the store's ledger
+    (ADR-0026). The MCP server passes ``False``: it writes nothing.
 
     Raises:
         AskError: The question is unusable, no knowledge base has been built,
@@ -148,7 +156,7 @@ def ask(store: ArticleStore, config: dict[str, Any], question: str) -> AskResult
     except Exception as exc:  # noqa: BLE001 - reported as one line, exit 1
         raise AskError(f"Asking the model failed: {exc}") from None
     finally:
-        _log_usage(llm, config)
+        _log_usage(llm, config, store if keep_usage else None, "kb ask")
     return AskResult(question, selected, answer)
 
 

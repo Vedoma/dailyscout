@@ -166,7 +166,7 @@ def _extract(
     try:
         results = llm.extract_mentions([p.article for p in pending], config)
     finally:
-        _log_usage(llm, config)
+        _log_usage(llm, config, store, "kb build")
 
     # Matched by identity: the adapter returns the very articles it was given.
     by_article = {id(result.article): result for result in results}

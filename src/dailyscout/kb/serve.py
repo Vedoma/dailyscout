@@ -153,7 +153,7 @@ def read_page_result(config: dict[str, Any], path: str) -> dict[str, Any]:
 def ask_result(config: dict[str, Any], question: str) -> dict[str, Any]:
     """What the ``ask`` tool returns. Raises :class:`~.ask.AskError`."""
     with _opened(config) as store:
-        result = asking.ask(store, config, question)
+        result = asking.ask(store, config, question, keep_usage=False)
     message = {
         "answered": None,
         "nothing": asking.NOTHING,

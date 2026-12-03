@@ -171,7 +171,7 @@ def _run(
             add_article_text(filtered, config)
         summarized = llm.generate_summaries(filtered, config)
     finally:
-        _log_usage(llm, config)
+        _log_usage(llm, config, store, "run")
 
     message = delivery.format_message(summarized)
 
@@ -248,7 +248,7 @@ def _collect_and_deliver(
                     add_article_text(filtered, config)
                 summarized = llm.generate_summaries(filtered, config)
         finally:
-            _log_usage(llm, config)
+            _log_usage(llm, config, store, "run")
         try:
             store.record_collection(summarized, at=now)
         except StoreError as exc:
@@ -317,15 +317,27 @@ def _collect_and_deliver(
     return 0
 
 
-def _log_usage(llm: LLMAdapter, config: dict[str, Any] | None = None) -> None:
+def _log_usage(
+    llm: LLMAdapter,
+    config: dict[str, Any] | None = None,
+    store: ArticleStore | None = None,
+    command: str | None = None,
+) -> None:
     """Log what the model work used, per model (ADR-0020, ``@AC-usage-1``).
 
-    With *config*, also what it cost at the reader's prices (ADR-0026).
+    With *config*, also what it cost at the reader's prices; with *store* and
+    *command*, keep it in the usage ledger (ADR-0026). Keeping it is
+    housekeeping: a failure is a warning, never a failed run (``@AC-cost-6``).
     """
     usage = llm.usage()
     if not usage:
         logger.info("LLM usage: not reported by this provider")
         return
+    if store is not None and command is not None:
+        try:
+            store.record_usage(command, dict(usage))
+        except Exception as exc:  # noqa: BLE001 - see docstring
+            logger.warning("Could not keep this %s's usage: %s", command, exc)
     for model, used in usage.items():
         line = (
             f"LLM usage: {model} — {used.calls} call(s), "

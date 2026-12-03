@@ -277,12 +277,33 @@ class TestFailures:
 
         assert result.exit_code == 1
 
-    def test_asking_writes_nothing(self, built) -> None:
-        before = built.store_path.read_bytes()
+    def test_asking_changes_no_article_citation_or_page(self, built) -> None:
+        """Asking writes only its usage to the ledger (ADR-0026)."""
+        import sqlite3
+
+        def tables() -> dict[str, list]:
+            connection = sqlite3.connect(built.store_path)
+            names = [
+                row[0]
+                for row in connection.execute(
+                    "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name"
+                )
+            ]
+            dump = {
+                name: connection.execute(f"SELECT * FROM {name}").fetchall()  # noqa: S608
+                for name in names
+                if name not in ("usage_ledger", "sqlite_sequence")
+            }
+            connection.close()
+            return dump
+
+        before = tables()
+        pages = {p: p.read_bytes() for p in built.store_path.parent.rglob("*.md")}
 
         built.ask("Acme")
 
-        assert built.store_path.read_bytes() == before
+        assert tables() == before
+        assert {p: p.read_bytes() for p in built.store_path.parent.rglob("*.md")} == pages
 
 
 class TestHostileText:
