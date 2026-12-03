@@ -151,6 +151,22 @@ def check(config: str | None) -> None:
         click.echo(f"\nReader profile: {described}.")
     else:
         click.echo("\nNo reader profile: articles are judged for general interest.")
+    from .cost import currency_of, model_prices, unpriced_models
+
+    if "prices" in resolved:
+        click.echo(
+            f"\nPrices ({currency_of(resolved)}): "
+            f"{len(model_prices(resolved))} model(s) priced."
+        )
+        for name in unpriced_models(resolved):
+            click.echo(
+                f"! {name} has no price in prices.models: its cost is not stated."
+            )
+    else:
+        click.echo(
+            "\nNo prices: runs report tokens, not cost. "
+            "Set prices to have each run state its cost."
+        )
     if resolved.get("delivery_schedule", "daily") != "daily":
         click.echo(f"\n{_schedule_summary(resolved)}")
     click.echo("\nEnvironment variables this configuration requires:")
