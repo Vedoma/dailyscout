@@ -37,6 +37,8 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "delivery_weekday": "monday",
     "delivery_day": 1,
     "collect_max_per_run": 30,
+    "youtube_video_analysis": False,
+    "youtube_max_videos_per_run": 3,
 }
 
 

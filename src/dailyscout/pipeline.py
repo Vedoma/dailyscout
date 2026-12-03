@@ -27,6 +27,7 @@ from .profile import resolve_profile
 from .schedule import is_due, is_scheduled, next_boundary, period_title, schedule_of
 from .sources.base import SourceAdapter
 from .store.base import ArticleStore, StoreError
+from .video import missing_extra as video_missing_extra
 
 logger = logging.getLogger(__name__)
 
@@ -86,7 +87,7 @@ def main(
 
     # Article text needs an optional extra; refuse before anything is fetched
     # rather than after scoring (ADR-0017, @AC-fulltext-6).
-    if extra_problem := missing_extra(config):
+    if extra_problem := missing_extra(config) or video_missing_extra(config):
         logger.error("%s", extra_problem)
         return 1
 

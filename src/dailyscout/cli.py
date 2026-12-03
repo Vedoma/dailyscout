@@ -127,6 +127,10 @@ def check(config: str | None) -> None:
 
         if extra_problem := missing_extra(resolved):
             problems.append(extra_problem)
+        from .video import missing_extra as video_missing_extra
+
+        if video_problem := video_missing_extra(resolved):
+            problems.append(video_problem)
 
     if problems:
         click.echo(f"✗ {len(problems)} problem(s) in {path or 'config.json'}:")
