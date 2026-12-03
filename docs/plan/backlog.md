@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.53 | **Last Updated:** 2026-12-03
+**Spec Version:** 1.54 | **Last Updated:** 2026-12-03
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1242,14 +1242,14 @@ Decomposed after ADR-0025 (CHANGE-0010) and ADR-0026 (CHANGE-0011).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** four new keys; a wrong value must fail in `check`.
 
 **Acceptance Criteria:**
-- [ ] `delivery_schedule` is `daily`, `weekly` or `monthly`, defaulting to `daily`; `delivery_weekday` is a weekday name, defaulting to `monday`; `delivery_day` is an integer from 1 to 28, defaulting to 1
-- [ ] `collect_max_per_run` is an integer of at least 1, defaulting to 30
-- [ ] `dailyscout check` reports every invalid value with the others
+- [x] `delivery_schedule` is `daily`, `weekly` or `monthly`, defaulting to `daily`; `delivery_weekday` is a weekday name, defaulting to `monday`; `delivery_day` is an integer from 1 to 28, defaulting to 1
+- [x] `collect_max_per_run` is an integer of at least 1, defaulting to 30
+- [x] `dailyscout check` reports every invalid value with the others
 
 **Do Not:** change what a run does; that is TASK-058.
 
@@ -1598,7 +1598,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 13 |
+| To Do | 12 |
 | In Progress | 0 |
-| Done | 45 |
+| Done | 46 |
 | Blocked | 0 |

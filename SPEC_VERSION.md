@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.53 |
+| **Spec Version** | 1.54 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-01 |
+| **Last Updated** | 2026-12-03 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -90,6 +90,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.51 | AMEND-2026-12-01-06 | 2026-12-01 | Vedoma | CHANGE-0009: the optional `mcp` extra | TASK-050 |
 | 1.52 | AMEND-2026-12-01-07 | 2026-12-01 | Vedoma | CHANGE-0009: `dailyscout kb serve`, the read-only MCP server | TASK-051 |
 | 1.53 | AMEND-2026-12-01-08 | 2026-12-01 | Vedoma | CHANGE-0009 delivered: asking the knowledge base; spec audited; M6 met in code (#318) | TASK-045 … TASK-053 |
+| 1.54 | AMEND-2026-12-03-01 | 2026-12-03 | Vedoma | CHANGE-0010, first slice: the schedule settings in the defaults and schema | TASK-054 |
+
+### AMEND-2026-12-03-01
+
+- **Version bump:** 1.53 → 1.54
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.2 and api-contracts §2 gain
+  `delivery_schedule`, `delivery_weekday`, `delivery_day` and `collect_max_per_run`; the
+  schema now rejects a value outside a key's fixed set of names.
+- **Affected tasks:** TASK-054
 
 ### AMEND-2026-12-01-08
 
