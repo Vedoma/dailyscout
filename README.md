@@ -14,7 +14,7 @@ AI-powered news curation platform — fetch articles from RSS feeds and Hacker N
 
 ## Features
 
-- **Sources** — 24 bundled RSS feeds across APAC, EMEA and US/NORAM, your own feed file, and Hacker News; list several and they are combined, with duplicates removed
+- **Sources** — 24 bundled RSS feeds across APAC, EMEA and US/NORAM, your own feed file, and Hacker News; list several and they are combined, with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file — `dailyscout discover <address>` finds their feeds — with paid Substack posts read in full with your own login, and relevant videos optionally watched by a Gemini model
 - **Scoring for your reader** — describe who is reading in a `profile` (role, sector, region, interests, topics to ignore, organisations to watch) and articles are judged against that situation; with no profile they are scored for general interest
 - **Concise summaries** — 2–3 sentences written for busy professionals, optionally from the article's own text rather than the feed's teaser (`fetch_article_text`, with the `fulltext` extra)
 - **No repeats** — delivered articles are remembered in a local SQLite file, so a later run never sends the same story twice; history is pruned after `retention_days` (default 365)
@@ -23,6 +23,7 @@ AI-powered news curation platform — fetch articles from RSS feeds and Hacker N
 - **Ask it questions** — `dailyscout kb ask "…"` answers from your delivered articles alone, every sentence citing its sources, in one model call; `dailyscout kb serve` offers the same to other agents and editors over MCP, read-only
 - **Multi-platform delivery** — Slack (Block Kit), Microsoft Teams (Adaptive Cards), Google Chat, or plain-text/HTML email over SMTP
 - **Safe with untrusted feeds** — article text reaches the model marked as data, the model's answers are validated, and every output escapes titles and summaries, so a hostile feed item cannot ping your channel or plant a link
+- **Full text kept** — every delivered or collected item keeps its text for a year, and `dailyscout report --with-text` shows it, so you can read a post without opening the platform
 - **Visible cost** — each run logs its model calls and input/output tokens per model, and how long it took
 - **Pluggable adapters** — add an LLM provider, delivery target or source from your own package, through entry points, without touching the core pipeline
 

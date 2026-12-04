@@ -1737,13 +1737,13 @@ Decomposed after ADR-0027 (CHANGE-0012).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-071, TASK-072, TASK-075, TASK-076 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** readers and their agents need to add these sources.
 
 **Acceptance Criteria:**
-- [ ] The configuration reference, CLI reference and agent setup guide describe adding Substack, YouTube and blog feeds, `discover`, the Substack login, video analysis and its cost, stored text and `--with-text`
-- [ ] CHANGELOG has Added entries, and the retention default change is called out
+- [x] The configuration reference, CLI reference and agent setup guide describe adding Substack, YouTube and blog feeds, `discover`, the Substack login, video analysis and its cost, stored text and `--with-text`
+- [x] CHANGELOG has Added entries, and the retention default change is called out
 
 **Do Not:** name a Gemini model as a recommendation that will date.
 
@@ -1824,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 66 |
+| Done | 67 |
 | Blocked | 0 |
