@@ -1,6 +1,6 @@
 # CHANGE-0013: X as a source
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-12-04
 
 ## Why
