@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.36 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.37 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -97,6 +97,20 @@ success — **including an empty period**, since
 "nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
 parsed, the configuration is invalid or not valid JSON, the `store` name is unknown, or the
 store cannot be opened or read — each as a one-line error naming the cause.
+
+### `dailyscout discover`
+
+| Argument | Type | Behaviour |
+|---|---|---|
+| `URL` | http(s) address | A blog, Substack publication or YouTube channel page, or a feed |
+
+<!-- AMENDED: AMEND-2026-12-04-13 -->
+Prints to stdout a JSON list of feed-file entries, `{"name", "url", "description"}`, one per
+RSS or Atom feed the page announces, in page order (ADR-0027). A YouTube `/channel/UC…`
+address is mapped without a request; a feed's own address is reported as itself. Reads
+one page, bounded like a feed; writes nothing. Exits `0` with at least one entry, and `1`
+with a one-line error when the address is not `http(s)`, the page cannot be read, or it
+announces no feed.
 
 ### `dailyscout cost`
 
@@ -514,6 +528,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.37 | 2026-12-04 | AMEND-2026-12-04-13: (CHANGE-0012): §1 adds `dailyscout discover`. |
 | 1.36 | 2026-12-04 | AMEND-2026-12-04-11: (CHANGE-0012): §3.2 adds `describe_video`. |
 | 1.35 | 2026-12-04 | AMEND-2026-12-04-10: (CHANGE-0012): §2 adds the three YouTube keys. |
 | 1.34 | 2026-12-04 | AMEND-2026-12-04-08: (CHANGE-0012): §1, `report --with-text`. |

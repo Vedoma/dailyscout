@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.73 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.74 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1713,15 +1713,15 @@ Decomposed after ADR-0027 (CHANGE-0012).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** readers and agents find a page's feed without reading its HTML.
 
 **Acceptance Criteria:**
-- [ ] `dailyscout discover URL` fetches the page once, bounded like a feed, and prints as JSON the feed entries its `<link rel="alternate">` RSS or Atom tags name, in page order, per `@AC-pub-8`
-- [ ] A YouTube `/channel/UC…` address maps to its feed without a fetch; a URL that is itself a feed is reported as one
-- [ ] A page with no feed says so and exits 1, suggesting a YouTube `/channel/` address on a consent page, per `@AC-pub-9`
-- [ ] It writes nothing
+- [x] `dailyscout discover URL` fetches the page once, bounded like a feed, and prints as JSON the feed entries its `<link rel="alternate">` RSS or Atom tags name, in page order, per `@AC-pub-8`
+- [x] A YouTube `/channel/UC…` address maps to its feed without a fetch; a URL that is itself a feed is reported as one
+- [x] A page with no feed says so and exits 1, suggesting a YouTube `/channel/` address on a consent page, per `@AC-pub-9`
+- [x] It writes nothing
 
 **Do Not:** add the entry to the feed file.
 
@@ -1824,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 65 |
+| Done | 66 |
 | Blocked | 0 |

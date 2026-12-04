@@ -331,6 +331,25 @@ def cost(config: str | None, since: str) -> None:
     click.echo(text, nl=False)
 
 
+@cli.command()
+@click.argument("url")
+def discover(url: str) -> None:
+    """Find the RSS or Atom feeds a page announces, as feed-file entries.
+
+    Reads the page at URL once — a blog, a Substack publication or a YouTube
+    channel — and prints the entries to add to your feed file. Writes nothing
+    (ADR-0027).
+    """
+    from .discover import DiscoverError, render
+    from .discover import discover as find_feeds
+
+    try:
+        entries = find_feeds(url)
+    except DiscoverError as exc:
+        raise click.ClickException(str(exc)) from None
+    click.echo(render(entries), nl=False)
+
+
 @cli.group()
 def kb() -> None:
     """Build, ask and serve the knowledge base of what has been delivered."""

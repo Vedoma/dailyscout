@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.73 |
+| **Spec Version** | 1.74 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -110,6 +110,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.71 | AMEND-2026-12-04-10 | 2026-12-04 | Vedoma | CHANGE-0012, fifth slice: the YouTube settings | TASK-073 |
 | 1.72 | AMEND-2026-12-04-11 | 2026-12-04 | Vedoma | CHANGE-0012, sixth slice: `describe_video` on the Gemini adapter | TASK-074 |
 | 1.73 | AMEND-2026-12-04-12 | 2026-12-04 | Vedoma | CHANGE-0012, seventh slice: watching relevant videos | TASK-075 |
+| 1.74 | AMEND-2026-12-04-13 | 2026-12-04 | Vedoma | CHANGE-0012, eighth slice: `dailyscout discover` | TASK-076 |
+
+### AMEND-2026-12-04-13
+
+- **Version bump:** 1.73 → 1.74
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.1 (eight commands) and
+  api-contracts §1 add `discover URL`.
+- **Affected tasks:** TASK-076
 
 ### AMEND-2026-12-04-12
 
