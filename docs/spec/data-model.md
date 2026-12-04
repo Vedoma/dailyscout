@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.17 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.18 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -125,9 +125,9 @@ validators, no `__post_init__`.
 | `title` | `str` | — | source | Also the secondary dedup key, lowercased and stripped |
 | `link` | `str` | — | source | Primary dedup key; `""` when the feed entry has none |
 | `description` | `str` | — | source | HTML stripped, then truncated to 500 characters; Hacker News states points and comments first |
-| `published` | `str` | — | source | Raw feed string (Hacker News: ISO 8601), or `"Unknown"`; never parsed into a datetime |
-| `source` | `str` | — | source | Feed `name` from the feed file; `"Hacker News"` for that source |
-| `region` | `str` | — | source | Top-level key in the feed file (`APAC`, `EMEA`, `US/NORAM`); `"Global"` for Hacker News |
+| `published` | `str` | — | source | Raw feed string (Hacker News and X: ISO 8601), or `"Unknown"`; never parsed into a datetime |
+| `source` | `str` | — | source | Feed `name` from the feed file; `"Hacker News"` for that source; `"X · @<username>"` for X (ADR-0028) |
+| `region` | `str` | — | source | Top-level key in the feed file (`APAC`, `EMEA`, `US/NORAM`); `"Global"` for Hacker News; `"X"` for X |
 | `relevance_score` | `int` | `0` | LLM filter | Tool schema constrains `0..10`; runtime does not |
 | `category` | `Optional[str]` | `None` | LLM filter | Documented `Tech \| Business \| Skip`; unconstrained at runtime |
 | `reasoning` | `Optional[str]` | `None` | LLM filter | Shown in period reports; not in delivery payloads (ADR-0013) |
@@ -264,6 +264,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.18 | 2026-12-04 | AMEND-2026-12-04-19: (CHANGE-0013): §2.1 — X articles' fields. |
 | 1.17 | 2026-12-04 | AMEND-2026-12-04-16: (CHANGE-0013): the ledger's `kind` and `unit`; schema version 6. |
 | 1.16 | 2026-12-04 | AMEND-2026-12-04-14: (CHANGE-0012): §2.2 — the Substack and video steps. |
 | 1.15 | 2026-12-04 | AMEND-2026-12-04-07: (CHANGE-0012): `text` stored; schema version 5; retention 365. |

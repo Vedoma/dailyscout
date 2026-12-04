@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.79 |
+| **Spec Version** | 1.80 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -116,6 +116,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.77 | AMEND-2026-12-04-16 | 2026-12-04 | Vedoma | CHANGE-0013, second slice: what a paid source spends, counted, priced and capped (schema version 6) | TASK-080 |
 | 1.78 | AMEND-2026-12-04-17 | 2026-12-04 | Vedoma | CHANGE-0013, third slice: the X source | TASK-081 |
 | 1.79 | AMEND-2026-12-04-18 | 2026-12-04 | Vedoma | CHANGE-0013, fourth slice: `discover` looks up X accounts | TASK-082 |
+| 1.80 | AMEND-2026-12-04-19 | 2026-12-04 | Vedoma | CHANGE-0013 delivered: X as a source; spec audited; M9 met in code | TASK-079 … TASK-084 |
+
+### AMEND-2026-12-04-19
+
+- **Version bump:** 1.79 → 1.80
+- **Change:** CHANGE-0013 (ADR-0028) delivered. Audit: technical-spec §1 names X and the
+  new feed kinds among the sources; §6 bounds the X source's requests; data-model §2.1's
+  `published`, `source` and `region` describe X articles. The change is archived; milestone
+  M9 is met in code.
+- **Affected tasks:** TASK-079 … TASK-084
 
 ### AMEND-2026-12-04-18
 

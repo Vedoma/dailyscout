@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.79 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.80 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -11,7 +11,7 @@
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
 > The next free id is **TASK-085**. TASK-084 is defined in
-> `docs/changes/CHANGE-0013-x-source/tasks.md`. TASK-078 is defined in
+> `docs/changes/archive/CHANGE-0013-x-source/tasks.md`. TASK-078 is defined in
 > `docs/changes/archive/CHANGE-0012-publication-sources/tasks.md`. TASK-062 and TASK-068 are defined in
 > `docs/changes/archive/CHANGE-0010-scheduled-delivery/tasks.md` and
 > `docs/changes/archive/CHANGE-0011-run-cost/tasks.md`. TASK-053 is defined in

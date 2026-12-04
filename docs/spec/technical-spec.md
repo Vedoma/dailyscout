@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.79 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.80 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -23,9 +23,10 @@ see the brownfield note below)*
 
 ## 1. System Overview
 
-<!-- AMENDED: AMEND-2026-11-28-06 -->
+<!-- AMENDED: AMEND-2026-11-28-06, AMEND-2026-12-04-19 -->
 Daily Scout is a **single-shot batch CLI**. One invocation fetches articles from the
-configured sources — RSS feeds, Hacker News, or both — asks an LLM
+configured sources — RSS feeds (newsletters, YouTube channels and blogs among them), Hacker
+News, X accounts, or several of them — asks an LLM
 to filter and score them, asks the LLM to summarise the survivors, renders a digest, and
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 posts it to one chat or email destination. The process then exits. Nothing runs between
@@ -1109,7 +1110,9 @@ dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation
 `batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
 fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 24 bundled feeds can
 take at most 12 minutes and in practice take seconds; a custom `feed_path` scales with its
-length. The Hacker News source makes one request, bounded to 30 seconds. A source list
+length. The Hacker News source makes one request, bounded to 30 seconds. <!-- AMENDED: AMEND-2026-12-04-19 -->
+The X source makes one request per page of up to 100 posts, at least one per account, each
+bounded to 30 seconds, and reads at most `x.max_posts_per_run` posts. A source list
 fetches its sources one after another, so the bounds add up, and every source's articles add
 to the filter calls. With article text on, at most `top_n_stories` pages are read one after
 another, each bounded to 30 seconds (plus one `robots.txt` per host), and the summarising
@@ -1208,6 +1211,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.80 | 2026-12-04 | AMEND-2026-12-04-19: CHANGE-0013 delivered — X as a source; spec audited; M9 met in code (§1, §6). |
 | 1.79 | 2026-12-04 | AMEND-2026-12-04-18: CHANGE-0013, fourth slice — `discover` looks up X accounts (§2.1). |
 | 1.78 | 2026-12-04 | AMEND-2026-12-04-17: CHANGE-0013, third slice — the X source (§2.3). |
 | 1.77 | 2026-12-04 | AMEND-2026-12-04-16: CHANGE-0013, second slice — source spend counted, priced and capped; schema version 6 (§2.6). |
