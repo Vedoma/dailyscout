@@ -237,3 +237,21 @@ class LLMAdapter(ABC):
         raise NotImplementedError(
             f"{type(self).__name__} does not support asking the knowledge base"
         )
+
+    def describe_video(self, url: str, config: dict[str, Any]) -> str | None:
+        """Watch the public video at *url* and say what it says (ADR-0027).
+
+        Not abstract: only an adapter whose provider can watch a video by its
+        address implements it. The account is untrusted text derived from a
+        third party's video, like any article text.
+
+        Args:
+            url: A public YouTube video's address.
+            config: Pipeline configuration; ``youtube_video_model`` names the
+                model, and ``article_text_max_chars`` caps the account.
+
+        Returns:
+            A plain-text account of the video, or ``None`` when the model gave
+            none. Raises if the provider call fails.
+        """
+        raise NotImplementedError(f"{type(self).__name__} cannot watch videos")
