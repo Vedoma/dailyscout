@@ -173,6 +173,10 @@ without a request. A page that announces no feed exits `1`. A YouTube `@handle` 
 a consent page instead of the channel, so use the channel's `/channel/` address; see
 [YouTube](../guides/sources.md#youtube).
 
+For an X profile, such as `https://x.com/acme`, it looks the account up instead, with
+`X_BEARER_TOKEN`, and prints the `{"username", "id"}` entry for `x.accounts`. The lookup is
+one paid read on X, and it says so. See [X](../guides/sources.md#x).
+
 ## `dailyscout cost`
 
 Show what Daily Scout cost over a past period, at your [prices](configuration.md#cost).
@@ -204,7 +208,8 @@ A 30-day month at that average: 2.1840 USD.
 ```
 
 It reads the usage that `run`, `kb build` and `kb ask` kept in the store, and costs it at the
-prices configured now. A model without a price is shown as `no price` and left out of the
+prices configured now. A paid source such as X is listed under `By source:` with its units
+(`post_read`), priced from `prices.sources`. A model without a price is shown as `no price` and left out of the
 totals; with no `prices` at all, only tokens are shown. The average is over the days since
 the period's first entry. The period works as for `report`, including the notice when it
 reaches past `retention_days`. A period with no usage exits `0`.

@@ -58,6 +58,8 @@
   "top_n_stories": 10,
   "retry_max_attempts": 3,
 
+  "_x_comment": "Optional: add \"x\" to source to read X accounts through the official API with your X_BEARER_TOKEN. Find each account's id once with: dailyscout discover https://x.com/<handle>. Every post read costs money: max_posts_per_run bounds a run, and monthly_budget (with prices.sources.x.post_read from X's pricing page) bounds a month. Example: \"x\": {\"accounts\": [{\"username\": \"acme\", \"id\": \"1234567890\"}], \"max_posts_per_run\": 100, \"monthly_budget\": 20}",
+
   "_youtube_comment": "Optional: have a Gemini model watch the best-scored YouTube videos (at most youtube_max_videos_per_run per run) and summarise what they say. Needs GOOGLE_API_KEY and pip install \"dailyscout[gemini]\" whatever llm_provider is. youtube_video_model has no default: name a current Gemini model that accepts video. Costs tokens per minute of video.",
   "youtube_video_analysis": false,
   "youtube_max_videos_per_run": 3,
@@ -84,6 +86,7 @@
     "EMAIL_PASSWORD":          "required when delivery_platform=email",
     "EMAIL_FROM":              "required when delivery_platform=email",
     "EMAIL_TO":                "required when delivery_platform=email (comma-separated for multiple)",
-    "SUBSTACK_SID":            "optional: your substack.sid cookie, to read paid Substack posts in full"
+    "SUBSTACK_SID":            "optional: your substack.sid cookie, to read paid Substack posts in full",
+    "X_BEARER_TOKEN":          "required when x is among the sources"
   }
 }
