@@ -337,17 +337,21 @@ def discover(url: str) -> None:
     """Find the RSS or Atom feeds a page announces, as feed-file entries.
 
     Reads the page at URL once — a blog, a Substack publication or a YouTube
-    channel — and prints the entries to add to your feed file. Writes nothing
-    (ADR-0027).
+    channel — and prints the entries to add to your feed file. For an X
+    profile, looks the account up once with X_BEARER_TOKEN and prints its
+    x.accounts entry. Writes nothing (ADR-0027, ADR-0028).
     """
-    from .discover import DiscoverError, render
+    from .discover import X_PAID_NOTE, DiscoverError, lookup_x_account, render, x_handle
     from .discover import discover as find_feeds
 
+    handle = x_handle(url)
     try:
-        entries = find_feeds(url)
+        entries = [lookup_x_account(handle)] if handle else find_feeds(url)
     except DiscoverError as exc:
         raise click.ClickException(str(exc)) from None
     click.echo(render(entries), nl=False)
+    if handle:
+        click.echo(X_PAID_NOTE, err=True)
 
 
 @cli.group()

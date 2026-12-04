@@ -149,6 +149,90 @@ def discover(url: str) -> list[dict[str, str]]:
     raise DiscoverError(f"{url} announces no RSS or Atom feed.{hint}")
 
 
+#: Hosts whose profile pages are X accounts.
+X_HOSTS = frozenset(
+    {"x.com", "www.x.com", "twitter.com", "www.twitter.com", "mobile.twitter.com"}
+)
+
+#: Paths on X that are not profiles.
+_X_RESERVED = frozenset(
+    {
+        "home",
+        "explore",
+        "search",
+        "i",
+        "settings",
+        "notifications",
+        "messages",
+        "intent",
+    }
+)
+
+_X_HANDLE = re.compile(r"^/@?([A-Za-z0-9_]{1,15})/?$")
+
+X_LOOKUP_URL = "https://api.x.com/2/users/by/username/{handle}"
+
+#: Said whenever an X account is looked up (ADR-0028, @AC-x-8).
+X_PAID_NOTE = (
+    "This lookup was one paid user read on X. Add the entry to x.accounts; runs "
+    "use its id and never look the handle up again."
+)
+
+
+def x_handle(url: str) -> str | None:
+    """The handle of an X profile address, or ``None`` for anything else."""
+    parts = urlsplit(url)
+    if parts.scheme not in ("http", "https"):
+        return None
+    if (parts.hostname or "").lower() not in X_HOSTS:
+        return None
+    match = _X_HANDLE.match(parts.path)
+    if not match or match.group(1).lower() in _X_RESERVED:
+        return None
+    return match.group(1)
+
+
+def lookup_x_account(handle: str) -> dict[str, str]:
+    """The ``{username, id}`` entry for *handle*: one paid user read (ADR-0028).
+
+    Raises:
+        DiscoverError: Without ``X_BEARER_TOKEN``, for an account X does not
+            know, or when X refuses or fails the request.
+    """
+    import os
+
+    token = os.environ.get("X_BEARER_TOKEN", "").strip()
+    if not token:
+        raise DiscoverError(
+            "X_BEARER_TOKEN is not set; looking up an X account needs your X API token."
+        )
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "User-Agent": f"dailyscout/{__version__}",
+    }
+    try:
+        response = run_with_deadline(
+            lambda: requests.get(
+                X_LOOKUP_URL.format(handle=handle),
+                headers=headers,
+                timeout=SOCKET_TIMEOUT_SECONDS,
+            ),
+            PAGE_DEADLINE_SECONDS,
+            f"X user {handle}",
+        )
+    except Exception as exc:
+        raise DiscoverError(f"Could not reach X: {exc}") from None
+    if response.status_code != 200:
+        raise DiscoverError(f"X answered HTTP {response.status_code} for @{handle}.")
+    try:
+        user = response.json().get("data") or {}
+    except ValueError:
+        raise DiscoverError("X's answer was not JSON.") from None
+    if not user.get("id"):
+        raise DiscoverError(f"X has no account @{handle}.")
+    return {"username": str(user.get("username") or handle), "id": str(user["id"])}
+
+
 def render(entries: list[dict[str, str]]) -> str:
     """The entries as the JSON to paste into a region of the feed file."""
     return json.dumps(entries, indent=2, ensure_ascii=False) + "\n"
