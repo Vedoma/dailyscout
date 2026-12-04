@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.38 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.39 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -267,6 +267,20 @@ Returns articles with source fields populated and LLM fields at their defaults. 
 own recency filtering and within-run deduplication; deduplication across runs is done by the
 pipeline against the article store (§3.5). Sole implementation: `RSSSource`.
 
+```python
+# Paid sources (ADR-0028); not abstract.
+def usage(self) -> dict[str, int]: ...
+def set_budget(self, remaining: float | None, prices: dict[str, float]) -> None: ...
+def parts(self, name: str) -> list[tuple[str, SourceAdapter]]: ...
+```
+
+<!-- AMENDED: AMEND-2026-12-04-16 -->
+`usage` returns the paid units the adapter used in the run, such as `{"post_read": 87}`;
+by default nothing. `set_budget` is called before `fetch` with what is left of the source's
+monthly budget (`None` without one) and its prices per unit; by default it is ignored, and a
+paid source must not spend past it. `parts` returns the adapter's configured sources by
+name: itself under the given name, or a `CombinedSource`'s listed parts.
+
 ### 3.2 `LLMAdapter`
 
 ```python
@@ -440,14 +454,18 @@ def record_empty_delivery(self, at: datetime | None = None) -> None: ...
 # The usage ledger (ADR-0026); not abstract.
 def record_usage(self, command: str, usage: dict[str, ModelUsage], at: datetime | None = None) -> None: ...
 def usage_between(self, start: datetime, end: datetime) -> list[UsageEntry]: ...
+def record_source_usage(self, command: str, source: str, units: dict[str, int], at: datetime | None = None) -> None: ...
 ```
 
 <!-- AMENDED: AMEND-2026-12-04-03 -->
 `record_usage` keeps what a command (`run`, `kb build` or `kb ask`) used of each model; by
 default it keeps nothing. `usage_between` returns the entries kept in `[start, end)`, oldest
 first, each a `UsageEntry(recorded_at, command, model, calls, input_tokens, output_tokens,
-calls_without_counts)` from `dailyscout.store.base`; by default it raises
-`NotImplementedError` naming the store. No money is stored.
+calls_without_counts, kind, unit)` from `dailyscout.store.base`, `kind` being `model` or
+`source` (ADR-0028); by default it raises
+`NotImplementedError` naming the store. No money is stored. <!-- AMENDED: AMEND-2026-12-04-16 -->
+`record_source_usage` keeps a paid source's units as entries of kind `source`: the source's
+name in `model`, the unit in `unit`, the count in `calls`; by default it keeps nothing.
 
 <!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-11-30-04 -->
 The `kb_*` methods raise `NotImplementedError` naming the store unless overridden, so a
@@ -529,6 +547,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.39 | 2026-12-04 | AMEND-2026-12-04-16: (CHANGE-0013): §3.1 adds `usage`, `set_budget`, `parts`; §3.5 adds `record_source_usage`. |
 | 1.38 | 2026-12-04 | AMEND-2026-12-04-15: (CHANGE-0013): §2 adds `x` and `prices.sources`. |
 | 1.37 | 2026-12-04 | AMEND-2026-12-04-13: (CHANGE-0012): §1 adds `dailyscout discover`. |
 | 1.36 | 2026-12-04 | AMEND-2026-12-04-11: (CHANGE-0012): §3.2 adds `describe_video`. |

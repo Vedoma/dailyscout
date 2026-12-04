@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.16 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.17 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -36,6 +36,9 @@ article may never be delivered, and an empty delivery has no run.
 `usage_ledger` (ADR-0026) holds one row per model each time `run`, `kb build` or `kb ask`
 used one: `recorded_at`, `command`, `model`, `calls`, `input_tokens`, `output_tokens` and
 `calls_without_counts`, indexed by `recorded_at`. It references nothing and holds no money.
+<!-- AMENDED: AMEND-2026-12-04-16 --> Since version 6 each row has a `kind`, `model` (the
+default) or `source`, and a `unit`: a paid source's row (ADR-0028) holds the source's name in
+`model`, its unit (such as `post_read`) in `unit` and the count in `calls`.
 
 ```mermaid
 erDiagram
@@ -52,7 +55,7 @@ erDiagram
         text other_fields "every NewsArticle field, text included"
     }
     SCHEMA_VERSION {
-        int  version      "5"
+        int  version      "6"
     }
     USAGE_LEDGER {
         int  id           "primary key"
@@ -234,11 +237,11 @@ delivery.
 ## 6. Schema Versioning
 
 <!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03 -->
-The store records a schema version from its first release; the current version is **5**. An
+The store records a schema version from its first release; the current version is **6**. An
 older file is **migrated in place** on open, in one transaction: the tables of every later
 version are created (the `kb_*` tables for 2, `collected_articles` and `deliveries` for 3,
 `usage_ledger` for 4), the `text` column is added to `delivered_articles` and
-`collected_articles` where missing (5),
+`collected_articles` where missing (5), and `kind` and `unit` to `usage_ledger` (6),
 `deliveries` is filled with one row per existing run, and the version is updated. No existing
 row changes. A file written by a newer version is **refused with an error** rather than
 misread.
@@ -261,6 +264,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.17 | 2026-12-04 | AMEND-2026-12-04-16: (CHANGE-0013): the ledger's `kind` and `unit`; schema version 6. |
 | 1.16 | 2026-12-04 | AMEND-2026-12-04-14: (CHANGE-0012): §2.2 — the Substack and video steps. |
 | 1.15 | 2026-12-04 | AMEND-2026-12-04-07: (CHANGE-0012): `text` stored; schema version 5; retention 365. |
 | 1.14 | 2026-12-04 | AMEND-2026-12-04-06: (CHANGE-0012): §2.1 — `text` may come from the feed. |

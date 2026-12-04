@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.76 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.77 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1788,15 +1788,15 @@ Decomposed after ADR-0028 (CHANGE-0013).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-079 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the spend machinery any paid source uses; X is the first.
 
 **Acceptance Criteria:**
-- [ ] `SourceAdapter.usage()` (default empty) and `set_budget(remaining, prices)` (default nothing) exist, non-abstract; a combined source exposes its named parts
-- [ ] Before fetching, the pipeline passes each configured source its remaining month-to-date budget (calendar month, UTC) from the ledger and `prices.sources`; it names sources only as configuration keys
-- [ ] After fetching, each source's units are logged with their cost, per `@AC-x-3`, and kept in the ledger, whose schema version 6 adds a kind and a unit
-- [ ] `dailyscout cost` lists sources beside models
+- [x] `SourceAdapter.usage()` (default empty) and `set_budget(remaining, prices)` (default nothing) exist, non-abstract; a combined source exposes its named parts
+- [x] Before fetching, the pipeline passes each configured source its remaining month-to-date budget (calendar month, UTC) from the ledger and `prices.sources`; it names sources only as configuration keys
+- [x] After fetching, each source's units are logged with their cost, per `@AC-x-3`, and kept in the ledger, whose schema version 6 adds a kind and a unit
+- [x] `dailyscout cost` lists sources beside models
 
 **Do Not:** read anything from X.
 
@@ -1953,7 +1953,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 68 |
+| Done | 69 |
 | Blocked | 0 |
