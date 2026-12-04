@@ -7,10 +7,11 @@
 > deliverable decomposed after its ADR; all are done. M5, the knowledge base, is decomposed
 > after ADR-0023 (CHANGE-0008), and M6, asking it, after ADR-0024 (CHANGE-0009). M7 is
 > decomposed after ADR-0025 and ADR-0026 (CHANGE-0010, CHANGE-0011), and M8 after ADR-0027
-> (CHANGE-0012). M9 has an accepted ADR (0028) and is decomposed when it is next.
+> (CHANGE-0012), and M9 after ADR-0028 (CHANGE-0013).
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-079**. TASK-078 is defined in
+> The next free id is **TASK-085**. TASK-084 is defined in
+> `docs/changes/CHANGE-0013-x-source/tasks.md`. TASK-078 is defined in
 > `docs/changes/archive/CHANGE-0012-publication-sources/tasks.md`. TASK-062 and TASK-068 are defined in
 > `docs/changes/archive/CHANGE-0010-scheduled-delivery/tasks.md` and
 > `docs/changes/archive/CHANGE-0011-run-cost/tasks.md`. TASK-053 is defined in
@@ -1749,6 +1750,128 @@ Decomposed after ADR-0027 (CHANGE-0012).
 
 ---
 
+## Milestone 9 — X
+
+Decomposed after ADR-0028 (CHANGE-0013).
+
+### TASK-079: Validate the X settings and source prices
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0028 (Configuration), technical-spec §2.2 |
+| **ADR Reference** | ADR-0028 |
+| **Milestone** | 9 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** X's configuration and its price must be well formed before anything is read.
+
+**Acceptance Criteria:**
+- [ ] `x` is an object: `accounts` (a list of `{username, id}`, both non-empty strings, the id digits), `include_replies` and `include_reposts` (booleans, default false), `max_posts_per_run` (integer ≥ 1, default 100) and `monthly_budget` (a number ≥ 0, optional); an unknown field is an error
+- [ ] `prices.sources` maps a source name to unit prices ≥ 0, such as `{"x": {"post_read": 0.005, "user_read": 0.01}}`
+- [ ] A `monthly_budget` without `prices.sources.x.post_read` fails `check`, per `@AC-x-6`
+- [ ] With `x` in `source`, `check` lists `X_BEARER_TOKEN`
+
+**Do Not:** read anything from X.
+
+---
+
+### TASK-080: Count, price and cap what a source spends
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0028 (Spend: counted, priced, capped), api-contracts §3.1, §3.5, data-model |
+| **ADR Reference** | ADR-0028 |
+| **Milestone** | 9 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-079 |
+| **Status** | To Do |
+
+**Context:** the spend machinery any paid source uses; X is the first.
+
+**Acceptance Criteria:**
+- [ ] `SourceAdapter.usage()` (default empty) and `set_budget(remaining, prices)` (default nothing) exist, non-abstract; a combined source exposes its named parts
+- [ ] Before fetching, the pipeline passes each configured source its remaining month-to-date budget (calendar month, UTC) from the ledger and `prices.sources`; it names sources only as configuration keys
+- [ ] After fetching, each source's units are logged with their cost, per `@AC-x-3`, and kept in the ledger, whose schema version 6 adds a kind and a unit
+- [ ] `dailyscout cost` lists sources beside models
+
+**Do Not:** read anything from X.
+
+---
+
+### TASK-081: Add the X source
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0028 (Fetching), technical-spec §2.3, §5 |
+| **ADR Reference** | ADR-0028 |
+| **Milestone** | 9 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | TASK-079, TASK-080 |
+| **Status** | To Do |
+
+**Context:** the adapter itself, against X's official API v2.
+
+**Acceptance Criteria:**
+- [ ] `x` is a registered source; `from_env` fails naming `X_BEARER_TOKEN` when it is unset, before anything is fetched, per `@AC-x-7`
+- [ ] For each account, `GET /2/users/:id/tweets` with `start_time` at `hours_back`, excluding replies and reposts unless configured, paged up to 100, per `@AC-x-1` and `@AC-x-2`
+- [ ] Each post becomes an article with the first line as title, `https://x.com/<username>/status/<id>` as link, the full text (from `note_tweet` when present) as text, capped, and `X · @<username>` as source
+- [ ] No more posts are read than `max_posts_per_run` and the remaining budget allow, per `@AC-x-4` and `@AC-x-5`; reaching the budget is logged
+- [ ] A failed or refused request ends X's part with one line naming X, and the run goes on, per `@AC-x-9`; no handle is ever looked up during a run
+
+**Do Not:** use any API but X's official v2, or scrape.
+
+---
+
+### TASK-082: Look up an X account with `discover`
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0028 (Configuration), technical-spec §2.1 |
+| **ADR Reference** | ADR-0028 |
+| **Milestone** | 9 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-081 |
+| **Status** | To Do |
+
+**Context:** accounts are configured by id, so the one paid lookup happens when an account is added.
+
+**Acceptance Criteria:**
+- [ ] `dailyscout discover https://x.com/<handle>` (or twitter.com) calls `GET /2/users/by/username/<handle>` with `X_BEARER_TOKEN` and prints the `{username, id}` entry for `x.accounts`, per `@AC-x-8`
+- [ ] It says that the lookup was one paid user read, and writes nothing
+- [ ] Without the token, or when the account does not exist, it says so and exits 1
+
+**Do Not:** look up more than the one account given.
+
+---
+
+### TASK-083: Document X
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0028 |
+| **ADR Reference** | ADR-0028 |
+| **Milestone** | 9 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-081, TASK-082 |
+| **Status** | To Do |
+
+**Context:** readers and their agents need to set X up and bound its cost.
+
+**Acceptance Criteria:**
+- [ ] The sources guide, configuration reference, CLI reference and agent setup guide describe getting a token, adding accounts with `discover`, the bounds and the budget, and matching `hours_back` to the schedule
+- [ ] CHANGELOG has an Added entry
+
+**Do Not:** state X's prices as fact; point to its pricing page.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -1814,6 +1937,12 @@ graph TD
     T072 --> T077
     T075 --> T077
     T076 --> T077
+    T079["TASK-079<br/>X settings"] --> T080["TASK-080<br/>Source spend v6"]
+    T079 --> T081["TASK-081<br/>X source"]
+    T080 --> T081
+    T081 --> T082["TASK-082<br/>discover X"]
+    T081 --> T083["TASK-083<br/>X docs"]
+    T082 --> T083
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -1824,7 +1953,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 5 |
 | In Progress | 0 |
 | Done | 67 |
 | Blocked | 0 |
