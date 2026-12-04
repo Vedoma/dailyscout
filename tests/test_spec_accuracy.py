@@ -178,6 +178,7 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "until the cost of a run is reported",  # cost lines exist (CHANGE-0011)
         "In memory only — never stored",  # text is kept (CHANGE-0012)
         "Retention defaults to **90 days**",  # 365 (CHANGE-0012)
+        "Until videos are watched, nothing else reads them",  # run does (CHANGE-0012)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):

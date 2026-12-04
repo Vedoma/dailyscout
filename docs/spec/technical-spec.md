@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.72 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.73 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -221,7 +221,7 @@ default**: model names change faster than releases) and `youtube_max_videos_per_
 integer ≥ 1) configure watching YouTube videos (ADR-0027). With analysis on and no model,
 `check` reports a problem. With analysis on, `check` lists `GOOGLE_API_KEY` under
 `video:gemini` whatever `llm_provider` is, and both `check` and `run` report a missing
-`gemini` extra before anything is fetched. Until videos are watched, nothing else reads them.
+`gemini` extra before anything is fetched. `run` reads them (§2.4, AMEND-2026-12-04-12).
 
 `prices` (absent by default; ADR-0026) is the reader's price table: `currency`, a
 three-letter label defaulting to `USD` that is never converted, and `models`, mapping each
@@ -427,6 +427,20 @@ feed's preview (`@AC-pub-3`). A page that cannot be read keeps the preview. With
 variable nothing changes (`@AC-pub-2`). It needs the `fulltext` extra, checked before
 anything is fetched like `fetch_article_text`; `check` lists the variable as optional,
 set or not. A publication on its own domain is read from its feed alone.
+
+<!-- AMENDED: AMEND-2026-12-04-12 -->
+**Watching videos** (ADR-0027). With `youtube_video_analysis` on, `run` builds a second LLM
+adapter from the registry's `gemini` entry whatever `llm_provider` is (`video.py`, so the
+pipeline names no adapter), before anything is fetched: a missing `GOOGLE_API_KEY` fails the
+run there. After scoring and the Substack step, `watch_videos` takes the surviving articles
+whose link is a YouTube video (`youtube.com`, `www.` or `m.`, `/watch` or `/shorts/`, or
+`youtu.be`), highest score first with ties in order, at most `youtube_max_videos_per_run`
+(`@AC-pub-6`), and calls `describe_video` for each. A non-empty account becomes the video's
+`text`, so it is summarised from what the video says (`@AC-pub-5`); a failed or empty one is
+logged at INFO and leaves the video on its description, and the run goes on (`@AC-pub-7`).
+An INFO line counts the videos watched. The video adapter's usage is logged, costed and kept
+like the main adapter's, under its own model. With analysis off no video adapter is built
+or called (`@AC-pub-4`). Daily and scheduled runs both do this; a dry run does not.
 
 **Article text for summaries** (ADR-0017). With `fetch_article_text` on, the articles that
 survived filtering — at most `top_n_stories` — have their pages read after filtering and
@@ -1114,6 +1128,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.73 | 2026-12-04 | AMEND-2026-12-04-12: CHANGE-0012, seventh slice — watching relevant videos (§2.4). |
 | 1.72 | 2026-12-04 | AMEND-2026-12-04-11: CHANGE-0012, sixth slice — `describe_video` on the Gemini adapter (§2.4). |
 | 1.71 | 2026-12-04 | AMEND-2026-12-04-10: CHANGE-0012, fifth slice — the YouTube settings (§2.2). |
 | 1.70 | 2026-12-04 | AMEND-2026-12-04-09: CHANGE-0012, fourth slice — paid Substack posts with the reader's login (§2.4, §5, §7). |

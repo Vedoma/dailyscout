@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.72 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.73 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1689,15 +1689,15 @@ Decomposed after ADR-0027 (CHANGE-0012).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-073, TASK-074 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the pipeline half of video analysis, in daily and scheduled runs alike.
 
 **Acceptance Criteria:**
-- [ ] With analysis off, no video model is created or called, per `@AC-pub-4`
-- [ ] With it on, after scoring, the highest-scored YouTube articles up to `youtube_max_videos_per_run` are described and the account becomes their text, per `@AC-pub-5` and `@AC-pub-6`
-- [ ] A failed or empty description keeps the description, and the run continues, per `@AC-pub-7`
-- [ ] The video model's usage is logged, costed and kept like any other
+- [x] With analysis off, no video model is created or called, per `@AC-pub-4`
+- [x] With it on, after scoring, the highest-scored YouTube articles up to `youtube_max_videos_per_run` are described and the account becomes their text, per `@AC-pub-5` and `@AC-pub-6`
+- [x] A failed or empty description keeps the description, and the run continues, per `@AC-pub-7`
+- [x] The video model's usage is logged, costed and kept like any other
 
 **Do Not:** watch a video that did not pass scoring.
 
@@ -1824,7 +1824,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 64 |
+| Done | 65 |
 | Blocked | 0 |
