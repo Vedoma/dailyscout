@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.72 |
+| **Spec Version** | 1.73 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -109,6 +109,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.70 | AMEND-2026-12-04-09 | 2026-12-04 | Vedoma | CHANGE-0012, fourth slice: paid Substack posts with the reader's login | TASK-072 |
 | 1.71 | AMEND-2026-12-04-10 | 2026-12-04 | Vedoma | CHANGE-0012, fifth slice: the YouTube settings | TASK-073 |
 | 1.72 | AMEND-2026-12-04-11 | 2026-12-04 | Vedoma | CHANGE-0012, sixth slice: `describe_video` on the Gemini adapter | TASK-074 |
+| 1.73 | AMEND-2026-12-04-12 | 2026-12-04 | Vedoma | CHANGE-0012, seventh slice: watching relevant videos | TASK-075 |
+
+### AMEND-2026-12-04-12
+
+- **Version bump:** 1.72 → 1.73
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.2 and §2.4: with analysis on, the
+  best-scored videos up to the bound are described by the Gemini adapter after scoring and
+  summarised from the account; failures keep the description.
+- **Affected tasks:** TASK-075
 
 ### AMEND-2026-12-04-11
 

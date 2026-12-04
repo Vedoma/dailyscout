@@ -27,6 +27,7 @@ from .profile import resolve_profile
 from .schedule import is_due, is_scheduled, next_boundary, period_title, schedule_of
 from .sources.base import SourceAdapter
 from .store.base import ArticleStore, StoreError
+from .video import create_video_llm, watch_videos
 from .video import missing_extra as video_missing_extra
 
 logger = logging.getLogger(__name__)
@@ -98,6 +99,7 @@ def main(
         source = create_source(config)
         llm = create_llm(config)
         delivery: DeliveryAdapter | None = None if dry_run else create_delivery(config)
+        video_llm = create_video_llm(config)
         store = create_store(config)
         store.open(config)
     except (AdapterNotFoundError, MissingCredentialError, StoreError) as exc:
@@ -123,8 +125,10 @@ def main(
 
     try:
         if is_scheduled(config):
-            return _collect_and_deliver(config, source, llm, delivery, store, dry_run)
-        return _run(config, source, llm, delivery, store, dry_run)
+            return _collect_and_deliver(
+                config, source, llm, delivery, store, dry_run, video_llm
+            )
+        return _run(config, source, llm, delivery, store, dry_run, video_llm)
     finally:
         logger.info("Run finished in %d s", round(time.monotonic() - started))
 
@@ -136,6 +140,7 @@ def _run(
     delivery: DeliveryAdapter | None,
     store: ArticleStore,
     dry_run: bool,
+    video_llm: LLMAdapter | None = None,
 ) -> int:
     """Fetch, score, summarise and deliver with adapters already built."""
     articles = source.fetch(config)
@@ -170,11 +175,14 @@ def _run(
         # Only now, for the articles that made the digest (ADR-0017).
         # The reader's login replaces a paid post's preview (ADR-0027).
         add_substack_text(filtered, config)
+        watch_videos(filtered, config, video_llm)
         if config.get("fetch_article_text"):
             add_article_text(filtered, config)
         summarized = llm.generate_summaries(filtered, config)
     finally:
         _log_usage(llm, config, store, "run")
+        if video_llm is not None:
+            _log_usage(video_llm, config, store, "run")
 
     message = delivery.format_message(summarized)
 
@@ -210,6 +218,7 @@ def _collect_and_deliver(
     delivery: DeliveryAdapter | None,
     store: ArticleStore,
     dry_run: bool,
+    video_llm: LLMAdapter | None = None,
 ) -> int:
     """A weekly or monthly run: collect, then deliver if a delivery is due.
 
@@ -248,11 +257,14 @@ def _collect_and_deliver(
                 return 0
             if filtered:
                 add_substack_text(filtered, config)
+                watch_videos(filtered, config, video_llm)
                 if config.get("fetch_article_text"):
                     add_article_text(filtered, config)
                 summarized = llm.generate_summaries(filtered, config)
         finally:
             _log_usage(llm, config, store, "run")
+            if video_llm is not None:
+                _log_usage(video_llm, config, store, "run")
         try:
             store.record_collection(summarized, at=now)
         except StoreError as exc:
