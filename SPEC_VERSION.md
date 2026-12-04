@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.76 |
+| **Spec Version** | 1.77 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -113,6 +113,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.74 | AMEND-2026-12-04-13 | 2026-12-04 | Vedoma | CHANGE-0012, eighth slice: `dailyscout discover` | TASK-076 |
 | 1.75 | AMEND-2026-12-04-14 | 2026-12-04 | Vedoma | CHANGE-0012 delivered: Substack, YouTube and blogs; spec audited; M8 met in code | TASK-069 … TASK-078 |
 | 1.76 | AMEND-2026-12-04-15 | 2026-12-04 | Vedoma | CHANGE-0013, first slice: the X settings and source prices | TASK-079 |
+| 1.77 | AMEND-2026-12-04-16 | 2026-12-04 | Vedoma | CHANGE-0013, second slice: what a paid source spends, counted, priced and capped (schema version 6) | TASK-080 |
+
+### AMEND-2026-12-04-16
+
+- **Version bump:** 1.76 → 1.77
+- **Change:** CHANGE-0013 (ADR-0028). technical-spec §2.1, §2.6 and §4.3; api-contracts
+  §3.1 and §3.5; data-model: `SourceAdapter.usage`, `set_budget` and `parts`; budgets
+  from the ledger before fetching; source units logged, costed and kept after; schema
+  version 6 adds the ledger's `kind` and `unit`; `cost` lists sources.
+- **Affected tasks:** TASK-080
 
 ### AMEND-2026-12-04-15
 

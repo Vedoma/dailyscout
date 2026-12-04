@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.76 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.77 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -132,7 +132,8 @@ Group `dailyscout` with eight commands, one of them an alias and one a group of 
   Prints, as plain text, what the usage ledger holds for the window, costed at the prices
   configured now (ADR-0026, `@AC-cost-4`, `@AC-cost-5`): the total, saying which unpriced
   models it leaves out; per model, the calls, input and output tokens and cost or `no
-  price`; per command (`run`, `kb build`, `kb ask`); and, when anything is priced, the
+  price`; <!-- AMENDED: AMEND-2026-12-04-16 --> per paid source and unit (`By source:`); per
+  command (`run`, `kb build`, `kb ask`); and, when anything is priced, the
   average per day over the days since the window's first entry and a 30-day month at that
   average. Without `prices` it shows tokens only. A window past `retention_days` is clamped
   and says so. An empty window exits `0`; an invalid period or configuration, or a store
@@ -640,6 +641,17 @@ what it does and stores (`@AC-schedule-1`). **With `weekly` or `monthly`** (ADR-
 - **Not due.** The run logs the date of the next delivery and exits 0.
 - **Afterwards,** history is pruned as for a daily run.
 
+<!-- AMENDED: AMEND-2026-12-04-16 -->
+**Paid sources** (ADR-0028), daily or scheduled. Before fetching, the pipeline takes the
+source's `parts` by configured name, and for each passes `set_budget` its prices from
+`prices.sources.<name>` and, when `<name>.monthly_budget` is set, what is left of it: the
+budget less the month's spend (calendar month, UTC) read from the usage ledger at today's
+prices, never below zero. A ledger that cannot be read is a warning, and the source keeps
+only its per-run bound. After fetching, each part's `usage()` is logged as `Source usage:
+<name> — <count> <unit>, …` and `Source cost: <name> — <amount> <currency>` (naming unpriced
+units, or `not stated` when none is priced), and kept with `record_source_usage`; a failure
+to keep it is a warning. The pipeline names sources only as configuration keys.
+
 `schedule.py` holds the arithmetic of scheduled delivery (ADR-0025), pure, with the clock
 and the last delivery as arguments. A **boundary** is 00:00 UTC of a scheduled day: every
 `delivery_weekday` for `weekly`, every `delivery_day` for `monthly`, every day for `daily`.
@@ -949,10 +961,10 @@ run logs an error naming the store and warning that those articles may be delive
 and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07 -->
-A schema version is recorded from the first release. The current version is **5**: opening
-an older file migrates it in place by adding the tables of every later version and the
-`text` column to delivered and collected articles, leaving every existing value untouched,
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16 -->
+A schema version is recorded from the first release. The current version is **6**: opening
+an older file migrates it in place by adding the tables of every later version, the
+`text` column to delivered and collected articles, and the ledger's `kind` and `unit`, leaving every existing value untouched,
 and, from version 2 or earlier, filling the delivery log from the runs already recorded. A
 file written by a newer version is refused rather than misread.
 
@@ -969,7 +981,9 @@ calls without counts. Tokens, never money: a period is costed at the prices conf
 it is read (`@AC-cost-5`). It is written when the command logs its usage, through
 `_log_usage`; a failure to write it is a warning and never fails the command
 (`@AC-cost-6`). The MCP server writes none. It is pruned by `retention_days`, and pruned rows
-are not counted in `prune()`'s result, which counts articles.
+are not counted in `prune()`'s result, which counts articles. <!-- AMENDED: AMEND-2026-12-04-16 -->
+A paid source's units (ADR-0028) are kept in the same ledger as entries of kind `source`,
+the source's name in `model`, the unit in `unit` and the count in `calls`.
 
 The store also holds what the knowledge base is built from (ADR-0023): the minimal citation
 of every article sent for extraction, the organisations and themes extracted from it, which
@@ -1157,6 +1171,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.77 | 2026-12-04 | AMEND-2026-12-04-16: CHANGE-0013, second slice — source spend counted, priced and capped; schema version 6 (§2.6). |
 | 1.76 | 2026-12-04 | AMEND-2026-12-04-15: CHANGE-0013, first slice — the X settings and source prices (§2.2). |
 | 1.75 | 2026-12-04 | AMEND-2026-12-04-14: CHANGE-0012 delivered — Substack, YouTube and blogs; spec audited; M8 met in code (§1.1, §5, §8). |
 | 1.74 | 2026-12-04 | AMEND-2026-12-04-13: CHANGE-0012, eighth slice — `dailyscout discover` (§2.1). |

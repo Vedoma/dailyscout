@@ -93,7 +93,7 @@ def test_a_version_four_store_gains_the_column(tmp_path) -> None:
     store = SQLiteArticleStore(path=str(path))
     store.open({})
 
-    assert SCHEMA_VERSION == 5
+    assert SCHEMA_VERSION >= 5
     [old] = store.delivered_between(
         datetime(2026, 10, 1, tzinfo=timezone.utc), datetime(2026, 12, 1, tzinfo=timezone.utc)
     )

@@ -17,7 +17,9 @@ them, plus one backfill:
   backfills the log from the runs already recorded;
 - version 4 adds the usage ledger (ADR-0026);
 - version 5 adds a ``text`` column to delivered and collected articles
-  (ADR-0027), the first step that alters an existing table.
+  (ADR-0027), the first step that alters an existing table;
+- version 6 adds a ``kind`` and a ``unit`` to the usage ledger, so a paid
+  source's units sit beside models' tokens (ADR-0028).
 
 No general migration framework exists: additive steps do not justify one.
 """
@@ -46,16 +48,20 @@ from .base import (
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 5
+SCHEMA_VERSION = 6
 
 # Versions this build can open, migrating them to SCHEMA_VERSION.
-_MIGRATABLE = {1, 2, 3, 4}
+_MIGRATABLE = {1, 2, 3, 4, 5}
 
 # Columns added to tables that already existed, by the version that added
 # them; CREATE TABLE IF NOT EXISTS cannot add a column to an existing table.
 _ADDED_COLUMNS = {
     "delivered_articles": [("text", "TEXT")],
     "collected_articles": [("text", "TEXT")],
+    "usage_ledger": [
+        ("kind", "TEXT NOT NULL DEFAULT 'model'"),
+        ("unit", "TEXT NOT NULL DEFAULT ''"),
+    ],
 }
 
 _SCHEMA = """
@@ -157,7 +163,9 @@ CREATE TABLE IF NOT EXISTS usage_ledger (
     calls                INTEGER NOT NULL,
     input_tokens         INTEGER NOT NULL,
     output_tokens        INTEGER NOT NULL,
-    calls_without_counts INTEGER NOT NULL
+    calls_without_counts INTEGER NOT NULL,
+    kind                 TEXT    NOT NULL DEFAULT 'model',
+    unit                 TEXT    NOT NULL DEFAULT ''
 );
 
 CREATE INDEX IF NOT EXISTS idx_usage_at ON usage_ledger(recorded_at);
@@ -492,6 +500,33 @@ class SQLiteArticleStore(ArticleStore):
         except sqlite3.Error as exc:
             raise StoreError(f"Could not keep usage in {self._path}: {exc}") from exc
 
+    def record_source_usage(
+        self,
+        command: str,
+        source: str,
+        units: dict[str, int],
+        at: datetime | None = None,
+    ) -> None:
+        if not units:
+            return
+        when = _utc(at or datetime.now(timezone.utc))
+        try:
+            with self._require_connection() as connection:
+                connection.executemany(
+                    """
+                    INSERT INTO usage_ledger (
+                        recorded_at, command, model, calls, input_tokens,
+                        output_tokens, calls_without_counts, kind, unit
+                    ) VALUES (?, ?, ?, ?, 0, 0, 0, 'source', ?)
+                    """,
+                    [
+                        (when, command, source, count, unit)
+                        for unit, count in units.items()
+                    ],
+                )
+        except sqlite3.Error as exc:
+            raise StoreError(f"Could not keep usage in {self._path}: {exc}") from exc
+
     def usage_between(self, start: datetime, end: datetime) -> list[UsageEntry]:
         rows = (
             self._require_connection()
@@ -514,6 +549,8 @@ class SQLiteArticleStore(ArticleStore):
                 input_tokens=row["input_tokens"],
                 output_tokens=row["output_tokens"],
                 calls_without_counts=row["calls_without_counts"],
+                kind=row["kind"],
+                unit=row["unit"],
             )
             for row in rows
         ]

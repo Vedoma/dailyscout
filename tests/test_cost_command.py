@@ -66,7 +66,7 @@ class TestRender:
     def test_without_prices_only_tokens(self) -> None:
         out = render_cost(ENTRIES, START, END, {})
 
-        assert "No prices are configured, so only tokens are shown." in out
+        assert "No prices are configured, so only tokens and units are shown." in out
         assert "Total: not stated, no model used has a price" in out
         assert "Average per day" not in out
 

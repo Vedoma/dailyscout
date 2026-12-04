@@ -103,6 +103,8 @@ class UsageEntry:
     input_tokens: int
     output_tokens: int
     calls_without_counts: int = 0
+    kind: str = "model"
+    unit: str = ""
 
 
 @dataclass(frozen=True)
@@ -258,6 +260,20 @@ class ArticleStore(ABC):
         """Keep what *command* used, ``{model: ModelUsage}``, at *at* (now).
 
         The default keeps nothing.
+        """
+
+    def record_source_usage(
+        self,
+        command: str,
+        source: str,
+        units: dict[str, int],
+        at: datetime | None = None,
+    ) -> None:
+        """Keep what a paid *source* used, ``{unit: count}`` (ADR-0028).
+
+        Kept as entries of kind ``source``: the source's name in ``model``,
+        the unit in ``unit`` and the count in ``calls``. The default keeps
+        nothing.
         """
 
     def usage_between(self, start: datetime, end: datetime) -> list[UsageEntry]:
