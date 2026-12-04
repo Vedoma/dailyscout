@@ -87,3 +87,13 @@ def test_check_reports_the_budget_problem(tmp_path) -> None:
     result = CliRunner().invoke(cli, ["check", "--config", str(path)])
 
     assert result.exit_code == 1 and "x.monthly_budget" in result.output
+
+
+def test_check_lists_the_token_now_x_is_registered(tmp_path) -> None:
+    path = tmp_path / "config.json"
+    path.write_text(json.dumps({"source": ["rss", "x"], "x": {"monthly_budget": 5}, **PRICES}))
+
+    result = CliRunner().invoke(cli, ["check", "--config", str(path)])
+
+    assert result.exit_code == 0, result.output
+    assert "source:x" in result.output and "X_BEARER_TOKEN" in result.output

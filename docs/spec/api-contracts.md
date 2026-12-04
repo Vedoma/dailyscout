@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.39 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.40 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -206,7 +206,7 @@ Unknown top-level keys warn rather than fail.
 | `model_summarize` | string | *(absent; falls back to `model`)* | Summarise task |
 | `profile` | object | *(absent)* | Who is reading: `role`, `sector`, `region`, `interests`, `ignore`, `watch` (ADR-0013) |
 | `user_context` | object | *(absent)* | **Deprecated** — mapped onto `profile` with a warning |
-| `source` | string or list of strings | `"rss"` | Selects the source adapter: `rss` \| `hackernews`; a list names several, each once (ADR-0015) |
+| `source` | string or list of strings | `"rss"` | Selects the source adapter: `rss` \| `hackernews` \| `x`; a list names several, each once (ADR-0015, ADR-0028) |
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
 | `store` | string | `"sqlite"` | Selects the article store backend |
 | `store_path` | string | *(`$XDG_DATA_HOME/dailyscout/articles.db`, else `~/.local/share/dailyscout/articles.db`, on every platform)* | Article store location |
@@ -265,7 +265,8 @@ def fetch(self, config: dict[str, Any]) -> list[NewsArticle]: ...
 
 Returns articles with source fields populated and LLM fields at their defaults. Implementors
 own recency filtering and within-run deduplication; deduplication across runs is done by the
-pipeline against the article store (§3.5). Sole implementation: `RSSSource`.
+pipeline against the article store (§3.5). Implementations: `RSSSource`, `HackerNewsSource`
+and `XSource`, the one paid source (ADR-0028).
 
 ```python
 # Paid sources (ADR-0028); not abstract.
@@ -547,6 +548,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.40 | 2026-12-04 | AMEND-2026-12-04-17: (CHANGE-0013): §2 and §3.1 name the `x` source. |
 | 1.39 | 2026-12-04 | AMEND-2026-12-04-16: (CHANGE-0013): §3.1 adds `usage`, `set_budget`, `parts`; §3.5 adds `record_source_usage`. |
 | 1.38 | 2026-12-04 | AMEND-2026-12-04-15: (CHANGE-0013): §2 adds `x` and `prices.sources`. |
 | 1.37 | 2026-12-04 | AMEND-2026-12-04-13: (CHANGE-0012): §1 adds `dailyscout discover`. |

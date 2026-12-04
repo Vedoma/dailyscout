@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.77 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.78 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -290,9 +290,9 @@ resolved the defects in §9 that the absence of a schema had caused.
 
 ### 2.3 Source adapters (`sources/`)
 
-<!-- AMENDED: AMEND-2026-11-28-06 -->
-Two source implementations ship: `RSSSource`, registered as `rss`, and `HackerNewsSource`,
-registered as `hackernews` (ADR-0014). The `source` configuration key (default `rss`) names
+<!-- AMENDED: AMEND-2026-11-28-06, AMEND-2026-12-04-17 -->
+Three source implementations ship: `RSSSource`, registered as `rss`, `HackerNewsSource`,
+registered as `hackernews` (ADR-0014), and `XSource`, registered as `x` (ADR-0028). The `source` configuration key (default `rss`) names
 one source or lists several, and `create_source(config)` constructs them. Adding a source
 means installing a package that registers one, not editing `pipeline.py`.
 
@@ -372,6 +372,35 @@ seconds and the request is abandoned after 30. A network error, timeout, HTTP er
 or a response without a list of hits is logged at ERROR naming Hacker News, and the adapter
 returns no articles, so the run ends as for an empty fetch (exit 1). The model therefore
 judges a story on its title, points and comment count, never the linked page (§2.4).
+
+<!-- AMENDED: AMEND-2026-12-04-17 -->
+#### X (`sources/x.py`)
+
+X's official API v2, pay-per-use, with the reader's app-only `X_BEARER_TOKEN`; `from_env`
+fails naming it when unset, before anything is fetched (`@AC-x-7`). For each account in
+`x.accounts`, in order, `GET https://api.x.com/2/users/<id>/tweets` asks for posts since
+`hours_back` (`start_time`), with `tweet.fields=created_at,note_tweet` and, unless
+`include_replies` / `include_reposts`, `exclude=replies,retweets` (`@AC-x-2`). Pages are
+followed by `next_token`. Accounts are configured by id, so no handle is ever looked up
+during a run. Each post becomes an article (`@AC-x-1`):
+
+| Field | Value |
+|---|---|
+| `title` | The text's first non-empty line, cut at a word to 120 characters with `…` |
+| `link` | `https://x.com/<username>/status/<id>` |
+| `description` | The text on one line, capped at 500 characters |
+| `text` | The full text — `note_tweet.text` for a long post, else `text` — capped at `article_text_max_chars` |
+| `published` / `source` / `region` | `created_at` / `X · @<username>` / `X` |
+
+**Reads are bounded** (`@AC-x-4`, `@AC-x-5`). The allowance is `x.max_posts_per_run`
+(default 100), lowered to what the remaining budget pays for at
+`prices.sources.x.post_read` when the pipeline passes one (§2.6), and the lowering is logged.
+Each request asks for at most the allowance left, and none is made with fewer than 5 left,
+X's smallest page, so the allowance is never exceeded; the accounts not reached are logged.
+`usage()` reports `post_read`, one per post returned. Every request is bounded like a feed
+(10 s per operation, 30 s in all). A failed request, a status other than 200, or an answer
+that is not JSON ends X's part of the run with one ERROR line naming X; what was read stays,
+and the other sources of a list still arrive (`@AC-x-9`). The token is never logged.
 
 ### 2.4 LLM adapters (`llm/`)
 
@@ -1019,7 +1048,8 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
 - **Known weakness:** the Docker image runs as root.
 <!-- AMENDED: AMEND-2026-11-29-04 -->
 - **Untrusted source content** — feed items and their content, Hacker News titles and post
-  text, fetched article text, and a video model's account of a video (ADR-0027) — reaches
+  text, fetched article text, a video model's account of a video (ADR-0027), and X posts
+(ADR-0028) — reaches
   LLM prompts and, through the model, rendered messages. ADR-0019
   bounds what it can do at the three boundaries the software owns:
   - *Prompts* (§2.4): articles are escaped `<article>` elements, and every system prompt says
@@ -1112,6 +1142,7 @@ from the measured runs above (NFR-008).
 | `EMAIL_SMTP_HOST`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`, `EMAIL_TO` | Email adapter | `delivery_platform = "email"` |
 | `EMAIL_SMTP_PORT` | Email adapter | optional, default `587` |
 | `XDG_DATA_HOME` | SQLite store | optional; base of the default `store_path` |
+| `X_BEARER_TOKEN` | X source | `x` among the sources (ADR-0028) |
 | `SUBSTACK_SID` | `article_text.py` | optional; the reader's own `substack.sid` cookie, to read paid Substack posts in full (ADR-0027) |
 
 `LiteLLMAdapter` reads no credential variable itself (it only defaults
@@ -1125,7 +1156,8 @@ Anthropic, OpenAI, Google Gemini and LiteLLM (LLM); Slack, Microsoft Teams and G
 incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search API. <!-- AMENDED: AMEND-2026-12-04-14 -->
 Substack, YouTube and blogs are read as RSS or Atom feeds (ADR-0027); Substack pages with the
 reader's cookie; the Gemini API watches public YouTube videos by their address; `discover`
-reads one page the reader names. All are outbound-only. No
+reads one page the reader names. The X API v2 (`api.x.com`) serves the `x` source with the
+reader's token (ADR-0028). All are outbound-only. No
 integration is retried at the delivery layer, and only HTTP 200 counts as success.
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
@@ -1171,6 +1203,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.78 | 2026-12-04 | AMEND-2026-12-04-17: CHANGE-0013, third slice — the X source (§2.3). |
 | 1.77 | 2026-12-04 | AMEND-2026-12-04-16: CHANGE-0013, second slice — source spend counted, priced and capped; schema version 6 (§2.6). |
 | 1.76 | 2026-12-04 | AMEND-2026-12-04-15: CHANGE-0013, first slice — the X settings and source prices (§2.2). |
 | 1.75 | 2026-12-04 | AMEND-2026-12-04-14: CHANGE-0012 delivered — Substack, YouTube and blogs; spec audited; M8 met in code (§1.1, §5, §8). |
