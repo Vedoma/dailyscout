@@ -33,6 +33,10 @@ class CombinedSource(SourceAdapter):
         """
         self._sources = sources
 
+    def parts(self, name: str) -> list[tuple[str, SourceAdapter]]:
+        """Each listed source with its configured name, in list order."""
+        return list(self._sources)
+
     def fetch(self, config: dict[str, Any]) -> list[NewsArticle]:
         """Fetch from every source and merge the results.
 
