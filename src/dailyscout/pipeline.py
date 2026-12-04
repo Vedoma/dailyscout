@@ -11,7 +11,7 @@ from typing import Any
 
 from .article_text import add_article_text, add_substack_text, missing_extra
 from .config import ConfigError, load_config
-from .cost import cost_lines
+from .cost import cost_lines, month_spend, source_lines, source_prices
 from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
 from .models import NewsArticle
@@ -143,7 +143,7 @@ def _run(
     video_llm: LLMAdapter | None = None,
 ) -> int:
     """Fetch, score, summarise and deliver with adapters already built."""
-    articles = source.fetch(config)
+    articles = _fetch(config, source, store)
     if not articles:
         logger.warning("No articles found. Exiting.")
         return 1
@@ -227,7 +227,7 @@ def _collect_and_deliver(
     stay collected, for reports, and never reach a later digest (ADR-0025).
     """
     now = datetime.now(timezone.utc)
-    articles = source.fetch(config)
+    articles = _fetch(config, source, store)
     if not articles:
         logger.warning("No articles found.")
 
@@ -331,6 +331,55 @@ def _collect_and_deliver(
     store.close()
     logger.info("Done!")
     return 0
+
+
+def _source_name(config: dict[str, Any]) -> str:
+    name = config.get("source", "rss")
+    return name if isinstance(name, str) else "combined"
+
+
+def _fetch(
+    config: dict[str, Any], source: SourceAdapter, store: ArticleStore
+) -> list[NewsArticle]:
+    """Fetch with each paid source bounded by its budget, and keep its usage.
+
+    Sources are named only as configuration keys: ``<name>.monthly_budget``
+    and ``prices.sources.<name>`` (ADR-0028). A source's month-to-date spend
+    comes from the usage ledger, at today's prices.
+    """
+    now = datetime.now(timezone.utc)
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    parts = source.parts(_source_name(config))
+    for name, part in parts:
+        settings = config.get(name)
+        budget = settings.get("monthly_budget") if isinstance(settings, dict) else None
+        remaining = None
+        if budget is not None:
+            try:
+                spent = month_spend(store.usage_between(month_start, now), name, config)
+            except Exception as exc:  # noqa: BLE001 - a budget falls back, never fails
+                logger.warning(
+                    "Cannot read this month's spend for %s (%s); its per-run bound "
+                    "still applies, but not its monthly budget.",
+                    name,
+                    exc,
+                )
+                spent = 0.0
+            remaining = max(0.0, budget - spent)
+        part.set_budget(remaining, source_prices(config, name))
+
+    articles = source.fetch(config)
+
+    for name, part in parts:
+        units = part.usage()
+        for line in source_lines(name, units, config):
+            logger.info("%s", line)
+        if units:
+            try:
+                store.record_source_usage("run", name, units)
+            except Exception as exc:  # noqa: BLE001 - housekeeping, like model usage
+                logger.warning("Could not keep %s's usage: %s", name, exc)
+    return articles
 
 
 def _log_usage(

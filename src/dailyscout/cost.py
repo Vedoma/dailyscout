@@ -31,6 +31,14 @@ def model_prices(config: dict[str, Any]) -> dict[str, dict[str, float]]:
     return models
 
 
+def source_prices(config: dict[str, Any], source: str) -> dict[str, float]:
+    """``{unit: price}`` for a paid *source*, as configured (ADR-0028)."""
+    prices: dict[str, float] = (
+        config.get("prices", {}).get("sources", {}).get(source, {})
+    )
+    return prices
+
+
 def configured_models(config: dict[str, Any]) -> list[str]:
     """The models the configuration will call, each once, in a fixed order.
 
@@ -137,12 +145,81 @@ def cost_lines(usage: Mapping[str, Any], config: dict[str, Any]) -> list[str]:
 COMMANDS = ("run", "kb build", "kb ask")
 
 
+def _is_source(entry: Any) -> bool:
+    return getattr(entry, "kind", "model") == "source"
+
+
+def _source_units(entries: list[Any]) -> dict[tuple[str, str], int]:
+    """Sum source entries per (source, unit), keeping first-seen order."""
+    totals: dict[tuple[str, str], int] = {}
+    for entry in entries:
+        if _is_source(entry):
+            key = (entry.model, entry.unit)
+            totals[key] = totals.get(key, 0) + entry.calls
+    return totals
+
+
+def ledger_cost(entries: list[Any], config: dict[str, Any]) -> Cost:
+    """What ledger *entries* cost at today's prices: models and paid sources.
+
+    A source's units are keyed ``"<source> <unit>"`` beside the models; a
+    unit without a price is named as unpriced, never costed at zero.
+    """
+    cost = cost_of(_used(entries), config)
+    for (source, unit), count in _source_units(entries).items():
+        price = source_prices(config, source).get(unit)
+        key = f"{source} {unit}"
+        if price is None:
+            if key not in cost.unpriced:
+                cost.unpriced.append(key)
+        else:
+            cost.per_model[key] = cost.per_model.get(key, 0.0) + count * price
+    return cost
+
+
+def month_spend(entries: list[Any], source: str, config: dict[str, Any]) -> float:
+    """What *source* spent in *entries*, at today's unit prices (ADR-0028)."""
+    prices = source_prices(config, source)
+    return sum(
+        float(entry.calls * prices[entry.unit])
+        for entry in entries
+        if _is_source(entry) and entry.model == source and entry.unit in prices
+    )
+
+
+def source_lines(
+    source: str, units: dict[str, int], config: dict[str, Any]
+) -> list[str]:
+    """The log lines for what a paid *source* used and cost (``@AC-x-3``)."""
+    if not units:
+        return []
+    used = ", ".join(f"{count:,} {unit}" for unit, count in units.items())
+    lines = [f"Source usage: {source} — {used}"]
+    prices = source_prices(config, source)
+    priced = {
+        unit: count * prices[unit] for unit, count in units.items() if unit in prices
+    }
+    missing = [unit for unit in units if unit not in prices]
+    if not priced:
+        lines.append(
+            f"Source cost: {source} — not stated, because no unit used has a price"
+        )
+        return lines
+    text = f"Source cost: {source} — {money(sum(priced.values()), currency_of(config))}"
+    if missing:
+        text += f" (leaves out unpriced: {', '.join(missing)})"
+    lines.append(text)
+    return lines
+
+
 def _used(entries: list[Any]) -> dict[str, Any]:
-    """Sum ledger entries per model, keeping first-seen order."""
+    """Sum model entries per model, keeping first-seen order."""
     from .llm.base import ModelUsage
 
     totals: dict[str, ModelUsage] = {}
     for entry in entries:
+        if _is_source(entry):
+            continue
         used = totals.setdefault(entry.model, ModelUsage())
         used.calls += entry.calls
         used.input_tokens += entry.input_tokens
@@ -193,13 +270,16 @@ def render_cost(
         return "\n".join(lines) + "\n"
     if "prices" not in config:
         lines += [
-            "No prices are configured, so only tokens are shown. Set prices to see costs.",
+            "No prices are configured, so only tokens and units are shown. "
+            "Set prices to see costs.",
             "",
         ]
 
     usage = _used(entries)
-    period = cost_of(usage, config)
-    lines += [f"Total: {_stated(period)}", "", "By model:"]
+    period = ledger_cost(entries, config)
+    lines += [f"Total: {_stated(period)}"]
+    if usage:
+        lines += ["", "By model:"]
     for model, used in usage.items():
         amount = (
             money(period.per_model[model], currency)
@@ -210,11 +290,22 @@ def render_cost(
             f"  {model}: {used.calls:,} call(s), {used.input_tokens:,} input / "
             f"{used.output_tokens:,} output tokens — {amount}"
         )
+    sources = _source_units(entries)
+    if sources:
+        lines += ["", "By source:"]
+    for (source, unit), count in sources.items():
+        key = f"{source} {unit}"
+        amount = (
+            money(period.per_model[key], currency)
+            if key in period.per_model
+            else "no price"
+        )
+        lines.append(f"  {source}: {count:,} {unit} — {amount}")
     lines += ["", "By command:"]
     commands = [c for c in COMMANDS if any(e.command == c for e in entries)]
     commands += sorted({e.command for e in entries} - set(COMMANDS))
     for command in commands:
-        spent = cost_of(_used([e for e in entries if e.command == command]), config)
+        spent = ledger_cost([e for e in entries if e.command == command], config)
         lines.append(f"  {command}: {_stated(spent)}")
 
     if period.per_model:
