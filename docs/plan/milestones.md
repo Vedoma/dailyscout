@@ -26,7 +26,7 @@
 | M6 | Asking the knowledge base | §2.1, §2.2, §2.4, §5 | `dailyscout kb ask` and `dailyscout kb serve`, an MCP server | A question is answered in one bounded call, every sentence citing an article the model was given; a question matching nothing costs nothing; the MCP server changes nothing and reads no file a client names | — |
 | M7 | Collect continuously, deliver on a schedule, know the cost | §2.1, §2.2, §2.3, §2.6, §4, §6 | `delivery_schedule`; collected articles; `dailyscout cost` | With a weekly or monthly schedule, every run collects and the first run on or after the delivery day delivers the period, losing nothing to a missed run or a failed delivery; every run states its cost from the reader's prices, and a period's cost is shown | — |
 | M8 | Substack, YouTube and blogs | §2.1, §2.2, §2.3, §2.4, §2.7, §4, §5 | Feed text kept; Substack login; YouTube video analysis; `dailyscout discover` | A Substack post, a blog post and a YouTube video are read from their feeds with their text; paid Substack posts are read in full with the reader's login, sent to Substack only; relevant videos are watched by a Gemini model within a per-run bound; a page's feed is found from its address; text is kept for a year and readable in a report | — |
-| M9 | X | §2.2, §2.3, §5 | The `x` source with a monthly budget | Planned after M8 (ADR-0028) | — |
+| M9 | X | §2.1, §2.2, §2.3, §4, §5, §6 | The `x` source with per-run and monthly bounds | Followed accounts' posts arrive through X's official API with full text and a link; reads are bounded per run and by a monthly budget computed from the ledger and the reader's prices; what X cost is logged and kept; a failure of X never stops the run; an account is looked up once, by `discover` | — |
 
 After M4 the brief describes an accumulating knowledge base, framed in
 [`brief-knowledge-base.md`](../product/brief-knowledge-base.md) (accepted 2026-11-30) and
@@ -287,6 +287,34 @@ independent. Stored text comes after feed text, and `report --with-text` after s
 The Substack login builds on the article-text fetcher. Watching videos needs the settings and
 `describe_video`.
 
+## Milestone 9 — X
+
+**Spec sections:** §2.1 (CLI), §2.2 (Configuration), §2.3 (Sources), §4 (Data Model), §5
+(Security), §6 (Cost)
+**Depends on:** M7 (the usage ledger and prices), M8 (`discover`), ADR-0015 (combined sources)
+**Exit criteria:** with `x` in `source` and `X_BEARER_TOKEN` set, each followed account's
+posts in the `hours_back` window arrive as articles with their full text, author and a link
+to the post, replies and reposts excluded unless asked for. No more than
+`x.max_posts_per_run` posts are read, nor more than what remains of `x.monthly_budget` at
+`prices.sources.x.post_read`, computed from the usage ledger for the calendar month. Each
+run logs and keeps the posts read and their cost; `dailyscout cost` lists sources beside
+models. A failed or refused request ends X's part and the run goes on. Runs never look up a
+handle; `discover https://x.com/<handle>` does it once.
+
+### Deliverables
+
+- [ ] The `x` settings and source prices, validated
+- [ ] Source usage and budgets in the interface, the ledger (schema version 6) and `cost`
+- [ ] The X source
+- [ ] `discover` for X profiles
+- [ ] Documentation
+
+**Why now:** X is where the reader most wants to stop looking (the brief's answer 6 puts it
+after Substack and YouTube), and with M7's ledger and prices its spend can be bounded.
+
+**Ordering within M9.** The settings come first; source usage and budgets build on the
+ledger; the adapter on both; `discover` and the documentation last.
+
 ## Critical Path
 
 ```
@@ -314,6 +342,7 @@ milestone with a hard upstream dependency on M1.
 | Article fetching is impolite or costly | Medium — publishers block the tool; token cost rises | Off by default; `robots.txt` and a per-host bound decided in its ADR; teaser fallback |
 | Growth of an unattended store | Low — bounded by retention | NFR-009 requires automatic pruning, tested |
 | Collecting costs more than a daily digest | Medium — up to `collect_max_per_run` summaries per run instead of `top_n_stories` | Bounded by configuration and made visible by the cost report (ADR-0026) before any paid source arrives |
+| Paid reads before relevance is known | Medium — every X post in the window costs money | `x.max_posts_per_run` and `x.monthly_budget` bound it; X's prepaid credits are a hard cap; the spend is logged and kept |
 | A stated cost is wrong | Medium — a reader budgets on it | Prices come only from the reader's configuration; an unpriced model is named, never costed at zero; costs are recomputed from kept tokens, so a corrected price corrects history |
 
 ## Decisions Required Before Each Milestone
