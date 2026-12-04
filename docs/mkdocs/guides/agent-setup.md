@@ -56,8 +56,9 @@ Ask in plain language. Never ask them to write JSON. You need:
 2. **Where the digest should go, and how often.** Slack, Microsoft Teams, Google Chat or
    email; every day, once a week (which day) or once a month (which day of the month).
 3. **Which model to use.** Claude, OpenAI, Gemini, or a local model through LiteLLM.
-4. **Which sources.** The bundled news feeds, Hacker News, both, or their own list of
-   feeds.
+4. **Which sources.** The bundled news feeds, Hacker News, both, or their own: the
+   newsletters (Substack and others), YouTube channels and blogs where their market talks.
+   Ask for names or addresses; you find the feeds.
 
 When an answer is vague, propose a concrete profile and ask them to correct it. People
 edit a draft more easily than they fill in a blank form.
@@ -82,6 +83,20 @@ This writes a starter `config.json`. Edit it with the answers from step 2:
   [Reader profile](../reference/configuration.md#reader-profile);
 - `source`, and `feed_path` for their own feed file (see
   [Sources](../reference/configuration.md#sources)).
+
+For each newsletter, channel or blog they named, run `uv run dailyscout discover <address>`
+and add the entries it prints to a feed file, then set `feed_path` to it and keep `"rss"` in
+`source` (see [Substack, YouTube and blogs](sources.md)). For a YouTube channel, use its
+`/channel/UC…` address; a `@handle` page often shows a consent page instead.
+
+Two options cost or need more, so offer them rather than switching them on:
+
+- **Paid Substack posts in full** need the person's own `SUBSTACK_SID` cookie. Explain what
+  it is, let them set it in the environment, and never write it to a file.
+- **Watching YouTube videos** costs model tokens for every minute of video. If they want it,
+  set `youtube_video_analysis`, a current Gemini model in `youtube_video_model` (look it up;
+  there is no default), and a small `youtube_max_videos_per_run`, and price that model in
+  `prices`.
 
 Every key, its type and its default is listed in the
 [configuration reference](../reference/configuration.md#all-configuration-keys).

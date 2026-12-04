@@ -53,6 +53,9 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday`. |
 | `delivery_day` | integer | `1` | The day of the month of a monthly delivery. Range 1–28, so every month has it. |
 | `collect_max_per_run` | integer | `30` | With a weekly or monthly schedule, the most relevant articles one run keeps. At least 1. |
+| `youtube_video_analysis` | boolean | `false` | Watch relevant YouTube videos with a Gemini model. See [Substack, YouTube and blogs](../guides/sources.md#youtube). |
+| `youtube_video_model` | string | _(unset)_ | The Gemini model that watches videos; required when analysis is on. No default. |
+| `youtube_max_videos_per_run` | integer | `3` | Most videos watched per run, highest score first. At least 1. |
 | `prices` | object | _(unset)_ | Your prices per million tokens, so each run states its cost. Nothing is bundled. See [Cost](#cost). |
 
 !!! note "Validation and unknown names"
@@ -312,7 +315,8 @@ Secrets are always provided via environment variables — they must never be wri
 |---|---|
 | `ANTHROPIC_API_KEY` | `llm_provider=claude` (default) |
 | `OPENAI_API_KEY` | `llm_provider=openai` |
-| `GOOGLE_API_KEY` | `llm_provider=gemini` |
+| `GOOGLE_API_KEY` | `llm_provider=gemini`, or `youtube_video_analysis` on |
+| `SUBSTACK_SID` | optional: your `substack.sid` cookie, to read paid Substack posts in full ([how](../guides/sources.md#substack)) |
 | `GROQ_API_KEY` | `llm_provider=litellm` with a `groq/` model |
 | `SLACK_WEBHOOK_URL` | `delivery_platform=slack` (default) |
 | `TEAMS_WEBHOOK_URL` | `delivery_platform=teams` |
@@ -416,9 +420,10 @@ MCP server's `ask` tool is not counted.
 
 ## Article text
 
-By default the model summarises each article from its source's description — an RSS item's
-teaser, or a Hacker News story's points and comment count. To have summaries written from the
-article itself:
+When a feed carries an article's full content, as Substack and many blogs do, the article is
+summarised from it with nothing more to set up. Otherwise the model summarises each article
+from its source's description — an RSS item's teaser, or a Hacker News story's points and
+comment count. To have those summaries written from the article's own page:
 
 ```bash
 uv sync --extra fulltext      # or: pip install "dailyscout[fulltext]"
@@ -431,6 +436,7 @@ uv sync --extra fulltext      # or: pip install "dailyscout[fulltext]"
 }
 ```
 
+- **Articles that already have text from their feed are not read again.**
 - **Only the articles that make the digest are read** — at most `top_n_stories` pages, after
   scoring and before summarising. Scoring still uses the description, and `--dry-run`, which
   stops after scoring, reads nothing.

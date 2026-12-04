@@ -14,6 +14,7 @@ Options:
 Commands:
   check     Validate a config file without running the pipeline.
   cost      Show what Daily Scout cost over a past period, at your prices.
+  discover  Find the RSS or Atom feeds a page announces, as feed-file entries.
   init      Scaffold a starter config.json in the current directory.
   kb        Build, ask and serve the knowledge base of what has been delivered.
   report    Report what was delivered over a past period.
@@ -130,6 +131,7 @@ Usage: dailyscout report [OPTIONS]
 Options:
   --config TEXT  Path to config file.
   --since TEXT   How far back to report: 7d, 2w, 3m. Default 30d.
+  --with-text    Show each article's stored text below its summary.
 ```
 
 Prints a Markdown report to stdout, so it pipes into a file or a pager:
@@ -146,6 +148,30 @@ It contacts no feed, delivers nothing, and leaves stored history untouched. A pe
 nothing was delivered is a successful answer and exits `0`. If the window reaches further
 back than `retention_days` keeps, the report covers what is retained and says so, rather than
 silently understating the period. `m` means 30 days.
+
+`--with-text` adds each article's stored text below its summary, quoted and escaped, so you
+can read the post itself; see
+[Reading the full text later](../guides/sources.md#reading-the-full-text-later).
+
+## `dailyscout discover`
+
+Find the feeds a page announces, so you can add a blog, a Substack publication or a YouTube
+channel to your feed file.
+
+```
+Usage: dailyscout discover URL
+```
+
+```bash
+uv run dailyscout discover https://www.platformer.news/
+```
+
+It prints a JSON list of feed-file entries (`name`, `url`, `description`). It reads one page,
+with the same time and size limits as a feed, and writes nothing. A feed's own address is
+reported as itself, and a YouTube `/channel/UC…` address is turned into the channel's feed
+without a request. A page that announces no feed exits `1`. A YouTube `@handle` often shows
+a consent page instead of the channel, so use the channel's `/channel/` address; see
+[YouTube](../guides/sources.md#youtube).
 
 ## `dailyscout cost`
 
