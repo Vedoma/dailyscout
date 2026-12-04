@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.75 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.76 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -237,9 +237,20 @@ integer ≥ 1) configure watching YouTube videos (ADR-0027). With analysis on an
 `video:gemini` whatever `llm_provider` is, and both `check` and `run` report a missing
 `gemini` extra before anything is fetched. `run` reads them (§2.4, AMEND-2026-12-04-12).
 
+<!-- AMENDED: AMEND-2026-12-04-15 -->
+`x` (absent by default; ADR-0028) configures the X source: `accounts`, a list of
+`{username, id}` with the id as a string of digits; `include_replies` and `include_reposts`
+(booleans); `max_posts_per_run` (an integer ≥ 1); and `monthly_budget` (a number ≥ 0, in
+`prices.currency`). It is validated field by field like `profile`, and an unknown field is
+an error. A `monthly_budget` without `prices.sources.x.post_read` is a problem, since the
+budget cannot be measured (`@AC-x-6`). With `x` among the sources, `check` lists
+`X_BEARER_TOKEN` under `source:x`.
+
 `prices` (absent by default; ADR-0026) is the reader's price table: `currency`, a
 three-letter label defaulting to `USD` that is never converted, and `models`, mapping each
-model name to non-negative `input` and `output` prices per million tokens. It is validated
+model name to non-negative `input` and `output` prices per million tokens, and `sources`
+(ADR-0028), mapping a source name to non-negative prices per unit, such as
+`{"x": {"post_read": 0.005}}`. It is validated
 field by field like `profile`: an unknown field, a missing or negative price, or a
 non-number is an error naming it. **No price is bundled or fetched.** `cost.py` reads it, for
 `check`, for the cost lines of `run`, `kb build` and `kb ask` (§6), and for `dailyscout cost`.
@@ -1146,6 +1157,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.76 | 2026-12-04 | AMEND-2026-12-04-15: CHANGE-0013, first slice — the X settings and source prices (§2.2). |
 | 1.75 | 2026-12-04 | AMEND-2026-12-04-14: CHANGE-0012 delivered — Substack, YouTube and blogs; spec audited; M8 met in code (§1.1, §5, §8). |
 | 1.74 | 2026-12-04 | AMEND-2026-12-04-13: CHANGE-0012, eighth slice — `dailyscout discover` (§2.1). |
 | 1.73 | 2026-12-04 | AMEND-2026-12-04-12: CHANGE-0012, seventh slice — watching relevant videos (§2.4). |
