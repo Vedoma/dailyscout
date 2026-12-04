@@ -23,7 +23,7 @@ One row per change, active or archived. The Status must match the change's `prop
 | [CHANGE-0009](./archive/CHANGE-0009-kb-asking/) | Asking the knowledge base | Delivered | Spec 1.46–1.53 |
 | [CHANGE-0010](./archive/CHANGE-0010-scheduled-delivery/) | Collect every run, deliver on a schedule | Delivered | Spec 1.54–1.61 |
 | [CHANGE-0011](./archive/CHANGE-0011-run-cost/) | What Daily Scout costs | Delivered | Spec 1.62–1.66 |
-| [CHANGE-0012](./CHANGE-0012-publication-sources/) | Substack, YouTube and blogs | Proposed | — |
+| [CHANGE-0012](./archive/CHANGE-0012-publication-sources/) | Substack, YouTube and blogs | Delivered | Spec 1.67–1.75 |
 
 ## Lifecycle
 
