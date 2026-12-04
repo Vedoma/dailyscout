@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.74 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.75 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -51,7 +51,7 @@ exits when the client disconnects.
 
 ### 1.1 Architecture Diagram
 
-<!-- AMENDED: AMEND-2026-11-28-11 -->
+<!-- AMENDED: AMEND-2026-11-28-11, AMEND-2026-12-04-14 -->
 ```mermaid
 flowchart TD
     CLI["dailyscout run<br/>(cli.py)"] --> MAIN["pipeline.main()"]
@@ -61,7 +61,9 @@ flowchart TD
     FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
     SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
-    FILTER --> TEXT["add_article_text()<br/>only if fetch_article_text;<br/>survivors' pages, robots.txt honoured"]
+    FILTER --> SUBST["add_substack_text()<br/>only with SUBSTACK_SID;<br/>*.substack.com posts in full"]
+    SUBST --> VIDEO["watch_videos()<br/>only with youtube_video_analysis;<br/>best-scored videos, bounded"]
+    VIDEO --> TEXT["add_article_text()<br/>only if fetch_article_text;<br/>survivors without text, robots.txt honoured"]
     TEXT --> SUM["LLMAdapter.generate_summaries()<br/>single un-batched call"]
     SUM --> FMT["DeliveryAdapter.format_message()"]
     FMT --> SEND["DeliveryAdapter.deliver()<br/>HTTP 200 or SMTP"]
@@ -991,8 +993,9 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
   URL is `https://`; the scheme is not checked.
 - **Known weakness:** the Docker image runs as root.
 <!-- AMENDED: AMEND-2026-11-29-04 -->
-- **Untrusted source content** — feed items, Hacker News titles and post text, and fetched
-  article text — reaches LLM prompts and, through the model, rendered messages. ADR-0019
+- **Untrusted source content** — feed items and their content, Hacker News titles and post
+  text, fetched article text, and a video model's account of a video (ADR-0027) — reaches
+  LLM prompts and, through the model, rendered messages. ADR-0019
   bounds what it can do at the three boundaries the software owns:
   - *Prompts* (§2.4): articles are escaped `<article>` elements, and every system prompt says
     their content is data.
@@ -1094,7 +1097,10 @@ so **the `litellm` path performs no key check** and fails later than the others.
 ## 8. Third-Party Integrations
 
 Anthropic, OpenAI, Google Gemini and LiteLLM (LLM); Slack, Microsoft Teams and Google Chat
-incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search API. All are outbound-only. No
+incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search API. <!-- AMENDED: AMEND-2026-12-04-14 -->
+Substack, YouTube and blogs are read as RSS or Atom feeds (ADR-0027); Substack pages with the
+reader's cookie; the Gemini API watches public YouTube videos by their address; `discover`
+reads one page the reader names. All are outbound-only. No
 integration is retried at the delivery layer, and only HTTP 200 counts as success.
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
@@ -1140,6 +1146,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.75 | 2026-12-04 | AMEND-2026-12-04-14: CHANGE-0012 delivered — Substack, YouTube and blogs; spec audited; M8 met in code (§1.1, §5, §8). |
 | 1.74 | 2026-12-04 | AMEND-2026-12-04-13: CHANGE-0012, eighth slice — `dailyscout discover` (§2.1). |
 | 1.73 | 2026-12-04 | AMEND-2026-12-04-12: CHANGE-0012, seventh slice — watching relevant videos (§2.4). |
 | 1.72 | 2026-12-04 | AMEND-2026-12-04-11: CHANGE-0012, sixth slice — `describe_video` on the Gemini adapter (§2.4). |

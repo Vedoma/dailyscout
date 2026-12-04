@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.74 |
+| **Spec Version** | 1.75 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -111,6 +111,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.72 | AMEND-2026-12-04-11 | 2026-12-04 | Vedoma | CHANGE-0012, sixth slice: `describe_video` on the Gemini adapter | TASK-074 |
 | 1.73 | AMEND-2026-12-04-12 | 2026-12-04 | Vedoma | CHANGE-0012, seventh slice: watching relevant videos | TASK-075 |
 | 1.74 | AMEND-2026-12-04-13 | 2026-12-04 | Vedoma | CHANGE-0012, eighth slice: `dailyscout discover` | TASK-076 |
+| 1.75 | AMEND-2026-12-04-14 | 2026-12-04 | Vedoma | CHANGE-0012 delivered: Substack, YouTube and blogs; spec audited; M8 met in code | TASK-069 … TASK-078 |
+
+### AMEND-2026-12-04-14
+
+- **Version bump:** 1.74 → 1.75
+- **Change:** CHANGE-0012 (ADR-0027) delivered. Audit: the architecture diagram (§1.1) gains
+  the Substack and video steps; §8 lists the new integrations; §5 counts feed content and
+  video accounts as untrusted; data-model §2.2's lifecycle gains both steps. The change is
+  archived; milestone M8 is met in code.
+- **Affected tasks:** TASK-069 … TASK-078
 
 ### AMEND-2026-12-04-13
 

@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.15 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.16 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -142,8 +142,13 @@ therefore carries no evidence of that in the model.
 SourceAdapter.fetch()              → NewsArticle(source fields set, LLM fields default);
                                      a source list is merged first (technical-spec §2.3)
 ArticleStore.has_delivered()       → articles whose link was already delivered dropped
+                                     (text already set from a feed entry's content, ADR-0027)
 LLMAdapter.filter_and_categorize() → relevance_score, category, reasoning set in place;
                                      list filtered, sorted desc by score, truncated to top_n
+add_substack_text()                → with SUBSTACK_SID, Substack posts' text replaced by the
+                                     full post (technical-spec §2.4)
+watch_videos()                     → with youtube_video_analysis, the best-scored videos'
+                                     text set to the video model's account
 add_article_text()                 → text set in place on survivors whose page was read;
                                      only with fetch_article_text (technical-spec §2.4)
 LLMAdapter.generate_summaries()    → summary set in place (guaranteed non-None on return)
@@ -256,6 +261,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.16 | 2026-12-04 | AMEND-2026-12-04-14: (CHANGE-0012): §2.2 — the Substack and video steps. |
 | 1.15 | 2026-12-04 | AMEND-2026-12-04-07: (CHANGE-0012): `text` stored; schema version 5; retention 365. |
 | 1.14 | 2026-12-04 | AMEND-2026-12-04-06: (CHANGE-0012): §2.1 — `text` may come from the feed. |
 | 1.13 | 2026-12-04 | AMEND-2026-12-04-03: (CHANGE-0011): `usage_ledger`; schema version 4. |
