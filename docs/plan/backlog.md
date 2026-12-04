@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.78 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.79 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1837,14 +1837,14 @@ Decomposed after ADR-0028 (CHANGE-0013).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-081 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** accounts are configured by id, so the one paid lookup happens when an account is added.
 
 **Acceptance Criteria:**
-- [ ] `dailyscout discover https://x.com/<handle>` (or twitter.com) calls `GET /2/users/by/username/<handle>` with `X_BEARER_TOKEN` and prints the `{username, id}` entry for `x.accounts`, per `@AC-x-8`
-- [ ] It says that the lookup was one paid user read, and writes nothing
-- [ ] Without the token, or when the account does not exist, it says so and exits 1
+- [x] `dailyscout discover https://x.com/<handle>` (or twitter.com) calls `GET /2/users/by/username/<handle>` with `X_BEARER_TOKEN` and prints the `{username, id}` entry for `x.accounts`, per `@AC-x-8`
+- [x] It says that the lookup was one paid user read, and writes nothing
+- [x] Without the token, or when the account does not exist, it says so and exits 1
 
 **Do Not:** look up more than the one account given.
 
@@ -1953,7 +1953,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 70 |
+| Done | 71 |
 | Blocked | 0 |

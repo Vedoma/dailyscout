@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.40 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.41 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -111,6 +111,12 @@ address is mapped without a request; a feed's own address is reported as itself.
 one page, bounded like a feed; writes nothing. Exits `0` with at least one entry, and `1`
 with a one-line error when the address is not `http(s)`, the page cannot be read, or it
 announces no feed.
+
+<!-- AMENDED: AMEND-2026-12-04-18 -->
+For an X profile address (`https://x.com/<handle>`, or `twitter.com`), it instead looks the
+account up with `X_BEARER_TOKEN`, prints `[{"username", "id"}]` for `x.accounts`, and says on
+stderr that the lookup was one paid user read (ADR-0028). Without the token, or for an
+unknown account, it exits `1`.
 
 ### `dailyscout cost`
 
@@ -548,6 +554,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.41 | 2026-12-04 | AMEND-2026-12-04-18: (CHANGE-0013): §1, `discover` looks up X accounts. |
 | 1.40 | 2026-12-04 | AMEND-2026-12-04-17: (CHANGE-0013): §2 and §3.1 name the `x` source. |
 | 1.39 | 2026-12-04 | AMEND-2026-12-04-16: (CHANGE-0013): §3.1 adds `usage`, `set_budget`, `parts`; §3.5 adds `record_source_usage`. |
 | 1.38 | 2026-12-04 | AMEND-2026-12-04-15: (CHANGE-0013): §2 adds `x` and `prices.sources`. |
