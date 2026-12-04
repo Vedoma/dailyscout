@@ -119,6 +119,8 @@ SCHEMA: dict[str, Field] = {
         (str,), note="a Gemini model; required with analysis on"
     ),
     "youtube_max_videos_per_run": Field((int,), minimum=1),
+    # X (ADR-0028); read only by the x source.
+    "x": Field((dict,), note="validated field by field; see validate_x"),
     # The reader's prices (ADR-0026); nothing is bundled or fetched.
     "prices": Field((dict,), note="validated field by field; see validate_prices"),
 }
@@ -171,8 +173,8 @@ def validate_profile(profile: dict[str, Any]) -> list[str]:
     return problems
 
 
-#: The fields of ``prices`` (ADR-0026).
-PRICE_FIELDS = ("currency", "models")
+#: The fields of ``prices`` (ADR-0026); ``sources`` prices paid sources (ADR-0028).
+PRICE_FIELDS = ("currency", "models", "sources")
 
 #: The fields of one model's price, per million tokens.
 MODEL_PRICE_FIELDS = ("input", "output")
@@ -234,6 +236,82 @@ def validate_prices(prices: dict[str, Any]) -> list[str]:
                 )
             elif value < 0:
                 problems.append(f"{label}.{field_name}: must be >= 0, got {value}")
+    problems.extend(_validate_source_prices(prices.get("sources", {})))
+    return problems
+
+
+def _validate_source_prices(sources: Any) -> list[str]:
+    """``prices.sources``: ``{source: {unit: price}}``, every price >= 0 (ADR-0028)."""
+    if not isinstance(sources, dict):
+        return [f"prices.sources: expected an object, got {type(sources).__name__}"]
+    problems: list[str] = []
+    for name, units in sorted(sources.items()):
+        if not isinstance(units, dict):
+            problems.append(
+                f"prices.sources.{name}: expected an object of unit prices, "
+                f"got {type(units).__name__}"
+            )
+            continue
+        for unit, value in sorted(units.items()):
+            label = f"prices.sources.{name}.{unit}"
+            if isinstance(value, bool) or not isinstance(value, (int, float)):
+                problems.append(f"{label}: expected a number, got {value!r}")
+            elif value < 0:
+                problems.append(f"{label}: must be >= 0, got {value}")
+    return problems
+
+
+#: The fields of ``x`` (ADR-0028), with the types each takes.
+X_FIELDS: dict[str, tuple[type, ...]] = {
+    "accounts": (list,),
+    "include_replies": (bool,),
+    "include_reposts": (bool,),
+    "max_posts_per_run": (int,),
+    "monthly_budget": (int, float),
+}
+
+
+def validate_x(x: dict[str, Any]) -> list[str]:
+    """Return one problem per invalid entry in ``x`` (ADR-0028).
+
+    Accounts carry their id, so a run never pays to look a handle up; an
+    unknown field is an error, as in ``profile``.
+    """
+    problems: list[str] = []
+    for key, value in sorted(x.items()):
+        types = X_FIELDS.get(key)
+        if types is None:
+            problems.append(
+                f"x.{key}: unknown field. Expected one of: " + ", ".join(X_FIELDS)
+            )
+            continue
+        if (isinstance(value, bool) and bool not in types) or not isinstance(
+            value, types
+        ):
+            problems.append(
+                f"x.{key}: expected {' or '.join(t.__name__ for t in types)}, "
+                f"got {type(value).__name__}"
+            )
+            continue
+        if key == "max_posts_per_run" and isinstance(value, int) and value < 1:
+            problems.append(f"x.max_posts_per_run: must be >= 1, got {value}")
+        if key == "monthly_budget" and isinstance(value, (int, float)) and value < 0:
+            problems.append(f"x.monthly_budget: must be >= 0, got {value}")
+    for index, account in enumerate(x.get("accounts") or []):
+        label = f"x.accounts[{index}]"
+        if not isinstance(account, dict):
+            problems.append(f"{label}: expected an object with username and id")
+            continue
+        for field_name in sorted(set(account) - {"username", "id"}):
+            problems.append(f"{label}.{field_name}: unknown field")
+        username, account_id = account.get("username"), account.get("id")
+        if not isinstance(username, str) or not username.strip():
+            problems.append(f"{label}.username: expected a non-empty string")
+        if not isinstance(account_id, str) or not account_id.isdigit():
+            problems.append(
+                f"{label}.id: expected the account's numeric id as a string; "
+                "dailyscout discover https://x.com/<handle> finds it"
+            )
     return problems
 
 
@@ -319,12 +397,25 @@ def validate(config: dict[str, Any]) -> list[str]:
             problems.extend(validate_profile(value))
         if key == "prices":
             problems.extend(validate_prices(value))
+        if key == "x":
+            problems.extend(validate_x(value))
         if key == "source" and isinstance(value, list):
             problems.extend(validate_source(value))
 
     for key, spec in sorted(SCHEMA.items()):
         if spec.required and key not in config:
             problems.append(f"{key}: required but missing")
+
+    x = config.get("x")
+    if isinstance(x, dict) and "monthly_budget" in x:
+        prices = config.get("prices")
+        sources = prices.get("sources") if isinstance(prices, dict) else None
+        units = sources.get("x") if isinstance(sources, dict) else None
+        if not isinstance(units, dict) or "post_read" not in units:
+            problems.append(
+                "x.monthly_budget: needs prices.sources.x.post_read, the price of one "
+                "post read, to know when the budget is spent"
+            )
 
     if config.get("youtube_video_analysis") is True and not config.get(
         "youtube_video_model"
@@ -353,11 +444,19 @@ def required_credentials(config: dict[str, Any]) -> dict[str, list[str]]:
     result: dict[str, list[str]] = {}
     for kind, (name, table) in wanted.items():
         result[f"{kind}:{name}"] = list(table.get(name, []))
+    names = config.get("source", "rss")
+    for name in names if isinstance(names, list) else [names]:
+        if name in _SOURCE_CREDENTIALS:
+            result[f"source:{name}"] = list(_SOURCE_CREDENTIALS[name])
     if config.get("youtube_video_analysis") is True:
         # Videos are watched by Gemini whatever llm_provider is (ADR-0027).
         result["video:gemini"] = list(_LLM_CREDENTIALS["gemini"])
     return result
 
+
+_SOURCE_CREDENTIALS: dict[str, list[str]] = {
+    "x": ["X_BEARER_TOKEN"],
+}
 
 _LLM_CREDENTIALS: dict[str, list[str]] = {
     "claude": ["ANTHROPIC_API_KEY"],
