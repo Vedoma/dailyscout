@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.77 |
+| **Spec Version** | 1.78 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -114,6 +114,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.75 | AMEND-2026-12-04-14 | 2026-12-04 | Vedoma | CHANGE-0012 delivered: Substack, YouTube and blogs; spec audited; M8 met in code | TASK-069 … TASK-078 |
 | 1.76 | AMEND-2026-12-04-15 | 2026-12-04 | Vedoma | CHANGE-0013, first slice: the X settings and source prices | TASK-079 |
 | 1.77 | AMEND-2026-12-04-16 | 2026-12-04 | Vedoma | CHANGE-0013, second slice: what a paid source spends, counted, priced and capped (schema version 6) | TASK-080 |
+| 1.78 | AMEND-2026-12-04-17 | 2026-12-04 | Vedoma | CHANGE-0013, third slice: the X source | TASK-081 |
+
+### AMEND-2026-12-04-17
+
+- **Version bump:** 1.77 → 1.78
+- **Change:** CHANGE-0013 (ADR-0028). technical-spec §2.3, §5, §7, §8 and api-contracts
+  §2, §3.1: `XSource`, registered as `x`, over API v2 with `X_BEARER_TOKEN`, bounded per
+  run and by budget, ending only X's part on failure.
+- **Affected tasks:** TASK-081
 
 ### AMEND-2026-12-04-16
 

@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.77 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.78 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1812,16 +1812,16 @@ Decomposed after ADR-0028 (CHANGE-0013).
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-079, TASK-080 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the adapter itself, against X's official API v2.
 
 **Acceptance Criteria:**
-- [ ] `x` is a registered source; `from_env` fails naming `X_BEARER_TOKEN` when it is unset, before anything is fetched, per `@AC-x-7`
-- [ ] For each account, `GET /2/users/:id/tweets` with `start_time` at `hours_back`, excluding replies and reposts unless configured, paged up to 100, per `@AC-x-1` and `@AC-x-2`
-- [ ] Each post becomes an article with the first line as title, `https://x.com/<username>/status/<id>` as link, the full text (from `note_tweet` when present) as text, capped, and `X · @<username>` as source
-- [ ] No more posts are read than `max_posts_per_run` and the remaining budget allow, per `@AC-x-4` and `@AC-x-5`; reaching the budget is logged
-- [ ] A failed or refused request ends X's part with one line naming X, and the run goes on, per `@AC-x-9`; no handle is ever looked up during a run
+- [x] `x` is a registered source; `from_env` fails naming `X_BEARER_TOKEN` when it is unset, before anything is fetched, per `@AC-x-7`
+- [x] For each account, `GET /2/users/:id/tweets` with `start_time` at `hours_back`, excluding replies and reposts unless configured, paged up to 100, per `@AC-x-1` and `@AC-x-2`
+- [x] Each post becomes an article with the first line as title, `https://x.com/<username>/status/<id>` as link, the full text (from `note_tweet` when present) as text, capped, and `X · @<username>` as source
+- [x] No more posts are read than `max_posts_per_run` and the remaining budget allow, per `@AC-x-4` and `@AC-x-5`; reaching the budget is logged
+- [x] A failed or refused request ends X's part with one line naming X, and the run goes on, per `@AC-x-9`; no handle is ever looked up during a run
 
 **Do Not:** use any API but X's official v2, or scrape.
 
@@ -1953,7 +1953,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 69 |
+| Done | 70 |
 | Blocked | 0 |
