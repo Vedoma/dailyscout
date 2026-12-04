@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.37 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.38 | **Status:** Draft | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -226,7 +226,8 @@ Unknown top-level keys warn rather than fail.
 | `youtube_video_analysis` | bool | `false` | Watch relevant YouTube videos with a Gemini model (ADR-0027) |
 | `youtube_video_model` | string | *(absent)* | The Gemini model that watches them; required when analysis is on (ADR-0027) |
 | `youtube_max_videos_per_run` | int | `3` | Most videos watched per run; ≥ 1 (ADR-0027) |
-| `prices` | object | *(absent)* | The reader's prices: `currency` (three letters, default `USD`) and `models` (`{name: {"input": n, "output": n}}`, per million tokens, ≥ 0). Unknown fields are errors (ADR-0026) |
+| `x` | object | *(absent)* | The X source: `accounts` (`[{"username", "id"}]`), `include_replies`, `include_reposts` (bool, default `false`), `max_posts_per_run` (int ≥ 1, default 100), `monthly_budget` (number ≥ 0, needs `prices.sources.x.post_read`). Unknown fields are errors (ADR-0028) |
+| `prices` | object | *(absent)* | The reader's prices: `currency` (three letters, default `USD`), `models` (`{name: {"input": n, "output": n}}`, per million tokens, ≥ 0) and `sources` (`{name: {unit: n}}`, per unit, ≥ 0; ADR-0028). Unknown fields are errors (ADR-0026) |
 
 `profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. **An unknown field
@@ -528,6 +529,7 @@ since the `v0.4.0` tag; the first release under this rule is 0.5.0.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.38 | 2026-12-04 | AMEND-2026-12-04-15: (CHANGE-0013): §2 adds `x` and `prices.sources`. |
 | 1.37 | 2026-12-04 | AMEND-2026-12-04-13: (CHANGE-0012): §1 adds `dailyscout discover`. |
 | 1.36 | 2026-12-04 | AMEND-2026-12-04-11: (CHANGE-0012): §3.2 adds `describe_video`. |
 | 1.35 | 2026-12-04 | AMEND-2026-12-04-10: (CHANGE-0012): §2 adds the three YouTube keys. |

@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.75 |
+| **Spec Version** | 1.76 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -112,6 +112,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.73 | AMEND-2026-12-04-12 | 2026-12-04 | Vedoma | CHANGE-0012, seventh slice: watching relevant videos | TASK-075 |
 | 1.74 | AMEND-2026-12-04-13 | 2026-12-04 | Vedoma | CHANGE-0012, eighth slice: `dailyscout discover` | TASK-076 |
 | 1.75 | AMEND-2026-12-04-14 | 2026-12-04 | Vedoma | CHANGE-0012 delivered: Substack, YouTube and blogs; spec audited; M8 met in code | TASK-069 … TASK-078 |
+| 1.76 | AMEND-2026-12-04-15 | 2026-12-04 | Vedoma | CHANGE-0013, first slice: the X settings and source prices | TASK-079 |
+
+### AMEND-2026-12-04-15
+
+- **Version bump:** 1.75 → 1.76
+- **Change:** CHANGE-0013 (ADR-0028). technical-spec §2.2 and api-contracts §2: `x`,
+  validated field by field; `prices.sources`; a budget needs a post price; `check` lists
+  `X_BEARER_TOKEN` when `x` is a source.
+- **Affected tasks:** TASK-079
 
 ### AMEND-2026-12-04-14
 

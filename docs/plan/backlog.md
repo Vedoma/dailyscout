@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.75 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.76 | **Last Updated:** 2026-12-04
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1764,15 +1764,15 @@ Decomposed after ADR-0028 (CHANGE-0013).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** X's configuration and its price must be well formed before anything is read.
 
 **Acceptance Criteria:**
-- [ ] `x` is an object: `accounts` (a list of `{username, id}`, both non-empty strings, the id digits), `include_replies` and `include_reposts` (booleans, default false), `max_posts_per_run` (integer ≥ 1, default 100) and `monthly_budget` (a number ≥ 0, optional); an unknown field is an error
-- [ ] `prices.sources` maps a source name to unit prices ≥ 0, such as `{"x": {"post_read": 0.005, "user_read": 0.01}}`
-- [ ] A `monthly_budget` without `prices.sources.x.post_read` fails `check`, per `@AC-x-6`
-- [ ] With `x` in `source`, `check` lists `X_BEARER_TOKEN`
+- [x] `x` is an object: `accounts` (a list of `{username, id}`, both non-empty strings, the id digits), `include_replies` and `include_reposts` (booleans, default false), `max_posts_per_run` (integer ≥ 1, default 100) and `monthly_budget` (a number ≥ 0, optional); an unknown field is an error
+- [x] `prices.sources` maps a source name to unit prices ≥ 0, such as `{"x": {"post_read": 0.005, "user_read": 0.01}}`
+- [x] A `monthly_budget` without `prices.sources.x.post_read` fails `check`, per `@AC-x-6`
+- [x] With `x` in `source`, `check` lists `X_BEARER_TOKEN`
 
 **Do Not:** read anything from X.
 
@@ -1953,7 +1953,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 5 |
+| To Do | 4 |
 | In Progress | 0 |
-| Done | 67 |
+| Done | 68 |
 | Blocked | 0 |
