@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.79 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.80 | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -299,15 +299,19 @@ to the post, replies and reposts excluded unless asked for. No more than
 `prices.sources.x.post_read`, computed from the usage ledger for the calendar month. Each
 run logs and keeps the posts read and their cost; `dailyscout cost` lists sources beside
 models. A failed or refused request ends X's part and the run goes on. Runs never look up a
-handle; `discover https://x.com/<handle>` does it once.
+handle; `discover https://x.com/<handle>` does it once. **Met in code and tests** —
+CHANGE-0013 (#385 … #394). Every criterion is exercised offline against a recorder that
+answers like X's API v2 and keeps every request, including that no budget is ever exceeded
+and that no handle is looked up during a run. No request has been made to the real X API,
+which needs a paid token.
 
 ### Deliverables
 
-- [ ] The `x` settings and source prices, validated
-- [ ] Source usage and budgets in the interface, the ledger (schema version 6) and `cost`
-- [ ] The X source
-- [ ] `discover` for X profiles
-- [ ] Documentation
+- [x] The `x` settings and source prices, validated
+- [x] Source usage and budgets in the interface, the ledger (schema version 6) and `cost`
+- [x] The X source
+- [x] `discover` for X profiles
+- [x] Documentation
 
 **Why now:** X is where the reader most wants to stop looking (the brief's answer 6 puts it
 after Substack and YouTube), and with M7's ledger and prices its spend can be bounded.
