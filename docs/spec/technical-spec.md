@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.73 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.74 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -94,8 +94,8 @@ rather than after a full fetch.
 ### 2.1 CLI (`cli.py`)
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
-<!-- AMENDED: AMEND-2026-11-30-05, AMEND-2026-12-04-04 -->
-Group `dailyscout` with seven commands, one of them an alias and one a group of subcommands. Commands exit `0` on success and
+<!-- AMENDED: AMEND-2026-11-30-05, AMEND-2026-12-04-04, AMEND-2026-12-04-13 -->
+Group `dailyscout` with eight commands, one of them an alias and one a group of subcommands. Commands exit `0` on success and
 `1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
@@ -136,6 +136,18 @@ Group `dailyscout` with seven commands, one of them an alias and one a group of 
   and says so. An empty window exits `0`; an invalid period or configuration, or a store
   that cannot be opened or keeps no usage, exits `1` with one line.
 <!-- AMENDED: AMEND-2026-12-01-05, AMEND-2026-12-01-07 -->
+<!-- AMENDED: AMEND-2026-12-04-13 -->
+- **`discover`** `URL` — no options. Finds the feeds a page announces (ADR-0027, `discover.py`)
+  and prints them as a JSON list of feed-file entries (`name`, `url`, `description`), in
+  page order (`@AC-pub-8`). An `http(s)` address only. A YouTube `/channel/UC…` address maps
+  to the channel's feed with no request. Otherwise the page is read once, with the feeds'
+  bounds (10 s per operation, 30 s in all, 2 MB): a response that parses as a feed is
+  reported as itself; an HTML page yields every distinct `http(s)` `href` of its
+  `<link rel="alternate">` tags of type `application/rss+xml` or `application/atom+xml`,
+  resolved against the page, named by the tag's `title` or else the page's. No feed, or a
+  page that cannot be read, is a one-line error and exit 1; on YouTube the message suggests
+  the `/channel/` address, since a consent page may stand in for the channel
+  (`@AC-pub-9`). Writes nothing.
 - **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
   as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
   **`kb ask QUESTION`** answers a question from it. **`kb serve`** offers it to MCP clients
@@ -1128,6 +1140,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.74 | 2026-12-04 | AMEND-2026-12-04-13: CHANGE-0012, eighth slice — `dailyscout discover` (§2.1). |
 | 1.73 | 2026-12-04 | AMEND-2026-12-04-12: CHANGE-0012, seventh slice — watching relevant videos (§2.4). |
 | 1.72 | 2026-12-04 | AMEND-2026-12-04-11: CHANGE-0012, sixth slice — `describe_video` on the Gemini adapter (§2.4). |
 | 1.71 | 2026-12-04 | AMEND-2026-12-04-10: CHANGE-0012, fifth slice — the YouTube settings (§2.2). |

@@ -39,7 +39,7 @@ SPEC = (ROOT / "docs/spec/technical-spec.md").read_text()
 CONTRACTS = (ROOT / "docs/spec/api-contracts.md").read_text()
 DATA_MODEL = (ROOT / "docs/spec/data-model.md").read_text()
 
-NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven"}
+NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
 
 
 def test_defaults_table_lists_exactly_the_default_keys():
