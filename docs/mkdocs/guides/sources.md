@@ -1,7 +1,7 @@
-# Substack, YouTube and blogs
+# Substack, YouTube, blogs and X
 
 Daily Scout reads newsletters, YouTube channels and blogs through the feeds they publish
-(ADR-0027). You add each one to your feed file like any other feed. Daily Scout keeps what
+(ADR-0027), and the X accounts you follow through X's official API (ADR-0028). You add each one to your feed file like any other feed. Daily Scout keeps what
 matters to your profile, summarises it, and keeps each item's full text for a year, so you
 can read it later without opening the platform.
 
@@ -119,6 +119,67 @@ that publishes its posts in full in its feed is summarised from the whole post. 
 publishes only teasers is summarised from the teaser, unless you turn on
 [article text](../reference/configuration.md#article-text), which reads the page.
 
+## X
+
+X has no feed. Daily Scout reads the accounts you name through X's official API v2, with
+your own token, and X charges for every post read (ADR-0028). Reading is therefore bounded
+per run and, if you set one, by a monthly budget.
+
+1. **Get a token.** Create an app in the X developer console, buy credits (X's API is
+   pay-per-use), and copy its *Bearer token*. Set it in the environment where Daily Scout
+   runs: `export X_BEARER_TOKEN='…'`. Never put it in `config.json`.
+2. **Add the accounts.** For each account, look it up once:
+
+    ```bash
+    uv run dailyscout discover https://x.com/acme
+    ```
+
+    ```json
+    [
+      {"username": "acme", "id": "1234567890"}
+    ]
+    ```
+
+    The lookup is one paid read, and it says so. Runs use the id and never look the handle
+    up again.
+3. **Configure the source and its bounds**, and add `"x"` to `source`:
+
+    ```json
+    {
+      "source": ["rss", "x"],
+      "x": {
+        "accounts": [{"username": "acme", "id": "1234567890"}],
+        "max_posts_per_run": 100,
+        "monthly_budget": 20
+      },
+      "prices": {"sources": {"x": {"post_read": 0.005, "user_read": 0.01}}}
+    }
+    ```
+
+    The prices above are an example only. Copy the current ones from
+    [X's pricing page](https://docs.x.com/x-api/getting-started/pricing).
+
+What a run does:
+
+- **It reads each account's posts in the run's window** (`hours_back`), with replies and
+  reposts left out unless you set `include_replies` or `include_reposts`. Each post arrives
+  with its full text and a link to it on X.
+- **It never reads more than `max_posts_per_run`** (default 100) posts.
+- **With `monthly_budget` set**, it never reads more than what is left of the budget this
+  calendar month (UTC) pays for, at `prices.sources.x.post_read`. The month's spend is
+  worked out from what earlier runs kept. When the budget is reached, X stops and the rest of
+  the run goes on. A budget needs the `post_read` price, and `dailyscout check` says so.
+- **What X cost is in the log** (`Source usage: x — 87 post_read`, `Source cost: x — …`) and in
+  [`dailyscout cost`](../reference/cli.md#dailyscout-cost).
+- **If X refuses or fails a request**, X's part of the run ends with one line saying so, and
+  your other sources still arrive.
+
+!!! tip "Match the window to your schedule"
+    Every post in the window is paid for, relevant or not, and a post read in two runs is
+    paid for twice. Run Daily Scout once a day with `hours_back` at 24 (the default) and each
+    post is read about once. The budget Daily Scout keeps is its own estimate from what it
+    recorded; the credits you bought from X are the hard limit.
+
 ## Reading the full text later
 
 Every delivered or collected article keeps its text in the store: the post from its feed,
@@ -136,5 +197,5 @@ original kept. The text is escaped, so it cannot add links or formatting to your
 
 - **LinkedIn, Facebook and Instagram** offer no feed or API open to this use, and Daily
   Scout does not scrape them.
-- **X** is a separate source with its own milestone.
+- **X lists, search and your home timeline**: only the accounts you name are read.
 - **YouTube transcripts** are not fetched: YouTube's API gives them only to a video's owner.

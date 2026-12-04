@@ -1860,13 +1860,13 @@ Decomposed after ADR-0028 (CHANGE-0013).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-081, TASK-082 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** readers and their agents need to set X up and bound its cost.
 
 **Acceptance Criteria:**
-- [ ] The sources guide, configuration reference, CLI reference and agent setup guide describe getting a token, adding accounts with `discover`, the bounds and the budget, and matching `hours_back` to the schedule
-- [ ] CHANGELOG has an Added entry
+- [x] The sources guide, configuration reference, CLI reference and agent setup guide describe getting a token, adding accounts with `discover`, the bounds and the budget, and matching `hours_back` to the schedule
+- [x] CHANGELOG has an Added entry
 
 **Do Not:** state X's prices as fact; point to its pricing page.
 
@@ -1953,7 +1953,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 71 |
+| Done | 72 |
 | Blocked | 0 |

@@ -56,6 +56,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `youtube_video_analysis` | boolean | `false` | Watch relevant YouTube videos with a Gemini model. See [Substack, YouTube and blogs](../guides/sources.md#youtube). |
 | `youtube_video_model` | string | _(unset)_ | The Gemini model that watches videos; required when analysis is on. No default. |
 | `youtube_max_videos_per_run` | integer | `3` | Most videos watched per run, highest score first. At least 1. |
+| `x` | object | _(unset)_ | The X accounts to read and the bounds on what reading them costs. See [X](../guides/sources.md#x). |
 | `prices` | object | _(unset)_ | Your prices per million tokens, so each run states its cost. Nothing is bundled. See [Cost](#cost). |
 
 !!! note "Validation and unknown names"
@@ -316,6 +317,7 @@ Secrets are always provided via environment variables — they must never be wri
 | `ANTHROPIC_API_KEY` | `llm_provider=claude` (default) |
 | `OPENAI_API_KEY` | `llm_provider=openai` |
 | `GOOGLE_API_KEY` | `llm_provider=gemini`, or `youtube_video_analysis` on |
+| `X_BEARER_TOKEN` | `x` among the sources ([how](../guides/sources.md#x)) |
 | `SUBSTACK_SID` | optional: your `substack.sid` cookie, to read paid Substack posts in full ([how](../guides/sources.md#substack)) |
 | `GROQ_API_KEY` | `llm_provider=litellm` with a `groq/` model |
 | `SLACK_WEBHOOK_URL` | `delivery_platform=slack` (default) |
@@ -455,7 +457,8 @@ With `fetch_article_text` on but the extra not installed, `dailyscout check` rep
 
 ## Sources
 
-`source` names one source, or lists several to combine in one digest:
+`source` names one source, or lists several to combine in one digest. The built-in sources
+are `rss`, `hackernews` and `x` (see [X](../guides/sources.md#x)):
 
 ```json
 {
@@ -477,8 +480,8 @@ With a list:
   returns anything does the run end without a digest.
 - Each name may appear once, and `dailyscout check` reports an unknown name by its position,
   e.g. `source[1]`.
-- Source-specific settings (`feed_path`, `hn_min_points`, `hn_max_stories`) apply to their
-  source wherever it appears in the list. Every source's articles add to the LLM calls a run
+- Source-specific settings (`feed_path`, `hn_min_points`, `hn_max_stories`, `x`) apply to
+  their source wherever it appears in the list. Every source's articles add to the LLM calls a run
   makes.
 
 ### Hacker News

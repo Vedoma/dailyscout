@@ -57,7 +57,8 @@ Ask in plain language. Never ask them to write JSON. You need:
    email; every day, once a week (which day) or once a month (which day of the month).
 3. **Which model to use.** Claude, OpenAI, Gemini, or a local model through LiteLLM.
 4. **Which sources.** The bundled news feeds, Hacker News, both, or their own: the
-   newsletters (Substack and others), YouTube channels and blogs where their market talks.
+   newsletters (Substack and others), YouTube channels, blogs and X accounts where their
+   market talks.
    Ask for names or addresses; you find the feeds.
 
 When an answer is vague, propose a concrete profile and ask them to correct it. People
@@ -93,6 +94,11 @@ Two options cost or need more, so offer them rather than switching them on:
 
 - **Paid Substack posts in full** need the person's own `SUBSTACK_SID` cookie. Explain what
   it is, let them set it in the environment, and never write it to a file.
+- **X** costs money for every post read. If they want it, they need their own X API token
+  and credits; look each account up with `dailyscout discover https://x.com/<handle>` (one
+  paid read each), set `max_posts_per_run` and a `monthly_budget` they agree to, and copy the
+  current price per post read from X's pricing page into `prices.sources.x`. See
+  [X](sources.md#x).
 - **Watching YouTube videos** costs model tokens for every minute of video. If they want it,
   set `youtube_video_analysis`, a current Gemini model in `youtube_video_model` (look it up;
   there is no default), and a small `youtube_max_videos_per_run`, and price that model in

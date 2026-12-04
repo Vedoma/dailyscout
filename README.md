@@ -14,7 +14,7 @@ AI-powered news curation platform — fetch articles from RSS feeds and Hacker N
 
 ## Features
 
-- **Sources** — 24 bundled RSS feeds across APAC, EMEA and US/NORAM, your own feed file, and Hacker News; list several and they are combined, with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file — `dailyscout discover <address>` finds their feeds — with paid Substack posts read in full with your own login, and relevant videos optionally watched by a Gemini model
+- **Sources** — 24 bundled RSS feeds across APAC, EMEA and US/NORAM, your own feed file, and Hacker News; list several and they are combined, with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file — `dailyscout discover <address>` finds their feeds — with paid Substack posts read in full with your own login, and relevant videos optionally watched by a Gemini model. X accounts are read through X's official API with your own token, bounded per run and by a monthly budget
 - **Scoring for your reader** — describe who is reading in a `profile` (role, sector, region, interests, topics to ignore, organisations to watch) and articles are judged against that situation; with no profile they are scored for general interest
 - **Concise summaries** — 2–3 sentences written for busy professionals, optionally from the article's own text rather than the feed's teaser (`fetch_article_text`, with the `fulltext` extra)
 - **No repeats** — delivered articles are remembered in a local SQLite file, so a later run never sends the same story twice; history is pruned after `retention_days` (default 365)
