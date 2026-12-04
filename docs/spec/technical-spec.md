@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.78 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.79 | **Status:** Draft | **Last Updated:** 2026-12-04
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -150,7 +150,12 @@ Group `dailyscout` with eight commands, one of them an alias and one a group of 
   resolved against the page, named by the tag's `title` or else the page's. No feed, or a
   page that cannot be read, is a one-line error and exit 1; on YouTube the message suggests
   the `/channel/` address, since a consent page may stand in for the channel
-  (`@AC-pub-9`). Writes nothing.
+  (`@AC-pub-9`). Writes nothing. <!-- AMENDED: AMEND-2026-12-04-18 --> An X profile address
+  (`x.com` or `twitter.com`, `/<handle>`) is looked up instead (ADR-0028): one
+  `GET https://api.x.com/2/users/by/username/<handle>` with `X_BEARER_TOKEN`, printing the
+  `{"username", "id"}` entry for `x.accounts` and, on stderr, that it was one paid user read
+  (`@AC-x-8`). No token, an unknown account or a refused request is a one-line error and
+  exit 1; without the token nothing is sent.
 - **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
   as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
   **`kb ask QUESTION`** answers a question from it. **`kb serve`** offers it to MCP clients
@@ -1203,6 +1208,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.79 | 2026-12-04 | AMEND-2026-12-04-18: CHANGE-0013, fourth slice — `discover` looks up X accounts (§2.1). |
 | 1.78 | 2026-12-04 | AMEND-2026-12-04-17: CHANGE-0013, third slice — the X source (§2.3). |
 | 1.77 | 2026-12-04 | AMEND-2026-12-04-16: CHANGE-0013, second slice — source spend counted, priced and capped; schema version 6 (§2.6). |
 | 1.76 | 2026-12-04 | AMEND-2026-12-04-15: CHANGE-0013, first slice — the X settings and source prices (§2.2). |

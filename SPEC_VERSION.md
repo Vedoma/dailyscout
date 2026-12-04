@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.78 |
+| **Spec Version** | 1.79 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-04 |
 | **Spec Owner** | Vedoma |
@@ -115,6 +115,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.76 | AMEND-2026-12-04-15 | 2026-12-04 | Vedoma | CHANGE-0013, first slice: the X settings and source prices | TASK-079 |
 | 1.77 | AMEND-2026-12-04-16 | 2026-12-04 | Vedoma | CHANGE-0013, second slice: what a paid source spends, counted, priced and capped (schema version 6) | TASK-080 |
 | 1.78 | AMEND-2026-12-04-17 | 2026-12-04 | Vedoma | CHANGE-0013, third slice: the X source | TASK-081 |
+| 1.79 | AMEND-2026-12-04-18 | 2026-12-04 | Vedoma | CHANGE-0013, fourth slice: `discover` looks up X accounts | TASK-082 |
+
+### AMEND-2026-12-04-18
+
+- **Version bump:** 1.78 → 1.79
+- **Change:** CHANGE-0013 (ADR-0028). technical-spec §2.1 and api-contracts §1: an X
+  profile address is looked up once with the token and printed as an `x.accounts` entry,
+  with a note that it was one paid read.
+- **Affected tasks:** TASK-082
 
 ### AMEND-2026-12-04-17
 
