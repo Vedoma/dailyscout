@@ -25,9 +25,9 @@ The behavioural prerequisite is delivered: `docs/spec/behavior/publication-sourc
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-077 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
-- [ ] Milestone M8 is marked met, or what is missing is stated
+- [x] The spec is audited against the running code for claims this change made false
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] Milestone M8 is marked met, or what is missing is stated

@@ -1,6 +1,6 @@
 # CHANGE-0012: Substack, YouTube and blogs
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-12-04
 
 ## Why

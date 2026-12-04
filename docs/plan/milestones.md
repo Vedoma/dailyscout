@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.74 | **Last Updated:** 2026-12-04
+**Spec Version:** 1.75 | **Last Updated:** 2026-12-04
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -260,18 +260,24 @@ in full, the cookie reaching no other host, redirects included. With
 `youtube_video_analysis`, at most `youtube_max_videos_per_run` relevant videos are watched by
 `youtube_video_model`, a failure keeping the description. `dailyscout discover URL` prints a
 page's feed entries and writes nothing. Delivered and collected articles keep their capped
-text, `retention_days` defaults to 365, and `report --with-text` shows it.
+text, `retention_days` defaults to 365, and `report --with-text` shows it. **Met in code and
+tests** — CHANGE-0012 (#364 … #381). Each criterion is exercised offline, with real feed
+documents parsed by feedparser and the Gemini request built from the SDK's real types.
+`discover` and the feed parsing were also run against real pages and feeds: blogs and
+newsletters were found, YouTube channel feeds parsed with their descriptions, and a YouTube
+`@handle` met the EU consent page, as ADR-0027 expected. No video has been watched by a real
+model, and no paid Substack post read with a real login.
 
 ### Deliverables
 
-- [ ] Feed content kept as article text
-- [ ] Stored text (schema version 5) and a one-year default retention
-- [ ] `report --with-text`
-- [ ] Paid Substack posts with the reader's login
-- [ ] The YouTube settings, and `describe_video` on the Gemini adapter
-- [ ] Watching relevant videos
-- [ ] `dailyscout discover`
-- [ ] Documentation
+- [x] Feed content kept as article text
+- [x] Stored text (schema version 5) and a one-year default retention
+- [x] `report --with-text`
+- [x] Paid Substack posts with the reader's login
+- [x] The YouTube settings, and `describe_video` on the Gemini adapter
+- [x] Watching relevant videos
+- [x] `dailyscout discover`
+- [x] Documentation
 
 **Why now:** M7 made collection and its cost visible; these are the sources the reader asked
 for first (the brief's answer 6), and all but X are free to read.
