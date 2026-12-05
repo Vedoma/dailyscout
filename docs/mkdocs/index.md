@@ -37,19 +37,19 @@ See the [Quickstart guide](getting-started/quickstart.md) for a detailed walkthr
 ## Architecture
 
 ```
-RSS feeds or Hacker News → Fetch → Filter & Score (LLM) → Summarise (LLM) → Deliver
+RSS feeds, Hacker News or X → Fetch → Filter & Score (LLM) → Summarise (LLM) → Deliver
 ```
 
 The pipeline is built on an adapter pattern:
 
-- **Source adapters** fetch articles (RSS, Hacker News; extensible through your own package)
+- **Source adapters** fetch articles (RSS, Hacker News, X; extensible through your own package)
 - **LLM adapters** score and summarise articles (Claude, OpenAI, Gemini, LiteLLM)
 - **Delivery adapters** format and send the digest (Slack, Teams, Google Chat, Email)
 
 ## Untrusted content
 
-Feed items, Hacker News posts and fetched article pages are written by people you never chose
-to trust, and they reach both the model and your team's channel. Daily Scout treats them as
+Feed items, Hacker News and X posts, fetched article pages and videos are made by people
+you never chose to trust, and they reach both the model and your team's channel. Daily Scout treats them as
 data at every step (ADR-0019):
 
 - **In prompts**, each article is a numbered, escaped element, and the model is told its
