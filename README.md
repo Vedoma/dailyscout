@@ -166,7 +166,15 @@ uv run ruff check src/
 
 # Format
 uv run ruff format src/
+
+# Type-check
+uv run mypy src/dailyscout/
+
+# Check the specification
+node scripts/spec-lint.mjs
 ```
+
+Work is spec-driven: behaviour is specified in [`docs/spec/`](docs/spec/) before it is built. See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## License
 
