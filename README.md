@@ -122,12 +122,14 @@ Run it once a day — from cron, a systemd timer, Docker or GitHub Actions — e
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `source` | `rss` | `rss`, `hackernews`, or a list such as `["rss", "hackernews"]` to combine them |
+| `source` | `rss` | `rss`, `hackernews`, `x`, or a list such as `["rss", "hackernews"]` to combine them |
+| `feed_path` | bundled feeds | Your own feed file: newsletters, YouTube channels, blogs |
 | `profile` | _(unset)_ | Who is reading: `role`, `sector`, `region`, `interests`, `ignore`, `watch` |
 | `llm_provider` | `claude` | LLM backend: `claude` / `openai` / `gemini` / `litellm` |
 | `model` | `claude-sonnet-4-20250514` | Model ID (provider-specific) |
 | `model_filter`, `model_summarize` | `model` | A cheaper model for scoring, a stronger one for summaries |
 | `delivery_platform` | `slack` | Delivery target: `slack` / `teams` / `googlechat` / `email` |
+| `delivery_schedule` | `daily` | `daily`, `weekly` (on `delivery_weekday`) or `monthly` (on `delivery_day`) |
 | `top_n_stories` | `10` | Max articles in digest |
 | `hours_back` | `24` | Fetch window in hours |
 | `min_relevance_score` | `5` | Minimum score (0–10) to include |
