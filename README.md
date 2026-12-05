@@ -41,7 +41,7 @@ Each layer is an abstract base class resolved by name through a registry — add
 
 ## Quick Start
 
-> **Using an AI agent?** Ask it to follow [Set up Daily Scout with your agent](https://vedoma.github.io/dailyscout/guides/agent-setup/): it interviews you, writes and checks the configuration, keeps your secrets out of files, and shows you a dry run before anything is delivered.
+> **Using an AI agent?** Ask it to follow [Set up Daily Scout with your agent](docs/mkdocs/guides/agent-setup.md): it interviews you, writes and checks the configuration, keeps your secrets out of files, and shows you a dry run before anything is delivered.
 
 ### 1. Install
 
@@ -137,8 +137,23 @@ Run it once a day — from cron, a systemd timer, Docker or GitHub Actions — e
 | `store_path` | `$XDG_DATA_HOME/dailyscout/articles.db` | Where delivered articles are remembered; keep it between scheduled runs |
 | `retention_days` | `365` | How long delivered articles and their text are remembered, and how far back `report` can see |
 | `kb_path` | beside `store_path` | Where `kb build` writes the knowledge base |
+| `prices` | _(unset)_ | Your prices per million tokens per model, and per paid source, so runs state what they cost |
 
-A default set of feeds ships with the package; point `feed_path` at your own JSON file to replace it. Every key — batching, retries, Hacker News thresholds and the rest — is listed in the [configuration reference](https://vedoma.github.io/dailyscout/reference/configuration/), and `dailyscout check` validates a config without running anything.
+A default set of feeds ships with the package; point `feed_path` at your own JSON file to replace it. Every key — batching, retries, YouTube video analysis, X limits and budget, and the rest — is listed in the [configuration reference](docs/mkdocs/reference/configuration.md), and `dailyscout check` validates a config without running anything.
+
+## Documentation
+
+- [Quickstart](docs/mkdocs/getting-started/quickstart.md)
+- [Set up with your agent](docs/mkdocs/guides/agent-setup.md) — let an AI agent interview you and write the configuration
+- [Substack, YouTube, blogs and X](docs/mkdocs/guides/sources.md)
+- [Scheduled runs](docs/mkdocs/guides/scheduled-runs.md) — daily, weekly or monthly delivery
+- [Knowledge base](docs/mkdocs/guides/knowledge-base.md)
+- [Docker deployment](docs/mkdocs/guides/docker-deployment.md)
+- [Configuration reference](docs/mkdocs/reference/configuration.md) and [CLI reference](docs/mkdocs/reference/cli.md)
+- Writing your own [LLM](docs/mkdocs/guides/custom-llm-adapter.md), [delivery](docs/mkdocs/guides/custom-delivery-adapter.md) or [source](docs/mkdocs/guides/custom-source-adapter.md) adapter
+- [Architecture decision records](docs/adr/README.md)
+
+The documentation site at [vedoma.github.io/dailyscout](https://vedoma.github.io/dailyscout/) is published from each release.
 
 ## Development
 
