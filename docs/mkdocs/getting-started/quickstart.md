@@ -128,4 +128,10 @@ delivered and why.
 - [Configuration reference](../reference/configuration.md) — all config keys, LLM and delivery
   provider examples
 - [CLI reference](../reference/cli.md) — full flag documentation and cron/CI usage
+- [Substack, YouTube, blogs and X](../guides/sources.md) — add newsletters, channels, blogs
+  and X accounts
+- [Scheduled runs](../guides/scheduled-runs.md) — run it every day, and get the digest daily,
+  weekly or monthly
+- [Knowledge base](../guides/knowledge-base.md) — turn what was delivered into linked pages
+  you can ask questions of
 - [Custom LLM adapter](../guides/custom-llm-adapter.md) — plug in your own model provider
