@@ -46,6 +46,18 @@ Pass the variables required by your chosen LLM provider and delivery platform:
 | `TEAMS_WEBHOOK_URL` | `delivery_platform=teams` |
 | `GOOGLE_CHAT_WEBHOOK_URL` | `delivery_platform=googlechat` |
 | `EMAIL_SMTP_HOST`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`, `EMAIL_TO` | `delivery_platform=email` |
+| `X_BEARER_TOKEN` | `x` among the sources ([how](sources.md#x)) |
+| `SUBSTACK_SID` | optional: to read paid Substack posts in full ([how](sources.md#substack)) |
+
+`dailyscout check` lists the variables your configuration needs.
+
+!!! note "The image installs no extras"
+    The image contains the core package only, so it runs the Claude adapter and every
+    delivery platform. OpenAI, Gemini and LiteLLM, summaries from the article's own page,
+    paid Substack posts and YouTube video analysis need extras the image does not install,
+    and Daily Scout names the missing one: `dailyscout check` for article text and video,
+    the run itself for a provider. Build your own image with them, or run Daily Scout from
+    a clone with `uv sync --extra …`.
 
 ### Custom Feeds
 

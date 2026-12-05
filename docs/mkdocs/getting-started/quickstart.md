@@ -101,9 +101,11 @@ uv run dailyscout run --verbose
 A full run adds `INFO Generating summaries with Claude…`, the delivery lines (for Slack,
 `INFO Posting to Slack…` then `INFO Successfully posted to Slack!`) and `INFO Done!`. The
 usage lines then cover both models — the scoring model's calls and the one summarising
-call — which is what a scheduled run costs. Daily Scout reports tokens, not money: multiply
-by your provider's prices. The articles it delivered are remembered, so the next run will
-not send them again; `uv run dailyscout report` shows what was delivered and why.
+call — which is what a scheduled run costs. Set your provider's
+[prices](../reference/configuration.md#cost) and each run also states what it cost, and
+`uv run dailyscout cost` totals any past period. The articles it delivered are remembered,
+so the next run will not send them again; `uv run dailyscout report` shows what was
+delivered and why.
 
 ## Troubleshooting
 
@@ -126,4 +128,10 @@ not send them again; `uv run dailyscout report` shows what was delivered and why
 - [Configuration reference](../reference/configuration.md) — all config keys, LLM and delivery
   provider examples
 - [CLI reference](../reference/cli.md) — full flag documentation and cron/CI usage
+- [Substack, YouTube, blogs and X](../guides/sources.md) — add newsletters, channels, blogs
+  and X accounts
+- [Scheduled runs](../guides/scheduled-runs.md) — run it every day, and get the digest daily,
+  weekly or monthly
+- [Knowledge base](../guides/knowledge-base.md) — turn what was delivered into linked pages
+  you can ask questions of
 - [Custom LLM adapter](../guides/custom-llm-adapter.md) — plug in your own model provider
