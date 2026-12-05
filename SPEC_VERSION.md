@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.80 |
+| **Spec Version** | 1.81 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-04 |
+| **Last Updated** | 2026-12-06 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -117,6 +117,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.78 | AMEND-2026-12-04-17 | 2026-12-04 | Vedoma | CHANGE-0013, third slice: the X source | TASK-081 |
 | 1.79 | AMEND-2026-12-04-18 | 2026-12-04 | Vedoma | CHANGE-0013, fourth slice: `discover` looks up X accounts | TASK-082 |
 | 1.80 | AMEND-2026-12-04-19 | 2026-12-04 | Vedoma | CHANGE-0013 delivered: X as a source; spec audited; M9 met in code | TASK-079 … TASK-084 |
+| 1.81 | AMEND-2026-12-06-01 | 2026-12-06 | Vedoma | api-contracts §5: the package version is 0.5.0, the first release under ADR-0018 | — |
+
+### AMEND-2026-12-06-01
+
+- **Version bump:** 1.80 → 1.81
+- **Change:** api-contracts §5 said `dailyscout.__version__` was still `0.4.0` and not yet
+  bumped. It is now `0.5.0`, the first release under ADR-0018's rule.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-04-19
 
