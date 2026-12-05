@@ -18,6 +18,8 @@
 # Install
 uv sync
 
+# Or let your AI agent set it up: see "Set up with your agent"
+
 # Scaffold config
 dailyscout init
 
@@ -30,7 +32,7 @@ dailyscout run --dry-run --verbose
 dailyscout run
 ```
 
-See the [Quickstart guide](getting-started/quickstart.md) for a detailed walkthrough.
+See the [Quickstart guide](getting-started/quickstart.md) for a detailed walkthrough, or ask your AI agent to follow [Set up Daily Scout with your agent](guides/agent-setup.md).
 
 ## Architecture
 
