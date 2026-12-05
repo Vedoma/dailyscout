@@ -10,6 +10,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-06 - Reader profiles, memory, knowledge base, new sources, schedules and cost
+
 ### Added
 - **X as a source.** Add `"x"` to `source`, set `X_BEARER_TOKEN`, and list the accounts to follow in `x.accounts`; `dailyscout discover https://x.com/<handle>` looks an account up once (one paid read) and prints its entry, so runs never pay for a lookup. Each account's posts in the run's window arrive with their full text and a link, replies and reposts left out unless asked for. Reading is bounded by `x.max_posts_per_run` (default 100) and, with `x.monthly_budget` and `prices.sources.x.post_read`, by what is left of this month's budget, worked out from what earlier runs kept. Every run logs what X cost, `dailyscout cost` lists sources beside models, and if X fails or refuses a request the rest of the run goes on. The article store moves to schema version 6 automatically on first open (ADR-0028)
 - **Substack, YouTube and blogs.** Add newsletters, YouTube channels and blogs to your feed file like any feed; the new **`dailyscout discover <address>`** finds a page's RSS or Atom feeds and prints the entries to paste (a YouTube `/channel/UC…` address needs no request). A feed that carries its posts in full — Substack, and many blogs — is now summarised from the whole post rather than its teaser, with no page fetched. Set **`SUBSTACK_SID`** to your own `substack.sid` cookie (and install `dailyscout[fulltext]`) to have paid posts on `*.substack.com` read in full; the cookie goes to Substack and nowhere else, redirects included, and is never logged. Set **`youtube_video_analysis`** with a Gemini **`youtube_video_model`** (no default) to have the best-scored videos, at most **`youtube_max_videos_per_run`** (default 3), watched and summarised from what they say; it needs `GOOGLE_API_KEY` and `dailyscout[gemini]` whatever provider scores, and its usage and cost are reported like any model's (ADR-0027)
@@ -207,6 +209,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ---
 
+[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Vedoma/dailyscout/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Vedoma/dailyscout/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Vedoma/dailyscout/compare/v0.2.1...v0.3.0
 [0.2.1]: https://github.com/Vedoma/dailyscout/compare/v0.2.0...v0.2.1
