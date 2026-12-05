@@ -91,15 +91,30 @@ export EMAIL_USERNAME=digest@example.com
 export EMAIL_PASSWORD=secret
 ```
 
+**Optional sources** — only if you use them:
+
+```bash
+export SUBSTACK_SID=...      # your substack.sid cookie, to read paid Substack posts in full
+export X_BEARER_TOKEN=...    # X's official API, with "x" among the sources (paid)
+export GOOGLE_API_KEY=...    # Gemini, also used to watch YouTube videos when that is on
+```
+
+Secrets are only ever read from the environment; `dailyscout check` lists the ones your configuration needs.
+
 ### 4. Run
 
 ```bash
 uv run dailyscout check      # validate config.json, list the variables it needs
+uv run dailyscout run --dry-run --verbose   # list what would pass the filter; nothing is delivered
 uv run dailyscout run        # fetch, filter, summarise, deliver
+uv run dailyscout discover https://example.substack.com   # find a page's feed for your feed file
 uv run dailyscout report     # what was delivered over the last 30 days
+uv run dailyscout cost       # what the last 30 days cost, at your prices
 uv run dailyscout kb build   # update the knowledge base from delivered articles
 uv run dailyscout kb ask "What has Acme done lately?"   # a cited answer from it
 ```
+
+Run it once a day — from cron, a systemd timer, Docker or GitHub Actions — even with a weekly or monthly schedule; see [Scheduled runs](docs/mkdocs/guides/scheduled-runs.md).
 
 ## Configuration
 
