@@ -1,0 +1,1327 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="AI-powered news curation platform — fetch, filter, score, summarise, deliver">
+      
+      
+      
+        <link rel="canonical" href="https://vedoma.github.io/dailyscout/adr/0025-scheduled-delivery/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>ADR-0025: Collecting Every Run, Delivering on a Schedule - DailyScout</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adr-0025-collecting-every-run-delivering-on-a-schedule" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DailyScout" class="md-header__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/favicon.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DailyScout
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-0025: Collecting Every Run, Delivering on a Schedule
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+  
+
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DailyScout" class="md-nav__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/favicon.png" alt="logo">
+
+    </a>
+    DailyScout
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agent-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up with Your Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Substack, YouTube, Blogs and X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/scheduled-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/knowledge-base/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-llm-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom LLM Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-delivery-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Delivery Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-source-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Source Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision Records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#status-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status history
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision Drivers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#considered-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Considered Options
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Decision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#daily-unchanged" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        daily: unchanged
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#weekly-and-monthly-every-run-collects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        weekly and monthly: every run collects
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#then-a-delivery-if-one-is-due" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Then, a delivery if one is due
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-first-run" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The first run
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-kept-and-for-how-long" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is kept, and for how long
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#a-period-report-covers-everything-collected" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        A period report covers everything collected
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#interfaces" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Interfaces
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#checking-the-configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Checking the configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consequences
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Consequences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#positive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Positive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#negative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Negative
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#neutral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Neutral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adr-0025-collecting-every-run-delivering-on-a-schedule">ADR-0025: Collecting Every Run, Delivering on a Schedule<a class="headerlink" href="#adr-0025-collecting-every-run-delivering-on-a-schedule" title="Permanent link">&para;</a></h1>
+<h2 id="status-history">Status history<a class="headerlink" href="#status-history" title="Permanent link">&para;</a></h2>
+<ul>
+<li>2026-12-03 - proposed by @akei9</li>
+<li>2026-12-03 - accepted by @akei9 (#324)</li>
+</ul>
+<h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
+<p>Daily Scout delivers on every run. Each run fetches, scores and keeps the top
+<code>top_n_stories</code> (10 by default), summarises them, delivers them and records them as
+delivered (ADR-0011). Everything else it scored is forgotten. A period report
+(ADR-0012) reads only what was delivered.</p>
+<p>The accepted brief <code>docs/product/brief-social-sources.md</code> asks for the opposite rhythm:
+collect continuously, deliver when the reader wants it. Its answer to question 4 makes
+the schedule configurable, with daily as the default. Its outcome 2 requires that a
+monthly report draws on everything collected in the month, not only on what a digest
+delivered. The scenarios in <code>docs/spec/behavior/scheduled-delivery.feature</code>
+(<code>@AC-schedule-1</code> … <code>@AC-schedule-10</code>) were written first.</p>
+<p>Three facts constrain the design:</p>
+<ul>
+<li><strong>Daily Scout is not a service.</strong> It runs when the reader's scheduler starts it (cron,
+  a CI schedule) and exits. The technical spec states that there is no daemon, and
+  nothing in this milestone changes that.</li>
+<li><strong>A scheduler can miss a run.</strong> A laptop asleep on Monday, or a CI outage, must delay a
+  weekly delivery, not skip a week.</li>
+<li><strong>Delivery is a public contract.</strong> <code>DeliveryAdapter.format_message(articles)</code> is
+  implemented by third parties (ADR-0010, ADR-0018), so a period heading cannot become a
+  required argument.</li>
+</ul>
+<h2 id="decision-drivers">Decision Drivers<a class="headerlink" href="#decision-drivers" title="Permanent link">&para;</a></h2>
+<ul>
+<li>An existing configuration behaves exactly as before (<code>@AC-schedule-1</code>).</li>
+<li>Nothing collected is lost: not by a missed run, not by a failed delivery, not by a
+  digest that holds fewer articles than the period collected.</li>
+<li>Cost per run stays bounded. Collecting more articles means summarising more of them.</li>
+<li>The reader's scheduler stays the only clock: one daily cron entry serves every schedule.</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="headerlink" href="#considered-options" title="Permanent link">&para;</a></h2>
+<ol>
+<li><strong>A separate <code>collect</code> command plus <code>report --deliver</code>.</strong> The reader schedules two
+   commands at two cadences. Rejected: two cron entries to get right, and the delivery
+   date lives in the scheduler instead of the configuration an agent writes and
+   <code>dailyscout check</code> validates.</li>
+<li><strong><code>run</code> decides from the configuration whether a delivery is due</strong> (chosen). One daily
+   cron entry; every run collects; the run that finds a delivery due also delivers.</li>
+<li><strong>A long-running scheduler inside Daily Scout.</strong> Rejected: it makes Daily Scout a
+   service, which the brief keeps for a later direction.</li>
+</ol>
+<h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
+<h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>delivery_schedule</code></td>
+<td><code>"daily"</code>, <code>"weekly"</code> or <code>"monthly"</code></td>
+<td><code>"daily"</code></td>
+</tr>
+<tr>
+<td><code>delivery_weekday</code></td>
+<td><code>"monday"</code> … <code>"sunday"</code>; weekly only</td>
+<td><code>"monday"</code></td>
+</tr>
+<tr>
+<td><code>delivery_day</code></td>
+<td>1–28; monthly only, so that every month has it</td>
+<td><code>1</code></td>
+</tr>
+<tr>
+<td><code>collect_max_per_run</code></td>
+<td>integer ≥ 1; how many relevant articles a collecting run keeps</td>
+<td><code>30</code></td>
+</tr>
+</tbody>
+</table>
+<p>A delivery is <strong>due</strong> at 00:00 UTC of the scheduled day. Times are in UTC only; a
+reader's time zone can be added later without changing these keys. <code>top_n_stories</code> keeps
+its meaning: how many articles one delivery holds. The reference documentation suggests
+raising it for weekly and monthly schedules.</p>
+<h3 id="daily-unchanged"><code>daily</code>: unchanged<a class="headerlink" href="#daily-unchanged" title="Permanent link">&para;</a></h3>
+<p>With <code>delivery_schedule</code> absent or <code>"daily"</code>, <code>run</code> does exactly what it does today,
+including what it stores (<code>@AC-schedule-1</code>).</p>
+<h3 id="weekly-and-monthly-every-run-collects"><code>weekly</code> and <code>monthly</code>: every run collects<a class="headerlink" href="#weekly-and-monthly-every-run-collects" title="Permanent link">&para;</a></h3>
+<ol>
+<li>Fetch, then drop every link already delivered <strong>or collected</strong> (<code>@AC-schedule-5</code>).</li>
+<li>Score as today, keeping at most <code>collect_max_per_run</code> articles that reach
+   <code>min_relevance_score</code>. The adapters' existing top-N cut is given this bound instead of
+   <code>top_n_stories</code>.</li>
+<li>Fetch article text when configured, then summarise.</li>
+<li>Keep them as <strong>collected</strong>, with the time of collection.</li>
+</ol>
+<p>A run that fetched nothing new, or kept nothing, still goes on to step 5.</p>
+<h3 id="then-a-delivery-if-one-is-due">Then, a delivery if one is due<a class="headerlink" href="#then-a-delivery-if-one-is-due" title="Permanent link">&para;</a></h3>
+<p>The <strong>last delivery</strong> is the latest time a delivery was recorded, including an empty
+one (below). The <strong>boundary</strong> is the latest scheduled time at or before now. A delivery
+is due when there has never been one, or when the last delivery is older than the
+boundary. A run a day late therefore still delivers. Because the next boundary is
+computed from the calendar, not from the late run, the schedule does not drift
+(<code>@AC-schedule-4</code>).</p>
+<p>When a delivery is due:</p>
+<ol>
+<li><strong>What the period holds:</strong> every article collected after the last delivery, and not
+   delivered.</li>
+<li><strong>What the digest shows:</strong> the <code>top_n_stories</code> highest-scored of them. Ties go to the
+   earliest collected, then by link.</li>
+<li><strong>Delivering.</strong> The digest goes through <code>format_period_message</code> (below), titled with
+   the schedule and the period, for example <em>Weekly digest — 24–30 November 2026</em>
+   (<code>@AC-schedule-3</code>).</li>
+<li><strong>On success,</strong> those articles are recorded as delivered, exactly as a daily run
+   records them. The rest stay collected. Every later period starts after this delivery,
+   so they never reach a later digest; a period report still includes them
+   (<code>@AC-schedule-6</code>).</li>
+<li><strong>On failure,</strong> nothing is recorded, so the next run delivers the same period plus
+   whatever it collected since (<code>@AC-schedule-7</code>).</li>
+<li><strong>An empty period</strong> is recorded as an empty delivery: it closes the period without a
+   message, and the log says the period had nothing to deliver (<code>@AC-schedule-8</code>).
+   Without this record, the next day's run would find a delivery still due and send a
+   one-day digest mid-week.</li>
+</ol>
+<p>When none is due, the log says when the next delivery is (<code>@AC-schedule-2</code>).</p>
+<h3 id="the-first-run">The first run<a class="headerlink" href="#the-first-run" title="Permanent link">&para;</a></h3>
+<p>There has never been a delivery, so the first run delivers what it collected at once.
+That shows the reader that the configuration works. The second delivery follows the
+schedule.</p>
+<h3 id="what-is-kept-and-for-how-long">What is kept, and for how long<a class="headerlink" href="#what-is-kept-and-for-how-long" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>The store gains collected articles:</strong> the fields of a delivered article plus the
+  time of collection. They are pruned by <code>retention_days</code> like delivered history.</li>
+<li><strong>Deliveries are still recorded as now.</strong> The knowledge base (ADR-0023) keeps being
+  built from delivered articles. Building it from everything collected is a later
+  decision, because it changes what ADR-0023's pages claim to cover.</li>
+</ul>
+<h3 id="a-period-report-covers-everything-collected">A period report covers everything collected<a class="headerlink" href="#a-period-report-covers-everything-collected" title="Permanent link">&para;</a></h3>
+<p><code>dailyscout report</code> lists every article delivered or collected in its window, once per
+link. The report's header states how many were delivered and how many were collected but
+not delivered. Rendering stays a pure function of the articles and the window
+(<code>@AC-report-3</code>).</p>
+<h3 id="interfaces">Interfaces<a class="headerlink" href="#interfaces" title="Permanent link">&para;</a></h3>
+<p>All additions are <strong>non-abstract</strong>, so a third-party store or delivery adapter keeps
+working (ADR-0018):</p>
+<ul>
+<li><code>ArticleStore</code>:</li>
+<li><code>record_collection(articles)</code>, <code>has_collected(link)</code>;</li>
+<li><code>collected_since(start)</code>: the undelivered collected articles after <code>start</code>;</li>
+<li><code>collected_between(start, end)</code>: everything collected in a window, for reports;</li>
+<li><code>last_delivery_at()</code> and <code>record_empty_delivery()</code>;</li>
+<li><code>supports_collection()</code>: whether the store implements all of the above. It returns
+    <code>False</code> by default, and a scheduled configuration with such a store fails before
+    fetching, naming the store (<code>@AC-schedule-10</code>).</li>
+<li><code>DeliveryAdapter.format_period_message(articles, title)</code>: by default it returns
+  <code>format_message(articles)</code>, so a third-party adapter delivers without the period
+  heading. The four built-in adapters use the title in place of their daily heading.</li>
+</ul>
+<h3 id="checking-the-configuration">Checking the configuration<a class="headerlink" href="#checking-the-configuration" title="Permanent link">&para;</a></h3>
+<p><code>dailyscout check</code> validates the new keys. For a weekly or monthly schedule, it shows
+the schedule and the date of the next delivery, read from the store when one exists
+(<code>@AC-schedule-9</code>).</p>
+<h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
+<h3 id="positive">Positive<a class="headerlink" href="#positive" title="Permanent link">&para;</a></h3>
+<ul>
+<li>One daily cron entry serves every schedule, and the schedule lives in the
+  configuration that agents write and <code>check</code> validates.</li>
+<li>A missed run, a failed delivery or a long period loses nothing; the period report sees
+  it all.</li>
+<li>An existing configuration, and every third-party adapter, keeps working unchanged.</li>
+</ul>
+<h3 id="negative">Negative<a class="headerlink" href="#negative" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Collecting costs more than a daily digest.</strong> Each run summarises up to
+  <code>collect_max_per_run</code> articles instead of <code>top_n_stories</code>. With the defaults, that is
+  up to three times the summarising cost. It is bounded and is shown by the cost report
+  (ADR-0026).</li>
+<li><strong>UTC only.</strong> A Monday delivery is due on Sunday evening in the Americas.</li>
+<li><strong>The knowledge base sees only delivered articles</strong>, as before, so a weekly reader's
+  knowledge base grows more slowly than their collection.</li>
+<li><strong>A store schema change</strong>, migrated in place, as ADR-0023's was.</li>
+</ul>
+<h3 id="neutral">Neutral<a class="headerlink" href="#neutral" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A digest's size is still <code>top_n_stories</code>. A richer periodic report is the magazine
+  direction the brief defers.</li>
+</ul>
+<h2 id="compliance">Compliance<a class="headerlink" href="#compliance" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] api-contracts:</li>
+<li>§2: the four keys;</li>
+<li>§3.3: <code>format_period_message</code>;</li>
+<li>§3.5: the store methods.</li>
+<li>[ ] data-model: the collected articles and empty deliveries.</li>
+<li>[ ] technical-spec: the pipeline section gains collection and delivery when due; the
+      report section gains collected articles.</li>
+<li>[ ] Enforcement mechanism:</li>
+<li>a test for each <code>@AC-schedule-</code> scenario, with an injected clock;</li>
+<li>schedule arithmetic tested across a missed day, a month end and a year end;</li>
+<li>a migration test from the current schema.</li>
+<li>[ ] <code>docs/adr/README.md</code> registry row added</li>
+</ul>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>docs/product/brief-social-sources.md</code>: property 1, outcome 2, answer to question 4</li>
+<li>Acceptance scenarios: <code>docs/spec/behavior/scheduled-delivery.feature</code></li>
+<li><a href="../0011-article-store/">ADR-0011</a>: the store and what "delivered" means</li>
+<li><a href="../0012-report-rendering/">ADR-0012</a>: period reports</li>
+<li><a href="../0018-semver-public-surfaces/">ADR-0018</a>: additive interface changes</li>
+<li><a href="../0023-knowledge-base-format/">ADR-0023</a>: the knowledge base, built from deliveries</li>
+<li>ADR-0026, proposed alongside: what collecting costs</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

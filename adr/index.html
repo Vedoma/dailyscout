@@ -486,6 +486,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../guides/agent-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up with Your Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Substack, YouTube, Blogs and X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/scheduled-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../guides/knowledge-base/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../guides/custom-llm-adapter/" class="md-nav__link">
         
   
@@ -691,6 +803,50 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Index
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-a-new-adr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating a New ADR
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#status-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status format
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-the-docs-site" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the docs site
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lifecycle" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -744,6 +900,50 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#index" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Index
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#creating-a-new-adr" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Creating a New ADR
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#status-format" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status format
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#on-the-docs-site" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        On the docs site
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#lifecycle" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -775,8 +975,9 @@
 
 
 <h1 id="architecture-decision-records">Architecture Decision Records<a class="headerlink" href="#architecture-decision-records" title="Permanent link">&para;</a></h1>
-<p>This project uses <a href="https://adr.github.io/madr/">MADR</a> (Markdown Any Decision Records) to
-document significant architectural decisions.</p>
+<p>This directory contains Architecture Decision Records (ADRs) for Daily Scout.</p>
+<p>We use <a href="https://adr.github.io/madr/">MADR</a> (Markdown Any Decision Records) format.</p>
+<h2 id="index">Index<a class="headerlink" href="#index" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
 <tr>
@@ -787,6 +988,11 @@ document significant architectural decisions.</p>
 </thead>
 <tbody>
 <tr>
+<td><a href="0000-template/">0000</a></td>
+<td>Template</td>
+<td>-</td>
+</tr>
+<tr>
 <td><a href="0001-apache2-licensing/">0001</a></td>
 <td>Apache 2.0 Licensing with Separate Premium Repository</td>
 <td>accepted</td>
@@ -794,7 +1000,7 @@ document significant architectural decisions.</p>
 <tr>
 <td><a href="0002-plugin-architecture/">0002</a></td>
 <td>Plugin Architecture for Extensibility</td>
-<td>accepted</td>
+<td>superseded by ADR-0010</td>
 </tr>
 <tr>
 <td><a href="0003-llm-adapter-pattern/">0003</a></td>
@@ -808,12 +1014,12 @@ document significant architectural decisions.</p>
 </tr>
 <tr>
 <td><a href="0005-click-cli-entry-point/">0005</a></td>
-<td>Click CLI Entry Point and JSON Config Format</td>
+<td>Click CLI as the Package Entry Point and JSON as the Config Format</td>
 <td>accepted</td>
 </tr>
 <tr>
 <td><a href="0006-per-task-model-routing/">0006</a></td>
-<td>Per-task Model Routing</td>
+<td>Per-task Model Routing via model_filter and model_summarize</td>
 <td>accepted</td>
 </tr>
 <tr>
@@ -831,14 +1037,133 @@ document significant architectural decisions.</p>
 <td>Dual-Registry Container Strategy with Multi-Arch Builds</td>
 <td>accepted</td>
 </tr>
+<tr>
+<td><a href="0010-plugin-registry/">0010</a></td>
+<td>Lazy Plugin Registry with Entry-Point Discovery</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0011-article-store/">0011</a></td>
+<td>SQLite Article Store Behind a Swappable Interface</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0012-report-rendering/">0012</a></td>
+<td>Reports Render to Markdown and Reuse Delivery Transport</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0013-reader-profile/">0013</a></td>
+<td>A Structured Reader Profile Replaces <code>user_context</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0014-hackernews-source/">0014</a></td>
+<td>Hacker News Source via the Algolia Search API</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0015-combined-sources/">0015</a></td>
+<td><code>source</code> Accepts a List; Sources Are Merged Before Scoring</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0016-reddit-source-deferred/">0016</a></td>
+<td>No Built-in Reddit Source While Reddit's API Is Approval-Gated</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0017-article-text/">0017</a></td>
+<td>Optional Article Text for Summaries, Fetched After Scoring</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0018-semver-public-surfaces/">0018</a></td>
+<td>Semantic Versioning for the Public Surfaces from 0.5.0</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0019-untrusted-source-content/">0019</a></td>
+<td>Untrusted Source Content Is Marked in Prompts, Bounded in Answers, Escaped in Output</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0020-llm-usage-reporting/">0020</a></td>
+<td>LLM Adapters Report Token Usage; the Run Logs It</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0021-relevance-evaluation/">0021</a></td>
+<td>Relevance Is Measured by an Opt-in, Labelled Evaluation</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0022-category-string-contract/">0022</a></td>
+<td><code>category</code> Stays a String with Three Meaningful Values</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0023-knowledge-base-format/">0023</a></td>
+<td>The Knowledge Base — Extracted Mentions in the Store, Rendered to Plain Markdown</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0024-asking-the-knowledge-base/">0024</a></td>
+<td>Asking the Knowledge Base — Retrieval in Code, One Cited Answer, a CLI Command and a Read-Only MCP Server</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0025-scheduled-delivery/">0025</a></td>
+<td>Collecting Every Run, Delivering on a Schedule</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0026-run-cost/">0026</a></td>
+<td>What Daily Scout Costs — Reader's Prices, a Usage Ledger and <code>dailyscout cost</code></td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0027-publication-sources/">0027</a></td>
+<td>Substack, YouTube and Blogs — Feeds First, Text Kept, Videos Watched on Request</td>
+<td>accepted</td>
+</tr>
+<tr>
+<td><a href="0028-x-source/">0028</a></td>
+<td>X as a Source — the Official Pay-per-Use API, Accounts by Id, a Monthly Budget</td>
+<td>accepted</td>
+</tr>
 </tbody>
 </table>
+<h2 id="creating-a-new-adr">Creating a New ADR<a class="headerlink" href="#creating-a-new-adr" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Copy <code>0000-template.md</code> to <code>NNNN-title.md</code></li>
+<li>Fill in the template, keeping the YAML front matter</li>
+<li>Set status to <code>proposed</code></li>
+<li>Add a row to the Index above — <code>spec-lint</code> fails if an ADR has no registry row</li>
+<li>Submit PR for discussion (one ADR per PR)</li>
+<li>A maintainer comments <code>/adr accept</code> on the PR to record the decision</li>
+</ol>
+<h2 id="status-format">Status format<a class="headerlink" href="#status-format" title="Permanent link">&para;</a></h2>
+<p>Two formats coexist, deliberately:</p>
+<ul>
+<li><strong>ADR-0001..0009</strong> use a plain <code>## Status</code> section. They were accepted before the
+  SDD scaffold was adopted and are immutable (constitution C4), so they are <strong>not</strong>
+  migrated — rewriting a settled decision to suit tooling is exactly what C4 forbids.</li>
+<li><strong>ADR-0010 onward</strong> use YAML front matter plus a <code>## Status history</code> log. This is
+  what the <code>/adr accept|reject|deprecate</code> PR-comment automation
+  (<code>.github/workflows/adr-status.yml</code>) reads and updates.</li>
+</ul>
+<p>Filenames use the <code>NNNN-title.md</code> form throughout; <code>spec-lint</code> and the automation are
+adapted to it rather than the ADRs being renamed.</p>
+<h2 id="on-the-docs-site">On the docs site<a class="headerlink" href="#on-the-docs-site" title="Permanent link">&para;</a></h2>
+<p>The documentation site publishes these ADRs under <em>Architecture → Decision Records</em>.
+<code>docs/mkdocs/adr</code> is a symlink to this directory, so each ADR exists once and is read by
+both GitHub and MkDocs, and this README is the site's ADR index too — there is no second
+table to keep in step. Add new ADRs here; nothing under <code>docs/mkdocs/</code> needs touching.</p>
 <h2 id="lifecycle">Lifecycle<a class="headerlink" href="#lifecycle" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>proposed → accepted → [deprecated | superseded]
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>         ↘ rejected
 </code></pre></div>
-<p>ADRs are <strong>immutable once accepted</strong> — to supersede a past decision, create a new ADR and
-mark the old one as <code>superseded by ADR-XXXX</code>.</p>
 
 
 

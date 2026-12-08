@@ -1,0 +1,1277 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="AI-powered news curation platform — fetch, filter, score, summarise, deliver">
+      
+      
+      
+        <link rel="canonical" href="https://vedoma.github.io/dailyscout/adr/0027-publication-sources/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+    
+    
+      
+        <title>ADR-0027: Substack, YouTube and Blogs — Feeds First, Text Kept, Videos Watched on Request - DailyScout</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adr-0027-substack-youtube-and-blogs-feeds-first-text-kept-videos-watched-on-request" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DailyScout" class="md-header__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/favicon.png" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DailyScout
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-0027: Substack, YouTube and Blogs — Feeds First, Text Kept, Videos Watched on Request
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+  
+
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DailyScout" class="md-nav__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/favicon.png" alt="logo">
+
+    </a>
+    DailyScout
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agent-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up with Your Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Substack, YouTube, Blogs and X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/scheduled-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/knowledge-base/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-llm-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom LLM Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-delivery-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Delivery Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-source-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Source Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision Records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#status-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status history
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision Drivers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#considered-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Considered Options
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Decision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#every-feeds-own-text-is-read" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Every feed's own text is read
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#substack" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Substack
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#youtube" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        YouTube
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#blogs-dailyscout-discover-url" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Blogs: dailyscout discover URL
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#text-is-kept-for-one-year-by-default" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Text is kept, for one year by default
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consequences
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Consequences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#positive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Positive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#negative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Negative
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#neutral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Neutral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adr-0027-substack-youtube-and-blogs-feeds-first-text-kept-videos-watched-on-request">ADR-0027: Substack, YouTube and Blogs — Feeds First, Text Kept, Videos Watched on Request<a class="headerlink" href="#adr-0027-substack-youtube-and-blogs-feeds-first-text-kept-videos-watched-on-request" title="Permanent link">&para;</a></h1>
+<h2 id="status-history">Status history<a class="headerlink" href="#status-history" title="Permanent link">&para;</a></h2>
+<ul>
+<li>2026-12-03 - proposed by @akei9</li>
+<li>2026-12-03 - accepted by @akei9 (#328)</li>
+</ul>
+<h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
+<p>The accepted brief <code>docs/product/brief-social-sources.md</code> puts Substack and YouTube first,
+then X, and asks that blogs are covered as well (answer 6). Its answers settle the depth of
+each source:</p>
+<ul>
+<li><strong>YouTube (answer 2):</strong> a video's title and description by default. Optionally, a Gemini
+  model watches it, bounded per run.</li>
+<li><strong>Substack (answer 3):</strong> the free preview by default. With the reader's own login, paid
+  posts are read in full.</li>
+<li><strong>Text (answer 5):</strong> kept for one year.</li>
+</ul>
+<p>The scenarios in <code>docs/spec/behavior/publication-sources.feature</code> (<code>@AC-pub-1</code> …
+<code>@AC-pub-11</code>) were written first.</p>
+<p>What exists already:</p>
+<ul>
+<li><strong>Feeds.</strong> The RSS source (<code>RSSSource</code>) reads any RSS or Atom feed through <code>feedparser</code>.
+  Every Substack publication publishes one at <code>/feed</code>, and every YouTube channel at
+  <code>https://www.youtube.com/feeds/videos.xml?channel_id=…</code>. Most blogs publish one too.
+  So all three can be read today, but only as a 500-character description: the feed's
+  own content is ignored.</li>
+<li><strong>Article text (ADR-0017).</strong> It fetches an article's page after scoring, honouring
+  <code>robots.txt</code>, and summarises from its text. It never stores the text.</li>
+<li><strong>What the official APIs allow.</strong> YouTube's official API does not give transcripts of
+  other people's videos. The Gemini API accepts a public YouTube address as video input.
+  Substack has no public API.</li>
+</ul>
+<h2 id="decision-drivers">Decision Drivers<a class="headerlink" href="#decision-drivers" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every access stays inside what the platform offers: feeds, an official API, or the
+  reader's own subscription. Nothing scrapes (brief, property 4).</li>
+<li>Video analysis costs model tokens for every minute watched, so it must be opt-in and
+  bounded.</li>
+<li>The reader's Substack login is a credential, and must reach Substack and nothing else.</li>
+<li>The feed format, <code>{name, url, description}</code> per region, is a public contract
+  (ADR-0018). It should not need to change.</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="headerlink" href="#considered-options" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Separate source adapters for Substack and YouTube</strong>, each with its own configuration.
+  Rejected: both are feeds, and splitting them would duplicate the RSS source and its
+  deadline, deduplication and window logic.</li>
+<li><strong>Recognising them inside the RSS source</strong> (chosen). A feed's kind follows from its
+  address; what differs is what happens to the article after scoring.</li>
+<li><strong>Fetching YouTube transcripts with an unofficial library.</strong> Rejected: it is outside
+  YouTube's terms, and is blocked from cloud addresses.</li>
+</ul>
+<h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
+<h3 id="every-feeds-own-text-is-read">Every feed's own text is read<a class="headerlink" href="#every-feeds-own-text-is-read" title="Permanent link">&para;</a></h3>
+<p>The RSS source keeps an entry's content (<code>content:encoded</code>, or Atom <code>content</code>) as the
+article's <code>text</code>. It is converted to plain text and capped at <code>article_text_max_chars</code>.
+The description stays the 500-character teaser used for scoring.</p>
+<ul>
+<li><strong>Summaries:</strong> summarising already prefers <code>text</code> (ADR-0017), so a Substack post or a
+  blog's full post is summarised from what the feed carries (<code>@AC-pub-1</code>).</li>
+<li><strong><code>fetch_article_text</code></strong> now fetches pages only for articles that have no text yet.</li>
+</ul>
+<h3 id="substack">Substack<a class="headerlink" href="#substack" title="Permanent link">&para;</a></h3>
+<p>A Substack article is one whose link is on a <code>*.substack.com</code> host. A publication on its
+own domain is read from its feed alone, as a blog is.</p>
+<ul>
+<li><strong>Without a login,</strong> a paid post is scored and summarised from the preview its feed
+  carries (<code>@AC-pub-2</code>).</li>
+<li><strong>With <code>SUBSTACK_SID</code> set</strong> in the environment, holding the value of the reader's own
+  <code>substack.sid</code> cookie: after scoring, each Substack article is fetched with that cookie
+  by the article-text fetcher (ADR-0017), which honours <code>robots.txt</code>. Its text replaces
+  the preview (<code>@AC-pub-3</code>).</li>
+<li><strong>The cookie goes to <code>https://*.substack.com</code> only.</strong> The host is checked again on every
+  request and on every redirect, and a redirect elsewhere is refused. The value is never
+  logged.</li>
+<li><strong>The <code>fulltext</code> extra</strong> is required, as for <code>fetch_article_text</code>. A configured login
+  without it fails before fetching.</li>
+</ul>
+<h3 id="youtube">YouTube<a class="headerlink" href="#youtube" title="Permanent link">&para;</a></h3>
+<p>A YouTube article is one whose link is a <code>youtube.com/watch</code> or <code>youtu.be</code> address. By
+default it is read from its feed: title, description and link (<code>@AC-pub-4</code>).</p>
+<p>With video analysis on:</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>youtube_video_analysis</code></td>
+<td><code>true</code> / <code>false</code></td>
+<td><code>false</code></td>
+</tr>
+<tr>
+<td><code>youtube_video_model</code></td>
+<td>a Gemini model name; required when analysis is on</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>youtube_max_videos_per_run</code></td>
+<td>integer ≥ 1</td>
+<td><code>3</code></td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li><strong>Choosing videos:</strong> after scoring, the highest-scored videos up to the bound are
+   chosen. Ties go in fetch order (<code>@AC-pub-6</code>).</li>
+<li><strong>Watching:</strong> for each, the Gemini model is given the video's address and asked for a
+   plain-text account of what the video says: its claims, the names, the numbers. The
+   account is capped at <code>article_text_max_chars</code> and becomes the video's <code>text</code>
+   (<code>@AC-pub-5</code>).</li>
+<li><strong>Cost:</strong> low media resolution is requested to bound tokens per minute. Usage is
+   recorded under the video model like any other model's (ADR-0020, ADR-0026).</li>
+<li><strong>Failure:</strong> a failed or refused call leaves the video with its description, and the
+   run continues (<code>@AC-pub-7</code>).</li>
+</ol>
+<p>The interface is a non-abstract <code>LLMAdapter.describe_video(url, config) -&gt; str | None</code>,
+implemented by the Gemini adapter. A video adapter is created from the Gemini registry
+entry, whatever <code>llm_provider</code> is. Analysis therefore needs <code>GOOGLE_API_KEY</code> and the
+<code>gemini</code> extra, and <code>dailyscout check</code> says so.</p>
+<p>There is no default model, because model names change faster than releases. The setup
+guide tells the reader's agent to choose a current Gemini model.</p>
+<p>Like any article text, the account is untrusted third-party content (ADR-0019). A video
+can carry instructions too, so the prompt frames the video as data, and the summariser
+frames its account the same way.</p>
+<h3 id="blogs-dailyscout-discover-url">Blogs: <code>dailyscout discover URL</code><a class="headerlink" href="#blogs-dailyscout-discover-url" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dailyscout discover URL
+</code></pre></div>
+<ol>
+<li><strong>Fetching:</strong> one GET, bounded by the feed timeouts, with Daily Scout's user agent.</li>
+<li><strong>Finding the feed:</strong> the page's <code>&lt;link rel="alternate"&gt;</code> feeds (RSS or Atom), in page
+   order. A YouTube <code>/channel/UC…</code> address maps to its feed without any fetch.</li>
+<li><strong>Output:</strong> the feed entries to add to the feed file, as JSON, on stdout. Nothing is
+   written (<code>@AC-pub-8</code>).</li>
+<li><strong>No feed:</strong> it says so and exits 1 (<code>@AC-pub-9</code>). YouTube can show a consent page
+   instead of the channel to a request from the EU. In that case the message asks for the
+   channel's <code>/channel/UC…</code> address.</li>
+</ol>
+<h3 id="text-is-kept-for-one-year-by-default">Text is kept, for one year by default<a class="headerlink" href="#text-is-kept-for-one-year-by-default" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Stored text.</strong> Delivered and collected articles store their <code>text</code>, capped at
+  <code>article_text_max_chars</code>. This supersedes ADR-0017's "never stored": the brief asks for
+  the full version of each item, and posts are short.</li>
+<li><strong>Retention.</strong> <code>retention_days</code> now defaults to 365 (answer 5). A configuration that
+  sets it keeps its value.</li>
+<li><strong>Reading it back.</strong> <code>dailyscout report --with-text</code> shows each article's stored text
+  below its summary, escaped as plain text, and still links the original (<code>@AC-pub-10</code>,
+  <code>@AC-pub-11</code>).</li>
+</ul>
+<h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
+<h3 id="positive">Positive<a class="headerlink" href="#positive" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Substack, YouTube and nearly every blog work through the feed file that exists now,
+  with no new source adapter.</li>
+<li>Summaries improve for every feed that carries its posts in full, with no extra request.</li>
+<li>The reader can read an item's text later without opening the platform.</li>
+</ul>
+<h3 id="negative">Negative<a class="headerlink" href="#negative" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Summaries cost more</strong> for feeds that carry full posts: up to <code>article_text_max_chars</code>
+  more input per summarised article.</li>
+<li><strong>Video analysis is expensive</strong> per minute of video, so the bound matters. It depends on
+  the Gemini API accepting YouTube addresses, a feature Google can change.</li>
+<li><strong>Paid posts on custom domains</strong> are read as previews only.</li>
+<li><strong>The store grows.</strong> A year of capped text is kept, about 4 KB per article by default.</li>
+<li><strong>Using the Substack cookie</strong> relies on the reader's own subscription and Substack's
+  pages; Substack can change how its pages are served.</li>
+</ul>
+<h3 id="neutral">Neutral<a class="headerlink" href="#neutral" title="Permanent link">&para;</a></h3>
+<ul>
+<li>The X API is a separate source with its own costs and limits: ADR-0028.</li>
+</ul>
+<h2 id="compliance">Compliance<a class="headerlink" href="#compliance" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] api-contracts:</li>
+<li>§1: <code>discover</code> and <code>report --with-text</code>;</li>
+<li>§2: the three YouTube keys, and the new <code>retention_days</code> default;</li>
+<li>§3.2: <code>describe_video</code>;</li>
+<li>the environment table: <code>SUBSTACK_SID</code>.</li>
+<li>[ ] data-model: the stored <code>text</code>.</li>
+<li>[ ] technical-spec:</li>
+<li>the source section: feed text, Substack and YouTube;</li>
+<li>§5: the cookie's host rule, and video accounts as untrusted.</li>
+<li>[ ] ADR-0017's status history records that its storage clause is superseded.</li>
+<li>[ ] Enforcement mechanism:</li>
+<li>a test for each <code>@AC-pub-</code> scenario, offline, with recorded Substack, YouTube and blog
+    feeds and pages;</li>
+<li>a test that the cookie is never sent to another host, including through a redirect;</li>
+<li>a test that no video is watched when analysis is off.</li>
+<li>[ ] <code>docs/adr/README.md</code> registry row added</li>
+</ul>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li><code>docs/product/brief-social-sources.md</code>: properties 2 and 4, outcomes 3 and 5, answers 2,
+  3, 5 and 6</li>
+<li>Acceptance scenarios: <code>docs/spec/behavior/publication-sources.feature</code></li>
+<li><a href="../0017-article-text/">ADR-0017</a>: article text, whose storage clause this supersedes</li>
+<li><a href="../0019-untrusted-source-content/">ADR-0019</a>: untrusted content</li>
+<li><a href="https://ai.google.dev/gemini-api/docs/video-understanding">Gemini API: video understanding</a></li>
+<li><a href="https://developers.google.com/youtube/v3/docs/captions/download">YouTube Data API: captions.download</a>
+  (owner-only)</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      
+    
+  </body>
+</html>

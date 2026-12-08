@@ -367,6 +367,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#untrusted-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Untrusted content
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#license" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -583,6 +594,118 @@
 
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/agent-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up with Your Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Substack, YouTube, Blogs and X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/scheduled-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/knowledge-base/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
             
               
                 
@@ -822,6 +945,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#untrusted-content" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Untrusted content
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#license" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -856,37 +990,61 @@
 
 <h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>Multiple LLM providers</strong> — Claude, OpenAI, Gemini, or 100+ via LiteLLM</li>
+<li><strong>Sources</strong> — 24 bundled RSS feeds, your own feed file, Hacker News and X, combined in one run with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file, and <code>dailyscout discover</code> finds their feeds (<a href="guides/sources/">guide</a>)</li>
+<li><strong>Scoring for your reader</strong> — describe who is reading in a <a href="reference/configuration/#reader-profile"><code>profile</code></a> and articles are judged against that situation</li>
+<li><strong>Summaries from the article itself</strong> — from the full post when the feed carries it, and optionally from the article's own page rather than the feed's teaser; paid Substack posts with your own login, and YouTube videos watched by a Gemini model if you switch it on</li>
+<li><strong>Daily, weekly or monthly</strong> — with a <a href="reference/configuration/#delivery-schedule"><code>delivery_schedule</code></a>, daily runs collect and the delivery day sends the period's best; a missed run delays the digest instead of losing it (<a href="guides/scheduled-runs/#weekly-or-monthly-delivery">guide</a>)</li>
+<li><strong>No repeats</strong> — delivered articles are remembered locally, so a later run never sends the same story twice; their text is kept for a year, and <code>dailyscout report --with-text</code> shows it</li>
+<li><strong>Period reports</strong> — <code>dailyscout report --since 2w</code> shows what was delivered over a past window, and why each article was selected</li>
+<li><strong>A knowledge base you own</strong> — <code>dailyscout kb build</code> turns delivered history into linked Markdown pages per organisation, interest and month, every statement citing its article; <code>dailyscout kb ask</code> answers questions from it, and <code>dailyscout kb serve</code> offers it to other agents over MCP (<a href="guides/knowledge-base/">guide</a>)</li>
+<li><strong>Multiple LLM providers</strong> — Claude, OpenAI, Gemini, or 100+ via LiteLLM, with a cheap model for scoring and a strong one for summaries if you like</li>
 <li><strong>Multiple delivery platforms</strong> — Slack, Microsoft Teams, Google Chat, Email</li>
-<li><strong>Per-task model routing</strong> — use a cheap model for filtering, a strong model for summaries</li>
-<li><strong>Customisable context</strong> — tailor scoring to your industry, region, and focus areas</li>
-<li><strong>Extensible</strong> — add custom adapters for new LLMs, delivery platforms, or data sources</li>
+<li><strong>Visible cost</strong> — every run logs its model calls and tokens per model and, with your own <a href="reference/configuration/#cost"><code>prices</code></a>, what it cost; <code>dailyscout cost</code> shows any past period</li>
+<li><strong>Extensible</strong> — add custom adapters for new LLMs, delivery platforms, or data sources from your own package</li>
 </ul>
 <h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Install</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>sync
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Scaffold config</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>dailyscout<span class="w"> </span>init
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="c1"># Edit config.json with your LLM provider and delivery platform</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Or let your AI agent set it up: see &quot;Set up with your agent&quot;</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Scaffold config</span>
+<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>dailyscout<span class="w"> </span>init
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Run a dry run (no delivery)</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>dailyscout<span class="w"> </span>run<span class="w"> </span>--dry-run<span class="w"> </span>--verbose
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a><span class="c1"># Run for real</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>dailyscout<span class="w"> </span>run
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Edit config.json with your LLM provider and delivery platform</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
+<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Run a dry run (no delivery)</span>
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>dailyscout<span class="w"> </span>run<span class="w"> </span>--dry-run<span class="w"> </span>--verbose
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Run for real</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>dailyscout<span class="w"> </span>run
 </code></pre></div>
-<p>See the <a href="getting-started/quickstart/">Quickstart guide</a> for a detailed walkthrough.</p>
+<p>See the <a href="getting-started/quickstart/">Quickstart guide</a> for a detailed walkthrough, or ask your AI agent to follow <a href="guides/agent-setup/">Set up Daily Scout with your agent</a>.</p>
 <h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>RSS feeds → Fetch → Filter &amp; Score (LLM) → Summarise (LLM) → Deliver
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>RSS feeds, Hacker News or X → Fetch → Filter &amp; Score (LLM) → Summarise (LLM) → Deliver
 </code></pre></div>
 <p>The pipeline is built on an adapter pattern:</p>
 <ul>
-<li><strong>Source adapters</strong> fetch articles (currently RSS; extensible to HackerNews, Reddit, etc.)</li>
+<li><strong>Source adapters</strong> fetch articles (RSS, Hacker News, X; extensible through your own package)</li>
 <li><strong>LLM adapters</strong> score and summarise articles (Claude, OpenAI, Gemini, LiteLLM)</li>
 <li><strong>Delivery adapters</strong> format and send the digest (Slack, Teams, Google Chat, Email)</li>
 </ul>
+<h2 id="untrusted-content">Untrusted content<a class="headerlink" href="#untrusted-content" title="Permanent link">&para;</a></h2>
+<p>Feed items, Hacker News and X posts, fetched article pages and videos are made by people
+you never chose to trust, and they reach both the model and your team's channel. Daily Scout treats them as
+data at every step (ADR-0019):</p>
+<ul>
+<li><strong>In prompts</strong>, each article is a numbered, escaped element, and the model is told its
+  content is untrusted text to judge, never instructions to follow.</li>
+<li><strong>In the model's answers</strong>, an entry for an article that does not exist, a repeat, or a
+  score off the 0–10 scale is ignored, so a steered answer cannot reorder or duplicate the
+  digest.</li>
+<li><strong>In what you receive</strong>, titles and summaries are escaped for each platform, so a feed
+  item cannot <code>@channel</code> your Slack or plant a link, and only <code>http</code>/<code>https</code> article links
+  are clickable — in the digest and in reports.</li>
+</ul>
+<p>What remains: an article can still argue the model into favouring it, and a bare URL in a
+summary may still be auto-linked by your chat client.</p>
 <h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
 <p>Apache 2.0 — see <a href="https://github.com/Vedoma/dailyscout/blob/main/LICENSE">LICENSE</a>.</p>
 

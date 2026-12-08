@@ -484,6 +484,118 @@
   
   
     <li class="md-nav__item">
+      <a href="../agent-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up with Your Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Substack, YouTube, Blogs and X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scheduled-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../knowledge-base/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../custom-llm-adapter/" class="md-nav__link">
         
   
@@ -904,8 +1016,26 @@ into the container. See the
 <td><code>EMAIL_SMTP_HOST</code>, <code>EMAIL_USERNAME</code>, <code>EMAIL_PASSWORD</code>, <code>EMAIL_FROM</code>, <code>EMAIL_TO</code></td>
 <td><code>delivery_platform=email</code></td>
 </tr>
+<tr>
+<td><code>X_BEARER_TOKEN</code></td>
+<td><code>x</code> among the sources (<a href="../sources/#x">how</a>)</td>
+</tr>
+<tr>
+<td><code>SUBSTACK_SID</code></td>
+<td>optional: to read paid Substack posts in full (<a href="../sources/#substack">how</a>)</td>
+</tr>
 </tbody>
 </table>
+<p><code>dailyscout check</code> lists the variables your configuration needs.</p>
+<div class="admonition note">
+<p class="admonition-title">The image installs no extras</p>
+<p>The image contains the core package only, so it runs the Claude adapter and every
+delivery platform. OpenAI, Gemini and LiteLLM, summaries from the article's own page,
+paid Substack posts and YouTube video analysis need extras the image does not install,
+and Daily Scout names the missing one: <code>dailyscout check</code> for article text and video,
+the run itself for a provider. Build your own image with them, or run Daily Scout from
+a clone with <code>uv sync --extra …</code>.</p>
+</div>
 <h3 id="custom-feeds">Custom Feeds<a class="headerlink" href="#custom-feeds" title="Permanent link">&para;</a></h3>
 <p>To use a custom feeds file, mount it and reference it in your config:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
@@ -915,7 +1045,7 @@ into the container. See the
 <a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>-v<span class="w"> </span>./my-feeds.json:/app/feeds/custom.json:ro<span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest
 </code></pre></div>
-<p>Set <code>"feeds_path": "/app/feeds/custom.json"</code> in your <code>config.json</code>.</p>
+<p>Set <code>"feed_path": "/app/feeds/custom.json"</code> in your <code>config.json</code>.</p>
 <h2 id="scheduling-with-cron">Scheduling with Cron<a class="headerlink" href="#scheduling-with-cron" title="Permanent link">&para;</a></h2>
 <p>Daily Scout runs once and exits. Use cron (or systemd timers) to schedule
 recurring digests.</p>
