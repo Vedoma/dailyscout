@@ -2,7 +2,7 @@
 
 ## Status
 
-accepted
+superseded by [ADR-0010](0010-plugin-registry.md)
 
 ## Context
 

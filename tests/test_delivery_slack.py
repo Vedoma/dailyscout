@@ -41,6 +41,56 @@ class TestFormatMessage:
         assert "TECH NEWS" in text
         assert "BUSINESS NEWS" in text
 
+    def test_unexpected_category_is_rendered_under_other(
+        self, adapter: SlackAdapter
+    ) -> None:
+        # An off-schema category, or none, used to drop the article from the
+        # body while it was still delivered and recorded.
+        articles = [
+            _make_article("Tech Story", category="Tech"),
+            _make_article("Science Story", category="Science"),
+            _make_article("Unlabelled Story", category=None),  # type: ignore[arg-type]
+        ]
+        text = str(adapter.format_message(articles))
+        assert "OTHER NEWS" in text
+        assert "Science Story" in text
+        assert "Unlabelled Story" in text
+
+    def test_no_other_section_when_every_category_is_known(
+        self, adapter: SlackAdapter
+    ) -> None:
+        payload = adapter.format_message([_make_article("Tech Story")])
+        assert "OTHER NEWS" not in str(payload)
+
+    def test_footer_does_not_name_a_model_provider(
+        self, adapter: SlackAdapter
+    ) -> None:
+        # The adapter cannot know which provider wrote the digest, so the
+        # footer must not claim one.
+        footer = adapter.format_message([_make_article("Tech Story")])["blocks"][-1]
+        text = footer["elements"][0]["text"]
+        assert "Daily Scout" in text
+        for provider in ("Claude", "OpenAI", "GPT", "Gemini", "LiteLLM"):
+            assert provider not in text
+
+    @pytest.mark.parametrize(
+        "regions, expected",
+        [
+            ([], "0 stories from 0 regions"),
+            (["EMEA"], "1 story from 1 region"),
+            (["EMEA", "EMEA"], "2 stories from 1 region"),
+            (["EMEA", "APAC"], "2 stories from 2 regions"),
+        ],
+    )
+    def test_footer_counts_are_pluralised(
+        self, adapter: SlackAdapter, regions: list[str], expected: str
+    ) -> None:
+        articles = [_make_article(f"Story {i}") for i in range(len(regions))]
+        for article, region in zip(articles, regions):
+            article.region = region
+        footer = adapter.format_message(articles)["blocks"][-1]
+        assert footer["elements"][0]["text"].endswith(expected)
+
     def test_empty_articles(self, adapter: SlackAdapter) -> None:
         payload = adapter.format_message([])
         assert "blocks" in payload

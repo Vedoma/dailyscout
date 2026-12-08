@@ -15,6 +15,7 @@ from anthropic import Anthropic
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
+from . import _answer, _extract
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -24,7 +25,7 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
-from .base import LLMAdapter
+from .base import ArticleMentions, KBAnswer, LLMAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -85,6 +86,13 @@ class ClaudeAdapter(LLMAdapter):
     tool-calling mechanism.  Supports per-task model routing through
     ``config["model_filter"]`` and ``config["model_summarize"]``.
     """
+
+    @classmethod
+    def from_env(cls) -> "ClaudeAdapter":
+        """Build from ``ANTHROPIC_API_KEY``."""
+        from ..plugins import require_env
+
+        return cls(api_key=require_env("ANTHROPIC_API_KEY", "Claude"))
 
     def __init__(self, api_key: str) -> None:
         """Initialize with an Anthropic API key.
@@ -148,6 +156,7 @@ class ClaudeAdapter(LLMAdapter):
                     )
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
+                self._record_response_usage(model, response)
 
                 tool_input = None
                 for block in response.content:
@@ -227,6 +236,7 @@ class ClaudeAdapter(LLMAdapter):
                 )
 
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
+            self._record_response_usage(model, response)
 
             tool_input = None
             for block in response.content:
@@ -249,3 +259,89 @@ class ClaudeAdapter(LLMAdapter):
         ensure_fallback_summaries(articles)
         logger.info("Summaries generated")
         return articles
+
+    def extract_mentions(
+        self,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> list[ArticleMentions]:
+        """Extract mentions for the knowledge base with a forced tool call (ADR-0023)."""
+        model: str = config.get(
+            "model_filter", config.get("model", "claude-haiku-4-5-20251001")
+        )
+        tool = {
+            "name": _extract.TOOL_NAME,
+            "description": _extract.TOOL_DESCRIPTION,
+            "input_schema": _extract.tool_parameters(config),
+        }
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._client.messages.create(  # type: ignore[call-overload]
+                model=m,
+                max_tokens=4000,
+                system=system,
+                tools=[tool],
+                tool_choice={"type": "tool", "name": _extract.TOOL_NAME},
+                messages=[{"role": "user", "content": prompt}],
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            for block in response.content:
+                if block.type == "tool_use" and block.name == _extract.TOOL_NAME:
+                    return dict(block.input)
+            return None
+
+        return _extract.extract_in_batches(
+            articles, config, model, request, parse, self._record_response_usage
+        )
+
+    def answer_question(
+        self,
+        question: str,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> KBAnswer:
+        """Answer from the knowledge base with one forced tool call (ADR-0024)."""
+        model: str = config.get(
+            "model_summarize", config.get("model", "claude-sonnet-4-20250514")
+        )
+        tool = {
+            "name": _answer.TOOL_NAME,
+            "description": _answer.TOOL_DESCRIPTION,
+            "input_schema": _answer.tool_parameters(),
+        }
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._client.messages.create(  # type: ignore[call-overload]
+                model=m,
+                max_tokens=2000,
+                system=system,
+                tools=[tool],
+                tool_choice={"type": "tool", "name": _answer.TOOL_NAME},
+                messages=[{"role": "user", "content": prompt}],
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            for block in response.content:
+                if block.type == "tool_use" and block.name == _answer.TOOL_NAME:
+                    return dict(block.input)
+            return None
+
+        return _answer.answer_with(
+            question,
+            articles,
+            config,
+            model,
+            request,
+            parse,
+            self._record_response_usage,
+        )
+
+    def _record_response_usage(self, model: str, response: Any) -> None:
+        """Record the token counts the SDK returned with *response* (ADR-0020)."""
+        counts = getattr(response, "usage", None)
+        self._record_usage(
+            model,
+            getattr(counts, "input_tokens", None),
+            getattr(counts, "output_tokens", None),
+        )

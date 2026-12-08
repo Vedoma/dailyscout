@@ -12,8 +12,14 @@ Options:
   --help  Show this message and exit.
 
 Commands:
-  init  Scaffold a starter config file in the current directory.
-  run   Execute the full pipeline: fetch → filter → summarise → deliver.
+  check     Validate a config file without running the pipeline.
+  cost      Show what Daily Scout cost over a past period, at your prices.
+  discover  Find the RSS or Atom feeds a page announces, as feed-file entries.
+  init      Scaffold a starter config.json in the current directory.
+  kb        Build, ask and serve the knowledge base of what has been delivered.
+  report    Report what was delivered over a past period.
+  run       Execute the full pipeline: fetch → filter → summarise → deliver.
+  validate  Alias for check.
 ```
 
 ## `dailyscout run`
@@ -37,9 +43,9 @@ Options:
 
 | Flag | Type | Description |
 |---|---|---|
-| `--config PATH` | string | Path to a `config.json` file. Overrides the default `config.json` in the project root. Also overridden by the `DAILYSCOUT_CONFIG` environment variable (see note below). |
+| `--config PATH` | string | Path to a `config.json` file. Takes precedence over the `DAILYSCOUT_CONFIG` environment variable and over `config.json` in the current working directory (see note below). |
 | `--dry-run` | flag | Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. |
-| `--verbose` | flag | Set the log level to `DEBUG`. Prints per-article scoring details, full LLM prompts/responses, and HTTP request traces. |
+| `--verbose` | flag | Set the log level to `DEBUG`. Daily Scout itself emits little at that level, so the extra output comes mostly from libraries — for example HTTP client logs. It does not print scoring details or prompts. |
 | `--help` | flag | Show usage and exit. |
 
 !!! note "Config file resolution order"
@@ -52,8 +58,13 @@ Options:
 
 | Code | Meaning |
 |---|---|
-| `0` | Pipeline completed successfully; digest delivered (or dry-run printed). |
-| `1` | An error occurred — missing API key, no articles found, LLM failure, or delivery failure. Details are logged to stderr. |
+| `0` | Pipeline completed successfully; digest delivered (or dry-run printed). With a weekly or monthly schedule, also a run that only collected, or found nothing new. |
+| `1` | An error occurred — missing API key, no articles found, LLM failure, or delivery failure. Details are logged to stderr. With a weekly or monthly schedule, finding no articles is not an error. |
+
+With a weekly or monthly [delivery schedule](configuration.md#delivery-schedule), `run`
+collects on every run and delivers only when a delivery is due; its log says how many
+articles it collected and when the next delivery is. A dry run prints what would be
+collected and keeps nothing.
 
 ## `dailyscout init`
 
@@ -72,13 +83,206 @@ The command writes a `config.json` populated with built-in defaults to `./config
 `config.json` already exists the command prints a message and exits without modifying the file
 — it is safe to run multiple times.
 
-!!! tip "Annotated template"
-    For a fully annotated template with comments and examples for every key, copy
-    `config.example.json` from the repository root instead:
+!!! tip "`init` versus `config.example.json`"
+    They are not interchangeable. `init` writes only the keys that have built-in defaults, so
+    the file is minimal and every value in it is one you could have omitted.
+    `config.example.json` is an annotated template that also shows optional keys — model
+    routing, the reader `profile`, delivery platform — with explanatory `_`-prefixed comment keys,
+    which are ignored when the config is loaded. Start from the example if you want to see
+    what is configurable; start from `init` if you only want the defaults written down.
 
     ```bash
     cp config.example.json config.json
     ```
+
+## `dailyscout check`
+
+Validate a config file without running the pipeline. `dailyscout validate` is an alias.
+
+```
+Usage: dailyscout check [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+```
+
+Reports **every** problem at once — wrong types, out-of-range values, empty strings, unknown
+adapter names — so you can fix a config in one pass. On success it lists the environment
+variables the configuration will need:
+
+```
+✓ config.json is valid.
+
+Environment variables this configuration requires:
+  llm:claude               ANTHROPIC_API_KEY            [set]
+  delivery:slack           SLACK_WEBHOOK_URL            [NOT SET]
+```
+
+It makes no network call and never reads or prints a credential value — only whether each
+name is set — so the output is safe to paste into an issue. Exits `1` if the config is invalid.
+
+## `dailyscout report`
+
+Report what was delivered over a past period, from stored history.
+
+```
+Usage: dailyscout report [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+  --since TEXT   How far back to report: 7d, 2w, 3m. Default 30d.
+  --with-text    Show each article's stored text below its summary.
+```
+
+Prints a Markdown report to stdout, so it pipes into a file or a pager:
+
+```bash
+uv run dailyscout report --since 2w > report.md
+```
+
+With a weekly or monthly [delivery schedule](configuration.md#delivery-schedule), the report
+also lists the articles collected in the period that no digest held, marked *collected, not
+delivered*, and its header counts them apart.
+
+It contacts no feed, delivers nothing, and leaves stored history untouched. A period in which
+nothing was delivered is a successful answer and exits `0`. If the window reaches further
+back than `retention_days` keeps, the report covers what is retained and says so, rather than
+silently understating the period. `m` means 30 days.
+
+`--with-text` adds each article's stored text below its summary, quoted and escaped, so you
+can read the post itself; see
+[Reading the full text later](../guides/sources.md#reading-the-full-text-later).
+
+## `dailyscout discover`
+
+Find the feeds a page announces, so you can add a blog, a Substack publication or a YouTube
+channel to your feed file.
+
+```
+Usage: dailyscout discover URL
+```
+
+```bash
+uv run dailyscout discover https://www.platformer.news/
+```
+
+It prints a JSON list of feed-file entries (`name`, `url`, `description`). It reads one page,
+with the same time and size limits as a feed, and writes nothing. A feed's own address is
+reported as itself, and a YouTube `/channel/UC…` address is turned into the channel's feed
+without a request. A page that announces no feed exits `1`. A YouTube `@handle` often shows
+a consent page instead of the channel, so use the channel's `/channel/` address; see
+[YouTube](../guides/sources.md#youtube).
+
+For an X profile, such as `https://x.com/acme`, it looks the account up instead, with
+`X_BEARER_TOKEN`, and prints the `{"username", "id"}` entry for `x.accounts`. The lookup is
+one paid read on X, and it says so. See [X](../guides/sources.md#x).
+
+## `dailyscout cost`
+
+Show what Daily Scout cost over a past period, at your [prices](configuration.md#cost).
+
+```
+Usage: dailyscout cost [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+  --since TEXT   How far back to cost: 7d, 2w, 3m. Default 30d.
+```
+
+```
+Daily Scout cost: 2026-11-04 to 2026-12-04
+
+Total: 2.1840 USD
+
+By model:
+  claude-sonnet-4-20250514: 93 call(s), 412,000 input / 61,000 output tokens — 2.1510 USD
+  claude-haiku-4-5: 4 call(s), 21,000 input / 2,400 output tokens — 0.0330 USD
+
+By command:
+  run: 1.9020 USD
+  kb build: 0.2490 USD
+  kb ask: 0.0330 USD
+
+Average per day: 0.0728 USD over 30 day(s).
+A 30-day month at that average: 2.1840 USD.
+```
+
+It reads the usage that `run`, `kb build` and `kb ask` kept in the store, and costs it at the
+prices configured now. A paid source such as X is listed under `By source:` with its units
+(`post_read`), priced from `prices.sources`. A model without a price is shown as `no price` and left out of the
+totals; with no `prices` at all, only tokens are shown. The average is over the days since
+the period's first entry. The period works as for `report`, including the notice when it
+reaches past `retention_days`. A period with no usage exits `0`.
+
+## `dailyscout kb build`
+
+Build or update the [knowledge base](../guides/knowledge-base.md) from delivered articles.
+
+```
+Usage: dailyscout kb build [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+  --verbose      Set log level to DEBUG.
+```
+
+Sends each delivered article not yet extracted to the scoring model, at most
+`kb_max_articles_per_build` per build, then writes every page from the store into
+`kb_path`. With nothing new to extract it calls no model and needs no credentials.
+`dailyscout run` never runs it.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Built, or nothing delivered yet to build from |
+| `1` | Invalid configuration; the store or provider cannot be used, or does not support the knowledge base; a file the build did not write is where a page would go; or no new article could be extracted |
+| `2` | Command-line usage error |
+
+## `dailyscout kb ask`
+
+Answer a question from the [knowledge base](../guides/knowledge-base.md#asking-it-a-question),
+citing the articles each sentence comes from.
+
+```
+Usage: dailyscout kb ask [OPTIONS] QUESTION
+
+Options:
+  --config TEXT  Path to config file.
+  --verbose      Set log level to DEBUG.
+```
+
+Picks at most `kb_ask_max_articles` stored articles that match the question and asks your
+summarising model once, from those alone. Prints each sentence with its source numbers, then
+the sources. A question that matches no stored article calls no model. The question is at
+most 500 characters.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Answered; or nothing stored matches the question; or the matching articles do not answer it |
+| `1` | No knowledge base built yet; an empty or over-long question; invalid configuration; or the store, provider or model call failed |
+| `2` | Command-line usage error |
+
+## `dailyscout kb serve`
+
+Offer the knowledge base to an MCP client over stdio, read-only
+([guide](../guides/knowledge-base.md#from-another-agent-or-editor-mcp)). Needs the `mcp`
+extra: `pip install "dailyscout[mcp]"`.
+
+```
+Usage: dailyscout kb serve [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+  --verbose      Set log level to DEBUG.
+```
+
+Runs until the client disconnects; logs go to stderr. Its tools are `search` and
+`read_page`, which call no model, and `ask`.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | The client disconnected |
+| `1` | The `mcp` extra is not installed, or the configuration is invalid |
+| `2` | Command-line usage error |
 
 ## Common use cases
 
@@ -88,7 +292,7 @@ The command writes a `config.json` populated with built-in defaults to `./config
 uv run dailyscout run --dry-run --verbose
 ```
 
-Useful when first setting up the pipeline or after changing your `user_context` — you can
+Useful when first setting up the pipeline or after changing your `profile` — you can
 inspect which articles pass filtering before they reach your team channel.
 
 ### Custom config file
@@ -109,7 +313,15 @@ export DAILYSCOUT_CONFIG=/etc/dailyscout/config.json
 uv run dailyscout run
 ```
 
-GitHub Actions example (daily digest at 08:00 UTC):
+!!! warning "Persist the article store between runs"
+    Daily Scout remembers what it has delivered in a SQLite file. A CI job that starts from a
+    clean runner each day has no memory, and will re-deliver every article still inside the
+    window. The example below is the minimal shape; the shipped
+    [`daily-digest.yml.example`](https://github.com/Vedoma/dailyscout/blob/develop/.github/workflows/daily-digest.yml.example)
+    caches the store between runs, and the [scheduled runs guide](../guides/scheduled-runs.md)
+    covers cron, systemd and Docker.
+
+GitHub Actions example (daily digest at 08:00 UTC), without persistence:
 
 ```yaml
 name: Daily Digest

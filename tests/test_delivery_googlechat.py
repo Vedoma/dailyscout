@@ -46,6 +46,27 @@ class TestFormatMessage:
         assert "text" in payload
         assert isinstance(payload["text"], str)
 
+    def test_unexpected_category_is_rendered_under_other(
+        self, adapter: GoogleChatAdapter
+    ) -> None:
+        # An off-schema category, or none, used to drop the article from the
+        # body while it was still delivered and recorded.
+        articles = [
+            _make_article("Tech Story", category="Tech"),
+            _make_article("Science Story", category="Science"),
+            _make_article("Unlabelled Story", category=None),  # type: ignore[arg-type]
+        ]
+        text = adapter.format_message(articles)["text"]
+        assert "OTHER NEWS" in text
+        assert "Science Story" in text
+        assert "Unlabelled Story" in text
+
+    def test_no_other_section_when_every_category_is_known(
+        self, adapter: GoogleChatAdapter
+    ) -> None:
+        payload = adapter.format_message([_make_article("Tech Story")])
+        assert "OTHER NEWS" not in payload["text"]
+
     def test_empty_articles(self, adapter: GoogleChatAdapter) -> None:
         payload = adapter.format_message([])
         assert "text" in payload

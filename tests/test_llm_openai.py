@@ -61,7 +61,7 @@ def test_import_error_when_openai_missing():
     with patch.dict(sys.modules, {"openai": None}):
         import src.dailyscout.llm.openai as mod
         reload(mod)
-        with pytest.raises(ImportError, match="uv sync --extra openai"):
+        with pytest.raises(ImportError, match=r'pip install "dailyscout\[openai\]"'):
             mod.OpenAIAdapter(api_key="test")
 
 

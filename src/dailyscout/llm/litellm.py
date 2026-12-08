@@ -38,11 +38,13 @@ For Groq: get a free API key at https://console.groq.com and set GROQ_API_KEY.
 
 import json
 import logging
+import os
 import time
 from typing import Any
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
+from . import _answer, _extract
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -52,7 +54,7 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
-from .base import LLMAdapter
+from .base import ArticleMentions, KBAnswer, LLMAdapter
 
 logger = logging.getLogger(__name__)
 
@@ -130,6 +132,13 @@ class LiteLLMAdapter(LLMAdapter):
     """
 
     def __init__(self) -> None:
+        # LiteLLM downloads its model cost map from raw.githubusercontent.com
+        # at import time unless told otherwise. Daily Scout uses no cost
+        # tracking, and a self-hosted tool should not make an undisclosed
+        # outbound call to a third party on every run, so the bundled copy is
+        # used instead. A user who sets the variable themselves keeps their
+        # choice - setdefault never overrides it.
+        os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
         try:
             import litellm as _litellm
 
@@ -137,7 +146,7 @@ class LiteLLMAdapter(LLMAdapter):
         except ImportError as exc:
             raise ImportError(
                 "litellm package is required for LiteLLMAdapter. "
-                "Install it with: uv sync --extra litellm"
+                'Install it with: pip install "dailyscout[litellm]" (in a source checkout: uv sync --extra litellm)'
             ) from exc
 
     def filter_and_categorize(
@@ -193,6 +202,7 @@ class LiteLLMAdapter(LLMAdapter):
                     )
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
+                self._record_response_usage(model, response)
 
                 tool_call = None
                 if response.choices[0].message.tool_calls:
@@ -269,6 +279,7 @@ class LiteLLMAdapter(LLMAdapter):
                 )
 
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
+            self._record_response_usage(model, response)
 
             tool_call = None
             if response.choices[0].message.tool_calls:
@@ -290,3 +301,101 @@ class LiteLLMAdapter(LLMAdapter):
         ensure_fallback_summaries(articles)
         logger.info("Summaries generated")
         return articles
+
+    def extract_mentions(
+        self,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> list[ArticleMentions]:
+        """Extract mentions for the knowledge base with a forced tool call (ADR-0023)."""
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
+        tool = {
+            "type": "function",
+            "function": {
+                "name": _extract.TOOL_NAME,
+                "description": _extract.TOOL_DESCRIPTION,
+                "parameters": _extract.tool_parameters(config),
+            },
+        }
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._litellm.completion(  # type: ignore[call-overload]
+                model=m,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+                tools=[tool],
+                tool_choice={
+                    "type": "function",
+                    "function": {"name": _extract.TOOL_NAME},
+                },
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            calls = response.choices[0].message.tool_calls
+            if not calls:
+                return None
+            arguments = json.loads(calls[0].function.arguments)
+            return arguments if isinstance(arguments, dict) else None
+
+        return _extract.extract_in_batches(
+            articles, config, model, request, parse, self._record_response_usage
+        )
+
+    def answer_question(
+        self,
+        question: str,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> KBAnswer:
+        """Answer from the knowledge base with one forced tool call (ADR-0024)."""
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
+        tool = {
+            "type": "function",
+            "function": {
+                "name": _answer.TOOL_NAME,
+                "description": _answer.TOOL_DESCRIPTION,
+                "parameters": _answer.tool_parameters(),
+            },
+        }
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._litellm.completion(  # type: ignore[call-overload]
+                model=m,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+                tools=[tool],
+                tool_choice={
+                    "type": "function",
+                    "function": {"name": _answer.TOOL_NAME},
+                },
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            calls = response.choices[0].message.tool_calls
+            if not calls:
+                return None
+            arguments = json.loads(calls[0].function.arguments)
+            return arguments if isinstance(arguments, dict) else None
+
+        return _answer.answer_with(
+            question,
+            articles,
+            config,
+            model,
+            request,
+            parse,
+            self._record_response_usage,
+        )
+
+    def _record_response_usage(self, model: str, response: Any) -> None:
+        """Record the token counts the SDK returned with *response* (ADR-0020)."""
+        counts = getattr(response, "usage", None)
+        self._record_usage(
+            model,
+            getattr(counts, "prompt_tokens", None),
+            getattr(counts, "completion_tokens", None),
+        )

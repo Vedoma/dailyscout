@@ -3,14 +3,32 @@
 
 """Core pipeline orchestration for Daily Scout."""
 
+import json
 import logging
-import os
-from datetime import datetime, timezone
+import time
+from datetime import datetime, timedelta, timezone
+from typing import Any
 
-from .config import load_config
+from .article_text import add_article_text, add_substack_text, missing_extra
+from .config import ConfigError, load_config
+from .cost import cost_lines, month_spend, source_lines, source_prices
 from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
-from .sources.rss import RSSSource
+from .models import NewsArticle
+from .plugins import (
+    AdapterNotFoundError,
+    MissingCredentialError,
+    create_delivery,
+    create_llm,
+    create_source,
+    create_store,
+)
+from .profile import resolve_profile
+from .schedule import is_due, is_scheduled, next_boundary, period_title, schedule_of
+from .sources.base import SourceAdapter
+from .store.base import ArticleStore, StoreError
+from .video import create_video_llm, watch_videos
+from .video import missing_extra as video_missing_extra
 
 logger = logging.getLogger(__name__)
 
@@ -46,144 +64,371 @@ def main(
         datefmt="%Y-%m-%d %H:%M:%S",
     )
 
+    started = time.monotonic()
     logger.info("Starting Tech/Business News Digest Bot")
     logger.info(
         "Run time: %s UTC", datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
     )
 
-    config = load_config(config_path)
-
-    source = RSSSource()
-    llm = _build_llm_adapter(config)
-    if llm is None:
+    try:
+        config = load_config(config_path)
+    except ConfigError as exc:
+        # Every problem, named, without a stack trace: the same report
+        # `dailyscout check` gives, and nothing has been fetched yet.
+        logger.error("%s", exc)
+        return 1
+    except json.JSONDecodeError as exc:
+        logger.error("%s is not valid JSON: %s", config_path or "config.json", exc)
         return 1
 
-    delivery: DeliveryAdapter | None = None
-    if not dry_run:
-        delivery = _build_delivery_adapter(config)
-        if delivery is None:
-            return 1
+    # Resolved here only to surface warnings, once per run; the prompt builders
+    # resolve it again for themselves.
+    for warning in resolve_profile(config)[1]:
+        logger.warning("%s", warning)
 
-    articles = source.fetch(config)
+    # Article text needs an optional extra; refuse before anything is fetched
+    # rather than after scoring (ADR-0017, @AC-fulltext-6).
+    if extra_problem := missing_extra(config) or video_missing_extra(config):
+        logger.error("%s", extra_problem)
+        return 1
+
+    # Adapters are resolved before any network work, so a configuration error
+    # fails fast rather than after a full fetch.  Delivery is skipped entirely
+    # in a dry run, which is what lets one run without delivery credentials.
+    try:
+        source = create_source(config)
+        llm = create_llm(config)
+        delivery: DeliveryAdapter | None = None if dry_run else create_delivery(config)
+        video_llm = create_video_llm(config)
+        store = create_store(config)
+        store.open(config)
+    except (AdapterNotFoundError, MissingCredentialError, StoreError) as exc:
+        logger.error("%s", exc)
+        return 1
+    except ImportError as exc:
+        # A provider whose optional SDK is not installed. The adapter's own
+        # message says which extra provides it.
+        logger.error("%s", exc)
+        return 1
+
+    # A weekly or monthly schedule keeps articles between runs; a store that
+    # cannot would silently deliver nothing, so it is refused before fetching
+    # (ADR-0025, @AC-schedule-10).
+    if is_scheduled(config) and not store.supports_collection():
+        logger.error(
+            "%s cannot keep collected articles, which a %s delivery_schedule "
+            "needs. Use the sqlite store, or set delivery_schedule to daily.",
+            type(store).__name__,
+            schedule_of(config),
+        )
+        return 1
+
+    try:
+        if is_scheduled(config):
+            return _collect_and_deliver(
+                config, source, llm, delivery, store, dry_run, video_llm
+            )
+        return _run(config, source, llm, delivery, store, dry_run, video_llm)
+    finally:
+        logger.info("Run finished in %d s", round(time.monotonic() - started))
+
+
+def _run(
+    config: dict[str, Any],
+    source: SourceAdapter,
+    llm: LLMAdapter,
+    delivery: DeliveryAdapter | None,
+    store: ArticleStore,
+    dry_run: bool,
+    video_llm: LLMAdapter | None = None,
+) -> int:
+    """Fetch, score, summarise and deliver with adapters already built."""
+    articles = _fetch(config, source, store)
     if not articles:
         logger.warning("No articles found. Exiting.")
         return 1
 
-    filtered = llm.filter_and_categorize(articles, config)
-    if not filtered:
-        logger.warning("No relevant articles after filtering. Exiting.")
+    before = len(articles)
+    articles = [a for a in articles if not store.has_delivered(a.link)]
+    if before != len(articles):
+        logger.info("Skipping %d article(s) already delivered", before - len(articles))
+    if not articles:
+        logger.warning("No new articles since the last run. Exiting.")
         return 1
 
-    if dry_run:
-        print(f"[dry-run] {len(filtered)} articles passed filtering:")
-        for article in filtered:
-            print(f"  [{article.category}] {article.title}")
-        return 0
+    # Usage is logged once the model work is over, however it ends (ADR-0020).
+    try:
+        filtered = llm.filter_and_categorize(articles, config)
+        if not filtered:
+            logger.warning("No relevant articles after filtering. Exiting.")
+            return 1
 
-    # Past this point dry_run is False, so delivery was assigned above.
-    if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
-        return 1
-    summarized = llm.generate_summaries(filtered, config)
+        if dry_run:
+            print(f"[dry-run] {len(filtered)} articles passed filtering:")
+            for article in filtered:
+                print(f"  [{article.category}] {article.title}")
+            return 0
+
+        # Past this point dry_run is False, so delivery was assigned above.
+        if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
+            return 1
+        # Only now, for the articles that made the digest (ADR-0017).
+        # The reader's login replaces a paid post's preview (ADR-0027).
+        add_substack_text(filtered, config)
+        watch_videos(filtered, config, video_llm)
+        if config.get("fetch_article_text"):
+            add_article_text(filtered, config)
+        summarized = llm.generate_summaries(filtered, config)
+    finally:
+        _log_usage(llm, config, store, "run")
+        if video_llm is not None:
+            _log_usage(video_llm, config, store, "run")
+
     message = delivery.format_message(summarized)
 
     if not delivery.deliver(message):
         return 1
 
+    # Recorded only now: "seen" means delivered, never merely fetched, so a
+    # failed delivery cannot silently lose stories nobody read (@AC-memory-2).
+    try:
+        store.record_delivery(summarized)
+    except StoreError as exc:
+        # The digest is already out, so this cannot be undone - only made
+        # loud. Without a record the next run will send these articles again,
+        # and the person running it should know why (@AC-memory-8).
+        logger.error(
+            "The digest was delivered, but could not be recorded: %s. "
+            "The next run may deliver these %d article(s) again.",
+            exc,
+            len(summarized),
+        )
+        return 1
+    _prune(store, config)
+    store.close()
+
     logger.info("Done!")
     return 0
 
 
-def _build_llm_adapter(config: dict) -> LLMAdapter | None:
-    """Instantiate the LLM adapter requested in ``config["llm_provider"]``.
+def _collect_and_deliver(
+    config: dict[str, Any],
+    source: SourceAdapter,
+    llm: LLMAdapter,
+    delivery: DeliveryAdapter | None,
+    store: ArticleStore,
+    dry_run: bool,
+    video_llm: LLMAdapter | None = None,
+) -> int:
+    """A weekly or monthly run: collect, then deliver if a delivery is due.
 
-    Imports are deferred so that provider-specific dependencies are only
-    required when actually used.
-
-    Args:
-        config: Pipeline configuration dictionary.
-
-    Returns:
-        An :class:`~dailyscout.llm.base.LLMAdapter` instance, or ``None``
-        if the required API key environment variable is missing.
+    Every run collects what is new and relevant (``@AC-schedule-2``). The run
+    that finds a delivery due delivers the period's best articles; the rest
+    stay collected, for reports, and never reach a later digest (ADR-0025).
     """
-    provider = config.get("llm_provider", "claude")
+    now = datetime.now(timezone.utc)
+    articles = _fetch(config, source, store)
+    if not articles:
+        logger.warning("No articles found.")
 
-    if provider == "openai":
-        api_key = os.environ.get("OPENAI_API_KEY")
-        if not api_key:
-            logger.error("OPENAI_API_KEY not set")
-            return None
-        from .llm.openai import OpenAIAdapter
+    before = len(articles)
+    articles = [
+        a
+        for a in articles
+        if not store.has_delivered(a.link) and not store.has_collected(a.link)
+    ]
+    if before != len(articles):
+        logger.info(
+            "Skipping %d article(s) already collected or delivered",
+            before - len(articles),
+        )
 
-        return OpenAIAdapter(api_key=api_key)
+    if articles:
+        # The adapters' top-N cut keeps the collection bound instead.
+        bound: int = config.get("collect_max_per_run", 30)
+        collecting = {**config, "top_n_stories": bound}
+        summarized: list[NewsArticle] = []
+        try:
+            filtered = llm.filter_and_categorize(articles, collecting)
+            if dry_run:
+                print(f"[dry-run] {len(filtered)} articles would be collected:")
+                for article in filtered:
+                    print(f"  [{article.category}] {article.title}")
+                return 0
+            if filtered:
+                add_substack_text(filtered, config)
+                watch_videos(filtered, config, video_llm)
+                if config.get("fetch_article_text"):
+                    add_article_text(filtered, config)
+                summarized = llm.generate_summaries(filtered, config)
+        finally:
+            _log_usage(llm, config, store, "run")
+            if video_llm is not None:
+                _log_usage(video_llm, config, store, "run")
+        try:
+            store.record_collection(summarized, at=now)
+        except StoreError as exc:
+            logger.error("%s", exc)
+            return 1
+        logger.info("Collected %d article(s)", len(summarized))
+    elif dry_run:
+        print("[dry-run] 0 articles would be collected.")
+        return 0
+    else:
+        logger.info("Nothing new to collect.")
 
-    if provider == "gemini":
-        api_key = os.environ.get("GOOGLE_API_KEY")
-        if not api_key:
-            logger.error("GOOGLE_API_KEY not set")
-            return None
-        from .llm.gemini import GeminiAdapter
+    last = store.last_delivery_at()
+    if not is_due(config, last, now):
+        logger.info(
+            "Next %s delivery is due on %s.",
+            schedule_of(config),
+            next_boundary(config, now).strftime("%Y-%m-%d"),
+        )
+        _prune(store, config)
+        store.close()
+        return 0
 
-        return GeminiAdapter(api_key=api_key)
+    period = store.collected_since(last or datetime.min.replace(tzinfo=timezone.utc))
+    if not period:
+        # Closing the period keeps the next run from delivering a one-day
+        # digest mid-period (@AC-schedule-8).
+        try:
+            store.record_empty_delivery(at=now)
+        except StoreError as exc:
+            logger.error("%s", exc)
+            return 1
+        logger.info("The period had nothing to deliver.")
+        _prune(store, config)
+        store.close()
+        return 0
 
-    if provider == "litellm":
-        from .llm.litellm import LiteLLMAdapter
+    if delivery is None:  # pragma: no cover — dry runs returned above
+        return 1
+    top_n: int = config.get("top_n_stories", 10)
+    picked = period[:top_n]
+    title = period_title(config, (last or now).date(), now.date())
+    message = delivery.format_period_message(picked, title)
+    if not delivery.deliver(message):
+        # Nothing is recorded, so the next run delivers this period again
+        # with whatever it collects meanwhile (@AC-schedule-7).
+        return 1
+    try:
+        store.record_delivery(picked)
+    except StoreError as exc:
+        logger.error(
+            "The digest was delivered, but could not be recorded: %s. "
+            "The next run may deliver these %d article(s) again.",
+            exc,
+            len(picked),
+        )
+        return 1
+    logger.info(
+        "Delivered %d of %d article(s) collected in the period.",
+        len(picked),
+        len(period),
+    )
+    _prune(store, config)
+    store.close()
+    logger.info("Done!")
+    return 0
 
-        return LiteLLMAdapter()
 
-    # default: claude
-    api_key = os.environ.get("ANTHROPIC_API_KEY")
-    if not api_key:
-        logger.error("ANTHROPIC_API_KEY not set")
-        return None
-    from .llm.claude import ClaudeAdapter
-
-    return ClaudeAdapter(api_key=api_key)
+def _source_name(config: dict[str, Any]) -> str:
+    name = config.get("source", "rss")
+    return name if isinstance(name, str) else "combined"
 
 
-def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
-    """Instantiate the delivery adapter requested in ``config["delivery_platform"]``.
+def _fetch(
+    config: dict[str, Any], source: SourceAdapter, store: ArticleStore
+) -> list[NewsArticle]:
+    """Fetch with each paid source bounded by its budget, and keep its usage.
 
-    Imports are deferred so that platform-specific code is only loaded when
-    the platform is selected.
-
-    Args:
-        config: Pipeline configuration dictionary.
-
-    Returns:
-        A :class:`~dailyscout.delivery.base.DeliveryAdapter` instance, or
-        ``None`` if the required environment variable is missing.
+    Sources are named only as configuration keys: ``<name>.monthly_budget``
+    and ``prices.sources.<name>`` (ADR-0028). A source's month-to-date spend
+    comes from the usage ledger, at today's prices.
     """
-    platform = config.get("delivery_platform", "slack")
+    now = datetime.now(timezone.utc)
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+    parts = source.parts(_source_name(config))
+    for name, part in parts:
+        settings = config.get(name)
+        budget = settings.get("monthly_budget") if isinstance(settings, dict) else None
+        remaining = None
+        if budget is not None:
+            try:
+                spent = month_spend(store.usage_between(month_start, now), name, config)
+            except Exception as exc:  # noqa: BLE001 - a budget falls back, never fails
+                logger.warning(
+                    "Cannot read this month's spend for %s (%s); its per-run bound "
+                    "still applies, but not its monthly budget.",
+                    name,
+                    exc,
+                )
+                spent = 0.0
+            remaining = max(0.0, budget - spent)
+        part.set_budget(remaining, source_prices(config, name))
 
-    if platform == "teams":
-        webhook_url = os.environ.get("TEAMS_WEBHOOK_URL")
-        if not webhook_url:
-            logger.error("TEAMS_WEBHOOK_URL not set")
-            return None
-        from .delivery.teams import TeamsAdapter
+    articles = source.fetch(config)
 
-        return TeamsAdapter(webhook_url=webhook_url)
+    for name, part in parts:
+        units = part.usage()
+        for line in source_lines(name, units, config):
+            logger.info("%s", line)
+        if units:
+            try:
+                store.record_source_usage("run", name, units)
+            except Exception as exc:  # noqa: BLE001 - housekeeping, like model usage
+                logger.warning("Could not keep %s's usage: %s", name, exc)
+    return articles
 
-    if platform == "googlechat":
-        webhook_url = os.environ.get("GOOGLE_CHAT_WEBHOOK_URL")
-        if not webhook_url:
-            logger.error("GOOGLE_CHAT_WEBHOOK_URL not set")
-            return None
-        from .delivery.googlechat import GoogleChatAdapter
 
-        return GoogleChatAdapter(webhook_url=webhook_url)
+def _log_usage(
+    llm: LLMAdapter,
+    config: dict[str, Any] | None = None,
+    store: ArticleStore | None = None,
+    command: str | None = None,
+) -> None:
+    """Log what the model work used, per model (ADR-0020, ``@AC-usage-1``).
 
-    if platform == "email":
-        from .delivery.email import EmailAdapter
+    With *config*, also what it cost at the reader's prices; with *store* and
+    *command*, keep it in the usage ledger (ADR-0026). Keeping it is
+    housekeeping: a failure is a warning, never a failed run (``@AC-cost-6``).
+    """
+    usage = llm.usage()
+    if not usage:
+        logger.info("LLM usage: not reported by this provider")
+        return
+    if store is not None and command is not None:
+        try:
+            store.record_usage(command, dict(usage))
+        except Exception as exc:  # noqa: BLE001 - see docstring
+            logger.warning("Could not keep this %s's usage: %s", command, exc)
+    for model, used in usage.items():
+        line = (
+            f"LLM usage: {model} — {used.calls} call(s), "
+            f"{used.input_tokens:,} input / {used.output_tokens:,} output tokens"
+        )
+        if used.calls_without_counts:
+            line += f" (no counts for {used.calls_without_counts} call(s))"
+        logger.info("%s", line)
+    if config is not None:
+        for line in cost_lines(usage, config):
+            logger.info("%s", line)
 
-        return EmailAdapter.from_env()
 
-    # default: slack
-    webhook_url = os.environ.get("SLACK_WEBHOOK_URL")
-    if not webhook_url:
-        logger.error("SLACK_WEBHOOK_URL not set")
-        return None
-    from .delivery.slack import SlackAdapter
+def _prune(store: Any, config: dict) -> None:
+    """Drop history past the retention bound.
 
-    return SlackAdapter(webhook_url=webhook_url)
+    Housekeeping must never cost the user their digest (``@AC-memory-7``), so a
+    pruning failure is logged and swallowed — the digest has already been
+    delivered by this point.
+    """
+    days = config.get("retention_days", 365)
+    cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+    try:
+        removed = store.prune(cutoff)
+    except Exception as exc:  # noqa: BLE001 - see docstring
+        logger.warning("Could not prune stored history: %s", exc)
+        return
+    if removed:
+        logger.info("Pruned %d record(s) older than %d days", removed, days)

@@ -10,6 +10,7 @@ from typing import Any
 import requests
 
 from ..models import NewsArticle
+from ..safe_text import is_web_link, slack_link, slack_text
 from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
@@ -28,6 +29,13 @@ class SlackAdapter(DeliveryAdapter):
     Business categories, region emoji indicators, and a footer context block.
     """
 
+    @classmethod
+    def from_env(cls) -> "SlackAdapter":
+        """Build from ``SLACK_WEBHOOK_URL``."""
+        from ..plugins import require_env
+
+        return cls(webhook_url=require_env("SLACK_WEBHOOK_URL", "Slack"))
+
     def __init__(self, webhook_url: str) -> None:
         """Initialize with a Slack Incoming Webhook URL.
 
@@ -45,15 +53,31 @@ class SlackAdapter(DeliveryAdapter):
         Returns:
             A ``{"blocks": [...]}`` dictionary ready for the webhook POST.
         """
+        return self.format_period_message(
+            articles,
+            f"Daily Tech & Business Digest - {datetime.now().strftime('%B %d, %Y')}",
+        )
+
+    def format_period_message(
+        self, articles: list[NewsArticle], title: str
+    ) -> dict[str, Any]:
+        """Format articles as a Block Kit message headed by *title*.
+
+        The header is a ``plain_text`` block, so the title needs no escaping.
+        """
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
+        # A category the LLM invented (or none at all) still reaches the
+        # reader: the article is delivered and recorded either way, so
+        # dropping it here would lose it for good.
+        other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
 
         blocks: list[dict] = [
             {
                 "type": "header",
                 "text": {
                     "type": "plain_text",
-                    "text": f"Daily Tech & Business Digest - {datetime.now().strftime('%B %d, %Y')}",
+                    "text": title,
                     "emoji": True,
                 },
             },
@@ -80,6 +104,23 @@ class SlackAdapter(DeliveryAdapter):
             for idx, article in enumerate(business_articles, 1):
                 blocks.extend(self._article_blocks(idx, article))
 
+        if other_articles:
+            blocks.append(
+                {
+                    "type": "section",
+                    "text": {"type": "mrkdwn", "text": "*📰 OTHER NEWS*"},
+                }
+            )
+            for idx, article in enumerate(other_articles, 1):
+                blocks.extend(self._article_blocks(idx, article))
+
+        # Attributed to Daily Scout, not to a model: the adapter is not told
+        # which llm_provider produced the digest, and naming one here wrongly
+        # credited Claude for digests that OpenAI, Gemini or LiteLLM wrote.
+        story_count = len(articles)
+        region_count = len({a.region for a in articles})
+        stories = "story" if story_count == 1 else "stories"
+        regions = "region" if region_count == 1 else "regions"
         blocks.append(
             {
                 "type": "context",
@@ -87,8 +128,8 @@ class SlackAdapter(DeliveryAdapter):
                     {
                         "type": "mrkdwn",
                         "text": (
-                            f"🤖 Curated by Claude • {len(articles)} stories from "
-                            f"{len(set(a.region for a in articles))} regions"
+                            f"🤖 Curated by Daily Scout • {story_count} {stories} "
+                            f"from {region_count} {regions}"
                         ),
                     }
                 ],
@@ -133,10 +174,18 @@ class SlackAdapter(DeliveryAdapter):
                 "type": "section",
                 "text": {
                     "type": "mrkdwn",
+                    # Title, summary and source are untrusted: escaped so they
+                    # cannot add links or mentions (ADR-0019).
                     "text": (
-                        f"*{idx}. {article.title}*\n{article.summary}\n\n"
-                        f"_{region_emoji} {article.source} • Score: {article.relevance_score}/10_\n"
-                        f"<{article.link}|Read more →>"
+                        f"*{idx}. {slack_text(article.title)}*\n"
+                        f"{slack_text(article.summary)}\n\n"
+                        f"_{region_emoji} {slack_text(article.source)} • "
+                        f"Score: {article.relevance_score}/10_"
+                        + (
+                            f"\n<{slack_link(article.link)}|Read more →>"
+                            if is_web_link(article.link)
+                            else ""
+                        )
                     ),
                 },
             },

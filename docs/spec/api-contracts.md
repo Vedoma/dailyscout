@@ -1,0 +1,598 @@
+# API Contracts: Daily Scout
+
+**Version:** 1.42 | **Status:** Draft | **Last Updated:** 2026-12-06
+**Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
+
+> **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
+> surface a consumer can depend on and that a change can break — is threefold:
+>
+> 1. the **CLI** (§1),
+> 2. the **JSON configuration schema** (§2),
+> 3. the four **extension base classes** third-party code subclasses (§3).
+>
+> This document specifies those. Anything not listed here is an implementation detail with
+> no compatibility guarantee.
+
+## 1. CLI Contract
+
+Console script: `dailyscout = "dailyscout.cli:cli"`.
+
+### `dailyscout run`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file to load |
+| `--dry-run` | flag | `false` | Fetch + filter only; print to stdout; skip summarise and deliver |
+| `--verbose` | flag | `false` | Root log level `DEBUG` |
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Config resolution, shared by `run`, `check`, `report` and the `kb` subcommands: `--config` → `$DAILYSCOUT_CONFIG` →
+`config.json` in the working directory → built-in defaults. Only that implicit
+`config.json` may be absent: **a file named by `--config` or `$DAILYSCOUT_CONFIG` that does
+not exist is an error** (exit `1`, naming the path).
+
+**Exit codes — the whole set:**
+
+| Code | Meaning |
+|---|---|
+| `0` | Digest delivered, or `--dry-run` completed |
+| `1` | Invalid configuration or JSON; unknown adapter or store name; missing credential; store cannot be opened; no articles fetched; every fetched article already delivered; nothing survived filtering; `deliver()` returned `False`; or the digest was delivered but could not be recorded |
+| `2` | Command-line usage error (reported by Click) |
+
+An uncaught exception prints a traceback and **also** exits `1`, so the exit code alone does
+not distinguish a handled failure from a crash. A missing credential raises
+`MissingCredentialError` for every built-in adapter, including email, and is handled.
+
+**Stdout contract (dry-run only):** a header line
+`[dry-run] {n} articles passed filtering:` followed by one `  [{category}] {title}` line per
+article. Everything else goes to the logger on stderr.
+
+### `dailyscout init`
+
+No options. Writes `config.json` into the **current working directory** from the default
+keys. Prints a skip message and exits `0` if the file already exists. Never overwrites.
+
+There is no `--version` option.
+
+### `dailyscout check`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file to validate |
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+<!-- AMENDED: AMEND-2026-11-27-13 -->
+Validates the resolved configuration and reports **every** problem in one run, under one
+heading naming the file: schema problems — including that a configured `feed_path` names a
+readable JSON file — and the `source`, `llm_provider`, `delivery_platform` and `store` names
+resolved against their registries, every name of a `source` list included. A key the schema already reported is not reported again
+as an unknown name. When there are no problems, it lists the environment variables the LLM
+and delivery adapters require, each marked `[set]` or `[NOT SET]`; **values are never read
+or displayed**, so the output is safe to share. Makes no network call and constructs no
+adapter. Exits `1` on any problem.
+
+<!-- AMENDED: AMEND-2026-12-03-06 -->
+With `delivery_schedule` `weekly` or `monthly`, a valid configuration's output also has a
+`Delivery schedule:` line (the schedule, its day and `00:00 UTC`) and a `Next delivery:`
+line: the date of the next boundary with the last delivery's date, or `the next run` when
+a delivery is due or none has been made. The last delivery is read from the SQLite store's
+file, read-only; `check` never creates or changes it.
+
+`dailyscout validate` is an alias for `check`, with the same options and behaviour.
+
+### `dailyscout report`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file to load |
+| `--since` | period | `30d` | How far back to report: `7d`, `2w`, `3m` |
+| `--with-text` | flag | `false` | Show each article's stored text below its summary, quoted and escaped (ADR-0027) |
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+Prints a Markdown period report from stored history to stdout. **Contacts no source and
+constructs no delivery adapter.** <!-- AMENDED: AMEND-2026-12-03-07 --> Articles collected in
+the window by a weekly or monthly schedule but never delivered are listed too, marked
+*collected, not delivered*, and counted apart in the header (ADR-0025). Exits `0` on
+success — **including an empty period**, since
+"nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
+parsed, the configuration is invalid or not valid JSON, the `store` name is unknown, or the
+store cannot be opened or read — each as a one-line error naming the cause.
+
+### `dailyscout discover`
+
+| Argument | Type | Behaviour |
+|---|---|---|
+| `URL` | http(s) address | A blog, Substack publication or YouTube channel page, or a feed |
+
+<!-- AMENDED: AMEND-2026-12-04-13 -->
+Prints to stdout a JSON list of feed-file entries, `{"name", "url", "description"}`, one per
+RSS or Atom feed the page announces, in page order (ADR-0027). A YouTube `/channel/UC…`
+address is mapped without a request; a feed's own address is reported as itself. Reads
+one page, bounded like a feed; writes nothing. Exits `0` with at least one entry, and `1`
+with a one-line error when the address is not `http(s)`, the page cannot be read, or it
+announces no feed.
+
+<!-- AMENDED: AMEND-2026-12-04-18 -->
+For an X profile address (`https://x.com/<handle>`, or `twitter.com`), it instead looks the
+account up with `X_BEARER_TOKEN`, prints `[{"username", "id"}]` for `x.accounts`, and says on
+stderr that the lookup was one paid user read (ADR-0028). Without the token, or for an
+unknown account, it exits `1`.
+
+### `dailyscout cost`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file, resolved as for `report` |
+| `--since` | period | `30d` | How far back: `7d`, `2w` or `3m`, as for `report` |
+
+<!-- AMENDED: AMEND-2026-12-04-04 -->
+Prints, as plain text on stdout, what Daily Scout cost over the window, from the usage
+ledger costed at the prices configured now (ADR-0026): a `Total:` line, a `By model:` list
+(calls, input and output tokens, cost or `no price`), a `By command:` list, and, when
+anything is priced, `Average per day:` and `A 30-day month at that average:`. Amounts are
+`<n.nnnn> <currency>`. Reads only; contacts no provider. Exits `0` on success, including an
+empty window (`No usage was kept in this period.`), and `1` on an invalid period or
+configuration, or a store that cannot be opened or keeps no usage.
+
+### `dailyscout kb build`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file to load, resolved as for `run` |
+| `--verbose` | flag | `false` | Root log level `DEBUG` |
+
+<!-- AMENDED: AMEND-2026-11-30-05 -->
+Builds or updates the knowledge base under `kb_path` (ADR-0023, technical-spec §2.8): sends
+articles not yet extracted to the model, at most `kb_max_articles_per_build`, then writes
+every page from the store. Exits `0` on success, including when there is nothing to build
+from yet, and `1` on an invalid configuration, a store or provider that cannot be used or
+does not support the knowledge base, a file in the way that the build did not write, or a
+build in which no new article could be extracted. Never invoked by `run`.
+
+### `dailyscout kb ask QUESTION`
+
+| Argument / option | Type | Default | Behaviour |
+|---|---|---|---|
+| `QUESTION` | string | — | The question; at most 500 characters |
+| `--config` | path string | `None` | Config file to load, resolved as for `run` |
+| `--verbose` | flag | `false` | Root log level `DEBUG` |
+
+<!-- AMENDED: AMEND-2026-12-01-05 -->
+Answers the question from the knowledge base (ADR-0024, technical-spec §2.8) and prints
+plain text to stdout: each sentence with its citation numbers, then `Sources:` listing each
+cited article's title, source, delivery date and `http(s)` link. Calls the model at most
+once, and not at all when no stored article shares a word with the question. Exits `0` when
+it prints an answer, says the knowledge base holds nothing about the question, or says the
+articles do not answer it; exits `1` when no knowledge base has been built, the question is
+empty or too long, or the configuration, store, provider or call fails. Writes nothing.
+
+### `dailyscout kb serve`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file to load, resolved as for `run` |
+| `--verbose` | flag | `false` | Root log level `DEBUG` |
+
+<!-- AMENDED: AMEND-2026-12-01-07 -->
+Serves the knowledge base to an MCP client over stdio until it disconnects (ADR-0024,
+technical-spec §2.8); needs the `mcp` extra (`pip install "dailyscout[mcp]"`). Exits `1`
+without the extra, naming that command, or with an invalid configuration; `0` when the
+client disconnects. Logs go to stderr. Its tools are a public contract:
+
+| Tool | Arguments | Result |
+|---|---|---|
+| `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "statements": [{"organisation", "statement"}], "themes", "summary", "reason"}]}` |
+| `read_page` | `path: str` | `{"path", "markdown"}` |
+| `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sources": [{"number", "title", "link", "source", "delivered"}]}` |
+
+`link` is `null` unless it is `http(s)`; `source`, `summary` and `reason` may be `null`;
+`message` is `null` when answered. A problem is a tool error carrying one line. No tool
+writes anything.
+
+## 2. Configuration Schema
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+JSON object. `_`-prefixed documentation keys are stripped, the rest **shallow-merged** over
+the defaults, and the result validated against the schema declared in `config_schema.py`.
+Unknown top-level keys warn rather than fail.
+
+| Key | Type | Default | Consumed by |
+|---|---|---|---|
+| `top_n_stories` | int | `10` | LLM filter — truncation |
+| `hours_back` | int | `24` | RSS — recency window |
+| `min_relevance_score` | int | `5` | LLM filter — survival threshold |
+| `batch_size` | int | `5` | LLM filter — articles per call |
+| `entries_per_feed` | int | `20` | RSS — per-feed cap |
+| `llm_provider` | string | `"claude"` | `claude` \| `openai` \| `gemini` \| `litellm` |
+| `model` | string | `"claude-sonnet-4-20250514"` | Both LLM tasks unless overridden |
+| `retry_max_attempts` | int | `3` | LLM calls **only** |
+| `delivery_platform` | string | *(absent; falls back to `"slack"`)* | `slack` \| `teams` \| `googlechat` \| `email` |
+| `batch_sleep_seconds` | float | *(absent; falls back to `1.0`)* | Pause between successful batches |
+| `model_filter` | string | *(absent; falls back to `model`)* | Filter task |
+| `model_summarize` | string | *(absent; falls back to `model`)* | Summarise task |
+| `profile` | object | *(absent)* | Who is reading: `role`, `sector`, `region`, `interests`, `ignore`, `watch` (ADR-0013) |
+| `user_context` | object | *(absent)* | **Deprecated** — mapped onto `profile` with a warning |
+| `source` | string or list of strings | `"rss"` | Selects the source adapter: `rss` \| `hackernews` \| `x`; a list names several, each once (ADR-0015, ADR-0028) |
+| `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
+| `store` | string | `"sqlite"` | Selects the article store backend |
+| `store_path` | string | *(`$XDG_DATA_HOME/dailyscout/articles.db`, else `~/.local/share/dailyscout/articles.db`, on every platform)* | Article store location |
+| `retention_days` | int | `365` | History older than this is pruned (90 before ADR-0027) |
+| `hn_min_points` | int | `100` | Hacker News — a story needs at least this many points; ≥ 0 (ADR-0014) |
+| `hn_max_stories` | int | `30` | Hacker News — at most this many stories per run; 1–1000 (ADR-0014) |
+| `fetch_article_text` | bool | `false` | Read each digest article's page before summarising; needs the `fulltext` extra (ADR-0017) |
+| `article_text_max_chars` | int | `4000` | Longest article text given to the model per article; 500–20000 (ADR-0017) |
+| `kb_path` | string | *(a `knowledge-base` directory beside the store file)* | Where `kb build` writes the knowledge base (ADR-0023) |
+| `kb_min_mentions` | int | `3` | Distinct citing articles an organisation needs for a page; ≥ 1 (ADR-0023) |
+| `kb_max_articles_per_build` | int | `300` | Most articles one `kb build` sends to the model; ≥ 1 (ADR-0023) |
+| `kb_ask_max_articles` | int | `20` | Most articles one question to the knowledge base sends to the model; ≥ 1 (ADR-0024) |
+| `delivery_schedule` | string | `"daily"` | When a run delivers: `daily` (every run), `weekly` or `monthly` (ADR-0025) |
+| `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday` (ADR-0025) |
+| `delivery_day` | int | `1` | The day of the month of a monthly delivery; 1–28 (ADR-0025) |
+| `collect_max_per_run` | int | `30` | Most relevant articles a weekly or monthly run collects; ≥ 1 (ADR-0025) |
+| `youtube_video_analysis` | bool | `false` | Watch relevant YouTube videos with a Gemini model (ADR-0027) |
+| `youtube_video_model` | string | *(absent)* | The Gemini model that watches them; required when analysis is on (ADR-0027) |
+| `youtube_max_videos_per_run` | int | `3` | Most videos watched per run; ≥ 1 (ADR-0027) |
+| `x` | object | *(absent)* | The X source: `accounts` (`[{"username", "id"}]`), `include_replies`, `include_reposts` (bool, default `false`), `max_posts_per_run` (int ≥ 1, default 100), `monthly_budget` (number ≥ 0, needs `prices.sources.x.post_read`). Unknown fields are errors (ADR-0028) |
+| `prices` | object | *(absent)* | The reader's prices: `currency` (three letters, default `USD`), `models` (`{name: {"input": n, "output": n}}`, per million tokens, ≥ 0) and `sources` (`{name: {unit: n}}`, per unit, ≥ 0; ADR-0028). Unknown fields are errors (ADR-0026) |
+
+`profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
+strings, and `interests`, `ignore` and `watch` lists of non-empty strings. **An unknown field
+inside `profile` is an error**, unlike an unknown top-level key. Without a profile, articles
+are judged for general interest with no country, region or industry assumed.
+
+`user_context` (`industry`, `region`, `focus`) is **deprecated**: it is mapped onto a profile
+(`industry` → `sector`, `focus` → `interests` split on commas) with a warning, and ignored when
+`profile` has at least one non-empty field. Neither object has a default value; each is taken
+as supplied.
+
+**Unrecognised values raise.** `llm_provider`, `delivery_platform`, `source` and `store` are
+resolved through their registries; an unknown name raises `AdapterNotFoundError` listing the
+valid names.
+
+Configuration is **validated against a declared schema** before any adapter is built: wrong
+types, out-of-range values and empty strings are all reported, and `_`-prefixed
+documentation keys are stripped. An unknown key warns rather than failing. `dailyscout
+check` runs this validation without executing the pipeline.
+
+## 3. Adapter Interfaces
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+The extension contract. All four are `abc.ABC` subclasses in
+`src/dailyscout/{sources,llm,delivery,store}/base.py`. Each also defines a classmethod
+`from_env()`, which the registry factories call to construct it; the default returns `cls()`,
+and an adapter that needs credentials overrides it (§3.4).
+
+### 3.1 `SourceAdapter`
+
+```python
+@abstractmethod
+def fetch(self, config: dict[str, Any]) -> list[NewsArticle]: ...
+```
+
+Returns articles with source fields populated and LLM fields at their defaults. Implementors
+own recency filtering and within-run deduplication; deduplication across runs is done by the
+pipeline against the article store (§3.5). Implementations: `RSSSource`, `HackerNewsSource`
+and `XSource`, the one paid source (ADR-0028).
+
+```python
+# Paid sources (ADR-0028); not abstract.
+def usage(self) -> dict[str, int]: ...
+def set_budget(self, remaining: float | None, prices: dict[str, float]) -> None: ...
+def parts(self, name: str) -> list[tuple[str, SourceAdapter]]: ...
+```
+
+<!-- AMENDED: AMEND-2026-12-04-16 -->
+`usage` returns the paid units the adapter used in the run, such as `{"post_read": 87}`;
+by default nothing. `set_budget` is called before `fetch` with what is left of the source's
+monthly budget (`None` without one) and its prices per unit; by default it is ignored, and a
+paid source must not spend past it. `parts` returns the adapter's configured sources by
+name: itself under the given name, or a `CombinedSource`'s listed parts.
+
+### 3.2 `LLMAdapter`
+
+```python
+@abstractmethod
+def filter_and_categorize(self, articles: list[NewsArticle],
+                          config: dict[str, Any]) -> list[NewsArticle]: ...
+
+@abstractmethod
+def generate_summaries(self, articles: list[NewsArticle],
+                       config: dict[str, Any]) -> list[NewsArticle]: ...
+
+# Concrete (ADR-0020); subclasses inherit both.
+def usage(self) -> LLMUsage | None: ...          # dict[str, ModelUsage], per model
+def _record_usage(self, model: str, input_tokens: Any, output_tokens: Any) -> None: ...
+
+# Not abstract (ADR-0023); raises NotImplementedError unless overridden.
+def extract_mentions(self, articles: list[NewsArticle],
+                     config: dict[str, Any]) -> list[ArticleMentions]: ...
+
+# Not abstract (ADR-0024); raises NotImplementedError unless overridden.
+def answer_question(self, question: str, articles: list[NewsArticle],
+                    config: dict[str, Any]) -> KBAnswer: ...
+
+# Watching a video (ADR-0027); not abstract.
+def describe_video(self, url: str, config: dict[str, Any]) -> str | None: ...
+```
+
+<!-- AMENDED: AMEND-2026-12-04-11 -->
+`describe_video` returns a plain-text account of the public video at `url`, capped at
+`article_text_max_chars`, or `None` when the model gave none; it raises if the call fails.
+The default raises `NotImplementedError` naming the adapter. Only `GeminiAdapter` implements
+it, with `youtube_video_model`.
+
+<!-- AMENDED: AMEND-2026-11-30-03 -->
+`extract_mentions` returns an `ArticleMentions(article, organisations, themes)` for every
+article it processed, in input order: `organisations` a list of
+`OrganisationMention(name, statement)`, at most once per name ignoring case, with a name of
+at most 80 characters and a statement of at most 300; `themes` the profile `interests` the
+article concerns, spelt as in the profile. An article missing from the result was not
+processed and may be sent again. The default implementation raises `NotImplementedError`
+naming the adapter, so an adapter written before it keeps working and `dailyscout kb build`
+reports it unsupported. All four built-in adapters implement it.
+
+<!-- AMENDED: AMEND-2026-12-01-04 -->
+`answer_question` answers a question of at most 500 characters from the given articles
+alone, numbered from 1 in the order given. It returns a `KBAnswer(articles, answerable,
+sentences)`: `articles` as passed; `answerable` whether the model said they answer the
+question; `sentences` a list of `AnswerSentence(text, articles)`, each of at most 400
+characters and citing at least one article number of the call, at most 12. `answered` is
+true when `answerable` and a sentence survived. A provider failure raises. The default
+raises `NotImplementedError` naming the adapter; all four built-in adapters implement it.
+`KBAnswer` and `AnswerSentence` live in `dailyscout.llm.base`.
+
+<!-- AMENDED: AMEND-2026-11-29-05 -->
+`usage()` returns the calls and tokens the adapter recorded, per model, or `None` when it
+recorded nothing. `ModelUsage` has `calls`, `input_tokens`, `output_tokens` and
+`calls_without_counts`. Subclasses call `_record_usage` once per successful response; a
+count that is not an integer is recorded as missing, never as zero.
+
+`filter_and_categorize` must return at most `top_n_stories` articles, each scoring at least
+`min_relevance_score` and not categorised `Skip`, sorted by descending score.
+`generate_summaries` must guarantee a non-`None` `summary` on every returned article,
+falling back to a truncated description. Implementations: `ClaudeAdapter`, `OpenAIAdapter`,
+`GeminiAdapter`, `LiteLLMAdapter`.
+
+### 3.3 `DeliveryAdapter`
+
+```python
+@abstractmethod
+def format_message(self, articles: list[NewsArticle]) -> Any: ...
+
+@abstractmethod
+def deliver(self, message: Any) -> bool: ...
+
+# Scheduled delivery (ADR-0025); not abstract.
+def format_period_message(self, articles: list[NewsArticle], title: str) -> Any: ...
+```
+
+<!-- AMENDED: AMEND-2026-12-03-04 -->
+`format_period_message` formats a scheduled delivery headed by `title`, which names its
+period. By default it returns `format_message(articles)`, so an adapter written before it
+delivers a scheduled digest without the heading. The four built-ins use the title in place
+of their daily heading.
+
+`format_message` returns a platform-specific payload — the base type is `Any`; the webhook
+adapters narrow it to `dict[str, Any]` and `EmailAdapter` to `MIMEMultipart`. `deliver`
+returns success as a bare `bool`; **no error detail reaches the caller**. Implementations:
+`SlackAdapter`, `TeamsAdapter`, `GoogleChatAdapter`, `EmailAdapter`.
+
+### 3.4 Registration
+
+Adapters are resolved through a registry (`dailyscout.plugins`), not by hard-coded dispatch.
+
+**Built-ins register lazily**, as an import path rather than an imported object, so an
+unselected provider's SDK is never imported:
+
+```python
+LLM_REGISTRY.register_lazy("openai", ".llm.openai:OpenAIAdapter")
+```
+
+Targets are **package-relative**, so a built-in resolves within whichever package name the
+caller imported — `dailyscout` from an installed wheel, `src.dailyscout` from a checkout.
+
+**Third parties register through entry points**, discovered once on first lookup:
+
+| Group | Interface |
+| --- | --- |
+| `dailyscout.llm` | `LLMAdapter` |
+| `dailyscout.delivery` | `DeliveryAdapter` |
+| `dailyscout.sources` | `SourceAdapter` |
+| `dailyscout.stores` | `ArticleStore` |
+
+A third-party name colliding with a built-in raises `AdapterConflictError` rather than
+silently overriding it. A plugin that fails to load is logged and skipped.
+
+Selection goes through `create_llm(config)`, `create_delivery(config)`,
+`create_source(config)` and `create_store(config)`. **An unrecognised name raises `AdapterNotFoundError`** listing the
+registered names — it does not fall back to a default.
+
+When `source` is a list, `create_source` resolves and constructs every listed name and
+returns a `CombinedSource`, a `SourceAdapter` that merges their articles (ADR-0015). It is
+not registered and cannot be named in configuration; a third-party source combines with the
+built-ins like any other name.
+
+Each adapter constructs itself from the environment via `from_env()` and raises
+`MissingCredentialError`, naming the variable, when a credential is absent. Credential
+knowledge therefore lives with the adapter, so a third-party adapter may require credentials
+this project has never heard of.
+
+ADR-0010 records this design and supersedes ADR-0002.
+
+### 3.5 `ArticleStore`
+
+```python
+@abstractmethod
+def open(self, config: dict[str, Any]) -> None: ...
+
+@abstractmethod
+def has_delivered(self, link: str) -> bool: ...
+
+@abstractmethod
+def record_delivery(self, articles: list[NewsArticle]) -> None: ...
+
+@abstractmethod
+def delivered_between(self, start: datetime, end: datetime) -> list[NewsArticle]: ...
+
+@abstractmethod
+def prune(self, older_than: datetime) -> int: ...
+
+@abstractmethod
+def close(self) -> None: ...
+
+# The knowledge base (ADR-0023); not abstract.
+def kb_pending(self, limit: int) -> list[KBPending]: ...
+def kb_pending_count(self) -> int: ...
+def kb_record_build(self, finished_at: str, extracted: list[KBPending], mentions: list[KBMention]) -> int | None: ...
+def kb_snapshot(self) -> KBSnapshot: ...
+
+# Asking the knowledge base (ADR-0024); not abstract.
+def kb_article_texts(self, links: list[str]) -> dict[str, tuple[str | None, str | None]]: ...
+
+# Collection and scheduled delivery (ADR-0025); not abstract.
+def supports_collection(self) -> bool: ...
+def record_collection(self, articles: list[NewsArticle], at: datetime | None = None) -> None: ...
+def has_collected(self, link: str) -> bool: ...
+def collected_since(self, start: datetime) -> list[NewsArticle]: ...
+def collected_between(self, start: datetime, end: datetime) -> list[NewsArticle]: ...
+def last_delivery_at(self) -> datetime | None: ...
+def record_empty_delivery(self, at: datetime | None = None) -> None: ...
+
+# The usage ledger (ADR-0026); not abstract.
+def record_usage(self, command: str, usage: dict[str, ModelUsage], at: datetime | None = None) -> None: ...
+def usage_between(self, start: datetime, end: datetime) -> list[UsageEntry]: ...
+def record_source_usage(self, command: str, source: str, units: dict[str, int], at: datetime | None = None) -> None: ...
+```
+
+<!-- AMENDED: AMEND-2026-12-04-03 -->
+`record_usage` keeps what a command (`run`, `kb build` or `kb ask`) used of each model; by
+default it keeps nothing. `usage_between` returns the entries kept in `[start, end)`, oldest
+first, each a `UsageEntry(recorded_at, command, model, calls, input_tokens, output_tokens,
+calls_without_counts, kind, unit)` from `dailyscout.store.base`, `kind` being `model` or
+`source` (ADR-0028); by default it raises
+`NotImplementedError` naming the store. No money is stored. <!-- AMENDED: AMEND-2026-12-04-16 -->
+`record_source_usage` keeps a paid source's units as entries of kind `source`: the source's
+name in `model`, the unit in `unit`, the count in `calls`; by default it keeps nothing.
+
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-11-30-04 -->
+The `kb_*` methods raise `NotImplementedError` naming the store unless overridden, so a
+store written before them keeps working and `dailyscout kb build` reports it unsupported.
+`kb_pending` returns delivered articles never sent for extraction, oldest delivery first and
+one per link, each as a `KBPending(article, delivered_at)`. `kb_record_build` records, in
+one transaction, a build, a `KBCitation` and an extracted mark for every article in
+`extracted` (with or without mentions), and the given `KBMention`s; it returns the build id,
+or `None` having recorded nothing when `extracted` is empty. `kb_snapshot` returns every
+citation and mention, each with its `build_id`, and every build, in a fixed order. The
+dataclasses live in `dailyscout.store.base`.
+
+<!-- AMENDED: AMEND-2026-12-01-02 -->
+`kb_article_texts` returns `{link: (summary, reason)}` from the latest delivery of each given
+link still in history; a pruned or unknown link is absent. Unlike the methods above, its
+default returns an empty dict rather than raising, so a store without it still answers
+questions, from the knowledge-base statements alone.
+
+<!-- AMENDED: AMEND-2026-12-03-03 -->
+`supports_collection` returns `False` unless overridden, and the other collection methods
+raise `NotImplementedError` naming the store, so a store written before them keeps working
+and a weekly or monthly schedule can refuse it before fetching. `collected_since(start)`
+returns the articles collected after `start` and never delivered, one per link, highest score
+first, then earliest collected, then by link. `collected_between` returns everything collected
+in `[start, end)`, delivered or not. `last_delivery_at` is the latest delivery, empty or not,
+or `None`; `record_delivery` and `record_empty_delivery` both add to it. Times default to now
+and are compared in UTC.
+
+Remembers what has been delivered (ADR-0011). `open()` and `record_delivery()` raise
+`StoreError`, naming the store; the read methods let the backend's own errors (for SQLite,
+`sqlite3.Error`) propagate. Sole implementation: `SQLiteArticleStore`.
+
+## 4. Delivery Payload Contracts
+
+Rendered output is part of the observable contract; Slack and Teams are pinned by syrupy
+snapshots (`tests/__snapshots__/*.ambr`, five scenarios each, frozen clock
+`2026-01-01 12:00:00`). Google Chat and Email have **no snapshot coverage**.
+
+<!-- AMENDED: AMEND-2026-11-29-03 -->
+Every adapter emits the source URL of each article whose link is `http(s)` — Slack
+`<link|Read more →>`, Teams a title `TextRun` whose `selectAction` is `Action.OpenUrl`, Google
+Chat `<link|title>`, Email a bare URL in the plain-text part plus an escaped `<a href>` in the
+HTML part. A link with any other scheme is never made clickable (in the email HTML part it
+becomes `#`). This is what makes constitution **C12** hold, and a change that dropped web
+links would breach it. Untrusted text in every payload is escaped for its platform
+(technical-spec §2.5, ADR-0019).
+
+<!-- AMENDED: AMEND-2026-11-27-14 -->
+Articles are partitioned into `Tech` and `Business`; any other category, including `None`,
+is rendered in a final *Other* section, so every article passed to `format_message` appears
+in the message.
+
+## 5. Compatibility Notes
+
+<!-- AMENDED: AMEND-2026-12-06-01 -->
+<!-- AMENDED: AMEND-2026-12-01-07 -->
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+<!-- AMENDED: AMEND-2026-11-29-01 -->
+**From 0.5.0, the CLI (§1), the configuration schema (§2) and the adapter interfaces (§3)
+follow Semantic Versioning** under its 0.x convention, where the minor version acts as the
+major (ADR-0018):
+
+- A patch release never breaks them.
+- A minor release may, and every such break is a `**BREAKING:**` entry in `CHANGELOG.md`
+  saying what to do. Where a replacement exists, the old form is deprecated first and keeps
+  working, with a warning, for at least one minor release.
+- From 1.0, a break needs a major version.
+
+Covered: command names, options and exit codes; configuration key names, types, accepted
+values and defaults; the four base classes, the registration functions and the entry-point
+group names; the MCP server's tool names, arguments and result fields (§1). Not covered: log text, prompt wording and the layout of delivered and reported
+messages. Releases before 0.5.0 carry no guarantee.
+
+`user_context` is the only deprecated key (§2). The package version is single-sourced from
+`dailyscout.__version__`, currently `0.5.0`: the first release under this rule.
+
+## 6. Revision History
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.42 | 2026-12-06 | AMEND-2026-12-06-01: §5 — the package version is 0.5.0, the first release under ADR-0018. |
+| 1.41 | 2026-12-04 | AMEND-2026-12-04-18: (CHANGE-0013): §1, `discover` looks up X accounts. |
+| 1.40 | 2026-12-04 | AMEND-2026-12-04-17: (CHANGE-0013): §2 and §3.1 name the `x` source. |
+| 1.39 | 2026-12-04 | AMEND-2026-12-04-16: (CHANGE-0013): §3.1 adds `usage`, `set_budget`, `parts`; §3.5 adds `record_source_usage`. |
+| 1.38 | 2026-12-04 | AMEND-2026-12-04-15: (CHANGE-0013): §2 adds `x` and `prices.sources`. |
+| 1.37 | 2026-12-04 | AMEND-2026-12-04-13: (CHANGE-0012): §1 adds `dailyscout discover`. |
+| 1.36 | 2026-12-04 | AMEND-2026-12-04-11: (CHANGE-0012): §3.2 adds `describe_video`. |
+| 1.35 | 2026-12-04 | AMEND-2026-12-04-10: (CHANGE-0012): §2 adds the three YouTube keys. |
+| 1.34 | 2026-12-04 | AMEND-2026-12-04-08: (CHANGE-0012): §1, `report --with-text`. |
+| 1.33 | 2026-12-04 | AMEND-2026-12-04-07: (CHANGE-0012): §2, `retention_days` defaults to 365. |
+| 1.32 | 2026-12-04 | AMEND-2026-12-04-04: (CHANGE-0011): §1 adds `dailyscout cost`. |
+| 1.31 | 2026-12-04 | AMEND-2026-12-04-03: (CHANGE-0011): §3.5 adds `record_usage`, `usage_between` and `UsageEntry`. |
+| 1.30 | 2026-12-04 | AMEND-2026-12-04-01: (CHANGE-0011): §2 adds `prices`. |
+| 1.29 | 2026-12-03 | AMEND-2026-12-03-07: (CHANGE-0010): §1, `report` lists collected articles. |
+| 1.28 | 2026-12-03 | AMEND-2026-12-03-06: (CHANGE-0010): §1, `check` shows the schedule and the next delivery. |
+| 1.27 | 2026-12-03 | AMEND-2026-12-03-04: (CHANGE-0010): §3.3 adds `format_period_message`. |
+| 1.26 | 2026-12-03 | AMEND-2026-12-03-03: (CHANGE-0010): §3.5 adds the seven collection methods. |
+| 1.25 | 2026-12-03 | AMEND-2026-12-03-01: (CHANGE-0010): §2 adds the four schedule settings. |
+| 1.24 | 2026-12-01 | AMEND-2026-12-01-07: (CHANGE-0009): §1 adds `dailyscout kb serve` and its MCP tools; §5 covers them. |
+| 1.23 | 2026-12-01 | AMEND-2026-12-01-05: (CHANGE-0009): §1 adds `dailyscout kb ask`. |
+| 1.22 | 2026-12-01 | AMEND-2026-12-01-04: (CHANGE-0009): §3.2 adds `answer_question`, `KBAnswer` and `AnswerSentence`. |
+| 1.21 | 2026-12-01 | AMEND-2026-12-01-02: (CHANGE-0009): §3.5 adds `kb_article_texts`. |
+| 1.20 | 2026-12-01 | AMEND-2026-12-01-01: (CHANGE-0009): §2 adds `kb_ask_max_articles`. |
+| 1.19 | 2026-11-30 | AMEND-2026-11-30-06: (CHANGE-0008): §1, config resolution names `kb build`. |
+| 1.18 | 2026-11-30 | AMEND-2026-11-30-05: (CHANGE-0008): §1 adds `dailyscout kb build`. |
+| 1.17 | 2026-11-30 | AMEND-2026-11-30-04: (CHANGE-0008): §3.5 — snapshot citations carry their build id. |
+| 1.16 | 2026-11-30 | AMEND-2026-11-30-03: (CHANGE-0008): §3.2 adds `extract_mentions` and `ArticleMentions`. |
+| 1.15 | 2026-11-30 | AMEND-2026-11-30-02: (CHANGE-0008): §3.5 adds the four `kb_*` store methods. |
+| 1.14 | 2026-11-30 | AMEND-2026-11-30-01: (CHANGE-0008): §2 adds `kb_path`, `kb_min_mentions` and `kb_max_articles_per_build`. |
+| 1.13 | 2026-11-29 | AMEND-2026-11-29-05: §3.2 — `LLMAdapter.usage()` and `_record_usage()` (ADR-0020). |
+| 1.12 | 2026-11-29 | AMEND-2026-11-29-03: §4 — Teams links via `Action.OpenUrl`; only http(s) links are emitted; payload text is escaped (ADR-0019). |
+| 1.11 | 2026-11-29 | AMEND-2026-11-29-01: §5 — the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018). |
+| 1.10 | 2026-11-28 | AMEND-2026-11-28-09 (CHANGE-0007): §2 adds `fetch_article_text` and `article_text_max_chars`. |
+| 1.9 | 2026-11-28 | AMEND-2026-11-28-06 (CHANGE-0006): §3.4, a `source` list resolves to a `CombinedSource`. |
+| 1.8 | 2026-11-28 | AMEND-2026-11-28-05 (CHANGE-0006): §1 and §2, `source` accepts a list of names. |
+| 1.7 | 2026-11-28 | AMEND-2026-11-28-03 (CHANGE-0005): §2 lists `hackernews` as a built-in source. |
+| 1.6 | 2026-11-28 | AMEND-2026-11-28-02 (CHANGE-0005): §2 adds `hn_min_points` and `hn_max_stories`. |
+| 1.5 | 2026-11-27 | AMEND-2026-11-27-08: accuracy pass — §1 config resolution, exit codes, `check`, `report`; §2 validation and `store`; §3 adds `ArticleStore` and `from_env()`; §4–§5 corrected. |
+| 1.4 | 2026-11-27 | CHANGE-0004: adds `profile`; deprecates `user_context`. |
+| 1.3 | 2026-09-16 | CHANGE-0003: documents `check` and `report`, neither of which delivers. |
+| 1.2 | 2026-09-16 | CHANGE-0002: adds `store`, `store_path` and `retention_days`. |
+| 1.1 | 2026-09-12 | CHANGE-0001 folded in: §3.4 documents the registry that now exists, §2 adds `source`/`feed_path` and records that unknown names raise. |

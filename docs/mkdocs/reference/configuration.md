@@ -14,9 +14,9 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 `config.example.json` from the repository root for a fully annotated template.
 
 !!! note "Config file location"
-    By default Daily Scout looks for `config.json` in the project root (the directory where you
-    run the command). Pass a custom path with `--config /path/to/config.json` or set the
-    `DAILYSCOUT_CONFIG` environment variable.
+    By default Daily Scout looks for `config.json` in the current working directory — where
+    `dailyscout init` writes it. Pass a custom path with `--config /path/to/config.json` or set
+    the `DAILYSCOUT_CONFIG` environment variable.
 
 ## All configuration keys
 
@@ -27,14 +27,44 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `model_filter` | string | _(unset)_ | Model used for the relevance-filtering step. Falls back to `model` if omitted. See [Model routing](#model-routing). |
 | `model_summarize` | string | _(unset)_ | Model used for summary generation. Falls back to `model` if omitted. See [Model routing](#model-routing). |
 | `delivery_platform` | string | `"slack"` | Delivery backend. One of: `slack`, `teams`, `googlechat`, `email`. |
-| `top_n_stories` | integer | `10` | Maximum number of articles to include in the final digest. |
+| `top_n_stories` | integer | `10` | Maximum number of articles in one delivery: the daily digest, or a weekly or monthly one. |
 | `hours_back` | integer | `24` | Only consider articles published within this many hours. |
-| `min_relevance_score` | integer | `5` | Articles with a relevance score below this threshold are discarded. Range 1–10. |
+| `min_relevance_score` | integer | `5` | Articles with a relevance score below this threshold are discarded. Range 0–10. |
 | `batch_size` | integer | `5` | Number of articles sent to the LLM per filter request. |
 | `entries_per_feed` | integer | `20` | Maximum RSS entries to fetch per feed. |
-| `retry_max_attempts` | integer | `3` | Number of retry attempts for failed LLM or delivery calls. |
+| `retry_max_attempts` | integer | `3` | Number of attempts for a failed LLM call. Delivery is not retried. |
 | `batch_sleep_seconds` | float | `1.0` | Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. `2.0` for Groq). Set to `0.0` for local Ollama. |
-| `user_context` | object | _(unset)_ | Optional personalisation object. See [User context](#user-context). |
+| `profile` | object | _(unset)_ | Who is reading: articles are judged against this reader. See [Reader profile](#reader-profile). |
+| `user_context` | object | _(unset)_ | **Deprecated** — use `profile`. Still read, with a warning. See [Deprecated: `user_context`](#deprecated-user_context). |
+| `source` | string or list | `"rss"` | Source adapter, or a list of them to combine: `rss`, `hackernews`, or any installed source's name. See [Sources](#sources). |
+| `feed_path` | string | _(unset)_ | Path to a custom feed file. Defaults to the feeds bundled with the package. `rss` only. |
+| `hn_min_points` | integer | `100` | A Hacker News story needs at least this many points. `hackernews` only. |
+| `hn_max_stories` | integer | `30` | At most this many Hacker News stories per run, most popular first. Range 1–1000. `hackernews` only. |
+| `fetch_article_text` | boolean | `false` | Read each digest article's page and summarise from its text. Needs the `fulltext` extra. See [Article text](#article-text). |
+| `article_text_max_chars` | integer | `4000` | Longest article text given to the model per article. Range 500–20000. |
+| `store` | string | `"sqlite"` | Article store backend. |
+| `store_path` | string | _(unset)_ | Article store location. Defaults to `$XDG_DATA_HOME/dailyscout/articles.db`, or `~/.local/share/dailyscout/articles.db`. |
+| `retention_days` | integer | `365` | History older than this is pruned automatically after a successful run, with the articles' text. Also bounds how far back `dailyscout report` can see. Was 90 before article text was kept. |
+| `kb_path` | string | _(unset)_ | Where `dailyscout kb build` writes the knowledge base. Defaults to a `knowledge-base` directory beside the store file. See [Knowledge base](../guides/knowledge-base.md). |
+| `kb_min_mentions` | integer | `3` | Delivered articles an organisation needs before it gets a knowledge-base page; a `profile.watch` entry needs one. At least 1. |
+| `kb_max_articles_per_build` | integer | `300` | Most articles one `kb build` sends to the model; the rest wait for the next build. At least 1. |
+| `kb_ask_max_articles` | integer | `20` | Most stored articles one question sends to the model, from `kb ask` or the MCP server's `ask` tool. At least 1. |
+| `delivery_schedule` | string | `"daily"` | When `run` delivers: `daily` (every run), `weekly` or `monthly`. See [Delivery schedule](#delivery-schedule). |
+| `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday`. |
+| `delivery_day` | integer | `1` | The day of the month of a monthly delivery. Range 1–28, so every month has it. |
+| `collect_max_per_run` | integer | `30` | With a weekly or monthly schedule, the most relevant articles one run keeps. At least 1. |
+| `youtube_video_analysis` | boolean | `false` | Watch relevant YouTube videos with a Gemini model. See [Substack, YouTube and blogs](../guides/sources.md#youtube). |
+| `youtube_video_model` | string | _(unset)_ | The Gemini model that watches videos; required when analysis is on. No default. |
+| `youtube_max_videos_per_run` | integer | `3` | Most videos watched per run, highest score first. At least 1. |
+| `x` | object | _(unset)_ | The X accounts to read and the bounds on what reading them costs. See [X](../guides/sources.md#x). |
+| `prices` | object | _(unset)_ | Your prices per million tokens, so each run states its cost. Nothing is bundled. See [Cost](#cost). |
+
+!!! note "Validation and unknown names"
+    The configuration is validated before anything runs. Wrong types, out-of-range values and
+    empty strings are all reported at once, and an unknown `llm_provider`, `delivery_platform`
+    or `source` is an error listing the valid names — it no longer silently falls back to the
+    default. Keys starting with `_` are ignored, so comment keys are safe. An unrecognised key
+    is a warning rather than an error. Run `dailyscout check` to validate without running.
 
 ## LLM provider examples
 
@@ -171,11 +201,17 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
     | Variable | Description |
     |---|---|
     | `EMAIL_SMTP_HOST` | SMTP server hostname |
-    | `EMAIL_SMTP_PORT` | SMTP port (optional, default `587`) |
+    | `EMAIL_SMTP_PORT` | SMTP port (optional, default `587`); `465` selects implicit TLS |
     | `EMAIL_USERNAME` | SMTP login username |
     | `EMAIL_PASSWORD` | SMTP login password |
     | `EMAIL_FROM` | Sender address |
     | `EMAIL_TO` | Recipient address(es), comma-separated for multiple |
+
+    On port `465` the connection is encrypted from the start (implicit TLS); on any other
+    port it is upgraded with STARTTLS. Either way the server's certificate must be valid
+    for `EMAIL_SMTP_HOST` before the password is sent. A self-signed or mismatched
+    certificate is refused; if that server is one you trust, add its CA to the system trust
+    store rather than disabling the check.
 
 ## Model routing
 
@@ -204,26 +240,72 @@ Both keys fall back to `model` if unset, so single-model setups continue to work
 
 This behaviour is documented in [ADR-0006](../adr/0006-per-task-model-routing.md).
 
-## User context
+## Reader profile
 
-The optional `user_context` object personalises relevance scoring and summary prose for your
-specific industry and focus area. Omit it to use the default European tech newsletter prompts.
+Describe who is reading, and articles are judged against that reader's situation instead of
+general interest (ADR-0013). Every field is optional. Omit `profile` entirely and articles
+are scored for general interest to a professional reader, with no country, region or
+industry assumed.
 
 ```json
 {
-  "user_context": {
-    "industry": "augmented reality hardware",
-    "region":   "Europe",
-    "focus":    "competitor moves, supply chain shifts, new entrants, patent filings"
+  "profile": {
+    "role": "Head of product at a payments start-up",
+    "sector": "European fintech",
+    "region": "EMEA",
+    "interests": ["open banking", "embedded finance", "payments regulation"],
+    "ignore": ["crypto price movements", "celebrity gossip"],
+    "watch": ["European Central Bank", "Adyen"]
   }
 }
 ```
 
-| Field | Type | Description |
+| Field | Type | What it does |
 |---|---|---|
-| `industry` | string | Your industry or market segment. Used to calibrate relevance scoring. |
-| `region` | string | Geographic focus (e.g. `"Europe"`, `"APAC"`, `"Global"`). |
-| `focus` | string | Comma-separated list of topics the digest should prioritise. |
+| `role` | string | Who is reading. Summaries explain "why it matters" for this role. |
+| `sector` | string | The reader's industry or market. Used in scoring, and in summaries when no `role` is given. |
+| `region` | string | The reader's geographic focus, e.g. `"EMEA"`, `"APAC"`, `"Global"`. |
+| `interests` | list of strings | Topics to score higher. |
+| `ignore` | list of strings | Topics to treat as not relevant: such articles are categorised `Skip`. |
+| `watch` | list of strings | Organisations whose appearance makes an article relevant; the model is asked to name the organisation in its reason. |
+
+Every field you set is stated in the scoring prompt; fields you leave out are omitted, never
+filled with assumed values. Each article's reason — shown by `dailyscout report` — explains
+its relevance to this reader. A misspelt field is an error, so `dailyscout check` catches it,
+and `check` lists the fields in effect:
+
+```
+Reader profile: interests, region, role.
+```
+
+`config.example.json` carries a profile that reproduces the persona Daily Scout used by
+default before profiles existed, a newsletter editor for the Polish and European tech
+ecosystem. Copy it if you relied on that behaviour.
+
+!!! note "How well does a profile work?"
+    `scripts/eval_relevance.py` measures it against your own model: it scores a fixed set of
+    invented articles with and without two example profiles and reports how many of the top
+    five each reader would want (ADR-0021). It calls the model, so it runs only when you run
+    it.
+
+### Deprecated: `user_context`
+
+Configurations written before profiles used `user_context`, three free-text strings. It still
+works, with a warning: `industry` becomes `sector`, `region` stays `region`, and `focus` is
+split on commas into `interests`. When both are set, `profile` wins. Fields you leave out
+are not filled in.
+
+```json
+{ "user_context": { "industry": "augmented reality hardware", "region": "Europe",
+                    "focus": "competitor moves, supply chain shifts" } }
+```
+
+is read as
+
+```json
+{ "profile": { "sector": "augmented reality hardware", "region": "Europe",
+               "interests": ["competitor moves", "supply chain shifts"] } }
+```
 
 ## Environment variables
 
@@ -234,7 +316,9 @@ Secrets are always provided via environment variables — they must never be wri
 |---|---|
 | `ANTHROPIC_API_KEY` | `llm_provider=claude` (default) |
 | `OPENAI_API_KEY` | `llm_provider=openai` |
-| `GOOGLE_API_KEY` | `llm_provider=gemini` |
+| `GOOGLE_API_KEY` | `llm_provider=gemini`, or `youtube_video_analysis` on |
+| `X_BEARER_TOKEN` | `x` among the sources ([how](../guides/sources.md#x)) |
+| `SUBSTACK_SID` | optional: your `substack.sid` cookie, to read paid Substack posts in full ([how](../guides/sources.md#substack)) |
 | `GROQ_API_KEY` | `llm_provider=litellm` with a `groq/` model |
 | `SLACK_WEBHOOK_URL` | `delivery_platform=slack` (default) |
 | `TEAMS_WEBHOOK_URL` | `delivery_platform=teams` |
@@ -247,10 +331,188 @@ Secrets are always provided via environment variables — they must never be wri
 | `EMAIL_TO` | `delivery_platform=email` (comma-separated for multiple recipients) |
 | `DAILYSCOUT_CONFIG` | Optional — path to config file, overrides default `config.json` location |
 
-## Feed sources
+## Delivery schedule
 
-RSS feeds are loaded from `feeds/default.json` (or a custom path). The file maps region names
-to lists of feed objects:
+By default every `dailyscout run` delivers a digest. To get your news weekly or monthly
+instead, set a schedule and keep running Daily Scout every day (ADR-0025):
+
+```json
+{
+  "delivery_schedule": "weekly",
+  "delivery_weekday": "monday",
+  "top_n_stories": 25,
+  "collect_max_per_run": 30
+}
+```
+
+With a weekly or monthly schedule:
+
+- **Every run collects.** It fetches, scores and summarises up to `collect_max_per_run`
+  relevant articles it has not seen before, and keeps them in the store. It delivers
+  nothing.
+- **The first run on or after the delivery day delivers.** It sends the `top_n_stories`
+  highest-scored articles collected since the last delivery, titled with the period, for
+  example *Weekly Tech & Business Digest — 24 November – 1 December 2026*. A delivery is
+  due at 00:00 UTC of `delivery_weekday` (weekly) or `delivery_day` (monthly).
+- **Nothing is lost.**
+  - A missed run delays the delivery to the next run; it does not skip a week.
+  - A failed delivery is retried by the next run, with whatever it collected meanwhile.
+  - Articles that did not fit in the digest stay in the store, and
+    [`dailyscout report`](cli.md#dailyscout-report) lists them, marked *collected, not
+    delivered*.
+- **The very first run delivers at once,** so you can see the configuration works; the
+  schedule applies from then on.
+- **A period with nothing relevant** sends no message and is closed, so the next run does
+  not send a one-day digest.
+
+`dailyscout check` shows the schedule and the date of the next delivery.
+
+!!! note "What collecting costs"
+    A collecting run summarises up to `collect_max_per_run` articles where a daily run
+    summarises `top_n_stories`, so with the defaults it can cost up to three times as much
+    per run. Lower `collect_max_per_run`, or raise `min_relevance_score`, to spend less.
+    Each run's log states what it used and, with [prices](#cost), what it cost.
+
+!!! note "Times are UTC"
+    A Monday delivery is due at 00:00 UTC, which is Sunday evening in the Americas. A run
+    scheduled after that time on the delivery day delivers the same day.
+
+The store must support collection. The built-in SQLite store does; a third-party store that
+does not is refused before anything is fetched.
+
+## Cost
+
+Daily Scout states what each run costs, from **your** prices (ADR-0026). It ships no price
+table and fetches none: providers change prices without notice and contracts differ, so any
+bundled number would be wrong. Look up your provider's current prices and set them per
+million tokens:
+
+```json
+{
+  "prices": {
+    "currency": "USD",
+    "models": {
+      "claude-sonnet-4-20250514": {"input": 3.00, "output": 15.00},
+      "claude-haiku-4-5": {"input": 1.00, "output": 5.00}
+    }
+  }
+}
+```
+
+The figures above are an example only. Key each model by its name exactly as the log's
+`LLM usage:` lines show it. `currency` is a label (three letters, `USD` by default); nothing
+is converted. A misspelt field, or a negative or missing price, is an error.
+
+Every `run`, `kb build` and `kb ask` then logs its cost after its usage:
+
+```
+LLM usage: claude-sonnet-4-20250514 — 3 call(s), 12,400 input / 2,100 output tokens
+LLM cost: claude-sonnet-4-20250514 — 0.0687 USD
+Total cost: 0.0687 USD
+```
+
+A model without a price is named as `no price configured` and left out of the total, never
+counted as zero. `dailyscout check` warns about each configured model that has no price.
+
+The tokens are also kept in the store, so
+[`dailyscout cost`](cli.md#dailyscout-cost) can show any past period: the total, per model,
+per command, the average per day and what a 30-day month costs at that rate. Costs are
+always worked out at the prices configured now, so correcting a price corrects history. The
+MCP server's `ask` tool is not counted.
+
+## Article text
+
+When a feed carries an article's full content, as Substack and many blogs do, the article is
+summarised from it with nothing more to set up. Otherwise the model summarises each article
+from its source's description — an RSS item's teaser, or a Hacker News story's points and
+comment count. To have those summaries written from the article's own page:
+
+```bash
+uv sync --extra fulltext      # or: pip install "dailyscout[fulltext]"
+```
+
+```json
+{
+  "fetch_article_text": true,
+  "article_text_max_chars": 4000
+}
+```
+
+- **Articles that already have text from their feed are not read again.**
+- **Only the articles that make the digest are read** — at most `top_n_stories` pages, after
+  scoring and before summarising. Scoring still uses the description, and `--dry-run`, which
+  stops after scoring, reads nothing.
+- **It is polite.** Each site's `robots.txt` is honoured for the user agent `dailyscout`; one
+  request per article, one after another; every page is given up after 30 seconds. Only HTML
+  pages up to 2 MB are read.
+- **It never fails the run.** A page that errors, times out, is disallowed, paywalled or has
+  no readable text is summarised from its description as before, and the log says why
+  (`Article text unavailable for …`). A summary line counts how many articles got their text.
+- **The text is kept** with the article in the store, for `retention_days`.
+- Summarising prompts grow by up to `article_text_max_chars` characters per article, so the
+  summarising call costs more tokens.
+
+With `fetch_article_text` on but the extra not installed, `dailyscout check` reports it and
+`dailyscout run` stops before fetching anything.
+
+## Sources
+
+`source` names one source, or lists several to combine in one digest. The built-in sources
+are `rss`, `hackernews` and `x` (see [X](../guides/sources.md#x)):
+
+```json
+{
+  "source": ["rss", "hackernews"]
+}
+```
+
+With a list:
+
+- **Every article competes for the same digest.** Articles from all the listed sources are
+  scored together, and `top_n_stories` takes the best whichever source they came from. There
+  is no per-source quota.
+- **A story carried by two sources appears once** — same link, or same title ignoring case
+  and surrounding spaces. The version from the source **listed first** is kept, so order the
+  list by whose description you prefer the model to see.
+- **One failing source does not stop the others.** It is logged
+  (`Source '<name>' failed and was skipped`, or the source's own error, such as
+  `Could not fetch Hacker News`) and the digest is built from the rest. Only when no source
+  returns anything does the run end without a digest.
+- Each name may appear once, and `dailyscout check` reports an unknown name by its position,
+  e.g. `source[1]`.
+- Source-specific settings (`feed_path`, `hn_min_points`, `hn_max_stories`, `x`) apply to
+  their source wherever it appears in the list. Every source's articles add to the LLM calls a run
+  makes.
+
+### Hacker News
+
+```json
+{
+  "source": "hackernews",
+  "hours_back": 24,
+  "hn_min_points": 150,
+  "hn_max_stories": 20
+}
+```
+
+Fetches stories posted within `hours_back` that reached `hn_min_points`, most popular first,
+at most `hn_max_stories` of them, with one request to the
+[Algolia HN Search API](https://hn.algolia.com/api). No API key is needed.
+
+- Each article links to the story's page; an *Ask HN* or other text post links to its Hacker
+  News discussion.
+- The model judges a story on its title, its points and comment count, and a text post's own
+  text. It does not read the linked page.
+- If Hacker News cannot be reached, the run logs `Could not fetch Hacker News` and ends without
+  a digest, as when no feed returns anything.
+
+Raise `hn_min_points` for a shorter, more selective digest. `top_n_stories` and
+`min_relevance_score` still apply after scoring.
+
+### RSS feeds
+
+RSS feeds are loaded from a feed file bundled with the package, or from your own file via
+`feed_path`. The file maps region names to lists of feed objects:
 
 ```json
 {
@@ -271,10 +533,11 @@ to lists of feed objects:
 }
 ```
 
-The bundled `feeds/default.json` includes feeds across three regions: **APAC**, **EMEA**, and
-**US/NORAM**. Add, remove, or replace feeds by editing this file or pointing to a custom feed
-file via the source adapter.
+The bundled feed file includes feeds across three regions: **APAC**, **EMEA**, and
+**US/NORAM**. To add, remove or replace feeds, write your own file in the same shape and set
+`feed_path` to it — the bundled file lives inside the installed package and should not be
+edited.
 
 !!! note "Region keys are arbitrary"
     Region names (e.g. `"EMEA"`, `"US/NORAM"`) are treated as labels only — they do not affect
-    filtering or scoring unless referenced in `user_context.region`.
+    filtering or scoring unless referenced in `profile.region`.

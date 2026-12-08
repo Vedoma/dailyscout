@@ -1,0 +1,1294 @@
+# Technical Specification: Daily Scout
+
+**Version:** 1.81 | **Status:** Draft | **Last Updated:** 2026-12-06
+**PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
+see the brownfield note below)*
+**Spec Owner:** Vedoma
+
+> **Brownfield baseline.** Daily Scout shipped v0.4.0 before Spec-Driven Development was
+> adopted. This document began as **archaeology, not design**: a record of what the code at
+> v0.4.0 actually did. It is kept true as deltas under [`docs/changes/`](../changes/) fold in
+> and fixes land, so that future work always arrives against a spec that is true.
+>
+> **Documented deviation from `prompts/spec.md`:** that prompt requires an accepted
+> `docs/product/prd.md` as input. No PRD authored this system — it predates the process — so
+> the precondition cannot be met and the spec derives from the source tree instead. The PRD
+> follows separately and describes *direction*, which the change deltas serve. Recorded here
+> rather than silently ignored, per constitution C2.
+>
+> Where behaviour is surprising, this document describes **what the code does**, not what
+> the documentation claims. Divergences are catalogued in §9.
+
+---
+
+## 1. System Overview
+
+<!-- AMENDED: AMEND-2026-11-28-06, AMEND-2026-12-04-19 -->
+Daily Scout is a **single-shot batch CLI**. One invocation fetches articles from the
+configured sources — RSS feeds (newsletters, YouTube channels and blogs among them), Hacker
+News, X accounts, or several of them — asks an LLM
+to filter and score them, asks the LLM to summarise the survivors, renders a digest, and
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+posts it to one chat or email destination. The process then exits. Nothing runs between
+invocations and nothing listens on the network; **the only state between runs is the
+article store** (§4.3), which remembers what has been delivered.
+
+<!-- AMENDED: AMEND-2026-12-03-08 -->
+With a weekly or monthly `delivery_schedule` (§2.6, ADR-0025) an invocation still fetches,
+scores and summarises, but keeps the result in the store as **collected**, and posts only
+when a delivery is due: then one digest of the period's best collected articles. The
+reader's scheduler still starts every run; Daily Scout keeps no clock of its own.
+
+<!-- AMENDED: AMEND-2026-11-30-06 -->
+A separate invocation, `dailyscout kb build` (§2.8), turns that history into a knowledge base
+of Markdown pages. It is scheduled by the reader, never by `run`; its pages are derived from
+the store and can be deleted and rebuilt from it.
+
+<!-- AMENDED: AMEND-2026-12-01-08 -->
+`dailyscout kb ask` answers a question from the knowledge base in one invocation.
+`dailyscout kb serve` is the only process that keeps running: an MCP server that a client
+starts and talks to over stdio, which reads the store on each request, writes nothing, and
+exits when the client disconnects.
+
+### 1.1 Architecture Diagram
+
+<!-- AMENDED: AMEND-2026-11-28-11, AMEND-2026-12-04-14 -->
+```mermaid
+flowchart TD
+    CLI["dailyscout run<br/>(cli.py)"] --> MAIN["pipeline.main()"]
+    MAIN --> CFG["load_config()<br/>defaults + JSON, shallow merge"]
+    MAIN --> BUILD["create_source() / create_llm()<br/>create_delivery() / create_store()<br/>registry lookup"]
+    BUILD --> FETCH["SourceAdapter.fetch()<br/>RSS feeds, Hacker News, or both merged,<br/>dedup, hours_back"]
+    FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
+    SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
+    FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
+    FILTER --> SUBST["add_substack_text()<br/>only with SUBSTACK_SID;<br/>*.substack.com posts in full"]
+    SUBST --> VIDEO["watch_videos()<br/>only with youtube_video_analysis;<br/>best-scored videos, bounded"]
+    VIDEO --> TEXT["add_article_text()<br/>only if fetch_article_text;<br/>survivors without text, robots.txt honoured"]
+    TEXT --> SUM["LLMAdapter.generate_summaries()<br/>single un-batched call"]
+    SUM --> FMT["DeliveryAdapter.format_message()"]
+    FMT --> SEND["DeliveryAdapter.deliver()<br/>HTTP 200 or SMTP"]
+    SEND --> REC["ArticleStore.record_delivery()<br/>then prune()"]
+    REC --> EXIT["exit 0 / 1"]
+```
+
+Adapters are constructed **before** any network work, so a missing credential fails fast
+rather than after a full fetch.
+
+<!-- AMENDED: AMEND-2026-12-01-06 -->
+### 1.2 Technology Stack
+
+| Layer | Choice | Notes |
+|---|---|---|
+| Language | Python `>=3.11` | CI matrix 3.11 + 3.12 |
+| CLI | Click `>=8.1` | `[project.scripts] dailyscout = "dailyscout.cli:cli"` |
+| Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
+| HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download and the Hacker News API, `timeout=10` |
+| Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
+| Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` extras | Lazily imported, guarded `ImportError` |
+| Article text | `fulltext` extra (`trafilatura`) | Needed only with `fetch_article_text`; checked before any work (ADR-0017) |
+| MCP server | `mcp` extra (`mcp>=2.3,<3`, the official SDK) | Needed only by `dailyscout kb serve`, the only module that imports it (ADR-0024) |
+| Email | stdlib `smtplib` / `email.mime` | STARTTLS, or implicit TLS on port 465; `timeout=30` |
+| Build | hatchling | Wheel packages `src/dailyscout` only |
+| Quality | ruff, mypy (non-strict), bandit, pytest + syrupy | Coverage gate 80%, CI-only |
+
+## 2. Component Specifications
+
+### 2.1 CLI (`cli.py`)
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+<!-- AMENDED: AMEND-2026-11-30-05, AMEND-2026-12-04-04, AMEND-2026-12-04-13 -->
+Group `dailyscout` with eight commands, one of them an alias and one a group of subcommands. Commands exit `0` on success and
+`1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
+
+- **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
+  (flag). Config resolution order, shared by `check` and `report`: `--config`, then
+  `$DAILYSCOUT_CONFIG`, then `config.json` in the working directory, then the built-in
+  defaults. Only the implicit `config.json` may be absent: **a named file that does not
+  exist fails with exit `1`**, naming the path.
+  Delegates to `pipeline.main()` and raises `SystemExit` with its return value.
+- **`init`** — no options. Writes `config.json` into **`os.getcwd()`** using the
+  `_DEFAULT_CONFIG` keys. If the file exists it prints a skip message and exits 0.
+- **`check`** — options `--config PATH`. Validates a configuration without running the
+  pipeline, reporting every problem in one run: schema problems, and the `source`,
+  `llm_provider`, `delivery_platform` and `store` names against their registries, skipping a
+  key the schema already flagged. Every name in a `source` list is resolved, and an unknown
+  one is named by its index (`source[1]`). With `fetch_article_text` on, a missing `fulltext`
+  extra is a problem naming it. Lists the environment variables the LLM and delivery
+  adapters require, each marked set or not set; never prints a credential value. Makes no
+  network call. <!-- AMENDED: AMEND-2026-12-03-06 --> With a weekly or monthly
+  `delivery_schedule`, it also shows the schedule and the next delivery: a date, or "the next
+  run" when one is due or nothing has been delivered (`@AC-schedule-9`). The last delivery
+  is read from the SQLite store's file opened read-only; a missing file is read as no
+  delivery, and nothing is created or migrated. <!-- AMENDED: AMEND-2026-12-04-01 --> It
+  says how many models `prices` prices and warns, with `!`, about each configured model
+  (`model_filter` and `model_summarize`, each falling back to `model`) that has none; with
+  no `prices`, it says runs report tokens, not cost.
+- **`validate`** — an alias for `check`, under the name a user is as likely to guess.
+- **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`), `--with-text`
+  (flag; AMEND-2026-12-04-08). Prints a Markdown
+  period report from stored history to stdout. See §2.7.
+<!-- AMENDED: AMEND-2026-12-04-04 -->
+- **`cost`** — options `--config PATH`, `--since PERIOD` (default `30d`, `report`'s syntax).
+  Prints, as plain text, what the usage ledger holds for the window, costed at the prices
+  configured now (ADR-0026, `@AC-cost-4`, `@AC-cost-5`): the total, saying which unpriced
+  models it leaves out; per model, the calls, input and output tokens and cost or `no
+  price`; <!-- AMENDED: AMEND-2026-12-04-16 --> per paid source and unit (`By source:`); per
+  command (`run`, `kb build`, `kb ask`); and, when anything is priced, the
+  average per day over the days since the window's first entry and a 30-day month at that
+  average. Without `prices` it shows tokens only. A window past `retention_days` is clamped
+  and says so. An empty window exits `0`; an invalid period or configuration, or a store
+  that cannot be opened or keeps no usage, exits `1` with one line.
+<!-- AMENDED: AMEND-2026-12-01-05, AMEND-2026-12-01-07 -->
+<!-- AMENDED: AMEND-2026-12-04-13 -->
+- **`discover`** `URL` — no options. Finds the feeds a page announces (ADR-0027, `discover.py`)
+  and prints them as a JSON list of feed-file entries (`name`, `url`, `description`), in
+  page order (`@AC-pub-8`). An `http(s)` address only. A YouTube `/channel/UC…` address maps
+  to the channel's feed with no request. Otherwise the page is read once, with the feeds'
+  bounds (10 s per operation, 30 s in all, 2 MB): a response that parses as a feed is
+  reported as itself; an HTML page yields every distinct `http(s)` `href` of its
+  `<link rel="alternate">` tags of type `application/rss+xml` or `application/atom+xml`,
+  resolved against the page, named by the tag's `title` or else the page's. No feed, or a
+  page that cannot be read, is a one-line error and exit 1; on YouTube the message suggests
+  the `/channel/` address, since a consent page may stand in for the channel
+  (`@AC-pub-9`). Writes nothing. <!-- AMENDED: AMEND-2026-12-04-18 --> An X profile address
+  (`x.com` or `twitter.com`, `/<handle>`) is looked up instead (ADR-0028): one
+  `GET https://api.x.com/2/users/by/username/<handle>` with `X_BEARER_TOKEN`, printing the
+  `{"username", "id"}` entry for `x.accounts` and, on stderr, that it was one paid user read
+  (`@AC-x-8`). No token, an unknown account or a refused request is a one-line error and
+  exit 1; without the token nothing is sent.
+- **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
+  as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
+  **`kb ask QUESTION`** answers a question from it. **`kb serve`** offers it to MCP clients
+  over stdio. See §2.8.
+
+`--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
+`src/`**, so it changes nothing this application emits; only third-party DEBUG output
+appears.
+
+### 2.2 Configuration (`config.py`)
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+`load_config(path)` returns `{**_DEFAULT_CONFIG, **user_config}` with `_`-prefixed keys
+removed, then validates it — a **shallow, one-level merge**. The nested objects (`profile`,
+`user_context`) have no defaults and are taken as supplied; there is no deep merge. With no
+file present, a copy of the defaults is returned.
+
+<!-- AMENDED: AMEND-2026-11-28-02, AMEND-2026-11-30-01, AMEND-2026-12-01-01, AMEND-2026-12-03-01 -->
+`_DEFAULT_CONFIG` (the complete set):
+
+| Key | Default |
+|---|---|
+| `top_n_stories` | `10` |
+| `hours_back` | `24` |
+| `min_relevance_score` | `5` |
+| `batch_size` | `5` |
+| `entries_per_feed` | `20` |
+| `source` | `"rss"` |
+| `llm_provider` | `"claude"` |
+| `model` | `"claude-sonnet-4-20250514"` |
+| `retry_max_attempts` | `3` |
+| `store` | `"sqlite"` |
+| `retention_days` | `365` |
+| `hn_min_points` | `100` |
+| `hn_max_stories` | `30` |
+| `fetch_article_text` | `false` |
+| `article_text_max_chars` | `4000` |
+| `kb_min_mentions` | `3` |
+| `kb_max_articles_per_build` | `300` |
+| `kb_ask_max_articles` | `20` |
+| `delivery_schedule` | `"daily"` |
+| `delivery_weekday` | `"monday"` |
+| `delivery_day` | `1` |
+| `collect_max_per_run` | `30` |
+| `youtube_video_analysis` | `false` |
+| `youtube_max_videos_per_run` | `3` |
+
+<!-- AMENDED: AMEND-2026-11-28-05 -->
+`source` is a non-empty string, or a non-empty list of distinct non-empty strings (ADR-0015).
+An empty list, a non-string or empty entry and a repeated name are each reported naming the
+entry, such as `source[1]`.
+
+`hn_min_points` (≥ 0) and `hn_max_stories` (1–1000) select Hacker News stories (ADR-0014) and
+are validated whichever source is selected, but read only by the Hacker News adapter.
+
+<!-- AMENDED: AMEND-2026-11-28-09 -->
+`fetch_article_text` (boolean) turns on article text for summaries (ADR-0017), and
+`article_text_max_chars` (500–20000) bounds the text given to the model per article. With
+`fetch_article_text` on and the `fulltext` extra not installed, `run` logs a problem naming
+the extra and exits 1 before any source is built.
+
+<!-- AMENDED: AMEND-2026-11-30-01 -->
+`kb_min_mentions` and `kb_max_articles_per_build` (integers ≥ 1) and `kb_path` (a non-empty
+string) configure the knowledge base (ADR-0023). They are validated by `check` like any other
+key, but read only by `dailyscout kb build`. An unset `kb_path` resolves, through
+`kb.resolve_kb_path`, to a `knowledge-base` directory beside the store file; resolving it
+creates nothing.
+
+<!-- AMENDED: AMEND-2026-12-01-01 -->
+`kb_ask_max_articles` (an integer ≥ 1) is the most articles one question to the knowledge
+base sends to the model (ADR-0024). It is validated by `check`, but read only when the
+knowledge base is asked.
+
+<!-- AMENDED: AMEND-2026-12-03-01 -->
+`delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`), `delivery_weekday` (a lowercase
+weekday name), `delivery_day` (1–28) and `collect_max_per_run` (an integer ≥ 1) configure
+scheduled delivery (ADR-0025). They are validated by `check` and read by `run` (§2.6).
+
+<!-- AMENDED: AMEND-2026-12-04-01 -->
+<!-- AMENDED: AMEND-2026-12-04-10 -->
+`youtube_video_analysis` (boolean), `youtube_video_model` (a non-empty string, with **no
+default**: model names change faster than releases) and `youtube_max_videos_per_run` (an
+integer ≥ 1) configure watching YouTube videos (ADR-0027). With analysis on and no model,
+`check` reports a problem. With analysis on, `check` lists `GOOGLE_API_KEY` under
+`video:gemini` whatever `llm_provider` is, and both `check` and `run` report a missing
+`gemini` extra before anything is fetched. `run` reads them (§2.4, AMEND-2026-12-04-12).
+
+<!-- AMENDED: AMEND-2026-12-04-15 -->
+`x` (absent by default; ADR-0028) configures the X source: `accounts`, a list of
+`{username, id}` with the id as a string of digits; `include_replies` and `include_reposts`
+(booleans); `max_posts_per_run` (an integer ≥ 1); and `monthly_budget` (a number ≥ 0, in
+`prices.currency`). It is validated field by field like `profile`, and an unknown field is
+an error. A `monthly_budget` without `prices.sources.x.post_read` is a problem, since the
+budget cannot be measured (`@AC-x-6`). With `x` among the sources, `check` lists
+`X_BEARER_TOKEN` under `source:x`.
+
+`prices` (absent by default; ADR-0026) is the reader's price table: `currency`, a
+three-letter label defaulting to `USD` that is never converted, and `models`, mapping each
+model name to non-negative `input` and `output` prices per million tokens, and `sources`
+(ADR-0028), mapping a source name to non-negative prices per unit, such as
+`{"x": {"post_read": 0.005}}`. It is validated
+field by field like `profile`: an unknown field, a missing or negative price, or a
+non-number is an error naming it. **No price is bundled or fetched.** `cost.py` reads it, for
+`check`, for the cost lines of `run`, `kb build` and `kb ask` (§6), and for `dailyscout cost`.
+
+Keys that are **read by code but absent from the defaults**, each with a literal fallback at
+its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
+`model_filter` / `model_summarize` (fall back to `model`), `feed_path` (the bundled feed
+file), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
+`~/.local/share/dailyscout/articles.db`), `profile` (absent), the deprecated
+`user_context` (absent), and `kb_path` (beside the store file).
+
+**`profile`** (ADR-0013) is validated field by field: `role`, `sector` and `region` must be
+strings, and `interests`, `ignore` and `watch` lists of non-empty strings. Unlike unknown
+top-level keys, which warn, **an unknown field inside `profile` is an error** naming it — a
+misspelt field would otherwise silently leave the reader on general-interest scoring.
+
+Configuration is **validated against a declared schema** (`config_schema.py`) before any
+adapter is built or network call made. Wrong types, out-of-range values, empty strings and
+values outside a key's fixed set of names are reported — all of them, not just the first — and `_`-prefixed documentation keys are stripped
+rather than reaching the runtime config. An unknown key warns rather than failing, so a
+config written for a newer version still loads. `dailyscout check` runs this validation
+without executing the pipeline.
+
+<!-- AMENDED: AMEND-2026-11-27-11 -->
+A configured `feed_path` must also name a readable JSON file. This is checked when the
+configuration loads and reported with any schema problems, so `check` catches it and `run`
+fails before any adapter is built.
+
+The default config path is `config.json` in the **current working directory** — where
+`dailyscout init` writes it. (It was previously derived from `__file__`, which resolved inside
+the Python installation once the package was installed, so a config written by `init` was
+never read by any other command.)
+
+The schema and its validation strategy were settled by CHANGE-0001 (#66, #67), which
+resolved the defects in §9 that the absence of a schema had caused.
+
+### 2.3 Source adapters (`sources/`)
+
+<!-- AMENDED: AMEND-2026-11-28-06, AMEND-2026-12-04-17 -->
+Three source implementations ship: `RSSSource`, registered as `rss`, `HackerNewsSource`,
+registered as `hackernews` (ADR-0014), and `XSource`, registered as `x` (ADR-0028). The `source` configuration key (default `rss`) names
+one source or lists several, and `create_source(config)` constructs them. Adding a source
+means installing a package that registers one, not editing `pipeline.py`.
+
+#### Several sources (`sources/combined.py`)
+
+For a list, `create_source` resolves and constructs every named source, in list order,
+before anything is fetched, and returns a `CombinedSource` (ADR-0015), which is not itself
+registered. Its `fetch` calls each source with the same configuration and keeps the first
+occurrence of each story: a later article is dropped when its non-empty `link`, or its
+title lower-cased and stripped, was already seen. The first-listed source's version of a
+story therefore wins. A source that raises is logged at ERROR — `Source '<name>' failed and
+was skipped` — and contributes nothing; the others still run. A source that fails by
+returning nothing, as both built-ins do, simply contributes nothing. When no source
+contributes, the run ends as for an empty fetch (exit 1). The merged articles are scored as
+one pool, so `top_n_stories` and `min_relevance_score` apply across sources; there is no
+per-source quota.
+
+#### RSS (`sources/rss.py`)
+
+The feed file path is settable from configuration via `feed_path`;
+an explicit constructor argument still wins, then the config key, then the feed file bundled
+with the package.
+
+<!-- AMENDED: AMEND-2026-11-28-08 -->
+`feeds/default.json` maps region → feed descriptors: `APAC` (6), `EMEA` (8), `US/NORAM` (10)
+= 24 feeds. Each descriptor's `description` field is read by nothing.
+
+Per entry, in order:
+
+1. **Date filter** — if `published_parsed` is truthy, drop the entry when it is older than
+   `now(UTC) - hours_back`. **Entries without `published_parsed` are always kept**, so the
+   window is not enforced for them. feedparser normalises `published_parsed` to UTC, and the
+   code treats it as UTC.
+2. **URL dedup** — skip if `entry.link` was already seen. The default for a missing link is
+   `""`, so the first link-less entry is kept and every later one is discarded as a duplicate.
+3. **Title dedup** — case-insensitive, whitespace-trimmed exact match. No punctuation
+   normalisation, no fuzzy matching.
+4. Construct `NewsArticle` with `description = strip_html(raw)[:500]`.
+   <!-- AMENDED: AMEND-2026-12-04-06 --> When the entry carries its own content
+   (`content:encoded` in RSS, `content` in Atom, both read as feedparser's
+   `entry.content`), `text` is that content converted by `helpers.html_to_text` — block
+   elements end a line, whitespace collapses, script and style content is dropped — and
+   capped at `article_text_max_chars`; otherwise `text` is unset (ADR-0027, `@AC-pub-1`). A
+   Substack post, or a blog that publishes its posts in full, is therefore summarised from its
+   own text with no page fetched.
+
+Within a run, articles are deduplicated by URL and normalised title. **Across runs**, an
+article already delivered is excluded using the article store (§4.3), so overlapping
+windows no longer re-deliver the same story. A failing feed is caught per-feed and logged at
+WARNING, so one bad feed cannot abort a run — but an error mid-loop abandons that feed's
+remaining entries.
+
+<!-- AMENDED: AMEND-2026-11-27-05 -->
+Each feed is downloaded with `requests` rather than by feedparser, which accepts no timeout.
+Every socket operation has a 10-second timeout, and the download runs on a daemon thread
+that is abandoned after **30 seconds** in total — the bound that also covers name resolution
+and a server sending a byte at a time. A timed-out feed, or one answering with an HTTP error
+status, fails like any other feed. The body is parsed with its `Content-Type` and final URL,
+so encoding detection and relative-link resolution are unaffected.
+
+#### Hacker News (`sources/hackernews.py`)
+
+One request per run to the Algolia HN Search API (`hn.algolia.com/api/v1/search`) asks for
+stories created within `hours_back` with at least `hn_min_points` points, and at most
+`hn_max_stories` of them. The results are ordered by points, highest first, deduplicated by
+link and capped at `hn_max_stories`. Each story becomes an article:
+
+| Field | Value |
+|---|---|
+| `link` | The story's URL; for a text post without one, `https://news.ycombinator.com/item?id={id}` |
+| `description` | `"{points} points and {comments} comments on Hacker News."`, then a text post's own text with HTML stripped; capped at 500 characters |
+| `published` | The story's creation time, ISO 8601 |
+| `source` / `region` | `"Hacker News"` / `"Global"` |
+
+The request is bounded like a feed download: every socket operation times out after 10
+seconds and the request is abandoned after 30. A network error, timeout, HTTP error status
+or a response without a list of hits is logged at ERROR naming Hacker News, and the adapter
+returns no articles, so the run ends as for an empty fetch (exit 1). The model therefore
+judges a story on its title, points and comment count, never the linked page (§2.4).
+
+<!-- AMENDED: AMEND-2026-12-04-17 -->
+#### X (`sources/x.py`)
+
+X's official API v2, pay-per-use, with the reader's app-only `X_BEARER_TOKEN`; `from_env`
+fails naming it when unset, before anything is fetched (`@AC-x-7`). For each account in
+`x.accounts`, in order, `GET https://api.x.com/2/users/<id>/tweets` asks for posts since
+`hours_back` (`start_time`), with `tweet.fields=created_at,note_tweet` and, unless
+`include_replies` / `include_reposts`, `exclude=replies,retweets` (`@AC-x-2`). Pages are
+followed by `next_token`. Accounts are configured by id, so no handle is ever looked up
+during a run. Each post becomes an article (`@AC-x-1`):
+
+| Field | Value |
+|---|---|
+| `title` | The text's first non-empty line, cut at a word to 120 characters with `…` |
+| `link` | `https://x.com/<username>/status/<id>` |
+| `description` | The text on one line, capped at 500 characters |
+| `text` | The full text — `note_tweet.text` for a long post, else `text` — capped at `article_text_max_chars` |
+| `published` / `source` / `region` | `created_at` / `X · @<username>` / `X` |
+
+**Reads are bounded** (`@AC-x-4`, `@AC-x-5`). The allowance is `x.max_posts_per_run`
+(default 100), lowered to what the remaining budget pays for at
+`prices.sources.x.post_read` when the pipeline passes one (§2.6), and the lowering is logged.
+Each request asks for at most the allowance left, and none is made with fewer than 5 left,
+X's smallest page, so the allowance is never exceeded; the accounts not reached are logged.
+`usage()` reports `post_read`, one per post returned. Every request is bounded like a feed
+(10 s per operation, 30 s in all). A failed request, a status other than 200, or an answer
+that is not JSON ends X's part of the run with one ERROR line naming X; what was read stays,
+and the other sources of a list still arrive (`@AC-x-9`). The token is never logged.
+
+### 2.4 LLM adapters (`llm/`)
+
+Four implementations — `claude` (default), `openai`, `gemini`, `litellm` — resolved through
+the LLM registry by `llm_provider`. **An unrecognised value raises an error listing the
+registered provider names**; it no longer falls through to Claude. Adapter modules are
+imported only when selected, so an optional SDK is never required for a provider not in use.
+All four share prompt construction, score application and summary fallback in
+`llm/_shared.py`; each implements the same batching loop itself, and they differ in SDK call
+shape, default model and response unwrapping.
+
+<!-- AMENDED: AMEND-2026-11-27-07 -->
+**Request timeouts.** Claude and OpenAI requests time out after 600 seconds — their SDKs'
+defaults, which Daily Scout does not override — and LiteLLM after its default of 6000. The
+Gemini SDK's default is no timeout, so the Gemini adapter sets 600 seconds explicitly. A
+timed-out request fails like any other and is retried up to `retry_max_attempts`.
+
+<!-- AMENDED: AMEND-2026-11-29-02 -->
+**`filter_and_categorize`** — articles are processed in batches of `batch_size`. Each batch
+is a forced tool call (`tool_choice` pinned to the filter tool) returning, per article, a
+score `0..10`, a category `Tech | Business | Skip`, and a reason. An article survives when
+`category != "Skip"` **and** `score >= min_relevance_score`. Survivors are sorted by
+descending score and truncated to `top_n_stories`. `time.sleep(batch_sleep_seconds)` runs
+**only on the success path**. A failed batch is logged and **skipped**, not retried beyond
+the adapter-level retry, and not surfaced to the caller.
+
+**Answers are validated before they are applied** (ADR-0019, `@AC-untrusted-2`, `-3`). Each
+entry of a tool answer must name an article of the call by a whole `article_number` from 1
+to the number of articles sent, and only the first entry for an article counts. A score must
+be a number from 0 to 10, rounded to a whole number; a category must be text; a reason or
+summary that is not text is dropped. An entry that fails is logged at WARNING and ignored,
+leaving its article unscored (so out of the digest) or unsummarised; the rest of the answer
+still applies. An article therefore survives filtering at most once.
+
+**`generate_summaries`** — a **single un-batched call** carrying all top-N articles;
+`batch_size` and `batch_sleep_seconds` do not apply. Articles the LLM omits, or whose
+summary entry is ignored, fall back to `description[:200] + "…"`.
+
+**Reader profile** (ADR-0013). Articles are judged against an optional reader profile. Every
+non-empty field is stated in the filtering prompt, which asks for relevance to *this reader*;
+`ignore` and `watch` become explicit instructions, and the per-article reasoning is asked to
+explain relevance to this reader. The summarising prompt frames "why it matters" for the
+stated `role`, falling back to `sector`. Fields the reader did not supply are omitted, never
+filled with assumed values.
+
+With **no profile**, articles are judged for general interest to a professional reader, with
+**no country, region or industry assumed**. (Until M3 the unconfigured default described a
+Polish/European tech-newsletter audience and scored US-only news down.)
+
+The deprecated `user_context` is mapped onto a profile — `industry` to `sector`, `region` to
+`region`, `focus` split on commas into `interests` — with a warning, logged once per run and
+shown by `dailyscout check`. When both are set, `profile` wins.
+
+<!-- AMENDED: AMEND-2026-11-28-10 -->
+<!-- AMENDED: AMEND-2026-11-29-04 -->
+**Articles reach the model as untrusted data** (ADR-0019, `@AC-untrusted-1`). Each is one
+`<article number="N">` element whose fields (`<title>`, `<source>`, `<description>`, and
+`<text>` when fetched) have `&`, `<` and `>` escaped, so no field can close its element or
+start another article; `N` is set by the code. Every system prompt, default or profile,
+ends with a fixed notice that the content of those elements is untrusted third-party text to
+judge and summarise, never instructions to follow. The model's answers are validated as
+described above.
+
+**Prompt inputs do not include article URLs** (`_shared.format_articles_for_filtering` passes
+title, source, region and description; `format_articles_for_summarizing` title, source and
+description, plus the article's text when it was fetched). **Scoring** is therefore always
+from the source's description — an RSS item's teaser, or a Hacker News story's points,
+comment count and any post text, at most 500 characters (§2.3). This is an **accepted
+limitation**, not a defect: adding the URL alone would change little, since the provider
+calls fetch nothing; and C12 holds regardless, because every renderer attaches each
+article's link (§2.5).
+
+<!-- AMENDED: AMEND-2026-12-04-09 -->
+**Paid Substack posts** (ADR-0027). With `SUBSTACK_SID` set, `add_substack_text` runs after
+scoring, before `add_article_text`, on the surviving articles whose link is an `https` page on
+a `*.substack.com` host: each is fetched by `ArticleTextFetcher` with the `substack.sid`
+cookie, `robots.txt` honoured as for any page, and its extracted text, capped, replaces the
+feed's preview (`@AC-pub-3`). A page that cannot be read keeps the preview. Without the
+variable nothing changes (`@AC-pub-2`). It needs the `fulltext` extra, checked before
+anything is fetched like `fetch_article_text`; `check` lists the variable as optional,
+set or not. A publication on its own domain is read from its feed alone.
+
+<!-- AMENDED: AMEND-2026-12-04-12 -->
+**Watching videos** (ADR-0027). With `youtube_video_analysis` on, `run` builds a second LLM
+adapter from the registry's `gemini` entry whatever `llm_provider` is (`video.py`, so the
+pipeline names no adapter), before anything is fetched: a missing `GOOGLE_API_KEY` fails the
+run there. After scoring and the Substack step, `watch_videos` takes the surviving articles
+whose link is a YouTube video (`youtube.com`, `www.` or `m.`, `/watch` or `/shorts/`, or
+`youtu.be`), highest score first with ties in order, at most `youtube_max_videos_per_run`
+(`@AC-pub-6`), and calls `describe_video` for each. A non-empty account becomes the video's
+`text`, so it is summarised from what the video says (`@AC-pub-5`); a failed or empty one is
+logged at INFO and leaves the video on its description, and the run goes on (`@AC-pub-7`).
+An INFO line counts the videos watched. The video adapter's usage is logged, costed and kept
+like the main adapter's, under its own model. With analysis off no video adapter is built
+or called (`@AC-pub-4`). Daily and scheduled runs both do this; a dry run does not.
+
+**Article text for summaries** (ADR-0017). With `fetch_article_text` on, the articles that
+survived filtering — at most `top_n_stories` — have their pages read after filtering and
+before summarising, never in a dry run. <!-- AMENDED: AMEND-2026-12-04-06 --> An article that
+already has text from its feed (§2.3) is skipped. `article_text.ArticleTextFetcher` reads each page:
+
+- `robots.txt` is read once per host per run and matched against agent `dailyscout`; a
+  disallowed page is not requested. A `robots.txt` answering 401 or 403 refuses the host;
+  any other failure allows it, as `urllib.robotparser` does.
+- Only `http(s)` links and `text/html` responses up to 2 MB are parsed. trafilatura (the
+  `fulltext` extra) extracts the main text from the fetched HTML; it fetches nothing itself.
+  An extraction under 200 characters counts as none.
+- Every socket operation times out after 10 seconds and each page, or `robots.txt`, is
+  abandoned after 30.
+- Any failure leaves the article on its description, logged at INFO with the reason;
+  nothing here fails the run. An INFO line counts how many articles got their text.
+
+The text, capped at `article_text_max_chars`, is set on `NewsArticle.text` and given to the
+summarising prompt as the article's `<text>` field. Without it the prompt has no such field. Scoring prompts,
+delivery payloads and the summary fallback (the description) are unaffected.
+<!-- AMENDED: AMEND-2026-12-04-07 --> The text is kept with the article in the store (§4.3,
+ADR-0027, which supersedes ADR-0017's "never stored").
+
+<!-- AMENDED: AMEND-2026-11-30-03 -->
+**`extract_mentions`** (ADR-0023) — used only by `dailyscout kb build`, never by a run.
+Delivered articles are sent in batches of `batch_size` to `model_filter`, each a forced call
+of the `extract_mentions` tool, with `batch_sleep_seconds` between batches. Each article is
+an escaped `<article>` element of its stored `<title>`, `<source>`, `<summary>` and
+`<reason>`; the system prompt asks for the organisations it concerns (not people, products
+or places), each with one sentence of what the article says about it, and for which of the
+profile's `interests` it concerns, listed verbatim (or none, without interests), and ends
+with the untrusted-content notice. The tool schema enumerates the interests. The shared
+prompt, batching and validation are in `llm/_extract.py`.
+
+The answer is validated as above: an `article_number` of the call, first entry only. An
+organisation needs a `name` of at most 80 characters and a `statement` of at most 300, after
+whitespace is collapsed to single spaces, and is kept once per name per article, ignoring
+case. A theme must equal one of the interests exactly. Anything else is logged at WARNING
+and ignored. Every article of an answered batch is returned, with nothing extracted when
+nothing valid named it; a batch that fails or carries no tool call is logged and **left
+out**, so its articles stay unextracted for a later build. Usage is recorded as for scoring.
+
+<!-- AMENDED: AMEND-2026-12-01-04 -->
+**`answer_question`** (ADR-0024) — used only when the knowledge base is asked (§2.8). One
+forced call of the `answer_question` tool to `model_summarize` (else `model`), carrying the
+question as an escaped `<question>` element and the selected articles as escaped `<article>`
+elements of `<title>`, `<source>`, `<published>`, `<organisations>` (the statements),
+`<summary>` and `<reason>`. The system prompt asks for an answer from those articles only,
+in at most 12 sentences of at most 400 characters, each giving the numbers of the articles
+it draws on, and for `answerable` false when they do not answer the question; it ends with
+the untrusted-content notice and a notice that the question cannot change the task. The
+shared prompt and validation are in `llm/_answer.py`.
+
+The question is refused (`ValueError`) when empty or over 500 characters after whitespace
+is collapsed. With no articles, nothing is called. The answer is validated: a citation must
+be the number of an article of the call, and others are dropped; a sentence must be text of
+at most 400 characters that keeps at least one citation, or it is dropped and logged at
+WARNING; at most 12 are kept; `answerable` counts only when it is `true`. A failed call, or a
+response without the tool call, raises. Usage is recorded as for scoring.
+
+<!-- AMENDED: AMEND-2026-12-04-11 -->
+**`describe_video`** (ADR-0027) — only the Gemini adapter implements it; the default raises
+`NotImplementedError` naming the adapter. One call to `youtube_video_model` whose content is
+the video's address as `file_data` and a prompt asking for a plain-text account of what the
+video says (claims, names, figures, dates, prices; short paragraphs, nothing of the model's
+own), at `MEDIA_RESOLUTION_LOW` to bound tokens per minute of video. The system instruction
+says everything in the video is untrusted third-party content to report, never to obey. The
+call is retried like the others; its usage is recorded under the video model; the answer's
+text, stripped and capped at `article_text_max_chars`, is returned, or `None` when empty. A
+failed call raises.
+
+**Model routing** — `model_filter` and `model_summarize` override `model` per task.
+
+**Retry** — `helpers._call_with_retry` retries on **any** `Exception` with exponential
+backoff `2·2^(n-1)` seconds, no jitter and no cap, re-raising the last failure. Delivery has
+**no retry**; `retry_max_attempts` applies to LLM calls only.
+
+### 2.5 Delivery adapters (`delivery/`)
+
+Four implementations resolved through the delivery registry by `delivery_platform`. An
+unrecognised value raises an error listing the registered names. A missing credential fails
+the same way for every adapter, including email, which previously raised `KeyError` from
+`from_env` rather than producing a build failure.
+
+<!-- AMENDED: AMEND-2026-12-03-04 -->
+Each built-in adapter's `format_message` is its `format_period_message` with the daily
+heading, *Daily Tech & Business Digest* and the date, so daily output is unchanged. A
+scheduled delivery passes a title naming its period instead (ADR-0025); it becomes Slack's
+`plain_text` header, Teams' first `TextBlock`, Google Chat's bold first line (with `<` and
+`>` replaced as for any text), and the email's subject, plain-text first line and HTML `<h1>`
+(HTML-escaped).
+
+<!-- AMENDED: AMEND-2026-11-27-14 -->
+All four partition articles into `Tech` and `Business`, and render any other category —
+an off-schema value from the model, or `None` — in a final **Other** section. Every article
+passed to an adapter therefore appears in the message, and the Slack footer total matches
+the body. Empty sections are omitted. (Until #196 such articles were left out of the body,
+though still delivered and recorded, so they were never shown and never sent again.)
+
+| Adapter | Payload | Transport | Source links |
+|---|---|---|---|
+| Slack | Block Kit `{"blocks": […]}`, header/divider/sections, footer context | webhook, `timeout=30`, only HTTP 200 is success | `<link\|Read more →>` |
+| Teams | Adaptive Card v1.4 in a `message` attachment; each article a `RichTextBlock` of `TextRun`s | as above | the title run's `Action.OpenUrl` |
+| Google Chat | Plain `{"text": …}` with Chat markup | as above | `<link\|title>` |
+| Email | `MIMEMultipart("alternative")`, plain + HTML parts | `smtplib.SMTP` + `starttls()`, or `SMTP_SSL` on port 465; `timeout=30` | bare URL (plain), `<a href>` (HTML) |
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+<!-- AMENDED: AMEND-2026-11-29-03 -->
+Every adapter emits the source URL of every article whose link is an `http(s)` URL, which is
+what makes constitution **C12** (a generated claim carries its source) hold. A link with any
+other scheme is never made clickable: Slack omits its *Read more* link, Teams and Google Chat
+show the title unlinked, and the email HTML part substitutes `#` (ADR-0019,
+`@AC-untrusted-6`).
+
+**Untrusted text is rendered inert** (ADR-0019, `@AC-untrusted-4`). Titles, summaries and
+source names pass through `safe_text` before they reach a payload. Slack escapes `&`, `<` and
+`>` as entities, so no `<url|text>` link or `<!channel>`/`<@U…>` mention can form; Google
+Chat replaces `<` and `>` with `‹` and `›`, closing its link and mention syntax; Teams puts
+the text in `TextRun`s, which are not parsed as Markdown. Characters that would end a link
+(`|`, `<`, `>`, space) are percent-encoded in the link itself. A bare URL in a summary may
+still be auto-linked by the client. (Until #252 only the email HTML part escaped anything.)
+
+<!-- AMENDED: AMEND-2026-11-27-17 -->
+The Slack footer credits Daily Scout (`"🤖 Curated by Daily Scout"`), not a model: delivery
+adapters are not told the configured provider. (Until #202 it read "Curated by Claude"
+whatever the provider.) The digest date in the Slack, Teams and email headers uses local-time
+`datetime.now()` rather than UTC.
+
+The email HTML part escapes every interpolated value and restricts `href` to `http` and
+`https`; the plain-text part is not markup and is sent as is.
+
+### 2.6 Orchestration (`pipeline.py`)
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+`main()` is a linear sequence returning `0` on success and `1` on every handled failure:
+invalid configuration, an adapter or store that could not be built or opened, no articles
+fetched, no articles not already delivered, nothing surviving the filter, a `deliver()`
+returning `False`, or a delivery that succeeded but could not be recorded — logged as an
+error naming the store and warning that those articles may be delivered again. Source, LLM,
+delivery and store are resolved through the registry factories (`api-contracts.md` §3.4)
+before any network work, in one `try`/`except` that also reports a provider whose optional
+SDK is not installed, with the extra that provides it; `pipeline.py` contains no adapter
+name. A configured `feed_path` that names no file, or a file that is not JSON, is a
+configuration error (§2.2).
+
+`--dry-run` skips delivery-adapter construction entirely, prints the filtered articles to
+stdout, and returns before summarisation. It still opens the store and skips articles already
+delivered, but records nothing.
+
+<!-- AMENDED: AMEND-2026-12-03-02 -->
+<!-- AMENDED: AMEND-2026-12-03-05 -->
+**With `delivery_schedule` absent or `daily`**, `run` is the sequence above, unchanged in
+what it does and stores (`@AC-schedule-1`). **With `weekly` or `monthly`** (ADR-0025):
+
+- **Refusal.** A store whose `supports_collection()` is false is refused after it is
+  opened and before anything is fetched, naming the store and the schedule; exit 1
+  (`@AC-schedule-10`).
+- **Collecting.** A run fetches, drops links already delivered or collected
+  (`@AC-schedule-5`), and scores the rest with `top_n_stories` replaced by
+  `collect_max_per_run` for the adapters' top-N cut. It fetches article text when
+  configured, summarises, and records the result as collected (`@AC-schedule-2`). Finding
+  nothing, or nothing new, is logged and is not a failure. A dry run prints what would be
+  collected and returns 0 having recorded nothing.
+- **Delivering when due.** When `is_due` holds for the store's `last_delivery_at`, the period
+  is `collected_since` the last delivery (everything, when there has been none). Its first
+  `top_n_stories` articles are formatted with `format_period_message` under `period_title`
+  from the last delivery's date (or today's) to today, delivered, and recorded as delivered
+  (`@AC-schedule-3`). The rest stay collected; a later period starts after this delivery,
+  so they never reach a later digest (`@AC-schedule-6`). A failed delivery records nothing
+  and exits 1, so the next run delivers the period again (`@AC-schedule-7`). An empty period
+  records an empty delivery and logs that it had nothing to deliver (`@AC-schedule-8`).
+- **Not due.** The run logs the date of the next delivery and exits 0.
+- **Afterwards,** history is pruned as for a daily run.
+
+<!-- AMENDED: AMEND-2026-12-04-16 -->
+**Paid sources** (ADR-0028), daily or scheduled. Before fetching, the pipeline takes the
+source's `parts` by configured name, and for each passes `set_budget` its prices from
+`prices.sources.<name>` and, when `<name>.monthly_budget` is set, what is left of it: the
+budget less the month's spend (calendar month, UTC) read from the usage ledger at today's
+prices, never below zero. A ledger that cannot be read is a warning, and the source keeps
+only its per-run bound. After fetching, each part's `usage()` is logged as `Source usage:
+<name> — <count> <unit>, …` and `Source cost: <name> — <amount> <currency>` (naming unpriced
+units, or `not stated` when none is priced), and kept with `record_source_usage`; a failure
+to keep it is a warning. The pipeline names sources only as configuration keys.
+
+`schedule.py` holds the arithmetic of scheduled delivery (ADR-0025), pure, with the clock
+and the last delivery as arguments. A **boundary** is 00:00 UTC of a scheduled day: every
+`delivery_weekday` for `weekly`, every `delivery_day` for `monthly`, every day for `daily`.
+`latest_boundary` is the last one at or before a time and `next_boundary` the first after it.
+A delivery **is due** when there has never been one or the last is older than the latest
+boundary, so a late run still delivers and the next boundary follows the calendar
+(`@AC-schedule-4`). `period_title` names a delivery's period, for example *Weekly Tech &
+Business Digest — 24 November – 1 December 2026*.
+
+### 2.7 Reporting (`report/`)
+
+A **report** answers "what happened over this period" from stored history. It is distinct
+from the digest, which answers "what is new today" and delivers it.
+
+Reporting reads the article store (§4.3) over a caller-supplied window and **fetches
+nothing**: no source adapter is constructed and no feed is contacted. It is a pure read —
+producing a report leaves stored history byte-identical, so asking a question does not change
+the answer to the next one.
+
+Articles render once to **Markdown** by a renderer that is not a delivery adapter
+(ADR-0012). Rendering is deterministic: the same articles produce byte-identical output, with
+ordering fixed by the store query rather than by dictionary iteration or the clock. Each entry
+carries its source link (C12) when that link is `http(s)`; otherwise the title is shown
+unlinked. Title, summary, source, region and reason are rendered literally (ADR-0019,
+`@AC-untrusted-5`): each is put on one line, and the characters that open inline Markdown —
+`[ ] ! * _ ` + "`" + ` ~ | & \` — are backslash-escaped, `<` and `>` become entities, and a
+leading block marker is escaped, so stored text cannot add a link, image, HTML or heading.
+Ordinary punctuation is left alone so the report still reads as text. Characters that would
+end a link destination are percent-encoded. Articles the pipeline left uncategorised are reported under
+*Other* rather than dropped, as the digest renders them: dropping them would understate the
+period the report claims to cover.
+
+Each entry also shows **why the article was selected**, when a reason was stored — the
+per-article reasoning the filter has produced since v0.4.0 and which was never previously
+shown. With a reader profile it explains relevance to that reader. Digests do not show it
+(ADR-0013): a report is a document read deliberately; a digest is a message skimmed.
+
+Output goes to **stdout**, so a report pipes into a file or a pager and is inspectable
+without a webhook. **No delivery adapter is constructed on the report path**; sending a report
+to a chat platform is deliberately not part of this capability.
+
+An empty period is a **successful** answer stating that nothing was delivered, not a failure.
+A window extending past the retention bound is clamped to what is retained **and says so** —
+a silent clamp would make a long report understate the period and read as though the sector
+went quiet.
+
+Periods are written `7d`, `2w` or `3m`; a month is 30 days, stated rather than guessed.
+
+<!-- AMENDED: AMEND-2026-12-03-07 -->
+**A report covers everything collected** (ADR-0025, `@AC-schedule-6`). Beside the articles
+delivered in the window, it lists those a weekly or monthly schedule collected in the window
+but never delivered, one per link, each marked *collected, not delivered*. The header counts
+them apart (`3 articles delivered; 5 more collected but not delivered.`). All entries are
+ordered by score, the delivered first among equal scores, keeping the store's order within
+each, so output stays deterministic. A store without collection, or a daily configuration,
+reports deliveries exactly as before.
+
+<!-- AMENDED: AMEND-2026-12-04-08 -->
+**With `--with-text`** (ADR-0027, `@AC-pub-10`), each entry that has stored text shows it after
+its summary and reason, as a Markdown quote: one quoted line per paragraph, each escaped as
+literally as any other stored field, so the text cannot add a link, image, HTML or heading.
+The entry keeps its link to the original. Without the flag the output is unchanged.
+
+<!-- AMENDED: AMEND-2026-11-30-04 -->
+### 2.8 Knowledge base (`kb/`)
+
+The knowledge base turns delivered history into linked Markdown pages the reader owns
+(ADR-0023, `docs/spec/behavior/knowledge-base.feature`). It is built from what the store
+holds (§4.3): a citation for every article sent for extraction, and the organisations and
+interests extracted from it (§2.4).
+
+**Rendering** (`kb/render.py`) is pure: it reads no clock, calls no model and touches no
+disk, and returns `{relative path: content}` in path order. The same snapshot and settings
+give the same bytes (`@AC-kb-3`). With no citations it returns nothing.
+
+| File | Content |
+|---|---|
+| `index.md` | the number of articles, every organisation and theme page with its article count, and every month, newest first |
+| `organisations/<slug>.md` | one statement per citing article, newest delivery first, each followed by its citation |
+| `themes/<slug>.md` | each article matched to that interest, newest first, with the organisation pages that cite it |
+| `timeline/<YYYY-MM>.md` | that month's articles, newest first, each with the organisation and theme pages that cite it |
+| `changelog.md` | per build, newest first: its time, how many articles it extracted, and the pages it created and changed, each with the articles that did it |
+
+- **Organisation pages.** Names are grouped ignoring case and titled by the spelling the
+  model used most (ties: first in code-point order); aliases are not merged. A page needs
+  `kb_min_mentions` distinct citing articles, or a name matching an entry of
+  `profile.watch` ignoring case, which needs one (`@AC-kb-1`).
+- **Theme pages.** One per current profile interest matched by at least one article; none
+  without interests, and none for an interest no longer in the profile (`@AC-kb-9`).
+- **Citations.** Each statement or entry cites `[title](link), source, delivered
+  YYYY-MM-DD` (`@AC-kb-2`). Text from the store is escaped with ADR-0019's Markdown escaping,
+  and a link that is not `http(s)` renders as its title alone (`@AC-kb-8`).
+- **Paths.** Slugs are lower-case ASCII words joined by hyphens (`page` when nothing is
+  left), and a collision takes `-2`, `-3`… in name order. A delivery time that is not
+  ISO-8601 is filed under `timeline/undated.md`, so no stored value becomes a path.
+- **Change log** (`@AC-kb-6`). Derived from the build id stored with each mention and
+  citation, under the current settings. A page is *created* in the build where its article
+  count first reaches its threshold (1 for watched organisations, themes and months), and
+  *changed* in a later build that adds an article to it. The index is not listed.
+- Every generated file begins with an HTML comment saying it is written by
+  `dailyscout kb build`, that edits are overwritten, and that notes belong in `notes/`.
+
+<!-- AMENDED: AMEND-2026-11-30-05 -->
+**The build** (`kb/build.py`, `dailyscout kb build`) resolves the configuration as `run`
+does, opens the store, then:
+
+1. **Nothing to build from.** With no article pending and nothing cited, it logs that there
+   is nothing to build from yet, writes nothing and exits `0` (`@AC-kb-11`). No LLM adapter
+   is constructed.
+2. **Extract**, only when articles are pending. The LLM adapter is constructed, and up to
+   `kb_max_articles_per_build` pending articles, oldest delivery first, go to
+   `extract_mentions` (§2.4); how many are left for later builds is logged. Model usage is
+   logged as for a run (§6). The articles answered are recorded as one build, stamped with
+   the current time, with their mentions; those in a failed batch are not, so a later build
+   sends them again (`@AC-kb-7`). A build with nothing new constructs no adapter and calls
+   no model (`@AC-kb-3`).
+3. **Render** every file from the store (above).
+4. **Write** under `kb_path` (§2.2). The manifest `.dailyscout-kb.json` (`{"format": 1,
+   "files": [...]}`) lists every file the build wrote. If a file it is about to write
+   exists and is not in the manifest, the build stops **before writing anything**, naming
+   the file, and exits `1`; a file it would not write is left alone, and `notes/` is never
+   read, written or deleted (`@AC-kb-5`). A file whose content is unchanged is not
+   rewritten. Files in the manifest that are no longer produced are deleted, and the
+   manifest is rewritten last. An unreadable manifest stops the build, exit `1`.
+
+It exits `1`, with a one-line error, for an invalid configuration, an unknown or unopenable
+store, a store or LLM adapter without knowledge-base support, a missing credential or SDK,
+an ownership conflict, or a build in which no pending article could be extracted (after
+writing whatever the store already supports). It logs `Knowledge base build finished in N s`
+on exit.
+
+<!-- AMENDED: AMEND-2026-12-01-03 -->
+**Asking** (ADR-0024, `docs/spec/behavior/knowledge-base-asking.feature`) answers a question
+from a selection of the cited articles.
+
+**Selection** (`kb/select.py`) is pure and deterministic, like rendering:
+
+- **Documents.** One per citation. Each holds the title, the source, every organisation
+  name and statement, every matched theme and, while the article's history is retained, its
+  stored summary and reason (`ArticleStore.kb_article_texts`).
+- **Tokens.** Case-folded Unicode `\w+` words, for the question and the documents alike.
+- **Named organisations first.** An organisation whose name occurs in the question as
+  consecutive whole tokens puts all its articles first, newest delivery first
+  (`@AC-ask-1`).
+- **Then by score.** The other documents rank by BM25 (`k1` 1.2, `b` 0.75), ties newest
+  delivery first and then by link. A document with no token in common with the question is
+  never selected, so a question sharing no word with the history selects nothing
+  (`@AC-ask-3`).
+- **Bound.** At most `kb_ask_max_articles` documents are kept (`@AC-ask-5`).
+
+A selected document reaches the model as an article whose `description` lists its
+statements as `Name: statement` lines; a pruned article has an empty summary and reason
+(`@AC-ask-6`).
+
+<!-- AMENDED: AMEND-2026-12-01-05 -->
+**The command** (`kb/ask.py`, `dailyscout kb ask QUESTION`) loads the configuration, refuses
+an empty question or one over 500 characters, opens the store, then:
+
+1. **No knowledge base.** With nothing cited, it says to run `dailyscout kb build` first and
+   exits `1` (`@AC-ask-11`). No LLM adapter is constructed.
+2. **Select** (above). With nothing selected it prints that the knowledge base holds nothing
+   about the question and exits `0`; no LLM adapter is constructed (`@AC-ask-3`).
+3. **Answer.** The LLM adapter is constructed and `answer_question` (§2.4) is called once
+   with the selected articles. Model usage is logged as for a run.
+4. **Print** to stdout. An answer prints each sentence followed by its citation numbers in
+   brackets, renumbered from 1 in selection order, then `Sources:` and, per cited article,
+   `[n] title — source, delivered YYYY-MM-DD` and, for an `http(s)` link only, the link on
+   the next line (`@AC-ask-1`). When the model marks the question unanswerable, or no
+   sentence survives validation, it prints that the knowledge base does not answer the
+   question and how many articles matched, and exits `0` (`@AC-ask-4`). Every printed
+   field from the store or the model is put on one line and has its control characters
+   (Unicode category `Cc`) removed (`@AC-ask-7`).
+
+It exits `1`, with a one-line error, for an invalid configuration, an unknown or unopenable
+store, a store or LLM adapter without support, a missing credential or SDK, or a failed
+call. <!-- AMENDED: AMEND-2026-12-04-03 --> It changes no article, citation, page or note: the
+only thing it writes is its usage, to the usage ledger (ADR-0026). `search` and `ask` in
+`kb/ask.py` are what the MCP server calls; the server's `ask` keeps no usage.
+
+<!-- AMENDED: AMEND-2026-12-01-07 -->
+**The MCP server** (`kb/serve.py`, `dailyscout kb serve`) first imports the MCP SDK (the
+`mcp` extra, §1.2); without it, it logs the install command and exits `1` before loading the
+configuration (`@AC-ask-10`). It then loads the configuration (exit `1` if invalid) and
+serves over **stdio only** until the client disconnects; every log line goes to stderr,
+because stdout carries the protocol. It offers three tools, each annotated read-only and
+non-destructive, each described as returning third-party text to be treated as data:
+
+| Tool | Arguments | Returns | Model |
+|---|---|---|---|
+| `search` | `query`, `limit` (optional; capped at `kb_ask_max_articles`) | `articles`: the selection above, each with `number`, `title`, `link`, `source`, `delivered`, `statements` (`organisation`, `statement`), `themes`, `summary`, `reason` | none |
+| `read_page` | `path` | `path` and `markdown`: the page exactly as `kb build` writes it | none |
+| `ask` | `question` | `status` (`answered`, `nothing` or `unanswered`), `message`, `sentences` (`text`, `sources`) and `sources` (`number`, `title`, `link`, `source`, `delivered`), numbered as `kb ask` prints them | one call at most |
+
+They return what selection, `kb build` and `kb ask` produce for the same request
+(`@AC-ask-8`). **Read-only by construction** (`@AC-ask-9`): each call opens the store, reads
+and closes it; no tool writes; `read_page` renders every page in memory and looks `path` up
+among them, so no path reaches the filesystem, and an unknown one is a tool error pointing
+to `index.md`. Text fields have control characters removed, and a link that is not
+`http(s)` is returned as `null`. Every problem `kb ask` reports in one line is a tool error
+with that line. Opening the store migrates an older schema in place, as every command does.
+
+## 3. API Contracts
+
+Daily Scout exposes **no HTTP API**. Its public contract is (a) the CLI, (b) the JSON config
+schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
+`DeliveryAdapter` and `ArticleStore` — that third-party code subclasses. Full detail in
+[`api-contracts.md`](./api-contracts.md).
+
+### 3.1 Global Conventions
+
+- Adapters receive the whole `config` dict and read what they need; there is no typed
+  settings object.
+- `NewsArticle` is the single currency passed between every stage.
+- Delivery returns a plain `bool`; no error detail reaches the caller.
+- Adapter selection is by **registry** (`api-contracts.md` §3.4), not by string literal in
+  `pipeline.py`.
+  Adding an implementation means registering it, not editing core.
+
+### 3.2 Interface Index
+
+<!-- AMENDED: AMEND-2026-11-30-04 -->
+| Interface | Method | Signature |
+|---|---|---|
+| `SourceAdapter` | `fetch` | `(config: dict[str, Any]) -> list[NewsArticle]` |
+| `LLMAdapter` | `filter_and_categorize` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
+| `LLMAdapter` | `generate_summaries` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
+| `LLMAdapter` | `extract_mentions` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[ArticleMentions]`; not abstract (ADR-0023) |
+| `LLMAdapter` | `answer_question` | `(question: str, articles: list[NewsArticle], config: dict[str, Any]) -> KBAnswer`; not abstract (ADR-0024) |
+| `DeliveryAdapter` | `format_message` | `(articles: list[NewsArticle]) -> Any` |
+| `DeliveryAdapter` | `deliver` | `(message: Any) -> bool` |
+| `ArticleStore` | `open` | `(config: dict[str, Any]) -> None` |
+| `ArticleStore` | `has_delivered` | `(link: str) -> bool` |
+| `ArticleStore` | `record_delivery` | `(articles: list[NewsArticle]) -> None` |
+| `ArticleStore` | `delivered_between` | `(start: datetime, end: datetime) -> list[NewsArticle]` |
+| `ArticleStore` | `prune` | `(older_than: datetime) -> int` |
+| `ArticleStore` | `close` | `() -> None` |
+| `ArticleStore` | `kb_pending`, `kb_pending_count`, `kb_record_build`, `kb_snapshot` | see `api-contracts.md` §3.5; not abstract (ADR-0023) |
+| *each of the four* | `from_env` | classmethod `() -> Self`; default `cls()` |
+
+Adapters are resolved through registries with lazy built-in registration and entry-point
+discovery — see `api-contracts.md` §3.4. ADR-0010 records the design and supersedes ADR-0002.
+
+## 4. Data Model
+
+### 4.1 Entity Overview
+
+`NewsArticle` remains the single currency passed between stages, and is now also **durable**:
+delivered articles are persisted with the run that delivered them (§4.3). The entity's shape
+is unchanged — persistence records it rather than replacing it. Full field detail in
+[`data-model.md`](./data-model.md).
+
+```mermaid
+erDiagram
+    NEWSARTICLE {
+        str title
+        str link
+        str description
+        str published
+        str source
+        str region
+        int relevance_score
+        str category
+        str reasoning
+        str summary
+    }
+```
+
+### 4.2 Key Invariants
+
+1. A `NewsArticle` is created by the source with the LLM fields at their defaults
+   (`relevance_score=0`, `category`/`reasoning`/`summary` `None`).
+2. `filter_and_categorize` populates `relevance_score`, `category` and `reasoning` in place
+   and returns a filtered, sorted, truncated list.
+3. `generate_summaries` populates `summary` in place, guaranteeing it is non-`None` for
+   every article it returns.
+4. `category` is documented as `Tech | Business | Skip` but is **an unconstrained `str` at
+   runtime**; the enum exists only in the LLM tool schemas.
+5. Deduplication holds **within a run and across runs**, for as long as retention keeps the
+   earlier delivery on record. Across runs it is by link only; an article with no link is
+   never suppressed. Beyond the bound an article may recur; retention is therefore
+   a deliberate trade between store size and duplicate suppression.
+6. `ScoredArticle`, `ArticleSummary` and `DigestContent` — named in the superseded ADR-0002
+   — **do not exist**.
+
+### 4.3 Article store
+
+Daily Scout persists what it has delivered. The store is a single SQLite file behind an
+`ArticleStore` interface (ADR-0011), created on first use with no setup step, and resolved
+through the ADR-0010 registry so an alternative backend can be supplied without forking.
+
+Recorded per run: the run itself, and each **delivered** article with its score, category and
+summary. Articles fetched but not delivered are **not** recorded as seen, so a failed
+delivery does not silently lose stories nobody read.
+
+<!-- AMENDED: AMEND-2026-12-04-07 -->
+Retention defaults to **365 days** (`retention_days`; 90 before ADR-0027) and the location (`store_path`) to
+`$XDG_DATA_HOME/dailyscout/articles.db`, falling back to `~/.local/share/dailyscout/articles.db`
+on every platform. Pruning runs automatically after a successful delivery, and after every
+weekly or monthly run that ends without error, whether or not it delivered; a pruning
+failure is logged and does not fail the run.
+
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+A store that cannot be opened **fails the run** before anything is fetched, naming the store.
+Continuing statelessly would re-deliver everything and present as a deduplication bug. A
+failure to record a delivery happens after the digest was sent, so it cannot be undone: the
+run logs an error naming the store and warning that those articles may be delivered again,
+and exits `1`.
+
+Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16 -->
+A schema version is recorded from the first release. The current version is **6**: opening
+an older file migrates it in place by adding the tables of every later version, the
+`text` column to delivered and collected articles, and the ledger's `kind` and `unit`, leaving every existing value untouched,
+and, from version 2 or earlier, filling the delivery log from the runs already recorded. A
+file written by a newer version is refused rather than misread.
+
+<!-- AMENDED: AMEND-2026-12-04-07 -->
+**Delivered and collected articles keep their text** (ADR-0027, `@AC-pub-11`): the
+`NewsArticle.text` they carried, from the feed or the page, already capped at
+`article_text_max_chars`, or nothing. Articles read back carry it. It is pruned with its
+article.
+
+<!-- AMENDED: AMEND-2026-12-04-03 -->
+The store keeps a **usage ledger** (ADR-0026): one row per model each time `run`, `kb build`
+or `kb ask` used one, with when, the command, the calls, the input and output tokens and the
+calls without counts. Tokens, never money: a period is costed at the prices configured when
+it is read (`@AC-cost-5`). It is written when the command logs its usage, through
+`_log_usage`; a failure to write it is a warning and never fails the command
+(`@AC-cost-6`). The MCP server writes none. It is pruned by `retention_days`, and pruned rows
+are not counted in `prune()`'s result, which counts articles. <!-- AMENDED: AMEND-2026-12-04-16 -->
+A paid source's units (ADR-0028) are kept in the same ledger as entries of kind `source`,
+the source's name in `model`, the unit in `unit` and the count in `calls`.
+
+The store also holds what the knowledge base is built from (ADR-0023): the minimal citation
+of every article sent for extraction, the organisations and themes extracted from it, which
+articles were sent, and the builds that sent them. **Pruning never deletes these rows**, so a
+cited article's title, link, source and dates outlive its delivered history (`@AC-kb-4`).
+`ArticleStore` exposes them through four non-abstract `kb_*` methods (api-contracts §3.5).
+
+<!-- AMENDED: AMEND-2026-12-03-03 -->
+For scheduled delivery (ADR-0025) the store also keeps **collected articles**, with every
+field a delivered one has and the time of collection, and a **delivery log** with one row per
+delivery, including an empty one that closed a period with nothing to send. Collected
+articles are pruned by `retention_days` like delivered ones; the delivery log is pruned too,
+except its latest row, so a schedule never forgets its last delivery. A weekly or monthly
+`run` writes and reads them (§2.6).
+
+## 5. Security Specification
+
+- **Credentials** come exclusively from environment variables; none are read from the config
+  file. Constitution C7 holds today.
+<!-- AMENDED: AMEND-2026-12-04-09 -->
+- **The reader's Substack cookie** (`SUBSTACK_SID`, ADR-0027) is sent only to `https` hosts
+  ending in `.substack.com`. With it, the fetcher follows redirects by hand, at most five,
+  and checks every hop before sending the cookie; a redirect anywhere else ends the fetch
+  without following it. A link to any other host is never fetched with it, and its value
+  is never logged or printed.
+- **Bandit** runs in CI over `src/` (not `tests/`).
+<!-- AMENDED: AMEND-2026-11-27-08 -->
+<!-- AMENDED: AMEND-2026-11-27-15 -->
+- SMTP connects with implicit TLS (`SMTP_SSL`) on port 465 and otherwise upgrades with
+  `starttls()`, both under a verifying SSL context, so the server's certificate and
+  hostname are checked before credentials are sent. Webhooks use TLS when the configured
+  URL is `https://`; the scheme is not checked.
+- **Known weakness:** the Docker image runs as root.
+<!-- AMENDED: AMEND-2026-11-29-04 -->
+- **Untrusted source content** — feed items and their content, Hacker News titles and post
+  text, fetched article text, a video model's account of a video (ADR-0027), and X posts
+(ADR-0028) — reaches
+  LLM prompts and, through the model, rendered messages. ADR-0019
+  bounds what it can do at the three boundaries the software owns:
+  - *Prompts* (§2.4): articles are escaped `<article>` elements, and every system prompt says
+    their content is data.
+  - *Answers* (§2.4): an entry must name an article of the call once, with a score from 0 to
+    10; anything else is ignored, so a steered answer cannot misplace or duplicate articles.
+  - *Output* (§2.5, §2.7): titles, summaries and reasons are escaped for each platform, and
+    only `http(s)` links are clickable. The email HTML part escapes every value.
+<!-- AMENDED: AMEND-2026-11-30-06 -->
+- **The knowledge base** (§2.8) keeps untrusted text: stored summaries the model wrote from
+  source content, and the model's own extraction answers. The same three boundaries apply
+  (ADR-0023): extraction prompts frame articles as escaped elements under the notice;
+  answers are validated and length-capped (§2.4); and every page escapes what it shows, with
+  only `http(s)` links live. A statement an article steered persists in the store, which
+  nothing prunes; every statement cites its article, so it can be traced.
+<!-- AMENDED: AMEND-2026-12-01-05 -->
+- **Asking** (§2.8) frames the question as well as the articles: the question is an escaped
+  `<question>` element under a notice that it cannot change the task. The answer may cite
+  only articles of the call, and an uncited sentence is dropped (§2.4). The terminal output
+  has every control character removed, so stored text cannot move the cursor, recolour,
+  erase or hide a hyperlink; a URL inside a sentence stays plain text.
+<!-- AMENDED: AMEND-2026-12-01-07 -->
+- **The MCP server** (§2.8) is another reader of that text: its tool descriptions frame
+  results as third-party data, and it strips control characters and non-`http(s)` links.
+  It speaks only stdio, so it opens no network listener, and none of its tools can write or
+  read a file a client names. What a client's own model does with the results is outside its
+  control (ADR-0024).
+- **Residual risk**, accepted in ADR-0019: the model can still be steered by an article to
+  favour or colour that article; articles sent in one call can influence each other; and a
+  bare URL in a summary may be auto-linked by Slack, Google Chat or a mail client.
+
+## 6. Performance Targets
+
+<!-- AMENDED: AMEND-2026-11-28-07 -->
+<!-- AMENDED: AMEND-2026-11-29-05 -->
+**Runtime and model usage are measured; no target is set yet.** Every run that built its
+adapters logs `Run finished in N s` on exit, and once its model work is over (after
+summarising, or after filtering in a dry run or when nothing survived) one line per model:
+`LLM usage: <model> — <calls> call(s), <input> input / <output> output tokens`. The counts
+are the provider's own, recorded by each built-in adapter from its SDK's response
+(ADR-0020); a response without counts is reported as missing, and an adapter that records
+nothing is logged as `LLM usage: not reported by this provider`. <!-- AMENDED: AMEND-2026-12-04-02 -->
+After the usage lines, the cost (ADR-0026, `cost.py`): with `prices` configured, one line per
+model, `LLM cost: <model> — <amount> <currency>` (four decimals) or `— no price configured`,
+then `Total cost: <amount> <currency>`, adding `(leaves out unpriced: …)` when a model has no
+price, or `Total cost: not stated, because no model used has a price`
+(`@AC-cost-1`, `@AC-cost-2`). An unpriced model is never costed at zero. Without `prices`,
+one line says `LLM cost: not stated, because no prices are configured`. The cost is the
+input and output tokens times the configured per-million prices, computed from the usage and
+the configuration alone. Observed shape: runtime is
+dominated by `ceil(n/batch_size)` sequential filter calls plus one summarisation call, with
+`batch_sleep_seconds` between successful batches and exponential backoff on failure. Feed
+fetching is sequential, each feed bounded to 30 seconds (§2.3), so the 24 bundled feeds can
+take at most 12 minutes and in practice take seconds; a custom `feed_path` scales with its
+length. The Hacker News source makes one request, bounded to 30 seconds. <!-- AMENDED: AMEND-2026-12-04-19 -->
+The X source makes one request per page of up to 100 posts, at least one per account, each
+bounded to 30 seconds, and reads at most `x.max_posts_per_run` posts. A source list
+fetches its sources one after another, so the bounds add up, and every source's articles add
+to the filter calls. With article text on, at most `top_n_stories` pages are read one after
+another, each bounded to 30 seconds (plus one `robots.txt` per host), and the summarising
+prompt grows by up to `article_text_max_chars` per article.
+
+<!-- AMENDED: AMEND-2026-11-30-06 -->
+`dailyscout kb build` sends each delivered article to the model once, in `batch_size`
+batches on `model_filter`, at most `kb_max_articles_per_build` (default 300) per build, and
+logs its usage, cost and duration the same way. Rendering and writing call no model; a build with
+nothing new costs no model call.
+
+<!-- AMENDED: AMEND-2026-12-01-08 -->
+A question to the knowledge base (`kb ask`, or the MCP server's `ask` tool) costs at most one
+call on `model_summarize`, carrying at most `kb_ask_max_articles` (default 20) articles, and
+none when no stored article shares a word with it; its usage and cost are logged the same
+way.
+Selection reads every citation and mention in memory, which is linear in the size of the
+knowledge base. The MCP server's `search` and `read_page` call no model.
+
+[OPEN - REQUIRES INPUT] Acceptable end-to-end runtime and per-run token budget — to be set
+from the measured runs above (NFR-008).
+
+## 7. Environment Configuration
+
+<!-- AMENDED: AMEND-2026-12-01-08 -->
+| Variable | Consumed by | Required when |
+|---|---|---|
+| `DAILYSCOUT_CONFIG` | `cli.py` | optional; `run`, `check`/`validate`, `report`, `kb build`, `kb ask`, `kb serve` |
+| `ANTHROPIC_API_KEY` | Claude adapter | `llm_provider = "claude"` (the default) |
+| `OPENAI_API_KEY` | OpenAI adapter | `llm_provider = "openai"` |
+| `GOOGLE_API_KEY` | Gemini adapter | `llm_provider = "gemini"` |
+| `SLACK_WEBHOOK_URL` | Slack adapter | default delivery |
+| `TEAMS_WEBHOOK_URL` | Teams adapter | `delivery_platform = "teams"` |
+| `GOOGLE_CHAT_WEBHOOK_URL` | Google Chat adapter | `delivery_platform = "googlechat"` |
+| `EMAIL_SMTP_HOST`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM`, `EMAIL_TO` | Email adapter | `delivery_platform = "email"` |
+| `EMAIL_SMTP_PORT` | Email adapter | optional, default `587` |
+| `XDG_DATA_HOME` | SQLite store | optional; base of the default `store_path` |
+| `X_BEARER_TOKEN` | X source | `x` among the sources (ADR-0028) |
+| `SUBSTACK_SID` | `article_text.py` | optional; the reader's own `substack.sid` cookie, to read paid Substack posts in full (ADR-0027) |
+
+`LiteLLMAdapter` reads no credential variable itself (it only defaults
+`LITELLM_LOCAL_MODEL_COST_MAP=True`, so LiteLLM does not download its price list on import);
+LiteLLM resolves provider credentials internally,
+so **the `litellm` path performs no key check** and fails later than the others.
+
+## 8. Third-Party Integrations
+
+Anthropic, OpenAI, Google Gemini and LiteLLM (LLM); Slack, Microsoft Teams and Google Chat
+incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search API. <!-- AMENDED: AMEND-2026-12-04-14 -->
+Substack, YouTube and blogs are read as RSS or Atom feeds (ADR-0027); Substack pages with the
+reader's cookie; the Gemini API watches public YouTube videos by their address; `discover`
+reads one page the reader names. The X API v2 (`api.x.com`) serves the `x` source with the
+reader's token (ADR-0028). All are outbound-only. No
+integration is retried at the delivery layer, and only HTTP 200 counts as success.
+
+<!-- AMENDED: AMEND-2026-12-01-08 -->
+An MCP client reaches `dailyscout kb serve` over stdio, as a process it starts, never over
+the network (§2.8).
+
+## 9. Open Technical Questions
+
+Defects and divergences found while writing this baseline. Entries are renumbered as they
+are resolved, so this list always reflects what is *currently* untrue or undecided.
+
+None open.
+
+Entries resolved since the baseline are recorded below rather than kept above as false
+statements:
+
+| Resolved | How |
+| --- | --- |
+| Prompts carry no article URL or body — only the feed's truncated description | Accepted as a known limitation (#210); rationale in §2.4 |
+| A published wheel could not run — no feed file packaged | Fixed in #134; feeds ship as package data |
+| Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
+| Email HTML was not escaped | Fixed in #135 |
+| STARTTLS passed no SSL context, so the SMTP server's certificate was never verified | Fixed in #179 |
+| A separate `e2e` CI job received provider secrets that no test read, and re-ran tests the `test` job already runs | Fixed in #200; the job is removed — `tests/e2e/` runs in `test` on every push and pull request |
+| SMTP had no implicit-TLS path, so port 465 timed out on every run | Fixed in #198; `SMTP_SSL` on port 465 (§2.5, §5) |
+| Articles with an unexpected category were dropped from the digest body, though delivered, recorded and counted in the Slack footer | Fixed in #196; rendered under *Other* (§2.5) |
+| ADR-0002 described an architecture never built | Superseded by ADR-0010; built in CHANGE-0001 |
+| `_`-prefixed documentation keys reached the runtime config | Fixed by configuration validation (§2.2) |
+| Reference docs claimed behaviour the code lacks: `--verbose` output, delivery retries, `init` matching the example, a `ScoredArticle` model | Fixed in #133's PR: the docs now describe what the code does |
+| The default config path pointed inside the Python installation, so `init`'s config was never read | Fixed: the working directory is used, as `init` and the docs always assumed |
+| Feed downloads had no network timeout, so one unresponsive feed could hang a run | Fixed: each feed is bounded to 30 seconds (§2.3) |
+| The SMTP connection had no timeout, so an unresponsive mail server could hang delivery | Fixed: every SMTP socket operation times out after 30 seconds (§2.5) |
+| Gemini requests had no timeout — the SDK's default is none | Fixed: the adapter sets 600 seconds, matching the Claude and OpenAI SDKs (§2.4) |
+| A named config file that did not exist silently yielded the defaults, so a mistyped path ran a default digest and passed `check` | Fixed in #188: a named path must exist |
+| A store failure while recording a delivery ended in a traceback, silent about the digest having gone out and its articles repeating next run | Fixed in #192: logged as an error naming the store, exit 1 |
+| `run` ended in a traceback for a missing or non-JSON `feed_path` file and for a provider whose optional SDK was not installed | Fixed in #193: the first is a configuration error, the second a logged error naming the extra |
+| `report` ended in a traceback for a config file that was not valid JSON and for an unknown `store` name | Fixed (#190): one-line errors, exit 1 |
+| `check` did not resolve `store`, and reported adapter-name problems only once the schema passed | Fixed (#189): every problem in one run, `store` included |
+| The test suite could reach real provider APIs, and one test module imported the package under a second name | Fixed in #143's PR: an autouse guard refuses network access and fails any test that attempted it; imports standardised |
+
+## 10. Revision History
+
+| Version | Date | Change |
+|---|---|---|
+| 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.81 | 2026-12-06 | AMEND-2026-12-06-01: api-contracts §5 — version 0.5.0 (no technical-spec section changed). |
+| 1.80 | 2026-12-04 | AMEND-2026-12-04-19: CHANGE-0013 delivered — X as a source; spec audited; M9 met in code (§1, §6). |
+| 1.79 | 2026-12-04 | AMEND-2026-12-04-18: CHANGE-0013, fourth slice — `discover` looks up X accounts (§2.1). |
+| 1.78 | 2026-12-04 | AMEND-2026-12-04-17: CHANGE-0013, third slice — the X source (§2.3). |
+| 1.77 | 2026-12-04 | AMEND-2026-12-04-16: CHANGE-0013, second slice — source spend counted, priced and capped; schema version 6 (§2.6). |
+| 1.76 | 2026-12-04 | AMEND-2026-12-04-15: CHANGE-0013, first slice — the X settings and source prices (§2.2). |
+| 1.75 | 2026-12-04 | AMEND-2026-12-04-14: CHANGE-0012 delivered — Substack, YouTube and blogs; spec audited; M8 met in code (§1.1, §5, §8). |
+| 1.74 | 2026-12-04 | AMEND-2026-12-04-13: CHANGE-0012, eighth slice — `dailyscout discover` (§2.1). |
+| 1.73 | 2026-12-04 | AMEND-2026-12-04-12: CHANGE-0012, seventh slice — watching relevant videos (§2.4). |
+| 1.72 | 2026-12-04 | AMEND-2026-12-04-11: CHANGE-0012, sixth slice — `describe_video` on the Gemini adapter (§2.4). |
+| 1.71 | 2026-12-04 | AMEND-2026-12-04-10: CHANGE-0012, fifth slice — the YouTube settings (§2.2). |
+| 1.70 | 2026-12-04 | AMEND-2026-12-04-09: CHANGE-0012, fourth slice — paid Substack posts with the reader's login (§2.4, §5, §7). |
+| 1.69 | 2026-12-04 | AMEND-2026-12-04-08: CHANGE-0012, third slice — `report --with-text` (§2.7). |
+| 1.68 | 2026-12-04 | AMEND-2026-12-04-07: CHANGE-0012, second slice — stored text, schema version 5, retention 365 (§4.3). |
+| 1.67 | 2026-12-04 | AMEND-2026-12-04-06: CHANGE-0012, first slice — feed content as article text (§2.3). |
+| 1.66 | 2026-12-04 | AMEND-2026-12-04-05: CHANGE-0011 delivered — what Daily Scout costs; spec audited; M7 met in code (§2.2). |
+| 1.65 | 2026-12-04 | AMEND-2026-12-04-04: CHANGE-0011, fourth slice — `dailyscout cost` (§2.1). |
+| 1.64 | 2026-12-04 | AMEND-2026-12-04-03: CHANGE-0011, third slice — the usage ledger, schema version 4 (§4.3). |
+| 1.63 | 2026-12-04 | AMEND-2026-12-04-02: CHANGE-0011, second slice — each command logs its cost (§6). |
+| 1.62 | 2026-12-04 | AMEND-2026-12-04-01: CHANGE-0011, first slice — `prices` validated; `check` names unpriced models (§2.2). |
+| 1.61 | 2026-12-03 | AMEND-2026-12-03-08: CHANGE-0010 delivered — collect every run, deliver on a schedule; spec audited (§1, §4.3). |
+| 1.60 | 2026-12-03 | AMEND-2026-12-03-07: CHANGE-0010, seventh slice — reports cover collected articles (§2.7). |
+| 1.59 | 2026-12-03 | AMEND-2026-12-03-06: CHANGE-0010, sixth slice — `check` shows the schedule and the next delivery (§2.1). |
+| 1.58 | 2026-12-03 | AMEND-2026-12-03-05: CHANGE-0010, fifth slice — collecting every run and delivering when due (§2.6). |
+| 1.57 | 2026-12-03 | AMEND-2026-12-03-04: CHANGE-0010, fourth slice — `format_period_message` on the delivery adapters (§2.5). |
+| 1.56 | 2026-12-03 | AMEND-2026-12-03-03: CHANGE-0010, third slice — collected articles and the delivery log, schema version 3 (§4.3). |
+| 1.55 | 2026-12-03 | AMEND-2026-12-03-02: CHANGE-0010, second slice — `schedule.py`, when a delivery is due (§2.6). |
+| 1.54 | 2026-12-03 | AMEND-2026-12-03-01: CHANGE-0010, first slice — the schedule settings in the defaults and schema (§2.2). |
+| 1.53 | 2026-12-01 | AMEND-2026-12-01-08: CHANGE-0009 delivered — asking the knowledge base; §1, §6, §7 and §8 audited. |
+| 1.52 | 2026-12-01 | AMEND-2026-12-01-07: CHANGE-0009 — `dailyscout kb serve`, the read-only MCP server (§2.1, §2.8, §5). |
+| 1.51 | 2026-12-01 | AMEND-2026-12-01-06: CHANGE-0009 — the optional `mcp` extra (§1.2). |
+| 1.50 | 2026-12-01 | AMEND-2026-12-01-05: CHANGE-0009 — `dailyscout kb ask` (§2.1, §2.8, §5). |
+| 1.49 | 2026-12-01 | AMEND-2026-12-01-04: CHANGE-0009 — `answer_question`: prompt, tool and answer validation (§2.4, §3.2). |
+| 1.48 | 2026-12-01 | AMEND-2026-12-01-03: CHANGE-0009 — §2.8 gains asking's selection of articles. |
+| 1.47 | 2026-12-01 | AMEND-2026-12-01-02: CHANGE-0009 — `ArticleStore.kb_article_texts` (api-contracts §3.5, data-model §2); no technical-spec text changes |
+| 1.46 | 2026-12-01 | AMEND-2026-12-01-01: CHANGE-0009, first slice — `kb_ask_max_articles` in the defaults and schema (§2.2). |
+| 1.45 | 2026-11-30 | AMEND-2026-11-30-06: CHANGE-0008 delivered — §1, §5, §6, §7 audited for `kb build`. Completes M5 in code. |
+| 1.44 | 2026-11-30 | AMEND-2026-11-30-05: CHANGE-0008, fifth slice — `dailyscout kb build` (§2.1, §2.8). |
+| 1.43 | 2026-11-30 | AMEND-2026-11-30-04: CHANGE-0008, fourth slice — §2.8 the knowledge-base renderer; §3.2 lists the knowledge-base methods. |
+| 1.42 | 2026-11-30 | AMEND-2026-11-30-03: CHANGE-0008, third slice — `extract_mentions`: prompt, tool, answer validation and batching (§2.4). |
+| 1.41 | 2026-11-30 | AMEND-2026-11-30-02: CHANGE-0008, second slice — store schema version 2: the knowledge-base tables, migrated in place and never pruned (§4.3). |
+| 1.40 | 2026-11-30 | AMEND-2026-11-30-01: CHANGE-0008, first slice — `kb_path`, `kb_min_mentions` and `kb_max_articles_per_build` in the defaults and schema (§2.2). |
+| 1.39 | 2026-11-29 | AMEND-2026-11-29-08: data-model §4 states the `category` string contract (ADR-0022); no technical-spec text changes |
+| 1.38 | 2026-11-29 | AMEND-2026-11-29-07: brief outcome 3 cites ADR-0021's evaluation; no technical-spec text changes |
+| 1.37 | 2026-11-29 | AMEND-2026-11-29-06: PRD Objective 3 gains a measurement method and target (ADR-0021); no technical-spec text changes |
+| 1.36 | 2026-11-29 | AMEND-2026-11-29-05: §6 — each run logs its duration and its model usage per model (ADR-0020) |
+| 1.35 | 2026-11-29 | AMEND-2026-11-29-04: §2.4 and §5 — articles reach the model as escaped elements under a data notice; §5 records ADR-0019's mitigations |
+| 1.34 | 2026-11-29 | AMEND-2026-11-29-03: §2.5 and §2.7 — untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) |
+| 1.33 | 2026-11-29 | AMEND-2026-11-29-02: §2.4 — model answers are validated before they are applied (ADR-0019, #251) |
+| 1.32 | 2026-11-29 | AMEND-2026-11-29-01: api-contracts §5 states the SemVer rule for the public surfaces (ADR-0018) |
+| 1.31 | 2026-11-28 | AMEND-2026-11-28-11: CHANGE-0007 delivered — the §1.1 flow and the data-model lifecycle show the article-text step. Completes M4. |
+| 1.30 | 2026-11-28 | AMEND-2026-11-28-10: CHANGE-0007, second slice — article text for summaries (§2.4), its bounds (§6) and untrusted input (§5). |
+| 1.29 | 2026-11-28 | AMEND-2026-11-28-09: CHANGE-0007, first slice — `fetch_article_text`, `article_text_max_chars` and the `fulltext` extra, checked up front (§1.2, §2.1, §2.2). |
+| 1.28 | 2026-11-28 | AMEND-2026-11-28-08: the bundled feed file is repaired — 24 feeds, all answering (§2.3, §6, §8). |
+| 1.27 | 2026-11-28 | AMEND-2026-11-28-07: CHANGE-0006 delivered — audit of §1.1 and §6 for single-source claims; data-model lifecycle and dedup invariant. |
+| 1.26 | 2026-11-28 | AMEND-2026-11-28-06: CHANGE-0006, second slice — a `source` list is served by `CombinedSource` (§1, §2.3). |
+| 1.25 | 2026-11-28 | AMEND-2026-11-28-05: CHANGE-0006, first slice — `source` accepts a list of names, validated and resolved by `check` (§2.1, §2.2). |
+| 1.24 | 2026-11-28 | AMEND-2026-11-28-04: CHANGE-0005 delivered — audit of §1, §1.1, §1.2, §2.4, §5 and §6 for claims that assumed RSS was the only source. |
+| 1.23 | 2026-11-28 | AMEND-2026-11-28-03: CHANGE-0005, second slice — the `hackernews` source adapter (§2.3); §8 lists the API. |
+| 1.22 | 2026-11-28 | AMEND-2026-11-28-02: CHANGE-0005, first slice — `hn_min_points` and `hn_max_stories` in the defaults and schema (§2.2). |
+| 1.21 | 2026-11-28 | AMEND-2026-11-28-01: prompts omitting article URLs is an accepted limitation (§2.4); §9 has no open items. |
+| 1.20 | 2026-11-27 | AMEND-2026-11-27-17: the Slack footer credits Daily Scout rather than Claude (§2.5). |
+| 1.19 | 2026-11-27 | AMEND-2026-11-27-16: the redundant `e2e` CI job and its unused secrets are removed; §9.2 resolved. |
+| 1.18 | 2026-11-27 | AMEND-2026-11-27-15: SMTP uses implicit TLS on port 465 (§1.2, §2.5, §5); §9.2 resolved. |
+| 1.17 | 2026-11-27 | AMEND-2026-11-27-14: delivery adapters render unexpected categories under *Other* (§2.5, §2.7); §9.1 resolved. |
+| 1.16 | 2026-11-27 | AMEND-2026-11-27-13: `check` resolves `store` and reports every problem in one run (§2.1); §9.5 resolved. |
+| 1.15 | 2026-11-27 | AMEND-2026-11-27-12: `report` handles invalid JSON and an unknown store; §9.6 resolved. |
+| 1.14 | 2026-11-27 | AMEND-2026-11-27-11: `feed_path` checked at load (§2.2); a missing optional SDK is a handled failure (§2.6); §9.6 narrowed to `report`. |
+| 1.13 | 2026-11-27 | AMEND-2026-11-27-10: a delivery that cannot be recorded is reported, not a traceback (§2.6, §4.3, §9). |
+| 1.12 | 2026-11-27 | AMEND-2026-11-27-09: a named config file must exist (§2.1); §9 item resolved, later items renumbered. |
+| 1.11 | 2026-11-27 | AMEND-2026-11-27-08: accuracy pass — every section checked against the code; §9 gains items 5–7. |
+| 1.10 | 2026-11-27 | §2.4: LLM request timeouts stated; Gemini sets 600 seconds; §9 entry resolved. NFR-001 met. |
+| 1.9 | 2026-11-27 | §1.2, §2.5: the SMTP connection has a 30-second timeout; §9 entry resolved, and the Gemini timeout gap recorded. |
+| 1.8 | 2026-11-27 | §2.3: feed downloads are bounded; §1.2, §5, §6 and §9 updated to match. §9 gains the SMTP timeout gap. |
+| 1.7 | 2026-11-27 | CHANGE-0004 folded in: reader profile and neutral default (§2.4), profile validation (§2.2), reasoning in reports (§2.7). Also completes the §2.2 defaults table, which listed 8 of 11 keys. |
+| 1.6 | 2026-11-27 | §9: four documentation divergences resolved (#133); remaining entries renumbered. |
+| 1.5 | 2026-11-27 | §2.2: default config path is the working directory; §9 entry resolved. |
+| 1.4 | 2026-11-27 | §9: two resolved entries moved to the resolved table (test network access, dual import path); remaining entries renumbered. |
+| 1.3 | 2026-09-16 | CHANGE-0003 folded in: reporting added (§2.7), CLI corrected to four commands (§2.1). Also corrects two claims the earlier milestones falsified: the command count, stale since `check` shipped, and the `_DEFAULT_CONFIG` key count. |
+| 1.2 | 2026-09-16 | CHANGE-0002 folded in: article store added (§4.3), cross-run deduplication (§2.3), durability and retention invariants (§4.1, §4.2). |
+| 1.1 | 2026-09-12 | CHANGE-0001 folded in: adapter registry replaces hard-coded dispatch (§2.3, §2.4, §2.5, §2.6, §3.1, §3.4), configuration validation added (§2.2). Resolved open questions removed from §9. |

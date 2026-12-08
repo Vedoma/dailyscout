@@ -88,7 +88,7 @@ def test_import_error_when_google_genai_missing():
     with patch.dict(sys.modules, {"google": None, "google.genai": None}):
         import src.dailyscout.llm.gemini as mod
         reload(mod)
-        with pytest.raises(ImportError, match="uv sync --extra gemini"):
+        with pytest.raises(ImportError, match=r'pip install "dailyscout\[gemini\]"'):
             mod.GeminiAdapter(api_key="test")
 
 
@@ -280,3 +280,40 @@ class TestBatchSleep:
         with patch("src.dailyscout.llm.gemini.time.sleep") as mock_sleep:
             adapter.filter_and_categorize([_make_article()], config)
         mock_sleep.assert_called_once_with(0.0)
+
+
+# ---------------------------------------------------------------------------
+# Request timeout (NFR-001): the SDK's default is no timeout at all.
+# ---------------------------------------------------------------------------
+
+
+def test_client_is_built_with_the_request_timeout():
+    mock_genai, mock_types = MagicMock(), MagicMock()
+    mock_genai.types = mock_types  # `from google.genai import types` reads the attribute
+    mock_google = MagicMock()
+    mock_google.genai = mock_genai
+    with patch.dict(
+        sys.modules,
+        {"google": mock_google, "google.genai": mock_genai, "google.genai.types": mock_types},
+    ):
+        import src.dailyscout.llm.gemini as mod
+
+        reload(mod)
+        mod.GeminiAdapter(api_key="test-key")
+
+    # HttpOptions takes milliseconds.
+    mock_types.HttpOptions.assert_called_once_with(timeout=mod.REQUEST_TIMEOUT_SECONDS * 1000)
+    assert mock_genai.Client.call_args.kwargs["http_options"] is mock_types.HttpOptions.return_value
+
+
+def test_the_real_sdk_receives_the_timeout_in_seconds():
+    """Guards the unit: the SDK must end up with 600 s, not 600 ms or 600 000 s."""
+    pytest.importorskip("google.genai")
+    from google.genai._api_client import get_timeout_in_seconds
+
+    import src.dailyscout.llm.gemini as mod
+
+    reload(mod)
+    client = mod.GeminiAdapter(api_key="test-key")._client
+    seconds = get_timeout_in_seconds(client._api_client._http_options.timeout)
+    assert seconds == mod.REQUEST_TIMEOUT_SECONDS == 600

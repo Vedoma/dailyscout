@@ -10,6 +10,7 @@ from typing import Any
 import requests
 
 from ..models import NewsArticle
+from ..safe_text import chat_link, chat_text, is_web_link
 from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
@@ -21,6 +22,13 @@ class GoogleChatAdapter(DeliveryAdapter):
     Formats articles as a simple ``{"text": ...}`` payload using Google Chat's
     basic markup (bold with ``*text*`` and inline links).
     """
+
+    @classmethod
+    def from_env(cls) -> "GoogleChatAdapter":
+        """Build from ``GOOGLE_CHAT_WEBHOOK_URL``."""
+        from ..plugins import require_env
+
+        return cls(webhook_url=require_env("GOOGLE_CHAT_WEBHOOK_URL", "Google Chat"))
 
     def __init__(self, webhook_url: str) -> None:
         """Initialize with a Google Chat Incoming Webhook URL.
@@ -39,11 +47,24 @@ class GoogleChatAdapter(DeliveryAdapter):
         Returns:
             A ``{"text": "..."}`` dictionary ready for the webhook POST.
         """
+        return self.format_period_message(
+            articles,
+            f"Daily Tech & Business Digest — {datetime.now().strftime('%B %d, %Y')}",
+        )
+
+    def format_period_message(
+        self, articles: list[NewsArticle], title: str
+    ) -> dict[str, Any]:
+        """Format articles as a Google Chat text message headed by *title*."""
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
+        # A category the LLM invented (or none at all) still reaches the
+        # reader: the article is delivered and recorded either way, so
+        # dropping it here would lose it for good.
+        other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
 
         lines = [
-            f"*Daily Tech & Business Digest — {datetime.now().strftime('%B %d, %Y')}*",
+            f"*{chat_text(title)}*",
             "",
         ]
 
@@ -56,6 +77,12 @@ class GoogleChatAdapter(DeliveryAdapter):
         if business_articles:
             lines.append("*💼 BUSINESS NEWS*")
             for article in business_articles:
+                lines.append(self._article_line(article))
+            lines.append("")
+
+        if other_articles:
+            lines.append("*📰 OTHER NEWS*")
+            for article in other_articles:
                 lines.append(self._article_line(article))
             lines.append("")
 
@@ -93,7 +120,11 @@ class GoogleChatAdapter(DeliveryAdapter):
 
     @staticmethod
     def _article_line(article: NewsArticle) -> str:
+        # Untrusted text cannot open Chat's <…> link or mention syntax (ADR-0019).
+        title = chat_text(article.title)
+        if is_web_link(article.link):
+            title = f"<{chat_link(article.link)}|{title}>"
         return (
-            f"*{article.relevance_score}* <{article.link}|{article.title}>"
-            f" — {article.summary} _{article.source}_"
+            f"*{article.relevance_score}* {title}"
+            f" — {chat_text(article.summary)} _{chat_text(article.source)}_"
         )

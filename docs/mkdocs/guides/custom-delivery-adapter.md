@@ -1,16 +1,16 @@
 # Custom Delivery Adapter
 
-This guide walks through building a custom delivery adapter so you can send Daily Scout digests to any messaging platform.
+This guide walks through building a custom delivery adapter so you can send Daily Scout digests to any messaging platform. The adapter lives in **its own package** and is selected by name in `config.json`; you do not edit Daily Scout itself.
 
 ## Overview
 
 After the LLM pipeline scores and summarizes articles, the pipeline calls a `DeliveryAdapter` to format and post the final digest. The adapter is a two-method interface: one method that turns a list of `NewsArticle` objects into a platform-specific payload, and one that posts that payload.
 
-The built-in adapters (`SlackAdapter`, `TeamsAdapter`, `GoogleChatAdapter`, `EmailAdapter`) all follow the same pattern. Adding a new platform means:
+The built-in adapters (`slack`, `teams`, `googlechat`, `email`) all follow the same pattern. Adding a platform means:
 
-1. Implementing the `DeliveryAdapter` ABC.
-2. Registering the new adapter in `pipeline.py`.
-3. Adding config and environment variable conventions.
+1. Implementing the `DeliveryAdapter` ABC, including `from_env()` to read its secret.
+2. Registering it under a name through the `dailyscout.delivery` entry point, in your package's `pyproject.toml`.
+3. Setting `"delivery_platform": "<name>"` in `config.json`.
 
 ---
 
@@ -25,6 +25,15 @@ from ..models import NewsArticle
 
 class DeliveryAdapter(ABC):
     """Interface that all delivery adapters must implement."""
+
+    @classmethod
+    def from_env(cls) -> "DeliveryAdapter":
+        """Construct the adapter from the environment.
+
+        Override it to read your webhook or token and raise
+        MissingCredentialError, naming the variable, when it is absent.
+        """
+        return cls()
 
     @abstractmethod
     def format_message(self, articles: list[NewsArticle]) -> Any:
@@ -48,27 +57,31 @@ The return type of `format_message` is `Any` intentionally: Slack wants a `dict`
 
 The `SlackAdapter` in `src/dailyscout/delivery/slack.py` is the canonical example. Key points to observe:
 
-- Constructor takes a single `webhook_url: str` read from an environment variable — secrets never live in config files.
+- `from_env()` reads `SLACK_WEBHOOK_URL` and passes it to the constructor — secrets never live in config files.
 - `format_message` returns a `dict[str, Any]` containing Slack Block Kit JSON.
-- `deliver` makes one HTTP POST with `requests.post`, catches all exceptions, and returns a `bool`.
+- `deliver` makes one HTTP POST with `requests.post` and a 30-second timeout, catches all exceptions, and returns a `bool`.
+- Every article it is given appears in the message, each with its link — articles in an unexpected category go in a final *Other* section.
 - Logging uses `logger.error` on failure — never `raise`.
 
 ---
 
 ## Step-by-step: Building a `DiscordAdapter`
 
-### Step 1 — Create the file
+### Step 1 — A package of its own
 
 ```
-src/dailyscout/delivery/discord.py
+dailyscout-discord/
+├── pyproject.toml
+├── src/dailyscout_discord/__init__.py
+└── tests/test_discord.py
 ```
 
 ### Step 2 — Implement the class
 
 Discord webhooks accept a JSON payload with a `content` field (plain text) or `embeds` (rich embeds). This example uses embeds for a polished layout.
 
-```python title="src/dailyscout/delivery/discord.py"
-"""Discord delivery adapter using Incoming Webhooks."""
+```python title="src/dailyscout_discord/__init__.py"
+"""Discord delivery adapter for Daily Scout, using Incoming Webhooks."""
 
 import logging
 from datetime import datetime
@@ -76,8 +89,9 @@ from typing import Any
 
 import requests
 
-from ..models import NewsArticle
-from .base import DeliveryAdapter
+from dailyscout.delivery.base import DeliveryAdapter
+from dailyscout.models import NewsArticle
+from dailyscout.plugins import require_env
 
 logger = logging.getLogger(__name__)
 
@@ -89,6 +103,11 @@ _CATEGORY_COLOR: dict[str, int] = {
 
 class DiscordAdapter(DeliveryAdapter):
     """Deliver digests to Discord via an Incoming Webhook URL."""
+
+    @classmethod
+    def from_env(cls) -> "DiscordAdapter":
+        # Raises MissingCredentialError naming the variable when it is unset.
+        return cls(webhook_url=require_env("DISCORD_WEBHOOK_URL", "Discord"))
 
     def __init__(self, webhook_url: str) -> None:
         self._webhook_url = webhook_url
@@ -136,6 +155,7 @@ class DiscordAdapter(DeliveryAdapter):
                 self._webhook_url,
                 json=message,
                 headers={"Content-Type": "application/json"},
+                timeout=30,  # a run must never hang on delivery
             )
             # Discord returns 204 No Content on success
             if response.status_code in (200, 204):
@@ -153,7 +173,7 @@ class DiscordAdapter(DeliveryAdapter):
 ```
 
 !!! warning "Discord embed limits"
-    Discord allows a maximum of **10 embeds per webhook message**. The example above truncates with `embeds[:10]`. If you regularly receive more than 10 stories, consider splitting into multiple messages or using a text-only format.
+    Discord allows a maximum of **10 embeds per webhook message**, and the example truncates with `embeds[:10]`. That is fine with the default `top_n_stories` of 10, but Daily Scout's own adapters render **every** article they are given; if you raise `top_n_stories` above 10, split the digest across several messages rather than dropping stories.
 
 ### Step 3 — Handle the success status code correctly
 
@@ -163,29 +183,21 @@ Different platforms use different HTTP success codes. Slack returns `200 OK` wit
 
 ## Registration
 
-### Step 4 — Add the platform to `pipeline.py`
+### Step 4 — Register it under a name
 
-Open `src/dailyscout/pipeline.py` and add an `if` branch inside `_build_delivery_adapter()` **before** the default `slack` fallback:
+Declare an entry point in the `dailyscout.delivery` group:
 
-```python title="src/dailyscout/pipeline.py (excerpt)"
-def _build_delivery_adapter(config: dict) -> DeliveryAdapter | None:
-    """Instantiate the delivery adapter requested in config["delivery_platform"]."""
-    platform = config.get("delivery_platform", "slack")
+```toml title="pyproject.toml"
+[project]
+name = "dailyscout-discord"
+version = "0.1.0"
+dependencies = ["dailyscout", "requests"]
 
-    # ... existing platforms ...
-
-    if platform == "discord":                              # (1) add this block
-        webhook_url = os.environ.get("DISCORD_WEBHOOK_URL")
-        if not webhook_url:
-            logger.error("DISCORD_WEBHOOK_URL not set")
-            return None
-        from .delivery.discord import DiscordAdapter
-        return DiscordAdapter(webhook_url=webhook_url)
-
-    # default: slack
-    webhook_url = os.environ.get("SLACK_WEBHOOK_URL")
-    ...
+[project.entry-points."dailyscout.delivery"]
+discord = "dailyscout_discord:DiscordAdapter"
 ```
+
+Install it next to Daily Scout (`pip install -e ./dailyscout-discord`). The registry discovers it on first lookup, so `"delivery_platform": "discord"` now selects it; `pipeline.py` never names an adapter. A name that collides with a built-in is refused, and an unknown name fails with the list of registered platforms. `dailyscout check` confirms the name resolves; your `from_env()` is what reports a missing webhook, by name, when a run starts.
 
 ---
 
@@ -234,7 +246,7 @@ Use `<PLATFORM>_WEBHOOK_URL` for webhook-based adapters and `<PLATFORM>_API_KEY`
 import pytest
 from unittest.mock import MagicMock, patch
 
-from dailyscout.delivery.discord import DiscordAdapter
+from dailyscout_discord import DiscordAdapter
 from dailyscout.models import NewsArticle
 
 
@@ -297,7 +309,7 @@ def test_deliver_returns_true_on_204(articles):
     mock_response = MagicMock()
     mock_response.status_code = 204
 
-    with patch("dailyscout.delivery.discord.requests.post", return_value=mock_response):
+    with patch("dailyscout_discord.requests.post", return_value=mock_response):
         adapter = DiscordAdapter(webhook_url="https://discord.com/api/webhooks/test")
         payload = adapter.format_message(articles)
         result = adapter.deliver(payload)
@@ -310,7 +322,7 @@ def test_deliver_returns_false_on_http_error(articles):
     mock_response.status_code = 400
     mock_response.text = "Bad Request"
 
-    with patch("dailyscout.delivery.discord.requests.post", return_value=mock_response):
+    with patch("dailyscout_discord.requests.post", return_value=mock_response):
         adapter = DiscordAdapter(webhook_url="https://discord.com/api/webhooks/test")
         payload = adapter.format_message(articles)
         result = adapter.deliver(payload)
@@ -320,7 +332,7 @@ def test_deliver_returns_false_on_http_error(articles):
 
 def test_deliver_returns_false_on_exception(articles):
     with patch(
-        "dailyscout.delivery.discord.requests.post",
+        "dailyscout_discord.requests.post",
         side_effect=ConnectionError("Network unreachable"),
     ):
         adapter = DiscordAdapter(webhook_url="https://discord.com/api/webhooks/test")
@@ -339,7 +351,9 @@ def test_deliver_returns_false_on_exception(articles):
 
 - [ ] `format_message` returns a serializable payload matching the platform's API schema
 - [ ] `deliver` catches all exceptions and returns `bool` (never `raise`)
-- [ ] Secrets are read from environment variables, not from the `config` argument
-- [ ] Platform string added to `_build_delivery_adapter()` in `pipeline.py`
+- [ ] Every article passed to `format_message` appears in the payload, with its link
+- [ ] Every HTTP call has a timeout
+- [ ] Secrets are read in `from_env()`, from environment variables, raising `MissingCredentialError` (via `require_env`) when absent — never from the `config` argument
+- [ ] Registered in the `dailyscout.delivery` entry-point group under a name that is not a built-in
 - [ ] Unit tests cover: successful delivery (correct status code), HTTP error, network exception
 - [ ] `uv run ruff check src/` passes

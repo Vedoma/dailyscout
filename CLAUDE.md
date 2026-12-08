@@ -63,42 +63,31 @@ dailyscout/
 │       └── 0002-plugin-architecture.md
 │
 ├── src/dailyscout/
-│   ├── __init__.py
-│   ├── models.py                # NewsArticle, ScoredArticle, etc.
-│   ├── pipeline.py              # Core orchestration
+│   ├── __init__.py              # __version__ (single source of the version)
+│   ├── cli.py                   # Click CLI: run, init, check/validate, report
+│   ├── models.py                # NewsArticle (the only model)
+│   ├── pipeline.py              # Core orchestration; contains no adapter names
 │   ├── config.py                # Configuration loading
-│   ├── helpers.py               # Utilities
-│   ├── plugins.py               # Plugin loading mechanism
-│   ├── llm/
-│   │   ├── __init__.py
-│   │   ├── base.py              # LLMAdapter ABC
-│   │   └── claude.py            # ClaudeAdapter
-│   ├── delivery/
-│   │   ├── __init__.py
-│   │   ├── base.py              # DeliveryAdapter ABC
-│   │   └── slack.py             # SlackAdapter
-│   └── sources/
-│       ├── __init__.py
-│       ├── base.py              # SourceAdapter ABC
-│       └── rss.py               # RSSSource
+│   ├── config_schema.py         # Declarative schema + validation
+│   ├── helpers.py               # Utilities (retry, HTML stripping)
+│   ├── plugins.py               # Registries + create_* factories (ADR-0010)
+│   ├── feeds/default.json       # Bundled RSS feeds (package data)
+│   ├── llm/                     # LLMAdapter ABC + claude, openai, gemini, litellm
+│   ├── delivery/                # DeliveryAdapter ABC + slack, teams, googlechat, email
+│   ├── sources/                 # SourceAdapter ABC + rss
+│   ├── store/                   # ArticleStore ABC + SQLite store (ADR-0011)
+│   └── report/                  # Period reports: builder + Markdown renderer (ADR-0012)
 │
-├── tests/                       # Mirror src/ structure
-│   ├── __init__.py
-│   ├── test_models.py
-│   ├── test_pipeline.py
-│   └── ...
+├── tests/                       # One module per source module, plus e2e/
 │
-├── feeds/
-│   └── default.json             # Default RSS feeds
-│
-├── runner.py                    # CLI entrypoint
-├── config.example.json          # Example configuration
+├── config.example.json          # Annotated example configuration
 ├── pyproject.toml               # Package metadata
 │
 ├── .github/
 │   ├── workflows/
 │   │   ├── ci.yml
-│   │   └── daily-digest.yml
+│   │   ├── spec-lint.yml
+│   │   └── daily-digest.yml.example   # Scheduled-run recipe (inert until renamed)
 │   ├── ISSUE_TEMPLATE/
 │   └── PULL_REQUEST_TEMPLATE.md
 │
@@ -227,7 +216,9 @@ Superseding a past decision = new ADR + mark old one as `superseded by ADR-XXXX`
 |------|---------|
 | Install / sync deps | `uv sync` |
 | Run tests | `uv run pytest tests/ -v` |
-| Run pipeline | `uv run python runner.py` |
+| Run pipeline | `uv run dailyscout run` |
+| Validate config | `uv run dailyscout check` |
+| Period report | `uv run dailyscout report --since 30d` |
 | Lint | `uv run ruff check src/` |
 | Format | `uv run ruff format src/` |
 | New feature branch | `git checkout -b feat/scope-description develop` |
@@ -237,8 +228,71 @@ Superseding a past decision = new ADR + mark old one as `superseded by ADR-XXXX`
 | Cut phase release | `/release vX.Y.Z phase:N-name` |
 | Create phase-release PR | `gh pr create --draft --base main` |
 
+## Spec-Driven Development (SDD)
+
+This repository is driven spec-first, using the
+[sdd-starter](https://github.com/Vedoma/sdd-starter) scaffold. **This file stays the
+operational authority** — branch strategy, commit standards, HITL checkpoints and the Phase
+Completion Gate above are unchanged. The SDD layer sits beneath it and answers a different
+question: not *how work moves*, but *what the work must satisfy*.
+
+The binding principles live in `constitution.md`, imported below so they are loaded in every
+turn — not only inside a `/`-command:
+
+@constitution.md
+
+### Mode: brownfield
+
+Daily Scout was already at v0.4.0 when SDD was adopted, so the greenfield phase order does
+not apply as-is:
+
+- `docs/spec/technical-spec.md` is the **living spec of what is already true** — the shipped
+  pipeline, adapters, CLI and config.
+- New work arrives as a **delta** under `docs/changes/CHANGE-NNNN/`, which folds into the
+  living spec on delivery and is then archived. Do not edit an accepted spec ad hoc (C3).
+- `docs/product/{brief,prd}.md` carry the product framing the deltas serve.
+
+### SDD layout
+
+```
+constitution.md              # binding principles (C1-C12), imported above
+SPEC_VERSION.md              # spec version + amendment log
+sdd.config.yml               # which documents are mandatory (read by spec-lint)
+docs/product/                # brief.md, prd.md
+docs/spec/                   # technical-spec.md (SSoT), data-model.md, api-contracts.md
+docs/spec/behavior/          # *.feature acceptance scenarios (@AC- ids)
+docs/plan/                   # milestones.md, backlog.md (TASK-NNN)
+docs/changes/                # CHANGE-NNNN deltas (+ archive/)
+prompts/                     # tool-agnostic prompt body per phase
+scripts/spec-lint.mjs        # enforcement backbone (stock Node, no deps)
+```
+
+### Commands
+
+`/brief`, `/prd`, `/discover`, `/spec`, `/design`, `/acceptance`, `/plan`, `/change`,
+`/amend`, `/implement`. The existing `/adr`, `/commit`, `/pr`, `/release` and
+`/phase-review` commands are unchanged and remain the ones to use.
+
+### Local checks
+
+Run `node scripts/spec-lint.mjs` from the repository root before proposing a commit; each
+finding names the clause it enforces. Optionally enable the hook with
+`git config core.hooksPath .githooks`. Note that while `docs/spec/technical-spec.md` still
+contains the template placeholder, the linter runs in **scaffold mode** and skips the
+project-level checks.
+
+### ADR convention
+
+Daily Scout keeps its established `docs/adr/NNNN-title.md` numbering with a `## Status`
+section. ADR-0001..0009 are accepted and therefore immutable (C4), so `spec-lint` was
+adapted to this repository rather than the ADRs being renamed. New ADRs from 0010 follow
+the same numbering.
+
 ## Related Documents
 
-- [AGENTS.md](./AGENTS.md) - Agent role definitions
+- [constitution.md](./constitution.md) - Binding principles (C1-C12)
+- [AGENTS.md](./AGENTS.md) - Agent role definitions + SDD operating manual
 - [CONTRIBUTING.md](./CONTRIBUTING.md) - Contribution guidelines
 - [docs/adr/](./docs/adr/) - Architecture Decision Records
+- [docs/profiles.md](./docs/profiles.md) - How `sdd.config.yml` resolves to required docs
+- [docs/repo-setup.md](./docs/repo-setup.md) - GitHub settings the constitution assumes

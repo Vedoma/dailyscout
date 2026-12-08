@@ -45,10 +45,6 @@ markdown_extensions:
       permalink: true
   - attr_list
 
-exclude_docs: |
-  adr/README.md
-  adr/0000-template.md
-
 extra_css:
   - assets/stylesheets/extra.css
 
@@ -59,8 +55,12 @@ nav:
       - Configuration: reference/configuration.md
       - CLI Reference: reference/cli.md
   - Guides:
+      - Set Up with Your Agent: guides/agent-setup.md
+      - Substack, YouTube, Blogs and X: guides/sources.md
+      - Scheduled Runs: guides/scheduled-runs.md
+      - Knowledge Base: guides/knowledge-base.md
       - Custom LLM Adapter: guides/custom-llm-adapter.md
       - Custom Delivery Adapter: guides/custom-delivery-adapter.md
       - Custom Source Adapter: guides/custom-source-adapter.md
   - Architecture:
-      - Decision Records: adr/index.md
+      - Decision Records: adr/README.md

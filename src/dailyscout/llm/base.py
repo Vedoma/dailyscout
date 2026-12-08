@@ -8,9 +8,101 @@ All LLM providers (Claude, OpenAI, Gemini, LiteLLM) implement the
 """
 
 from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 from typing import Any
 
 from ..models import NewsArticle
+
+
+@dataclass
+class ModelUsage:
+    """What one model was asked to do in a run (ADR-0020).
+
+    Attributes:
+        calls: Responses received from the model.
+        input_tokens: Input tokens the provider reported, summed.
+        output_tokens: Output tokens the provider reported, summed.
+        calls_without_counts: Responses that carried no token counts; their
+            tokens are missing from the sums, never counted as zero.
+    """
+
+    calls: int = 0
+    input_tokens: int = 0
+    output_tokens: int = 0
+    calls_without_counts: int = 0
+
+
+@dataclass(frozen=True)
+class OrganisationMention:
+    """An organisation an article concerns, and what the article says about it."""
+
+    name: str
+    statement: str
+
+
+@dataclass
+class ArticleMentions:
+    """What the model extracted from one article for the knowledge base (ADR-0023).
+
+    Attributes:
+        article: The article, as it was passed in.
+        organisations: Each organisation it concerns, with a one-sentence
+            statement; at most once per name, ignoring case.
+        themes: Which of the reader's profile ``interests`` it concerns,
+            each spelt exactly as in the profile.
+    """
+
+    article: NewsArticle
+    organisations: list[OrganisationMention] = field(default_factory=list)
+    themes: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class AnswerSentence:
+    """One sentence of an answer and the articles it draws on (ADR-0024).
+
+    ``articles`` are 1-based numbers into :attr:`KBAnswer.articles`, at least
+    one, each once, in the order the model gave them.
+    """
+
+    text: str
+    articles: tuple[int, ...]
+
+
+@dataclass
+class KBAnswer:
+    """The validated answer to a question about the knowledge base (ADR-0024).
+
+    Attributes:
+        articles: The articles the model was given, as they were passed in.
+        answerable: Whether the model said the articles answer the question.
+        sentences: The sentences that survived validation, each citing at
+            least one of ``articles``.
+    """
+
+    articles: list[NewsArticle]
+    answerable: bool = False
+    sentences: list[AnswerSentence] = field(default_factory=list)
+
+    @property
+    def answered(self) -> bool:
+        """True when there is something to show: answerable, with a sentence."""
+        return self.answerable and bool(self.sentences)
+
+    def cited(self) -> list[int]:
+        """The article numbers cited anywhere, ascending."""
+        return sorted({n for sentence in self.sentences for n in sentence.articles})
+
+
+#: Usage per model name, as :meth:`LLMAdapter.usage` returns it.
+LLMUsage = dict[str, ModelUsage]
+
+
+def _count(value: Any) -> int | None:
+    """*value* as a token count, or ``None`` when it is not one."""
+    if isinstance(value, bool) or not isinstance(value, int):
+        return None
+    return value
 
 
 class LLMAdapter(ABC):
@@ -20,6 +112,45 @@ class LLMAdapter(ABC):
     articles and one for generating summaries.  Both receive the full pipeline
     configuration so they can read model names, thresholds, and user context.
     """
+
+    @classmethod
+    def from_env(cls) -> "LLMAdapter":
+        """Construct the adapter from the environment.
+
+        The default assumes no credentials are needed.  Adapters that require
+        one override this and raise
+        :class:`~dailyscout.plugins.MissingCredentialError` when it is absent,
+        so the credential requirement lives with the adapter rather than with
+        the pipeline (ADR-0010).
+        """
+        return cls()  # type: ignore[call-arg]
+
+    def usage(self) -> LLMUsage | None:
+        """The calls and tokens this adapter has recorded, per model.
+
+        ``None`` when nothing was recorded, which is the case for an adapter
+        that never calls :meth:`_record_usage`.  The run logs this once the
+        model work is over (ADR-0020).
+        """
+        recorded: LLMUsage | None = self.__dict__.get("_usage")
+        return dict(recorded) if recorded else None
+
+    def _record_usage(self, model: str, input_tokens: Any, output_tokens: Any) -> None:
+        """Record one response from *model*, with the token counts it carried.
+
+        For subclasses, called once per successful response.  A count the
+        response did not carry (``None``, or anything not an integer) is
+        recorded as missing, never as zero.
+        """
+        usage: LLMUsage = self.__dict__.setdefault("_usage", {})
+        entry = usage.setdefault(model, ModelUsage())
+        entry.calls += 1
+        given_in, given_out = _count(input_tokens), _count(output_tokens)
+        if given_in is None or given_out is None:
+            entry.calls_without_counts += 1
+            return
+        entry.input_tokens += given_in
+        entry.output_tokens += given_out
 
     @abstractmethod
     def filter_and_categorize(
@@ -58,3 +189,69 @@ class LLMAdapter(ABC):
             summary could not be generated.
         """
         ...
+
+    def extract_mentions(
+        self,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> list[ArticleMentions]:
+        """Extract organisations and themes from delivered articles (ADR-0023).
+
+        Not abstract, so an adapter written before the knowledge base keeps
+        working; ``dailyscout kb build`` reports that it is unsupported.
+
+        Args:
+            articles: Delivered articles, with their stored summaries and
+                reasoning.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            One entry per article whose batch was answered, empty when the
+            model named nothing valid for it. An article missing from the
+            result was not processed, so it can be sent again.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support the knowledge base"
+        )
+
+    def answer_question(
+        self,
+        question: str,
+        articles: list[NewsArticle],
+        config: dict[str, Any],
+    ) -> KBAnswer:
+        """Answer *question* from *articles* alone, citing them (ADR-0024).
+
+        Not abstract, so an adapter written before asking keeps working;
+        asking reports that it is unsupported.
+
+        Args:
+            question: The reader's question, at most 500 characters.
+            articles: The selected articles, numbered from 1 in this order.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            The validated answer: every sentence cites at least one of
+            *articles*. Raises if the provider call fails.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support asking the knowledge base"
+        )
+
+    def describe_video(self, url: str, config: dict[str, Any]) -> str | None:
+        """Watch the public video at *url* and say what it says (ADR-0027).
+
+        Not abstract: only an adapter whose provider can watch a video by its
+        address implements it. The account is untrusted text derived from a
+        third party's video, like any article text.
+
+        Args:
+            url: A public YouTube video's address.
+            config: Pipeline configuration; ``youtube_video_model`` names the
+                model, and ``article_text_max_chars`` caps the account.
+
+        Returns:
+            A plain-text account of the video, or ``None`` when the model gave
+            none. Raises if the provider call fails.
+        """
+        raise NotImplementedError(f"{type(self).__name__} cannot watch videos")

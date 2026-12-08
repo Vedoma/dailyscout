@@ -2,6 +2,11 @@
 
 Get Daily Scout running in under five minutes.
 
+!!! tip "Using an AI agent?"
+    Ask it to follow [Set up Daily Scout with your agent](../guides/agent-setup.md) instead.
+    It asks what you follow, writes and checks the configuration, and shows you a dry run
+    before anything is delivered.
+
 ## Prerequisites
 
 - **Python 3.11+** (check with `python --version`)
@@ -25,6 +30,11 @@ uv sync --extra openai    # OpenAI GPT models
 uv sync --extra gemini    # Google Gemini models
 uv sync --extra litellm   # LiteLLM (Ollama, Groq, and 100+ providers)
 ```
+
+To have summaries written from each article's own text rather than its feed teaser, add
+`uv sync --extra fulltext` and see [Article text](../reference/configuration.md#article-text).
+To query your [knowledge base](../guides/knowledge-base.md) from another agent or editor
+over MCP, add `uv sync --extra mcp`.
 
 ## Scaffold your config
 
@@ -73,9 +83,10 @@ What happens at each stage:
 
 | Stage | What you see |
 |---|---|
-| **Fetch** | `INFO Fetching articles from N feeds` — RSS feeds are fetched in parallel |
-| **Filter** | `INFO Filtering N articles in batches of 5` — LLM scores each article for relevance |
+| **Fetch** | `INFO Fetching from EMEA sources…`, one line per feed, then `INFO Total articles fetched: N` — feeds are fetched one after another, each bounded to 30 seconds |
+| **Filter** | `INFO Filtering articles with Claude…`, then `INFO Filtered to N relevant articles` — the LLM scores each article for relevance, in batches of `batch_size` |
 | **Output** | `[dry-run] N articles passed filtering:` — filtered article titles printed to stdout |
+| **Usage** | `INFO LLM usage: <model> — N call(s), X input / Y output tokens`, one line per model, then its cost when [prices](../reference/configuration.md#cost) are set, then `INFO Run finished in N s` |
 
 !!! tip "Tip: skip delivery in CI"
     Use `--dry-run` in pull-request workflows to verify the pipeline end-to-end without
@@ -87,15 +98,25 @@ Once you are satisfied with the results, run without `--dry-run` to deliver:
 uv run dailyscout run --verbose
 ```
 
+A full run adds `INFO Generating summaries with Claude…`, the delivery lines (for Slack,
+`INFO Posting to Slack…` then `INFO Successfully posted to Slack!`) and `INFO Done!`. The
+usage lines then cover both models — the scoring model's calls and the one summarising
+call — which is what a scheduled run costs. Set your provider's
+[prices](../reference/configuration.md#cost) and each run also states what it cost, and
+`uv run dailyscout cost` totals any past period. The articles it delivered are remembered,
+so the next run will not send them again; `uv run dailyscout report` shows what was
+delivered and why.
+
 ## Troubleshooting
 
 | Symptom | Likely cause | Fix |
 |---|---|---|
-| `ANTHROPIC_API_KEY not set` | API key env var is missing | `export ANTHROPIC_API_KEY="..."` |
-| `No articles found. Exiting.` | All RSS feeds returned empty or timed out | Check network access; try again after a few minutes |
-| `No relevant articles after filtering.` | `min_relevance_score` is too high, or `user_context` is too narrow | Lower `min_relevance_score` (default: 5) or broaden `user_context.focus` |
+| `ANTHROPIC_API_KEY is not set, and the Claude adapter requires it.` | API key env var is missing | `export ANTHROPIC_API_KEY="..."` |
+| `No articles found. Exiting.` | Every source returned nothing or failed — the log above it says which | Check network access; try again after a few minutes |
+| `No new articles since the last run. Exiting.` | Everything fetched was already delivered in an earlier run | Expected on frequent runs; widen `hours_back` or wait for new articles |
+| `No relevant articles after filtering.` | `min_relevance_score` is too high, or the reader `profile` is too narrow | Lower `min_relevance_score` (default: 5) or broaden `profile.interests` |
 | `429 / rate limit error` | Free-tier API rate limit hit | Increase `batch_sleep_seconds` (e.g. `2.0` for Groq) |
-| `ModuleNotFoundError: No module named 'openai'` | Optional extra not installed | `uv sync --extra openai` (or `gemini` / `litellm`) |
+| `openai package is required for OpenAIAdapter. Install it with: …` | Optional extra not installed | `uv sync --extra openai` (or `gemini` / `litellm` / `fulltext` / `mcp`) |
 | `SLACK_WEBHOOK_URL not set` | Webhook env var missing | `export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."` |
 
 !!! warning "Free-tier rate limits"
@@ -107,4 +128,10 @@ uv run dailyscout run --verbose
 - [Configuration reference](../reference/configuration.md) — all config keys, LLM and delivery
   provider examples
 - [CLI reference](../reference/cli.md) — full flag documentation and cron/CI usage
+- [Substack, YouTube, blogs and X](../guides/sources.md) — add newsletters, channels, blogs
+  and X accounts
+- [Scheduled runs](../guides/scheduled-runs.md) — run it every day, and get the digest daily,
+  weekly or monthly
+- [Knowledge base](../guides/knowledge-base.md) — turn what was delivered into linked pages
+  you can ask questions of
 - [Custom LLM adapter](../guides/custom-llm-adapter.md) — plug in your own model provider

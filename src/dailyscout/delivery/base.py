@@ -20,6 +20,18 @@ class DeliveryAdapter(ABC):
     into a platform-native payload, then deliver it.
     """
 
+    @classmethod
+    def from_env(cls) -> "DeliveryAdapter":
+        """Construct the adapter from the environment.
+
+        The default assumes no credentials are needed.  Adapters that require
+        them override this and raise
+        :class:`~dailyscout.plugins.MissingCredentialError` when one is absent,
+        so the requirement lives with the adapter rather than with the pipeline
+        (ADR-0010).
+        """
+        return cls()  # type: ignore[call-arg]
+
     @abstractmethod
     def format_message(self, articles: list[NewsArticle]) -> Any:
         """Format articles into a platform-specific message payload.
@@ -32,6 +44,16 @@ class DeliveryAdapter(ABC):
             Card dict, MIMEMultipart email, or plain-text dict).
         """
         ...
+
+    def format_period_message(self, articles: list[NewsArticle], title: str) -> Any:
+        """Format a scheduled delivery, headed by *title* (ADR-0025).
+
+        *title* names the period, such as ``Weekly digest — 24–30 November
+        2026``. The default ignores it and returns :meth:`format_message`, so
+        an adapter written before scheduled delivery still delivers, without
+        the heading.
+        """
+        return self.format_message(articles)
 
     @abstractmethod
     def deliver(self, message: Any) -> bool:

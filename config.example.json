@@ -23,12 +23,27 @@
   "model_filter":    "claude-haiku-4-5-20251001",
   "model_summarize": "claude-sonnet-4-20250514",
 
-  "_user_context_comment": "Optional: customise scoring/summarisation for your industry. Omit to use the default European tech newsletter prompts.",
-  "user_context": {
-    "industry": "augmented reality hardware",
-    "region":   "Europe",
-    "focus":    "competitor moves, supply chain shifts, new entrants, patent filings"
+  "_profile_comment": "Optional: describe who is reading, so articles are judged against your situation rather than general interest. Every field is optional; omit the whole object for general-interest scoring with no country, region or industry assumed. 'ignore' lists topics to treat as not relevant; 'watch' lists organisations whose appearance makes an article relevant. This example reproduces the persona that was the built-in default before profiles existed. Replaces the deprecated 'user_context'.",
+  "profile": {
+    "role": "Editor of a newsletter for the Polish and European tech ecosystem",
+    "region": "Europe",
+    "interests": ["startup funding", "emerging tech", "market shifts", "AI and machine learning", "SaaS", "fintech", "B2B tools", "EU tech policy"],
+    "ignore": ["celebrity gossip", "gaming news", "news relevant only to the US market"]
   },
+
+  "source": "rss",
+  "_source_options": [
+    "rss        — the bundled RSS feeds, or your own file via feed_path (default)",
+    "hackernews — popular recent Hacker News stories, selected by hn_min_points and hn_max_stories",
+    "[\"rss\", \"hackernews\"] — a list combines sources: scored together, a story both carry kept once (first-listed wins), one failing source does not stop the others"
+  ],
+  "_hn_comment": "Read only when source=hackernews: a story needs at least hn_min_points points, and at most hn_max_stories are taken, most popular first. hours_back sets the window for every source.",
+  "hn_min_points": 100,
+  "hn_max_stories": 30,
+
+  "_article_text_comment": "Optional: summarise the articles that make the digest from their own pages rather than the feed teaser. Needs: pip install \"dailyscout[fulltext]\". Only digest articles are read, robots.txt is honoured, and any page that cannot be read falls back to the teaser. article_text_max_chars bounds the text given to the model per article.",
+  "fetch_article_text": false,
+  "article_text_max_chars": 4000,
 
   "delivery_platform": "slack",
   "_delivery_platform_options": [
@@ -42,6 +57,19 @@
   "min_relevance_score": 5,
   "top_n_stories": 10,
   "retry_max_attempts": 3,
+
+  "_x_comment": "Optional: add \"x\" to source to read X accounts through the official API with your X_BEARER_TOKEN. Find each account's id once with: dailyscout discover https://x.com/<handle>. Every post read costs money: max_posts_per_run bounds a run, and monthly_budget (with prices.sources.x.post_read from X's pricing page) bounds a month. Example: \"x\": {\"accounts\": [{\"username\": \"acme\", \"id\": \"1234567890\"}], \"max_posts_per_run\": 100, \"monthly_budget\": 20}",
+
+  "_youtube_comment": "Optional: have a Gemini model watch the best-scored YouTube videos (at most youtube_max_videos_per_run per run) and summarise what they say. Needs GOOGLE_API_KEY and pip install \"dailyscout[gemini]\" whatever llm_provider is. youtube_video_model has no default: name a current Gemini model that accepts video. Costs tokens per minute of video.",
+  "youtube_video_analysis": false,
+  "youtube_max_videos_per_run": 3,
+
+  "_delivery_schedule_comment": "When run delivers: daily (every run), weekly (on delivery_weekday) or monthly (on delivery_day, 1-28). Keep running Daily Scout every day: with weekly or monthly, each run collects up to collect_max_per_run relevant articles and the first run on or after the delivery day (00:00 UTC) sends the top_n_stories best of the period. Raise top_n_stories for a longer period.",
+  "delivery_schedule": "daily",
+  "delivery_weekday": "monday",
+  "delivery_day": 1,
+  "collect_max_per_run": 30,
+  "_prices_comment": "Optional: your prices per million tokens, so each run states its cost. Daily Scout bundles none: look up your provider's current prices and key each model by its name as the log shows it. currency is a label only. Example: \"prices\": {\"currency\": \"USD\", \"models\": {\"claude-sonnet-4-20250514\": {\"input\": 3.0, \"output\": 15.0}}}. See dailyscout cost.",
   "_batch_sleep_comment": "Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. 2.0 for Groq). Set to 0.0 for local Ollama.",
   "batch_sleep_seconds": 1.0,
 
@@ -53,10 +81,12 @@
     "TEAMS_WEBHOOK_URL":       "required when delivery_platform=teams",
     "GOOGLE_CHAT_WEBHOOK_URL": "required when delivery_platform=googlechat",
     "EMAIL_SMTP_HOST":         "required when delivery_platform=email",
-    "EMAIL_SMTP_PORT":         "optional, default 587",
+    "EMAIL_SMTP_PORT":         "optional, default 587 (STARTTLS); 465 uses implicit TLS",
     "EMAIL_USERNAME":          "required when delivery_platform=email",
     "EMAIL_PASSWORD":          "required when delivery_platform=email",
     "EMAIL_FROM":              "required when delivery_platform=email",
-    "EMAIL_TO":                "required when delivery_platform=email (comma-separated for multiple)"
+    "EMAIL_TO":                "required when delivery_platform=email (comma-separated for multiple)",
+    "SUBSTACK_SID":            "optional: your substack.sid cookie, to read paid Substack posts in full",
+    "X_BEARER_TOKEN":          "required when x is among the sources"
   }
 }

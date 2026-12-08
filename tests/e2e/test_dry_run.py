@@ -123,7 +123,7 @@ class TestDryRunPipeline:
 
         with (
             patch("src.dailyscout.sources.rss.load_feed_sources") as mock_feeds,
-            patch("feedparser.parse", side_effect=_mock_feedparser_parse),
+            patch("src.dailyscout.sources.rss._parse_feed", side_effect=_mock_feedparser_parse),
             patch("src.dailyscout.llm.claude.Anthropic") as mock_anthropic_cls,
         ):
             mock_feeds.return_value = json.loads((tmp_path / "feeds.json").read_text())
@@ -148,7 +148,7 @@ class TestDryRunPipeline:
 
         with (
             patch("src.dailyscout.sources.rss.load_feed_sources") as mock_feeds,
-            patch("feedparser.parse") as mock_parse,
+            patch("src.dailyscout.sources.rss._parse_feed") as mock_parse,
             patch("src.dailyscout.llm.claude.Anthropic") as mock_anthropic_cls,
         ):
             mock_feeds.return_value = {"US/NORAM": [{"name": "Empty", "url": "https://empty.test", "description": ""}]}
@@ -179,7 +179,7 @@ class TestDryRunPipeline:
 
         with (
             patch("src.dailyscout.sources.rss.load_feed_sources") as mock_feeds,
-            patch("feedparser.parse", side_effect=_mock_feedparser_parse),
+            patch("src.dailyscout.sources.rss._parse_feed", side_effect=_mock_feedparser_parse),
             patch("src.dailyscout.llm.claude.Anthropic") as mock_anthropic_cls,
         ):
             mock_feeds.return_value = json.loads((tmp_path / "feeds.json").read_text())
@@ -204,7 +204,7 @@ class TestDryRunViaCLI:
 
         with (
             patch("src.dailyscout.sources.rss.load_feed_sources") as mock_feeds,
-            patch("feedparser.parse", side_effect=_mock_feedparser_parse),
+            patch("src.dailyscout.sources.rss._parse_feed", side_effect=_mock_feedparser_parse),
             patch("src.dailyscout.llm.claude.Anthropic") as mock_anthropic_cls,
         ):
             mock_feeds.return_value = json.loads((tmp_path / "feeds.json").read_text())

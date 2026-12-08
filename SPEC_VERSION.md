@@ -1,0 +1,1105 @@
+# Spec Version Log
+
+> This file tracks the canonical version of the Technical Specification.
+> Every accepted change to `docs/spec/technical-spec.md` or `docs/product/prd.md` must be logged here.
+> **Never silently edit an accepted spec.** Use the amendment process below.
+
+---
+
+## Current Version
+
+| Field | Value |
+|-------|-------|
+| **Spec Version** | 1.81 |
+| **Status** | Draft |
+| **Last Updated** | 2026-12-06 |
+| **Spec Owner** | Vedoma |
+
+---
+
+## Amendment Process
+
+When a requirement changes after the spec has been accepted, do it through a change (see
+[`docs/changes/`](./docs/changes/)) - never edit the accepted spec silently. Delivering a
+change folds its delta into the spec and records the amendment here:
+
+1. Add a new row to the **Changelog** table below (reference the `CHANGE-NNNN` it came from)
+2. Update the version number (`MAJOR.MINOR` — minor for additions/clarifications, major for breaking changes)
+3. In the spec document, mark the changed section with `<!-- AMENDED: AMEND-ID -->` above it
+4. Update `Current Version` table above
+5. List all backlog tasks affected in the amendment entry
+6. Move the delivered `docs/changes/CHANGE-NNNN/` to `docs/changes/archive/`
+
+---
+
+## Changelog
+
+| Version | Amendment ID | Date | Author | Summary | Affected Tasks |
+|---------|-------------|------|--------|---------|---------------|
+| 1.0 | — | 2026-09-07 | Vedoma | Brownfield baseline of the shipped v0.4.0 system (#128) | — |
+| 1.1 | AMEND-2026-09-12-01 | 2026-09-12 | Vedoma | CHANGE-0001 delivered: adapter registry replaces hard-coded dispatch; configuration validation added | TASK-001 … TASK-007, TASK-014 |
+| 1.2 | AMEND-2026-09-16-01 | 2026-09-16 | Vedoma | CHANGE-0002 delivered: articles persist across runs, with retention | TASK-008 … TASK-013, TASK-015 |
+| 1.3 | AMEND-2026-09-16-02 | 2026-09-16 | Vedoma | CHANGE-0003 delivered: period reports over stored history | TASK-016 … TASK-019 |
+| 1.4 | AMEND-2026-11-27-01 | 2026-11-27 | Vedoma | Factual correction to §9: two open questions resolved by #143 | — |
+| 1.5 | AMEND-2026-11-27-02 | 2026-11-27 | Vedoma | Default config path is the working directory; stale key count corrected | — |
+| 1.6 | AMEND-2026-11-27-03 | 2026-11-27 | Vedoma | §9: four documentation divergences resolved | — |
+| 1.7 | AMEND-2026-11-27-04 | 2026-11-27 | Vedoma | CHANGE-0004 delivered: reader profile, neutral default, reasoning in reports | TASK-020 … TASK-024 |
+| 1.8 | AMEND-2026-11-27-05 | 2026-11-27 | Vedoma | Feed downloads bounded (NFR-001); SMTP timeout gap recorded | — |
+| 1.9 | AMEND-2026-11-27-06 | 2026-11-27 | Vedoma | SMTP connection has a timeout (NFR-001); Gemini timeout gap recorded | — |
+| 1.10 | AMEND-2026-11-27-07 | 2026-11-27 | Vedoma | Gemini requests have a timeout; NFR-001 met | — |
+| 1.11 | AMEND-2026-11-27-08 | 2026-11-27 | Vedoma | Accuracy pass over technical-spec, api-contracts and data-model; seven defects recorded in §9 | — |
+| 1.12 | AMEND-2026-11-27-09 | 2026-11-27 | Vedoma | A named config file must exist (#188) | — |
+| 1.13 | AMEND-2026-11-27-10 | 2026-11-27 | Vedoma | A delivery that cannot be recorded is reported, not a traceback (#190) | — |
+| 1.14 | AMEND-2026-11-27-11 | 2026-11-27 | Vedoma | `feed_path` checked at load; a missing optional SDK is handled (#190) | — |
+| 1.15 | AMEND-2026-11-27-12 | 2026-11-27 | Vedoma | `report` handles invalid JSON and an unknown store; #190 complete | — |
+| 1.16 | AMEND-2026-11-27-13 | 2026-11-27 | Vedoma | `check` resolves `store` and reports every problem in one run (#189) | — |
+| 1.17 | AMEND-2026-11-27-14 | 2026-11-27 | Vedoma | Digest renders unexpected categories under *Other* (#196) | — |
+| 1.18 | AMEND-2026-11-27-15 | 2026-11-27 | Vedoma | SMTP uses implicit TLS on port 465 (#198) | — |
+| 1.19 | AMEND-2026-11-27-16 | 2026-11-27 | Vedoma | Redundant `e2e` CI job and its unused secrets removed (#200) | — |
+| 1.20 | AMEND-2026-11-27-17 | 2026-11-27 | Vedoma | Slack footer credits Daily Scout, not Claude (#202) | — |
+| 1.21 | AMEND-2026-11-28-01 | 2026-11-28 | Vedoma | Prompts omitting article URLs accepted as a known limitation (#210) | — |
+| 1.22 | AMEND-2026-11-28-02 | 2026-11-28 | Vedoma | CHANGE-0005, first slice: Hacker News settings in defaults and schema | TASK-025 |
+| 1.23 | AMEND-2026-11-28-03 | 2026-11-28 | Vedoma | CHANGE-0005, second slice: the `hackernews` source adapter | TASK-026 |
+| 1.24 | AMEND-2026-11-28-04 | 2026-11-28 | Vedoma | CHANGE-0005 delivered: Hacker News as a source; spec audited | TASK-025 … TASK-028 |
+| 1.25 | AMEND-2026-11-28-05 | 2026-11-28 | Vedoma | CHANGE-0006, first slice: `source` accepts a list, validated and resolved by `check` | TASK-029 |
+| 1.26 | AMEND-2026-11-28-06 | 2026-11-28 | Vedoma | CHANGE-0006, second slice: a `source` list is served by `CombinedSource` | TASK-030 |
+| 1.27 | AMEND-2026-11-28-07 | 2026-11-28 | Vedoma | CHANGE-0006 delivered: several sources in one run; spec audited | TASK-029 … TASK-032 |
+| 1.28 | AMEND-2026-11-28-08 | 2026-11-28 | Vedoma | Bundled feed file repaired: 24 feeds, all answering (#229) | — |
+| 1.29 | AMEND-2026-11-28-09 | 2026-11-28 | Vedoma | CHANGE-0007, first slice: article-text settings and the `fulltext` extra | TASK-033 |
+| 1.30 | AMEND-2026-11-28-10 | 2026-11-28 | Vedoma | CHANGE-0007, second slice: summaries from fetched article text | TASK-034, TASK-035 |
+| 1.31 | AMEND-2026-11-28-11 | 2026-11-28 | Vedoma | CHANGE-0007 delivered: summaries from the article's own text; spec audited; M4 complete | TASK-033 … TASK-037 |
+| 1.32 | AMEND-2026-11-29-01 | 2026-11-29 | Vedoma | api-contracts §5: the CLI, configuration schema and adapter interfaces follow SemVer from 0.5.0 (ADR-0018, #248) | — |
+| 1.33 | AMEND-2026-11-29-02 | 2026-11-29 | Vedoma | Model answers are validated before they are applied (ADR-0019, #251) | — |
+| 1.34 | AMEND-2026-11-29-03 | 2026-11-29 | Vedoma | Untrusted text is escaped on every output; only http(s) links are live (ADR-0019, #252) | — |
+| 1.35 | AMEND-2026-11-29-04 | 2026-11-29 | Vedoma | Articles reach the model as escaped, numbered elements under a data notice; §5 records the mitigations (ADR-0019) | — |
+| 1.36 | AMEND-2026-11-29-05 | 2026-11-29 | Vedoma | Each run logs its duration and its model calls and tokens per model (ADR-0020, #258) | — |
+| 1.37 | AMEND-2026-11-29-06 | 2026-11-29 | Vedoma | PRD Objective 3 gains a measurement method and target; brief Q1 resolved (ADR-0021, #261) | — |
+| 1.38 | AMEND-2026-11-29-07 | 2026-11-29 | Vedoma | Brief outcome 3 cites its measurement (ADR-0021, #264) | — |
+| 1.39 | AMEND-2026-11-29-08 | 2026-11-29 | Vedoma | data-model §4: `category` is a string by design (ADR-0022, #266) | — |
+| 1.40 | AMEND-2026-11-30-01 | 2026-11-30 | Vedoma | CHANGE-0008, first slice: the knowledge-base settings in the defaults and schema (ADR-0023, #280) | TASK-038 |
+| 1.41 | AMEND-2026-11-30-02 | 2026-11-30 | Vedoma | CHANGE-0008, second slice: store schema version 2 with the knowledge-base tables, never pruned (ADR-0023, #284) | TASK-039 |
+| 1.42 | AMEND-2026-11-30-03 | 2026-11-30 | Vedoma | CHANGE-0008, third slice: `LLMAdapter.extract_mentions` on the four built-in adapters (ADR-0023, #286) | TASK-040 |
+| 1.43 | AMEND-2026-11-30-04 | 2026-11-30 | Vedoma | CHANGE-0008, fourth slice: the deterministic knowledge-base renderer (ADR-0023, #288) | TASK-041 |
+| 1.44 | AMEND-2026-11-30-05 | 2026-11-30 | Vedoma | CHANGE-0008, fifth slice: `dailyscout kb build` (ADR-0023, #290) | TASK-042 |
+| 1.45 | AMEND-2026-11-30-06 | 2026-11-30 | Vedoma | CHANGE-0008 delivered: the knowledge base; spec audited; PRD NFR-009 records the exception; M5 met in code (#294) | TASK-038 … TASK-044 |
+| 1.46 | AMEND-2026-12-01-01 | 2026-12-01 | Vedoma | CHANGE-0009, first slice: `kb_ask_max_articles` in the defaults and schema | TASK-045 |
+| 1.47 | AMEND-2026-12-01-02 | 2026-12-01 | Vedoma | CHANGE-0009: `ArticleStore.kb_article_texts` | TASK-046 |
+| 1.48 | AMEND-2026-12-01-03 | 2026-12-01 | Vedoma | CHANGE-0009: selection of the articles for a question | TASK-047 |
+| 1.49 | AMEND-2026-12-01-04 | 2026-12-01 | Vedoma | CHANGE-0009: `answer_question`, its prompt and validation | TASK-048 |
+| 1.50 | AMEND-2026-12-01-05 | 2026-12-01 | Vedoma | CHANGE-0009: `dailyscout kb ask` | TASK-049 |
+| 1.51 | AMEND-2026-12-01-06 | 2026-12-01 | Vedoma | CHANGE-0009: the optional `mcp` extra | TASK-050 |
+| 1.52 | AMEND-2026-12-01-07 | 2026-12-01 | Vedoma | CHANGE-0009: `dailyscout kb serve`, the read-only MCP server | TASK-051 |
+| 1.53 | AMEND-2026-12-01-08 | 2026-12-01 | Vedoma | CHANGE-0009 delivered: asking the knowledge base; spec audited; M6 met in code (#318) | TASK-045 … TASK-053 |
+| 1.54 | AMEND-2026-12-03-01 | 2026-12-03 | Vedoma | CHANGE-0010, first slice: the schedule settings in the defaults and schema | TASK-054 |
+| 1.55 | AMEND-2026-12-03-02 | 2026-12-03 | Vedoma | CHANGE-0010, second slice: when a delivery is due | TASK-055 |
+| 1.56 | AMEND-2026-12-03-03 | 2026-12-03 | Vedoma | CHANGE-0010, third slice: collected articles and the delivery log (schema version 3) | TASK-056 |
+| 1.57 | AMEND-2026-12-03-04 | 2026-12-03 | Vedoma | CHANGE-0010, fourth slice: period titles on the delivery adapters | TASK-057 |
+| 1.58 | AMEND-2026-12-03-05 | 2026-12-03 | Vedoma | CHANGE-0010, fifth slice: collecting every run and delivering when due | TASK-058 |
+| 1.59 | AMEND-2026-12-03-06 | 2026-12-03 | Vedoma | CHANGE-0010, sixth slice: `check` shows the schedule and the next delivery | TASK-059 |
+| 1.60 | AMEND-2026-12-03-07 | 2026-12-03 | Vedoma | CHANGE-0010, seventh slice: reports cover collected articles | TASK-060 |
+| 1.61 | AMEND-2026-12-03-08 | 2026-12-03 | Vedoma | CHANGE-0010 delivered: collect every run, deliver on a schedule; spec audited | TASK-054 … TASK-062 |
+| 1.62 | AMEND-2026-12-04-01 | 2026-12-04 | Vedoma | CHANGE-0011, first slice: `prices`, validated; `check` names unpriced models | TASK-063 |
+| 1.63 | AMEND-2026-12-04-02 | 2026-12-04 | Vedoma | CHANGE-0011, second slice: each command logs its cost | TASK-064 |
+| 1.64 | AMEND-2026-12-04-03 | 2026-12-04 | Vedoma | CHANGE-0011, third slice: the usage ledger (schema version 4) | TASK-065 |
+| 1.65 | AMEND-2026-12-04-04 | 2026-12-04 | Vedoma | CHANGE-0011, fourth slice: `dailyscout cost` | TASK-066 |
+| 1.66 | AMEND-2026-12-04-05 | 2026-12-04 | Vedoma | CHANGE-0011 delivered: what Daily Scout costs; spec audited; M7 met in code | TASK-063 … TASK-068 |
+| 1.67 | AMEND-2026-12-04-06 | 2026-12-04 | Vedoma | CHANGE-0012, first slice: feed content as article text | TASK-069 |
+| 1.68 | AMEND-2026-12-04-07 | 2026-12-04 | Vedoma | CHANGE-0012, second slice: stored text (schema version 5) and a one-year retention default | TASK-070 |
+| 1.69 | AMEND-2026-12-04-08 | 2026-12-04 | Vedoma | CHANGE-0012, third slice: `report --with-text` | TASK-071 |
+| 1.70 | AMEND-2026-12-04-09 | 2026-12-04 | Vedoma | CHANGE-0012, fourth slice: paid Substack posts with the reader's login | TASK-072 |
+| 1.71 | AMEND-2026-12-04-10 | 2026-12-04 | Vedoma | CHANGE-0012, fifth slice: the YouTube settings | TASK-073 |
+| 1.72 | AMEND-2026-12-04-11 | 2026-12-04 | Vedoma | CHANGE-0012, sixth slice: `describe_video` on the Gemini adapter | TASK-074 |
+| 1.73 | AMEND-2026-12-04-12 | 2026-12-04 | Vedoma | CHANGE-0012, seventh slice: watching relevant videos | TASK-075 |
+| 1.74 | AMEND-2026-12-04-13 | 2026-12-04 | Vedoma | CHANGE-0012, eighth slice: `dailyscout discover` | TASK-076 |
+| 1.75 | AMEND-2026-12-04-14 | 2026-12-04 | Vedoma | CHANGE-0012 delivered: Substack, YouTube and blogs; spec audited; M8 met in code | TASK-069 … TASK-078 |
+| 1.76 | AMEND-2026-12-04-15 | 2026-12-04 | Vedoma | CHANGE-0013, first slice: the X settings and source prices | TASK-079 |
+| 1.77 | AMEND-2026-12-04-16 | 2026-12-04 | Vedoma | CHANGE-0013, second slice: what a paid source spends, counted, priced and capped (schema version 6) | TASK-080 |
+| 1.78 | AMEND-2026-12-04-17 | 2026-12-04 | Vedoma | CHANGE-0013, third slice: the X source | TASK-081 |
+| 1.79 | AMEND-2026-12-04-18 | 2026-12-04 | Vedoma | CHANGE-0013, fourth slice: `discover` looks up X accounts | TASK-082 |
+| 1.80 | AMEND-2026-12-04-19 | 2026-12-04 | Vedoma | CHANGE-0013 delivered: X as a source; spec audited; M9 met in code | TASK-079 … TASK-084 |
+| 1.81 | AMEND-2026-12-06-01 | 2026-12-06 | Vedoma | api-contracts §5: the package version is 0.5.0, the first release under ADR-0018 | — |
+
+### AMEND-2026-12-06-01
+
+- **Version bump:** 1.80 → 1.81
+- **Change:** api-contracts §5 said `dailyscout.__version__` was still `0.4.0` and not yet
+  bumped. It is now `0.5.0`, the first release under ADR-0018's rule.
+- **Affected tasks:** none
+
+### AMEND-2026-12-04-19
+
+- **Version bump:** 1.79 → 1.80
+- **Change:** CHANGE-0013 (ADR-0028) delivered. Audit: technical-spec §1 names X and the
+  new feed kinds among the sources; §6 bounds the X source's requests; data-model §2.1's
+  `published`, `source` and `region` describe X articles. The change is archived; milestone
+  M9 is met in code.
+- **Affected tasks:** TASK-079 … TASK-084
+
+### AMEND-2026-12-04-18
+
+- **Version bump:** 1.78 → 1.79
+- **Change:** CHANGE-0013 (ADR-0028). technical-spec §2.1 and api-contracts §1: an X
+  profile address is looked up once with the token and printed as an `x.accounts` entry,
+  with a note that it was one paid read.
+- **Affected tasks:** TASK-082
+
+### AMEND-2026-12-04-17
+
+- **Version bump:** 1.77 → 1.78
+- **Change:** CHANGE-0013 (ADR-0028). technical-spec §2.3, §5, §7, §8 and api-contracts
+  §2, §3.1: `XSource`, registered as `x`, over API v2 with `X_BEARER_TOKEN`, bounded per
+  run and by budget, ending only X's part on failure.
+- **Affected tasks:** TASK-081
+
+### AMEND-2026-12-04-16
+
+- **Version bump:** 1.76 → 1.77
+- **Change:** CHANGE-0013 (ADR-0028). technical-spec §2.1, §2.6 and §4.3; api-contracts
+  §3.1 and §3.5; data-model: `SourceAdapter.usage`, `set_budget` and `parts`; budgets
+  from the ledger before fetching; source units logged, costed and kept after; schema
+  version 6 adds the ledger's `kind` and `unit`; `cost` lists sources.
+- **Affected tasks:** TASK-080
+
+### AMEND-2026-12-04-15
+
+- **Version bump:** 1.75 → 1.76
+- **Change:** CHANGE-0013 (ADR-0028). technical-spec §2.2 and api-contracts §2: `x`,
+  validated field by field; `prices.sources`; a budget needs a post price; `check` lists
+  `X_BEARER_TOKEN` when `x` is a source.
+- **Affected tasks:** TASK-079
+
+### AMEND-2026-12-04-14
+
+- **Version bump:** 1.74 → 1.75
+- **Change:** CHANGE-0012 (ADR-0027) delivered. Audit: the architecture diagram (§1.1) gains
+  the Substack and video steps; §8 lists the new integrations; §5 counts feed content and
+  video accounts as untrusted; data-model §2.2's lifecycle gains both steps. The change is
+  archived; milestone M8 is met in code.
+- **Affected tasks:** TASK-069 … TASK-078
+
+### AMEND-2026-12-04-13
+
+- **Version bump:** 1.73 → 1.74
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.1 (eight commands) and
+  api-contracts §1 add `discover URL`.
+- **Affected tasks:** TASK-076
+
+### AMEND-2026-12-04-12
+
+- **Version bump:** 1.72 → 1.73
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.2 and §2.4: with analysis on, the
+  best-scored videos up to the bound are described by the Gemini adapter after scoring and
+  summarised from the account; failures keep the description.
+- **Affected tasks:** TASK-075
+
+### AMEND-2026-12-04-11
+
+- **Version bump:** 1.71 → 1.72
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.4 and api-contracts §3.2:
+  `LLMAdapter.describe_video`, non-abstract, implemented by Gemini at low media resolution
+  with the video framed as untrusted.
+- **Affected tasks:** TASK-074
+
+### AMEND-2026-12-04-10
+
+- **Version bump:** 1.70 → 1.71
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.2 and api-contracts §2: the three
+  YouTube keys; analysis without a model is a problem; with analysis on, `GOOGLE_API_KEY`
+  and the `gemini` extra are required.
+- **Affected tasks:** TASK-073
+
+### AMEND-2026-12-04-09
+
+- **Version bump:** 1.69 → 1.70
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.4, §5 and §7: `SUBSTACK_SID`,
+  read after scoring for `*.substack.com` posts, the cookie checked against every hop.
+- **Affected tasks:** TASK-072
+
+### AMEND-2026-12-04-08
+
+- **Version bump:** 1.68 → 1.69
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.1 and §2.7 and api-contracts §1:
+  `report --with-text` shows each article's stored text, quoted and escaped.
+- **Affected tasks:** TASK-071
+
+### AMEND-2026-12-04-07
+
+- **Version bump:** 1.67 → 1.68
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.2, §2.4, §4.3; api-contracts §2;
+  data-model §1, §2.1, §5, §6; PRD US-006 (1.6): delivered and collected articles keep
+  their text (schema version 5, a column migration); `retention_days` defaults to 365.
+  ADR-0017's "never stored" is superseded.
+- **Affected tasks:** TASK-070
+
+### AMEND-2026-12-04-06
+
+- **Version bump:** 1.66 → 1.67
+- **Change:** CHANGE-0012 (ADR-0027). technical-spec §2.3 and §2.4 and data-model §2.1:
+  the RSS source keeps an entry's own content as `text`, capped; page fetching skips
+  articles that have it.
+- **Affected tasks:** TASK-069
+
+### AMEND-2026-12-04-05
+
+- **Version bump:** 1.65 → 1.66
+- **Change:** CHANGE-0011 (ADR-0026) delivered. Audit: technical-spec §2.2 now names every
+  reader of `prices`; PRD NFR-008 (1.5) records that cost is stated from the reader's
+  prices, its target still open. The change is archived; milestone M7 is met in code.
+- **Affected tasks:** TASK-063 … TASK-068
+
+### AMEND-2026-12-04-04
+
+- **Version bump:** 1.64 → 1.65
+- **Change:** CHANGE-0011 (ADR-0026). technical-spec §2.1 and api-contracts §1 add `cost`,
+  the seventh command: a window's cost from the ledger at today's prices, per model and
+  per command, with a daily average and a 30-day projection.
+- **Affected tasks:** TASK-066
+
+### AMEND-2026-12-04-03
+
+- **Version bump:** 1.63 → 1.64
+- **Change:** CHANGE-0011 (ADR-0026). technical-spec §2.8 and §4.3, api-contracts §3.5 and
+  data-model §1, §2.3, §5, §6: schema version 4 adds `usage_ledger`; `run`, `kb build` and
+  `kb ask` keep their usage in it, `kb serve` none; `kb ask` now writes only the ledger.
+- **Affected tasks:** TASK-065
+
+### AMEND-2026-12-04-02
+
+- **Version bump:** 1.62 → 1.63
+- **Change:** CHANGE-0011 (ADR-0026). technical-spec §6: `run`, `kb build` and `kb ask`
+  log a cost per model and a total from `prices`, naming unpriced models; the sentence
+  "Tokens are not converted to money" is replaced.
+- **Affected tasks:** TASK-064
+
+### AMEND-2026-12-04-01
+
+- **Version bump:** 1.61 → 1.62
+- **Change:** CHANGE-0011 (ADR-0026). technical-spec §2.1 and §2.2 and api-contracts §2:
+  `prices` with `currency` and `models`, validated field by field; `check` reports the
+  priced models and warns about unpriced configured ones.
+- **Affected tasks:** TASK-063
+
+### AMEND-2026-12-03-08
+
+- **Version bump:** 1.60 → 1.61
+- **Change:** CHANGE-0010 (ADR-0025) delivered. Audit of the spec against the code:
+  technical-spec §1 now says a weekly or monthly run collects and posts only when due;
+  §4.3 and data-model §5 say pruning also follows every scheduled run; data-model §2.2's
+  lifecycle gains the scheduled path. The change is archived.
+- **Affected tasks:** TASK-054 … TASK-062
+
+### AMEND-2026-12-03-07
+
+- **Version bump:** 1.59 → 1.60
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.7 and api-contracts §1: `report`
+  lists collected but undelivered articles, marked and counted apart.
+- **Affected tasks:** TASK-060
+
+### AMEND-2026-12-03-06
+
+- **Version bump:** 1.58 → 1.59
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.1 and api-contracts §1: `check`
+  prints the schedule and the next delivery for a weekly or monthly schedule, reading the
+  last delivery read-only.
+- **Affected tasks:** TASK-059
+
+### AMEND-2026-12-03-05
+
+- **Version bump:** 1.57 → 1.58
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.6: a weekly or monthly `run`
+  collects, then delivers the period when due; §2.2 and §4.3 now name `run` as the reader of
+  the settings and tables; `period_title` is added to `schedule.py`.
+- **Affected tasks:** TASK-058
+
+### AMEND-2026-12-03-04
+
+- **Version bump:** 1.56 → 1.57
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.5 and api-contracts §3.3:
+  `DeliveryAdapter.format_period_message(articles, title)`, non-abstract; the four built-ins
+  put the title where the daily heading goes.
+- **Affected tasks:** TASK-057
+
+### AMEND-2026-12-03-03
+
+- **Version bump:** 1.55 → 1.56
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §4.3, api-contracts §3.5 and
+  data-model §1, §5 and §6: schema version 3 adds `collected_articles` and `deliveries`,
+  migrated in place with the log filled from existing runs; seven non-abstract collection
+  methods on `ArticleStore`.
+- **Affected tasks:** TASK-056
+
+### AMEND-2026-12-03-02
+
+- **Version bump:** 1.54 → 1.55
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.6 gains `schedule.py`: boundaries
+  at 00:00 UTC and when a delivery is due.
+- **Affected tasks:** TASK-055
+
+### AMEND-2026-12-03-01
+
+- **Version bump:** 1.53 → 1.54
+- **Change:** CHANGE-0010 (ADR-0025). technical-spec §2.2 and api-contracts §2 gain
+  `delivery_schedule`, `delivery_weekday`, `delivery_day` and `collect_max_per_run`; the
+  schema now rejects a value outside a key's fixed set of names.
+- **Affected tasks:** TASK-054
+
+### AMEND-2026-12-01-08
+
+- **Version bump:** 1.52 → 1.53
+- **Changed sections:** technical-spec §1, §6, §7, §8
+- **Reason:** CHANGE-0009 delivered (ADR-0024). Its slices were folded with the code
+  (AMEND-2026-12-01-01 … -07); this is the delivery audit. It completes milestone M6 in code.
+- **Previous text:** §1 said there was no server; §6 knew nothing of asking's cost; §7 listed
+  `DAILYSCOUT_CONFIG` for four commands; §8 said nothing of how an MCP client connects.
+- **New text:** §1 names `kb ask` and `kb serve` as the one long-running, stdio-only,
+  write-free process; §6 bounds a question to one call of `kb_ask_max_articles` articles;
+  §7 lists every `kb` subcommand; §8 says an MCP client connects over stdio, never the
+  network.
+- **Affected backlog tasks:** TASK-045 … TASK-053
+- **ADR impact:** completes ADR-0024's Compliance items.
+- **Risk:** LOW — documentation only.
+
+### AMEND-2026-12-01-07
+
+- **Version bump:** 1.51 → 1.52
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §2.1 lists `kb serve`; §2.8 gains the
+  server (the missing-extra exit, stdio only, the three tools, read-only by construction);
+  §5 covers it. api-contracts §1 gains `dailyscout kb serve` and its tools as a public
+  contract, and §5 adds the tools to what SemVer covers.
+- **Affected tasks:** TASK-051
+
+### AMEND-2026-12-01-06
+
+- **Version bump:** 1.50 → 1.51
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §1.2 lists the `mcp` extra (`mcp>=2.3,<3`),
+  imported only by `dailyscout kb serve`. The core dependencies are unchanged.
+- **Affected tasks:** TASK-050
+
+### AMEND-2026-12-01-05
+
+- **Version bump:** 1.49 → 1.50
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §2.1 lists `kb ask`; §2.8 gains the
+  command: no knowledge base, nothing selected, the one call, the printed answer, exit codes;
+  §5 covers the framed question and the control-character stripping. api-contracts §1 gains
+  `dailyscout kb ask`.
+- **Affected tasks:** TASK-049
+
+### AMEND-2026-12-01-04
+
+- **Version bump:** 1.48 → 1.49
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §2.4 gains `answer_question`: one
+  forced call on `model_summarize`, the framed question and articles, and the validation
+  (citations from the call only, uncited sentences dropped, at most 12 sentences of at most
+  400 characters, questions at most 500). api-contracts §3.2 gains the method, `KBAnswer`
+  and `AnswerSentence`; §3.2's index row is added.
+- **Affected tasks:** TASK-048
+
+### AMEND-2026-12-01-03
+
+- **Version bump:** 1.47 → 1.48
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §2.8 gains *Asking* and its
+  selection: one document per citation, named organisations first, BM25 for the rest,
+  deterministic ties, the `kb_ask_max_articles` bound, and nothing selected without a
+  shared token.
+- **Affected tasks:** TASK-047
+
+### AMEND-2026-12-01-02
+
+- **Version bump:** 1.46 → 1.47
+- **Change:** CHANGE-0009 (ADR-0024). api-contracts §3.5 gains the non-abstract
+  `kb_article_texts(links)`, returning an empty dict by default; data-model §2 states that
+  asking reads summaries and reasons through it and writes nothing. The schema is unchanged.
+- **Affected tasks:** TASK-046
+
+### AMEND-2026-12-01-01
+
+- **Version bump:** 1.45 → 1.46
+- **Change:** CHANGE-0009 (ADR-0024). technical-spec §2.2 and api-contracts §2 gain
+  `kb_ask_max_articles`, an integer ≥ 1, default 20.
+- **Affected tasks:** TASK-045
+
+### AMEND-2026-11-30-06
+
+- **Version bump:** 1.44 → 1.45
+- **Changed sections:** technical-spec §1, §5, §6, §7; api-contracts §1; data-model §2.2;
+  PRD NFR-009
+- **Reason:** CHANGE-0008 delivered (ADR-0023). Its slices were folded with the code
+  (AMEND-2026-11-30-01 … -05); this is the delivery audit. It completes milestone M5 in code.
+- **Previous text:** §1 described one invocation; §5 and §6 knew nothing of the build; §7
+  and api-contracts §1 listed config resolution for three commands; the lifecycle ended at
+  delivery; NFR-009 had no exception.
+- **New text:** each names `kb build`; §5 records the knowledge base's untrusted text and
+  its boundaries; §6 its cost bounds; NFR-009 the `kb_*` exception ADR-0023 accepted.
+- **Affected backlog tasks:** TASK-038 … TASK-044
+- **ADR impact:** completes ADR-0023's Compliance items.
+- **Risk:** LOW — documentation only.
+
+### AMEND-2026-11-30-05
+
+- **Version bump:** 1.43 → 1.44
+- **Changed sections:** technical-spec §2.1, §2.8; api-contracts §1
+- **Reason:** CHANGE-0008, TASK-042 — the command that extracts, renders and writes
+  (ADR-0023 The operation, Ownership).
+- **Previous text:** five commands; §2.8 described rendering only.
+- **New text:** six commands, `kb` a group with `kb build`; the build's steps, the manifest
+  and ownership rule, and its exit codes.
+- **Affected backlog tasks:** TASK-042
+- **ADR impact:** implements ADR-0023 (The operation, Ownership).
+- **Risk:** MEDIUM — the first command that writes files outside the store; it refuses to
+  overwrite any it did not write.
+
+### AMEND-2026-11-30-04
+
+- **Version bump:** 1.42 → 1.43
+- **Changed sections:** technical-spec §2.8 (new), §3.2; api-contracts §3.5
+- **Reason:** CHANGE-0008, TASK-041 — pages rendered from stored extractions with no model
+  and no clock (ADR-0023 What is rendered). §3.2's interface index also gains
+  `extract_mentions` and the `kb_*` store methods, which AMEND-2026-11-30-02 and -03 left
+  out of it.
+- **Previous text:** no knowledge-base section; `KBCitation` carried no build id.
+- **New text:** §2.8 — the files, page thresholds, citations, escaping, paths, the change
+  log and determinism; snapshot citations carry the build that sent them.
+- **Affected backlog tasks:** TASK-041
+- **ADR impact:** implements ADR-0023 (What is rendered).
+- **Risk:** LOW — pure function; nothing writes its output until `kb build` (TASK-042).
+
+### AMEND-2026-11-30-03
+
+- **Version bump:** 1.41 → 1.42
+- **Changed sections:** technical-spec §2.4; api-contracts §3.2
+- **Reason:** CHANGE-0008, TASK-040 — the one model operation the knowledge base needs
+  (ADR-0023 What the model is asked), under ADR-0019's boundaries.
+- **Previous text:** `LLMAdapter` had two operations.
+- **New text:** a non-abstract `extract_mentions`, its prompt, tool and answer validation,
+  and that a failed batch leaves its articles for a later build.
+- **Affected backlog tasks:** TASK-040
+- **ADR impact:** implements ADR-0023 (What the model is asked); applies ADR-0019 and
+  ADR-0020.
+- **Risk:** LOW — additive; nothing calls it until `kb build` (TASK-042).
+
+### AMEND-2026-11-30-02
+
+- **Version bump:** 1.40 → 1.41
+- **Changed sections:** technical-spec §4.3; data-model §1, §5, §6; api-contracts §3.5
+- **Reason:** CHANGE-0008, TASK-039 — the store holds extractions and citations that
+  outlive pruning (ADR-0023 What is stored).
+- **Previous text:** schema version 1; a file of any other version refused; no migration
+  path.
+- **New text:** schema version 2 with `kb_builds`, `kb_citations`, `kb_extracted` and
+  `kb_mentions`; a version-1 file migrated in place; the `kb_*` tables exempt from pruning;
+  four non-abstract `ArticleStore` methods.
+- **Affected backlog tasks:** TASK-039
+- **ADR impact:** implements ADR-0023 (What is stored).
+- **Risk:** MEDIUM — the first schema migration; additive, tested from a version-1 file.
+
+### AMEND-2026-11-30-01
+
+- **Version bump:** 1.39 → 1.40
+- **Changed sections:** technical-spec §2.2; api-contracts §2
+- **Reason:** CHANGE-0008, TASK-038 — `kb_path`, `kb_min_mentions` and
+  `kb_max_articles_per_build` (ADR-0023 Configuration), validated by `check` before anything
+  is built.
+- **Previous text:** no knowledge-base keys.
+- **New text:** the two counts in `_DEFAULT_CONFIG` (3 and 300) and all three keys in the
+  contract table; `kb_path` resolves beside the store file when unset.
+- **Affected backlog tasks:** TASK-038
+- **ADR impact:** implements ADR-0023 (Configuration).
+- **Risk:** LOW — additive keys; nothing reads them yet.
+
+### AMEND-2026-11-29-08
+
+- **Version bump:** 1.38 → 1.39
+- **Changed sections:** data-model §4
+- **Reason:** #266 — §4's ADR candidate, settled by ADR-0022; its "enforced nowhere at
+  runtime" was also stale since ADR-0019's validation.
+- **Previous text:** `category` not an enum in code, the constraint enforced nowhere, and an
+  open choice between an enum and the string contract.
+- **New text:** the string contract, the three meaningful values, and the runtime check
+  that does exist.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0022.
+- **Risk:** LOW — documentation only; behaviour is unchanged.
+
+### AMEND-2026-11-29-07
+
+- **Version bump:** 1.37 → 1.38
+- **Changed sections:** brief Success Outcomes
+- **Reason:** #264 — AMEND-2026-11-29-06 resolved brief Q1 but left outcome 3 and the note
+  beneath it saying no measurement method was agreed.
+- **Previous text:** outcome 3 `[OPEN - REQUIRES INPUT]`; "no target numbers or dates are set".
+- **New text:** outcome 3's signal is ADR-0021's evaluation; no dates are set by design.
+- **Affected backlog tasks:** none
+- **ADR impact:** none.
+- **Risk:** LOW — documentation only.
+
+### AMEND-2026-11-29-06
+
+- **Version bump:** 1.36 → 1.37
+- **Changed sections:** PRD §1 Objective 3, US-004 (PRD 1.3); brief Open Questions;
+  milestones M3
+- **Reason:** #261. The owner chose an opt-in evaluation harness; ADR-0021 decides it.
+- **Previous text:** Objective 3's target and method, and US-004's last criterion, were
+  `[OPEN - REQUIRES INPUT]`.
+- **New text:** precision@5 with each of two contrasting profiles against no profile, over
+  `evals/relevance/`; target: higher than the baseline for every profile.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0021.
+- **Risk:** LOW — a development tool and documentation; nothing in the package changes.
+
+### AMEND-2026-11-29-05
+
+- **Version bump:** 1.35 → 1.36
+- **Changed sections:** technical-spec §6; api-contracts §3.2; PRD NFR-008 (PRD 1.2)
+- **Reason:** #258, the owner's "measure first" for NFR-008. Nothing recorded tokens, so a
+  run's cost could not be known.
+- **Previous text:** §6, "no performance target has ever been specified or measured".
+- **New text:** what each run logs, where the counts come from, and that the target is set
+  from those measurements.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0020.
+- **Risk:** LOW — additive: new log lines and a non-abstract method.
+
+### AMEND-2026-11-29-04
+
+- **Version bump:** 1.34 → 1.35
+- **Changed sections:** technical-spec §2.4, §5
+- **Reason:** ADR-0019, decision 1. With #251 and #252 already folded, this completes the
+  ADR and settles §5's ADR candidate.
+- **Previous text:** articles were pasted into prompts as `Article N:` / `Title:` lines; §5
+  said no prompt-injection mitigation exists.
+- **New text:** escaped `<article number="N">` elements, a fixed data notice on every system
+  prompt, and §5's account of the mitigations and the residual risk.
+- **Affected backlog tasks:** none
+- **ADR impact:** completes ADR-0019.
+- **Risk:** LOW — prompts change, so scores may shift slightly for the same articles.
+
+### AMEND-2026-11-29-03
+
+- **Version bump:** 1.33 → 1.34
+- **Changed sections:** technical-spec §2.5, §2.7; api-contracts §4; PRD US-009 (PRD 1.1)
+- **Reason:** #252 — Slack, Teams, Google Chat and the period report rendered titles and
+  summaries as markup, contrary to NFR-003; a feed title could notify a Slack channel.
+- **Previous text:** only the email HTML part escaped; Teams used a Markdown `[title](link)`;
+  every adapter emitted every link, whatever its scheme.
+- **New text:** per-platform escaping; Teams articles as `TextRun`s; only `http(s)` links are
+  made clickable, everywhere.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0019, decisions 3 and 4.
+- **Risk:** MEDIUM — the Teams payload changes shape (`RichTextBlock`, schema 1.2+, within
+  the card's declared 1.4).
+
+### AMEND-2026-11-29-02
+
+- **Version bump:** 1.32 → 1.33
+- **Changed sections:** technical-spec §2.4
+- **Reason:** #251 — `article_number` 0 wrote onto the last article of a batch, a repeated
+  number delivered an article twice, and scores were never range-checked. ADR-0019 decides
+  the validation.
+- **Previous text:** answers were applied as returned.
+- **New text:** the validation rules, and that a bad entry costs one article, not its batch.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0019, decision 2.
+- **Risk:** LOW — a well-formed answer applies exactly as before.
+
+### AMEND-2026-11-29-01
+
+- **Version bump:** 1.31 → 1.32
+- **Changed sections:** api-contracts §5
+- **Reason:** ADR-0018 settles §5's open question on interface guarantees (#248).
+- **Previous text:** no interface is versioned or guaranteed; whether they become so was open.
+- **New text:** from 0.5.0 the three surfaces follow SemVer's 0.x convention, full guarantees
+  from 1.0; what is and is not covered.
+- **Affected backlog tasks:** none
+- **ADR impact:** implements ADR-0018.
+- **Risk:** LOW — documentation; the promise binds future releases.
+
+### AMEND-2026-11-28-11
+
+- **Version bump:** 1.30 → 1.31
+- **Changed sections:** technical-spec §1.1; data-model §2.2
+- **Reason:** CHANGE-0007 delivered (ADR-0017). Its slices were folded with the code
+  (AMEND-2026-11-28-09, -10); this is the delivery audit. It completes milestone M4.
+- **Previous text:** the flow and the lifecycle went straight from filtering to summarising.
+- **New text:** both show the optional article-text step between them.
+- **Affected backlog tasks:** TASK-033 … TASK-037
+- **ADR impact:** none.
+- **Risk:** LOW — documentation only.
+
+### AMEND-2026-11-28-10
+
+- **Version bump:** 1.29 → 1.30
+- **Changed sections:** technical-spec §2.4, §5, §6; data-model (`NewsArticle.text`)
+- **Reason:** CHANGE-0007 (ADR-0017), second slice. TASK-034's fetcher and TASK-035's step
+  give the summarising prompt the article's own text when `fetch_article_text` is on.
+- **Previous text:** "Summaries can therefore only restate the feed's teaser. Fetching full
+  article text would lift that … it would arrive as a `CHANGE-NNNN`, not a fix."
+- **New text:** scoring stays on the description; with article text on, the survivors' pages
+  are read politely after filtering and the summarising prompt includes their text.
+- **Affected backlog tasks:** TASK-034, TASK-035
+- **ADR impact:** none — implements ADR-0017.
+- **Risk:** LOW — off by default; every fetch failure falls back to the description.
+
+### AMEND-2026-11-28-09
+
+- **Version bump:** 1.28 → 1.29
+- **Changed sections:** technical-spec §1.2, §2.1 (`check`), §2.2; api-contracts §2
+- **Reason:** CHANGE-0007 (ADR-0017), folded task by task. TASK-033 adds the two settings and
+  the optional `fulltext` extra, whose absence is reported before any work.
+- **Previous text:** no article-text keys or extra.
+- **New text:** `fetch_article_text` (default false) and `article_text_max_chars` (default
+  4000); a missing extra fails `check` and `run` up front when the feature is on.
+- **Affected backlog tasks:** TASK-033
+- **ADR impact:** none — implements ADR-0017.
+- **Risk:** LOW — off by default; nothing fetches article text yet.
+
+### AMEND-2026-11-28-08
+
+- **Version bump:** 1.27 → 1.28
+- **Changed sections:** technical-spec §2.3, §6, §8
+- **Reason:** a defect fix (#229). 7 of the 25 bundled feeds failed on every run (403, 404 or
+  429). Two moved (Tech in Asia, VentureBeat, now via their FeedBurner feeds); four outlets
+  closed or withdrew their feeds and were replaced within their region (KrASIA → SCMP Tech,
+  ArcticStartup → UKTN, Protocol → GeekWire, Axios Tech → WIRED Business); Indie Hackers
+  has no feed any more and was dropped.
+- **Previous text:** "`US/NORAM` (11) = 25 feeds"; "the 25 bundled feeds can take at most
+  12.5 minutes"; "25 public RSS feeds".
+- **New text:** `US/NORAM` (10) = 24 feeds; at most 12 minutes; 24 public RSS feeds.
+- **Affected backlog tasks:** none
+- **ADR impact:** none.
+- **Risk:** LOW — feed content only; digests from default installs draw on 24 working feeds
+  instead of 18.
+
+### AMEND-2026-11-28-07
+
+- **Version bump:** 1.26 → 1.27
+- **Changed sections:** technical-spec §1.1, §6; data-model §2.2, §3
+- **Reason:** CHANGE-0006 delivered (ADR-0015). Its two slices were folded with the code
+  (AMEND-2026-11-28-05, -06); this is the delivery audit.
+- **Previous text:** the flow and the data-model lifecycle named `RSSSource.fetch()` alone;
+  the dedup invariant spoke of one source.
+- **New text:** a source list is merged before scoring, deduplicated across sources with the
+  first-listed winning; its fetch bounds add up (§6).
+- **Affected backlog tasks:** TASK-029 … TASK-032
+- **ADR impact:** none.
+- **Risk:** LOW — documentation only.
+
+### AMEND-2026-11-28-06
+
+- **Version bump:** 1.25 → 1.26
+- **Changed sections:** technical-spec §1, §2.3; api-contracts §3.4
+- **Reason:** CHANGE-0006 (ADR-0015), second slice. TASK-030 combines the listed sources.
+- **Previous text:** "One invocation fetches articles from one source"; "one source serves
+  a run".
+- **New text:** a list is served by `CombinedSource`: list order, first-listed wins on the
+  same link or title, a raising source isolated and logged, one scoring pool.
+- **Affected backlog tasks:** TASK-030
+- **ADR impact:** none — implements ADR-0015.
+- **Risk:** LOW — the string form returns the single adapter as before.
+
+### AMEND-2026-11-28-05
+
+- **Version bump:** 1.24 → 1.25
+- **Changed sections:** technical-spec §2.1 (`check`), §2.2; api-contracts §1, §2
+- **Reason:** CHANGE-0006 (ADR-0015), folded task by task. TASK-029 lets `source` be a list.
+- **Previous text:** `source` — string.
+- **New text:** `source` — a string, or a non-empty list of distinct names, each reported by
+  index when malformed or unknown.
+- **Affected backlog tasks:** TASK-029
+- **ADR impact:** none — implements ADR-0015.
+- **Risk:** LOW — the string form is unchanged; a list validates but is not yet combined.
+
+### AMEND-2026-11-28-04
+
+- **Version bump:** 1.23 → 1.24
+- **Changed sections:** technical-spec §1, §1.1, §1.2, §2.4, §5, §6
+- **Reason:** CHANGE-0005 delivered (ADR-0014). Its two slices were folded with the code
+  (AMEND-2026-11-28-02, -03); this is the delivery audit for claims that still assumed RSS
+  was the only source.
+- **Previous text:** "One invocation fetches RSS articles"; the flow diagram's
+  `RSSSource.fetch()`; "Feed content is untrusted input".
+- **New text:** one source per run, RSS or Hacker News; source content is untrusted; the
+  Hacker News request is bounded in §6.
+- **Affected backlog tasks:** TASK-025 … TASK-028
+- **ADR impact:** none.
+- **Risk:** LOW — documentation only.
+
+### AMEND-2026-11-28-03
+
+- **Version bump:** 1.22 → 1.23
+- **Changed sections:** technical-spec §2.3, §8; data-model §2 (article fields); api-contracts §2
+- **Reason:** CHANGE-0005 (ADR-0014), second slice. TASK-026 ships the `hackernews` adapter.
+- **Previous text:** "`RSSSource` is the only source implementation shipped".
+- **New text:** two sources ship; §2.3 gains a Hacker News subsection (request, ordering,
+  mapping, bounds, failure).
+- **Affected backlog tasks:** TASK-026
+- **ADR impact:** none — implements ADR-0014.
+- **Risk:** LOW — a new source selected only by name; RSS is unchanged.
+
+### AMEND-2026-11-28-02
+
+- **Version bump:** 1.21 → 1.22
+- **Changed sections:** technical-spec §2.2; api-contracts §2
+- **Reason:** CHANGE-0005 (ADR-0014), folded task by task. TASK-025 adds the two Hacker News
+  settings to the defaults and the validated schema.
+- **Previous text:** no Hacker News keys.
+- **New text:** `hn_min_points` (int ≥ 0, default 100) and `hn_max_stories` (int 1–1000,
+  default 30), validated whichever source is selected.
+- **Affected backlog tasks:** TASK-025
+- **ADR impact:** none — implements ADR-0014.
+- **Risk:** LOW — two inert keys; no adapter reads them yet.
+
+### AMEND-2026-11-28-01
+
+- **Version bump:** 1.20 → 1.21
+- **Changed sections:** technical-spec §2.4, §9
+- **Reason:** an owner decision (#210). The last open §9 item — prompts omit article URLs —
+  is accepted as a known limitation rather than remediation work.
+- **Previous text:** §9 listed "**Prompts omit article URLs**" as open, under "[OPEN -
+  REQUIRES INPUT] Which of the remaining items are accepted as known limitations".
+- **New text:** §2.4 states the limitation and why it stands (the URL alone adds little; C12
+  is met by renderers; full-text fetching would be a change); §9 has no open items.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — no behaviour changes.
+- **Risk:** LOW — documentation only.
+
+### AMEND-2026-11-27-17
+
+- **Version bump:** 1.19 → 1.20
+- **Changed sections:** technical-spec §2.5
+- **Reason:** a defect fix (#202). The Slack footer credited Claude whatever `llm_provider`
+  was set.
+- **Previous text:** "The Slack footer is hard-coded to `"🤖 Curated by Claude"` regardless
+  of the configured provider."
+- **New text:** the footer credits Daily Scout; adapters are not told the provider.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — the delivery interface is unchanged.
+- **Risk:** LOW — one line of Slack output; snapshots updated for that line only.
+
+### AMEND-2026-11-27-16
+
+- **Version bump:** 1.18 → 1.19
+- **Changed sections:** technical-spec §9
+- **Reason:** a defect fix (#200). The `e2e` job exported three provider secrets that no
+  test read, and ran tests the `test` job already runs on both Python versions.
+- **Previous text:** §9.2 "The dedicated `e2e` CI job injects secrets no test consumes."
+- **New text:** §9.2 moves to the resolved table. One open item remains: prompts omit
+  article URLs, which is a product decision rather than a defect.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — the removed job was not a required check, and every test it ran still
+  runs in `test`.
+
+### AMEND-2026-11-27-15
+
+- **Version bump:** 1.17 → 1.18
+- **Changed sections:** technical-spec §1.2, §2.5, §5, §9
+- **Reason:** a defect fix (#198). The email adapter always connected in plaintext and
+  waited to negotiate STARTTLS, so `EMAIL_SMTP_PORT=465` — implicit TLS by assignment
+  (RFC 8314) — timed out on every run.
+- **Previous text:** "STARTTLS only" (§1.2); "`smtplib` + `starttls()`" (§2.5); "SMTP
+  upgrades with `starttls()`" and "SMTP has no implicit-TLS path" (§5); §9.2.
+- **New text:** port 465 connects with `SMTP_SSL` under the same verifying context and
+  timeout; every other port uses STARTTLS as before. Selected by port, not by a new
+  setting. §9.2 moves to the resolved table, leaving two open items.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — no new configuration key; `EMAIL_SMTP_PORT` keeps its meaning.
+- **Risk:** LOW — only port 465 changes, and it never worked before.
+
+### AMEND-2026-11-27-14
+
+- **Version bump:** 1.16 → 1.17
+- **Changed sections:** technical-spec §2.5, §2.7, §9; api-contracts §4; data-model §3
+- **Reason:** a defect fix (#196). Delivery adapters left an article out of the message when
+  its category was neither `Tech` nor `Business`, although it was still delivered and
+  recorded — so it was never shown and, being recorded, never sent again.
+- **Previous text:** "silently dropped from the rendered body" (technical-spec §2.5); "any
+  other category is dropped from the body" (api-contracts §4); "anything else is dropped
+  from the body" (data-model §3); §9.1.
+- **New text:** such articles render in a final *Other* section in all four adapters, as the
+  period report already did. §9.1 moves to the resolved table, leaving three open items.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — output for `Tech` and `Business` articles is unchanged (snapshots pass);
+  a message only gains a section it previously lost articles from.
+
+### AMEND-2026-11-27-13
+
+- **Version bump:** 1.15 → 1.16
+- **Changed sections:** technical-spec §2.1, §9; api-contracts §1 (`check`)
+- **Reason:** a defect fix (#189). `check` skipped `store`, and stopped at the first schema
+  problem before checking adapter names.
+- **Previous text:** "in two passes … only if the schema passes … **`store` is not
+  checked**" (technical-spec §2.1, api-contracts §1); §9.5.
+- **New text:** every problem in one run, `store` included; a key the schema flagged is not
+  reported twice. §9.5 moves to the resolved table, leaving four open items — the four the
+  baseline's §9 still carried before the accuracy pass.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — `check` reports more, never less; output for a valid config is unchanged.
+
+### AMEND-2026-11-27-12
+
+- **Version bump:** 1.14 → 1.15
+- **Changed sections:** technical-spec §9; api-contracts §1 (`report`)
+- **Reason:** a defect fix (#190, last of three PRs). `report` ended in a traceback for a
+  config file that was not valid JSON and for an unknown `store` name.
+- **Previous text:** api-contracts §1 "is not handled: it surfaces as a traceback"; §9.6.
+- **New text:** both are one-line errors, exit 1. §9.6 moves to the resolved table; with it,
+  every failure #190 listed is handled.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — the exit code was already 1.
+
+### AMEND-2026-11-27-11
+
+- **Version bump:** 1.13 → 1.14
+- **Changed sections:** technical-spec §2.2, §2.6, §9; api-contracts §1 (`check`)
+- **Reason:** a defect fix (#190, second of three PRs). Two `run` failures ended in a
+  traceback: a configured `feed_path` naming no file, and a provider whose optional SDK is
+  not installed. A `feed_path` naming a non-JSON file did the same; §9 had not listed it.
+- **Previous text:** §2.6 "Exceptions outside that handled set still propagate as an
+  unhandled traceback … `FileNotFoundError` … `ImportError`"; §9.6 listed both.
+- **New text:** §2.2 checks `feed_path` at load, reported with schema problems; §2.6 handles a
+  missing SDK, naming the extra. §9.6 keeps only the two `report` cases.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — both already exited 1; `check` now also catches the `feed_path` case.
+
+### AMEND-2026-11-27-10
+
+- **Version bump:** 1.12 → 1.13
+- **Changed sections:** technical-spec §2.6, §4.3, §9; api-contracts §1
+- **Reason:** a defect fix (#190, first of three PRs). A `StoreError` from recording a
+  delivery, after the digest was sent, ended the run in a traceback.
+- **Previous text:** §4.3 "ends the run with an unhandled `StoreError` naming the store";
+  §2.6 and §9.6 listed it among the tracebacks.
+- **New text:** it is a handled failure: logged as an error naming the store and warning that
+  the articles may be delivered again, exit 1. §9.6 keeps the remaining four tracebacks.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — satisfies ADR-0011 / `@AC-memory-8` (a store that cannot be written
+  fails the run, naming the store)
+- **Risk:** LOW — the exit code was already 1; only the report changes.
+
+### AMEND-2026-11-27-09
+
+- **Version bump:** 1.11 → 1.12
+- **Changed sections:** technical-spec §2.1, §9; api-contracts §1
+- **Reason:** a defect fix (#188). A path named by `--config` or `$DAILYSCOUT_CONFIG` that did
+  not exist silently yielded the defaults; it is now an error.
+- **Previous text:** "A named file that does not exist silently yields the defaults" (§2.1);
+  "is not an error: the defaults are used silently" (api-contracts §1); §9 item 5.
+- **New text:** only the implicit `config.json` may be absent; a named missing file fails with
+  exit 1. §9 item 5 moves to the resolved table; items 6–7 become 5–6.
+- **Affected backlog tasks:** none (TASK-006's "no config keeps working" still holds)
+- **ADR impact:** none
+- **Risk:** LOW — a user whose `--config` pointed at a missing file was getting the defaults;
+  they now get an error naming the path.
+
+### AMEND-2026-11-27-08
+
+- **Version bump:** 1.10 → 1.11
+- **Changed sections:** technical-spec header, §1, §2.1–§2.7, §3, §4, §5, §6, §7, §9;
+  api-contracts §1–§5 (adds §3.5 `ArticleStore`); data-model §1–§3, §7
+- **Reason:** no requirement changed. An independent audit of all three documents against the
+  code found nearly sixty claims that were false or stale. Most were falsified by fixes —
+  #63, #134, #135, #179 — whose PRs changed the code and not the spec; a few had survived
+  every fold since the baseline ("no state of any kind between runs").
+- **Previous text:** recoverable from the commits of this amendment; the denylist in
+  `tests/test_spec_accuracy.py` names the eight most consequential.
+- **New text:** each section describes the code as it runs. §9 gains three items (5–7) for
+  defects the audit found — a missing named config silently yields defaults, `check` skips
+  `store`, and five failures surface as tracebacks — rather than the spec describing intended
+  behaviour.
+- **Affected backlog tasks:** none
+- **ADR impact:** none. api-contracts §3.4 (Registration) keeps its number because ADR-0010
+  and the backlog cite it; `ArticleStore` is added as §3.5.
+- **Risk:** LOW — documentation only. `test_spec_accuracy.py` now checks the classes of drift
+  found here: extension methods and entry-point groups, §9 and section cross-references.
+
+### AMEND-2026-11-27-07
+
+- **Version bump:** 1.9 → 1.10
+- **Changed sections:** technical-spec §2.4, §9; PRD §4 (NFR-001)
+- **Reason:** a defect fix. §9.5 recorded that the Gemini SDK defaults to no timeout; the
+  adapter now sets 600 seconds. With it, every network call the pipeline makes is bounded.
+- **Previous text:** §9.5 "Gemini calls have no timeout."; NFR-001 "gap: Gemini".
+- **New text:** §2.4 states each provider's request timeout; the §9 entry moves to the
+  resolved table; NFR-001 lists the bound for every call.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — a Gemini request slower than 600 seconds now fails and is retried.
+
+### AMEND-2026-11-27-06
+
+- **Version bump:** 1.8 → 1.9
+- **Changed sections:** technical-spec §1.2, §2.5, §9; PRD §4 (NFR-001)
+- **Reason:** a defect fix. §9 recorded that `smtplib.SMTP` was constructed with no timeout;
+  it now has 30 seconds per socket operation, like the webhooks.
+- **Previous text:** §9.5 "The SMTP connection has no timeout."; NFR-001 "gap: SMTP".
+- **New text:** §1.2 and §2.5 state the timeout; the §9 entry moves to the resolved table.
+  Checking which calls NFR-001 now covers found one more gap: the Gemini SDK's default
+  timeout is `None`. §9.5 records it and NFR-001 names it, rather than claiming the
+  requirement met.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — a mail server slower than 30 seconds per operation now fails delivery
+  instead of delaying it.
+
+### AMEND-2026-11-27-05
+
+- **Version bump:** 1.7 → 1.8
+- **Changed sections:** technical-spec §1.2, §2.3, §5, §6, §9; PRD §4 (NFR-001)
+- **Reason:** a defect fix, not a requirement change. NFR-001 already required that no
+  source can hang a run; §9 recorded feed fetching as the gap. Feeds are now downloaded with
+  a 10-second socket timeout and a 30-second overall deadline.
+- **Previous text:** §2.3 "No network timeout is set."; §9.5 "No network timeout on
+  `feedparser.parse`."; PRD NFR-001 "gap: technical-spec §9.15" (a stale reference).
+- **New text:** §2.3 describes the bounded download; §9.5 now records the remaining gap,
+  the SMTP connection; the resolved table gains the feed timeout.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — follows the `requests`-with-timeout pattern delivery already uses
+- **Risk:** LOW — a feed slower than 30 seconds is now skipped where it previously delayed
+  the run.
+
+### AMEND-2026-11-27-04
+
+- **Version bump:** 1.6 → 1.7
+- **Changed sections:** technical-spec §2.2, §2.4, §2.7; api-contracts §2; data-model §2.1;
+  PRD US-004, US-005
+- **Reason:** CHANGE-0004 delivered. The spec described `user_context` as the reader model,
+  recorded reasoning as never rendered, and the PRD left the surfacing of reasoning open.
+- **Previous text:** quoted in
+  `docs/changes/archive/CHANGE-0004-reader-profile/spec-delta.md`.
+- **New text:** §2.4 describes the profile and the neutral default; §2.2 its validation; §2.7
+  reasoning in reports; api-contracts adds `profile` and deprecates `user_context`.
+- **Affected backlog tasks:** TASK-020, TASK-021, TASK-022, TASK-023, TASK-024
+- **ADR impact:** implements ADR-0013
+- **Risk:** MEDIUM — a user-visible behaviour change: installs with no reader described are
+  now scored with a neutral prompt instead of a Polish/European persona. Recorded as BREAKING
+  in the CHANGELOG, and reversible from `config.example.json`.
+
+**Also corrected:** §2.2's `_DEFAULT_CONFIG` table, labelled the complete set, listed 8 of 11
+keys. The earlier stale-claim sweep searched for the phrase "8 keys" rather than checking the
+table against the code, so it survived two folds; the table is now generated from the code.
+
+### AMEND-2026-11-27-03
+
+- **Version bump:** 1.5 → 1.6
+- **Changed sections:** technical-spec §9
+- **Reason:** #133 corrected the user documentation that §9 recorded as diverging from the
+  code — `--verbose`, `retry_max_attempts`, `init` versus `config.example.json`, and
+  `CLAUDE.md` naming a nonexistent model. The divergences no longer exist, so listing them as
+  open would make §9 false.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — documentation only.
+
+### AMEND-2026-11-27-02
+
+- **Version bump:** 1.4 → 1.5
+- **Changed sections:** technical-spec §2.2, §9; api-contracts §1 (`init`)
+- **Reason:** §2.2 recorded the default config path as derived from `__file__` — accurate,
+  but describing a bug: once installed, that path pointed inside the Python installation, so a
+  `config.json` written by `dailyscout init` was never read. The code now uses the working
+  directory, which `init` and the user documentation always assumed. Separately,
+  api-contracts still said `init` writes "the 8 default keys"; there are 11.
+- **Affected backlog tasks:** none
+- **ADR impact:** none — a bug fix aligning code with documented behaviour
+- **Risk:** LOW — a checkout run from the repository root resolves the same file as before;
+  only installed users see a change, and for them it is the fix.
+
+### AMEND-2026-11-27-01
+
+- **Version bump:** 1.3 → 1.4
+- **Changed sections:** technical-spec §9
+- **Reason:** #143 resolved two entries §9 listed as open — the test suite could reach real
+  provider APIs, and `tests/test_sources_rss.py` imported the package under a second name.
+  Leaving them would make §9 state things that are no longer true.
+- **New text:** both moved to §9's resolved table; remaining entries renumbered 1–10.
+- **Affected backlog tasks:** none
+- **ADR impact:** none
+- **Risk:** LOW — documentation only.
+
+### AMEND-2026-09-16-02
+
+- **Version bump:** 1.2 → 1.3
+- **Changed sections:** technical-spec §2.1, §2.7 (new); api-contracts §1
+- **Reason:** CHANGE-0003 delivered. The spec described no reporting capability, and
+  `delivered_between` had no caller.
+- **Previous text:** quoted verbatim in
+  `docs/changes/archive/CHANGE-0003-period-reports/spec-delta.md`.
+- **New text:** §2.7 describes reporting; §2.1 and api-contracts §1 document the commands.
+- **Affected backlog tasks:** TASK-016, TASK-017, TASK-018, TASK-019
+- **ADR impact:** implements ADR-0012 (accepted 2026-09-16)
+- **Risk:** LOW — purely additive. No existing command changed behaviour, no rendered digest
+  payload moved, and the store gained no column. A user who never runs `report` sees nothing
+  different.
+
+**Also corrected, beyond CHANGE-0003's stated scope:** §2.1 claimed the CLI had "two
+commands" and that `init` writes "8 `_DEFAULT_CONFIG` keys". Both were falsified by earlier
+milestones — `check` shipped in M0 and was never folded into the CLI section, and the default
+config has grown to 11 keys. Recorded here as factual corrections rather than requirement
+changes, and found by auditing the spec against the running tool rather than by reading it.
+
+### AMEND-2026-09-16-01
+
+- **Version bump:** 1.1 → 1.2
+- **Changed sections:** technical-spec §2.3, §4.1, §4.2, §4.3 (new); data-model §5, §6;
+  api-contracts §2
+- **Reason:** CHANGE-0002 delivered. The spec stated that deduplication held "within one
+  invocation only" and that there was "no persistence: no database, no cache, no file store".
+  Both are now false.
+- **Previous text:** quoted verbatim in
+  `docs/changes/archive/CHANGE-0002-article-store/spec-delta.md`.
+- **New text:** §4.3 describes the store, its retention and its failure modes; data-model §5
+  and §6 become retention and schema versioning.
+- **Affected backlog tasks:** TASK-008 … TASK-013, TASK-015
+- **ADR impact:** implements ADR-0011 (accepted 2026-09-16)
+- **Risk:** MEDIUM — a user-visible behaviour change (articles are no longer re-delivered)
+  and a new failure mode (an unusable store fails the run). Both are recorded in the
+  CHANGELOG. No rendered output changed; delivery snapshots are unmodified.
+
+### AMEND-2026-09-12-01
+
+- **Version bump:** 1.0 → 1.1
+- **Changed sections:** technical-spec §2.2, §2.3, §2.4, §2.5, §2.6, §3.1, §3.4, §9;
+  api-contracts §2, §3.4
+- **Reason:** CHANGE-0001 delivered. The baseline recorded three hard-coded `if/elif`
+  dispatch chains, silent fallbacks to Claude and Slack, an unselectable source adapter, and
+  no configuration validation. All four statements are now false, so leaving them would make
+  the spec describe a system that no longer exists — the drift the baseline was written to end.
+- **Previous text:** see `docs/changes/archive/CHANGE-0001-plugin-registry/spec-delta.md`,
+  which quotes every replaced passage verbatim.
+- **New text:** as applied to `docs/spec/`; §3.4 now documents the registry, entry-point
+  groups, package-relative targets, and the raise-on-unknown-name contract.
+- **Affected backlog tasks:** TASK-001, TASK-002, TASK-003, TASK-004, TASK-005, TASK-006,
+  TASK-007, TASK-014
+- **ADR impact:** ADR-0002 superseded by ADR-0010 (already recorded; this amendment
+  implements it)
+- **Risk:** MEDIUM — two user-visible breaking changes (unknown `llm_provider` and
+  `delivery_platform` now fail instead of defaulting), both recorded in the CHANGELOG. No
+  rendered output changed; the delivery snapshots are unmodified.
+
+**Also corrected in §9** (factual corrections, not requirement changes): five entries the
+baseline listed as open defects have been resolved — the unrunnable wheel and the `0.1.0`
+version (#134), unescaped email HTML (#135), ADR-0002's unbuilt architecture, and
+documentation keys reaching the runtime config. They are recorded as resolved rather than
+deleted, and the remaining entries are renumbered 1–12.
+
+---
+
+## Amendment Template
+
+When adding an amendment, copy this block into the changelog and fill it in:
+
+```
+### AMEND-[YYYY-MM-DD]-[SEQ]
+- **Version bump:** 0.x → 0.y
+- **Changed sections:** §[x.x], §[y.y]
+- **Reason:** [Why this change was needed]
+- **Previous text:** [Exact quote of what was replaced]
+- **New text:** [Exact replacement text]
+- **Affected backlog tasks:** TASK-[XXX], TASK-[YYY]
+- **ADR impact:** [None / ADR-XXXX superseded by ADR-YYYY]
+- **Risk:** [LOW / MEDIUM / HIGH — regression risk to completed tasks]
+```

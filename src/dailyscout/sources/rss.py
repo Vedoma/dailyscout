@@ -12,19 +12,29 @@ from datetime import datetime, timedelta, timezone
 from typing import Any
 
 import feedparser
+import requests
 
 from ..config import load_feed_sources
-from ..helpers import strip_html
+from ..helpers import html_to_text, run_with_deadline, strip_html
 from ..models import NewsArticle
 from .base import SourceAdapter
 
 logger = logging.getLogger(__name__)
 
+#: Longest a single connect or read on a feed's socket may block.
+SOCKET_TIMEOUT_SECONDS = 10
+
+#: Longest one feed's retrieval may take in total. The socket timeout alone
+#: would not bound it: a server sending a byte every few seconds never trips a
+#: per-read timeout, and name resolution is not covered by it at all.
+FEED_DEADLINE_SECONDS = 30
+
 
 class RSSSource(SourceAdapter):
     """Fetch articles from a collection of RSS feeds defined in a JSON file.
 
-    Feed sources are loaded from a JSON file (default ``feeds/default.json``)
+    Feed sources are loaded from a JSON file (default: the ``default.json``
+    bundled with the package)
     that maps region names to lists of feed descriptors.
     """
 
@@ -33,7 +43,7 @@ class RSSSource(SourceAdapter):
 
         Args:
             feed_path: Path to the feed sources JSON file.  When ``None``,
-                defaults to ``feeds/default.json`` in the project root.
+                defaults to the feed file bundled with the package.
         """
         self._feed_path = feed_path
 
@@ -44,22 +54,94 @@ class RSSSource(SourceAdapter):
         than ``config["hours_back"]`` hours.
 
         Args:
-            config: Pipeline configuration dictionary.
+            config: Pipeline configuration dictionary.  ``config["feed_path"]``
+                selects a custom feed file when the adapter was constructed
+                without an explicit one.
 
         Returns:
             De-duplicated list of recent articles across all feeds and regions.
         """
         hours_back: int = config.get("hours_back", 24)
         entries_per_feed: int = config.get("entries_per_feed", 20)
+        text_limit: int = config.get("article_text_max_chars", 4000)
 
-        sources = load_feed_sources(self._feed_path)
-        return _fetch_articles(sources, hours_back, entries_per_feed)
+        # An explicit constructor argument wins, so programmatic callers and
+        # tests keep full control; otherwise the config key decides, and
+        # failing that the feed file bundled with the package is used.
+        feed_path = self._feed_path or config.get("feed_path")
+        sources = load_feed_sources(feed_path)
+        return _fetch_articles(sources, hours_back, entries_per_feed, text_limit)
+
+
+def _parse_feed(url: str) -> Any:
+    """Retrieve one feed within a deadline and parse it.
+
+    feedparser fetches URLs itself but accepts no timeout, so one
+    unresponsive feed could hang a run indefinitely. The feed is downloaded
+    on a worker thread instead, and abandoned if it has not arrived within
+    ``FEED_DEADLINE_SECONDS``. The thread is a daemon, so an abandoned
+    download can neither block the run nor keep the process alive.
+
+    Args:
+        url: The feed URL.
+
+    Returns:
+        The parsed feed, as returned by :func:`feedparser.parse`.
+
+    Raises:
+        TimeoutError: The feed did not arrive within the deadline.
+        requests.RequestException: The feed could not be retrieved, a single
+            socket operation timed out, or the server answered with an HTTP
+            error.
+    """
+    content, headers = run_with_deadline(
+        lambda: _download(url), FEED_DEADLINE_SECONDS, f"feed {url}"
+    )
+    return feedparser.parse(content, response_headers=headers)
+
+
+def _download(url: str) -> tuple[bytes, dict[str, str]]:
+    """Fetch a feed's bytes, with every socket operation under a timeout.
+
+    Args:
+        url: The feed URL.
+
+    Returns:
+        The body, and the response headers feedparser uses to detect the
+        encoding and resolve relative links.
+    """
+    response = requests.get(
+        url,
+        timeout=SOCKET_TIMEOUT_SECONDS,
+        headers={"User-Agent": feedparser.USER_AGENT},
+    )
+    response.raise_for_status()
+    headers = {
+        "content-type": response.headers.get("Content-Type", ""),
+        "content-location": response.url,
+    }
+    return response.content, headers
+
+
+def _entry_text(entry: Any, limit: int) -> str | None:
+    """The entry's own content as plain text, capped; ``None`` without any.
+
+    ``content:encoded`` (RSS) and Atom ``content`` both arrive as
+    ``entry.content``, a list of parts; a Substack post or a full-text blog
+    carries the whole post there (ADR-0027).
+    """
+    parts = entry.get("content") or []
+    text = "\n\n".join(
+        html_to_text(part.get("value", "")) for part in parts if part.get("value")
+    ).strip()
+    return text[:limit] if text else None
 
 
 def _fetch_articles(
     sources: dict[str, list[dict]],
     hours_back: int,
     entries_per_feed: int,
+    text_limit: int = 4000,
 ) -> list[NewsArticle]:
     """Fetch and de-duplicate articles across all feeds.
 
@@ -68,6 +150,8 @@ def _fetch_articles(
             :func:`~dailyscout.config.load_feed_sources`.
         hours_back: Only include articles published within this many hours.
         entries_per_feed: Maximum entries to read from each feed.
+        text_limit: Longest text kept from an entry's own content
+            (``article_text_max_chars``).
 
     Returns:
         De-duplicated list of :class:`~dailyscout.models.NewsArticle` instances.
@@ -83,7 +167,7 @@ def _fetch_articles(
         for feed_config in feeds:
             try:
                 logger.info("  - %s", feed_config["name"])
-                feed = feedparser.parse(feed_config["url"])
+                feed = _parse_feed(feed_config["url"])
 
                 for entry in feed.entries[:entries_per_feed]:
                     pub_date = None
@@ -118,6 +202,7 @@ def _fetch_articles(
                             published=entry.get("published", "Unknown"),
                             source=feed_config["name"],
                             region=region,
+                            text=_entry_text(entry, text_limit),
                         )
                     )
 
