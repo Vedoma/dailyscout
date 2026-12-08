@@ -10,6 +10,9 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Fixed
+- **The Docker image reaches GHCR even without Docker Hub.** The release's Docker job logged in to Docker Hub before pushing anywhere, so without `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` no image was published at all, as happened for 0.5.0. Docker Hub is now used only when its secrets are set, and the workflow can be run by hand for an existing tag to publish that release's image (#410)
+
 ## [0.5.0] - 2026-12-09 - Reader profiles, memory, knowledge base, new sources, schedules and cost
 
 ### Added
