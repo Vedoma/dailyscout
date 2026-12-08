@@ -6,6 +6,7 @@
 import json
 import os
 import tempfile
+from pathlib import Path
 
 import pytest
 
@@ -81,6 +82,27 @@ class TestPackaging:
         source = resources.files("dailyscout").joinpath("feeds/default.json")
         assert source.is_file(), "feeds/default.json is not packaged with dailyscout"
         assert json.loads(source.read_text(encoding="utf-8"))
+
+    def test_the_source_archive_is_an_allowlist(self):
+        """The sdist names what it ships, so local-only files cannot leak.
+
+        Hatch builds the sdist from everything ``.gitignore`` does not exclude,
+        but it does not read ``.git/info/exclude``. A local build therefore
+        packed any locally excluded directory with it. An anchored
+        allowlist ships the package, its tests and its legal files only.
+        """
+        import tomllib
+
+        root = Path(__file__).resolve().parents[1]
+        project = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+        include = project["tool"]["hatch"]["build"]["targets"]["sdist"]["include"]
+
+        assert include, "the sdist must list what it includes"
+        for pattern in include:
+            assert pattern.startswith("/"), f"{pattern!r} is unanchored and matches at any depth"
+            assert not pattern.lstrip("/").startswith("."), f"{pattern!r} ships a hidden path"
+            assert (root / pattern.lstrip("/")).exists(), f"{pattern!r} names nothing"
+        assert {"/src", "/LICENSE", "/NOTICE"} <= set(include)
 
     def test_declared_version_matches_package_version(self):
         """Distribution metadata and __version__ must agree.

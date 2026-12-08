@@ -10,7 +10,7 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-06 - Reader profiles, memory, knowledge base, new sources, schedules and cost
+## [0.5.0] - 2026-12-09 - Reader profiles, memory, knowledge base, new sources, schedules and cost
 
 ### Added
 - **X as a source.** Add `"x"` to `source`, set `X_BEARER_TOKEN`, and list the accounts to follow in `x.accounts`; `dailyscout discover https://x.com/<handle>` looks an account up once (one paid read) and prints its entry, so runs never pay for a lookup. Each account's posts in the run's window arrive with their full text and a link, replies and reposts left out unless asked for. Reading is bounded by `x.max_posts_per_run` (default 100) and, with `x.monthly_budget` and `prices.sources.x.post_read`, by what is left of this month's budget, worked out from what earlier runs kept. Every run logs what X cost, `dailyscout cost` lists sources beside models, and if X fails or refuses a request the rest of the run goes on. The article store moves to schema version 6 automatically on first open (ADR-0028)
@@ -69,6 +69,7 @@ the CLI, the configuration schema and the adapter interfaces, as
 - **Email HTML output is now escaped** - `title`, `summary`, `source`, and `link` originate in untrusted RSS content (or LLM output derived from it) and were interpolated into the HTML part unescaped. All four are now escaped, and `href` is restricted to `http`/`https` so a `javascript:` URL cannot be rendered as a live link. The plain-text part is deliberately unchanged (#131). Slack, Teams and Google Chat were not covered by this fix; see the next entry
 
 ### Security
+- **The source archive ships only what it names.** A locally built sdist packed every file `.gitignore` did not exclude, including files kept out of git through `.git/info/exclude`; it now contains the package, its tests and the legal files only. The wheel is unchanged
 - **Article content is presented to the model as data.** Each article now reaches the model as a numbered element whose fields are escaped, so text in a feed item or page can no longer close its own entry or forge another, and every system prompt states that article content is untrusted text to judge, never instructions to follow. Together with answer validation and per-platform escaping (see *Fixed*) this settles how untrusted content is handled; a model can still be argued into favouring an article, which ADR-0019 records as accepted risk (ADR-0019, #256)
 - **Email delivery now verifies the SMTP server's certificate.** The STARTTLS upgrade was made without a certificate check, so the connection was encrypted but the server was never authenticated, and `EMAIL_PASSWORD` was sent to whichever host answered. The certificate and hostname are now verified before logging in. A server presenting a self-signed or mismatched certificate will now be refused rather than trusted; install its CA in the system trust store if that is intended
 
