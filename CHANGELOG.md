@@ -10,7 +10,7 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
-## [0.5.0] - 2026-12-06 - Reader profiles, memory, knowledge base, new sources, schedules and cost
+## [0.5.0] - 2026-12-09 - Reader profiles, memory, knowledge base, new sources, schedules and cost
 
 ### Added
 - **X as a source.** Add `"x"` to `source`, set `X_BEARER_TOKEN`, and list the accounts to follow in `x.accounts`; `dailyscout discover https://x.com/<handle>` looks an account up once (one paid read) and prints its entry, so runs never pay for a lookup. Each account's posts in the run's window arrive with their full text and a link, replies and reposts left out unless asked for. Reading is bounded by `x.max_posts_per_run` (default 100) and, with `x.monthly_budget` and `prices.sources.x.post_read`, by what is left of this month's budget, worked out from what earlier runs kept. Every run logs what X cost, `dailyscout cost` lists sources beside models, and if X fails or refuses a request the rest of the run goes on. The article store moves to schema version 6 automatically on first open (ADR-0028)
