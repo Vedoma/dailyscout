@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.81 | **Status:** Draft | **Last Updated:** 2026-12-06
+**Version:** 1.82 | **Status:** Draft | **Last Updated:** 2026-12-08
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1187,6 +1187,7 @@ statements:
 | Prompts carry no article URL or body — only the feed's truncated description | Accepted as a known limitation (#210); rationale in §2.4 |
 | A published wheel could not run — no feed file packaged | Fixed in #134; feeds ship as package data |
 | Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
+| A locally built sdist packed every file `.gitignore` did not exclude, including locally excluded ones | Fixed: the sdist is an anchored allowlist of the package, tests and legal files <!-- AMENDED: AMEND-2026-12-08-01 --> |
 | Email HTML was not escaped | Fixed in #135 |
 | STARTTLS passed no SSL context, so the SMTP server's certificate was never verified | Fixed in #179 |
 | A separate `e2e` CI job received provider secrets that no test read, and re-ran tests the `test` job already runs | Fixed in #200; the job is removed — `tests/e2e/` runs in `test` on every push and pull request |
@@ -1211,6 +1212,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.82 | 2026-12-08 | AMEND-2026-12-08-01: §9 — resolved: the sdist is an allowlist. |
 | 1.81 | 2026-12-06 | AMEND-2026-12-06-01: api-contracts §5 — version 0.5.0 (no technical-spec section changed). |
 | 1.80 | 2026-12-04 | AMEND-2026-12-04-19: CHANGE-0013 delivered — X as a source; spec audited; M9 met in code (§1, §6). |
 | 1.79 | 2026-12-04 | AMEND-2026-12-04-18: CHANGE-0013, fourth slice — `discover` looks up X accounts (§2.1). |
