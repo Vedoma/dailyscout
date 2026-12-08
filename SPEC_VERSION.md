@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.81 |
+| **Spec Version** | 1.82 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-06 |
+| **Last Updated** | 2026-12-08 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -118,6 +118,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.79 | AMEND-2026-12-04-18 | 2026-12-04 | Vedoma | CHANGE-0013, fourth slice: `discover` looks up X accounts | TASK-082 |
 | 1.80 | AMEND-2026-12-04-19 | 2026-12-04 | Vedoma | CHANGE-0013 delivered: X as a source; spec audited; M9 met in code | TASK-079 … TASK-084 |
 | 1.81 | AMEND-2026-12-06-01 | 2026-12-06 | Vedoma | api-contracts §5: the package version is 0.5.0, the first release under ADR-0018 | — |
+| 1.82 | AMEND-2026-12-08-01 | 2026-12-08 | Vedoma | Known-defects table: the sdist is an allowlist | — |
+
+### AMEND-2026-12-08-01
+
+- **Version bump:** 1.81 → 1.82
+- **Change:** a resolved-defects row records that the source archive now lists what it
+  ships, since hatch's default packed locally excluded files from a local build.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-06-01
 
