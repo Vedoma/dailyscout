@@ -4,6 +4,13 @@ on:
   push:
     tags:
       - "v*"
+  # Build an existing release again, e.g. after Docker Hub is configured. A re-run of
+  # an old run would use the workflow as it was at that tag.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to build, e.g. v0.5.0. It also becomes `latest`."
+        required: true
 
 permissions:
   contents: read
@@ -15,8 +22,12 @@ jobs:
     env:
       # Secrets cannot be tested in an `if:`; this is empty when the secret is unset.
       DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+      # The pushed tag, or the one asked for by hand.
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.RELEASE_TAG }}
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v4
@@ -59,8 +70,8 @@ jobs:
         with:
           images: ${{ steps.registries.outputs.images }}
           tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
+            type=semver,pattern={{version}},value=${{ env.RELEASE_TAG }}
+            type=semver,pattern={{major}}.{{minor}},value=${{ env.RELEASE_TAG }}
             type=raw,value=latest
 
       - name: Build and push
