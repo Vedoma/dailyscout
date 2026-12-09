@@ -2,61 +2,75 @@
 
 Several constitution clauses are enforced by GitHub settings rather than by code in this
 repository. Those settings cannot be committed, so they are written down here: this file is
-the checklist that makes them auditable instead of assumed.
-
-Until this checklist is done, `spec-lint` still runs but nothing **blocks** a merge — the
-checks are advisory. C8 in particular ("every change is reviewable and reversible") is
-entirely a settings-level guarantee.
+the checklist that makes them auditable instead of assumed. It records what is configured
+as of 2026-12-09, when the repository became public.
 
 ## 1. Required status checks
 
-Add this as a required check on the default branch. The name matches the workflow's
-`name:` field:
-
 | Check | Workflow | Enforces |
 | --- | --- | --- |
+| `test (3.11)` … `test (3.14)` | [ci.yml](../.github/workflows/ci.yml) | ruff, mypy, the test suite and C5's 80% coverage gate |
+| `security` | [ci.yml](../.github/workflows/ci.yml) | Bandit; part of C7 |
 | `spec-lint` | [spec-lint.yml](../.github/workflows/spec-lint.yml) | the checked parts of C1, C3, C4, C5 and C10 |
 
-That is currently the **only** merge-blocking check in the repository. Read the `Status`
-column in [`constitution.md`](../constitution.md) before assuming a clause is covered:
-no clause beyond C5's coverage gate is fully machine-checked, so requiring this one check
-does not make the constitution enforced — it enforces the checked parts the `Status`
-column names, and nothing more.
+All of them are required on `main` and on `develop` (§2). Read the `Status` column in
+[`constitution.md`](../constitution.md) before assuming a clause is covered: requiring these
+checks enforces the parts that column names, and nothing more.
 
-## 2. Branch protection / ruleset on the default branch
+Three more checks run on pull requests without being required, because they do not run on
+every one:
 
-- **Require a pull request before merging** — with at least **1 approval**.
-- **Dismiss stale approvals when new commits are pushed.** Without this, an approval of a
-  compliant diff silently carries over to a non-compliant one.
-- **Require status checks to pass** — the checks in §1, with **"require branches to be up
-  to date"** on. Two PRs that each pass alone can break C1 once merged together.
-- **Require conversation resolution before merging** — C2 and C5 are review-enforced, so an
-  unresolved review thread is an unfinished gate.
-- **Block force pushes** and **restrict deletions** — C8's reversibility depends on history
-  surviving.
-- **Do not allow bypassing the above**, including for administrators. A gate an owner can
-  step around is a gate that will be stepped around under deadline.
+| Check | Workflow | Runs when |
+| --- | --- | --- |
+| `build` (Docker build) | [docker-build.yml](../.github/workflows/docker-build.yml) | the Dockerfile, `pyproject.toml` or `uv.lock` changes |
+| `dependency-review` | [dependency-review.yml](../.github/workflows/dependency-review.yml) | always; it fails only on a dependency change with a moderate or worse vulnerability, or a licence outside the permissive allow-list |
+| CodeQL | default setup (§4) | always, for Python, JavaScript and the workflows |
 
-Branch protection is also what keeps the `adr-status` bot honest: it pushes ADR status
-commits to the **PR branch**, never to trunk, and never merges.
+## 2. Branch protection
+
+**`main`** — classic branch protection:
+
+- **A pull request with 1 approval**, stale approvals dismissed on new commits.
+- **The checks in §1 must pass**, with "require branches to be up to date" on.
+- **No force pushes, no deletion.**
+- **Administrators may bypass.** The repository has one maintainer, who cannot approve
+  their own release pull request. This is a deliberate gap: an owner can step around the
+  review, but not unseen, since the merge is recorded.
+
+**`develop`** — the ruleset "develop: green checks, no force pushes":
+
+- **A pull request, with no approval required.** Agents merge their own pull requests
+  into `develop` once checks pass, so the gate is the checks, not a reviewer.
+- **The checks in §1 must pass**, from GitHub Actions only, so a status posted by anything
+  else cannot satisfy them.
+- **No force pushes, no deletion, no bypass** — administrators included. A back-merge from
+  `main` goes through a pull request too.
+
+**Merged branches are deleted automatically.**
+
+The `adr-status` bot pushes ADR status commits to the **PR branch**, never to trunk, and
+never merges.
 
 ## 3. CODEOWNERS
 
-Fill in [`.github/CODEOWNERS`](../.github/CODEOWNERS) — it ships with every rule commented
-out — then enable **Require review from Code Owners**.
+[`.github/CODEOWNERS`](../.github/CODEOWNERS) names `@akei9` for everything. Code-owner
+review is not required on `main`: with one maintainer it would demand a review the owner
+cannot give themselves.
 
-Read the warning in that file first: GitHub silently ignores a rule naming an owner who
-cannot review the repository, so a placeholder handle plus this setting yields a gate that
-appears enabled and enforces nothing.
+## 4. Security features
 
-## 4. Secret scanning (C7) — not yet wired
+All are free for a public repository:
 
-C7 says "no secrets in the repository" and names a CI secret scan as its enforcement, but
-**no such workflow exists in this repo**. Until one is added, C7 is a rule with no
-mechanism: nothing stops a committed credential.
-
-Enable GitHub's native push protection and secret scanning in the repository's Security
-settings as an interim measure, and treat adding a scanner to CI as outstanding work.
+| Feature | What it does here |
+| --- | --- |
+| **Private vulnerability reporting** | The channel [`SECURITY.md`](../SECURITY.md) names: reports arrive as draft advisories, not public issues |
+| **Secret scanning and push protection** | A push containing a recognised credential is blocked; leaked ones are alerted, with non-provider patterns and validity checks. Together with Bandit, this is C7's enforcement |
+| **Dependabot alerts and security updates** | A vulnerable dependency raises an alert and a fix pull request |
+| **Dependabot version updates** | [`dependabot.yml`](../.github/dependabot.yml): `uv` (pyproject and `uv.lock`), GitHub Actions, and the Dockerfile's digest-pinned base image, weekly into `develop` |
+| **CodeQL default setup** | Python, JavaScript (the spec-lint and ADR scripts) and the workflows themselves; it scans `main` and pull requests into it |
+| **Dependency review** | §1. It needs the **dependency graph** (Settings → Advanced Security), which the repository's owner turns on; without it the check fails with `Forbidden` |
+| **OpenSSF Scorecard** | [scorecard.yml](../.github/workflows/scorecard.yml): weekly and on each push to `main`; it publishes from `main` only |
+| **Build provenance** | Releases attest the wheel, the sdist and the GHCR image (`gh attestation verify`); the image also carries an SBOM |
 
 ## 5. Local hook (each contributor, optional but recommended)
 
@@ -67,22 +81,29 @@ git config core.hooksPath .githooks
 This runs `spec-lint` before each commit, so a finding surfaces locally rather than in
 review.
 
-## 6. Actions permissions
+## 6. Actions
 
-Default `GITHUB_TOKEN` permissions can stay read-only; each workflow requests exactly what
-it needs.
+- **Default `GITHUB_TOKEN` permissions are read-only**; each workflow requests exactly
+  what it needs.
+- **Pull requests from outside contributors wait for approval** before any workflow runs,
+  every time, not only the first. Fork pull requests get no secrets either way; this
+  keeps strangers' code off the runners until someone has read it.
+- **The comment-triggered workflows** (`adr-status.yml`, `create-followup.yml`) act only
+  for commenters with write access and pass comment text through environment variables,
+  never into a shell. `adr-status.yml` holds a write-scoped token, so it runs its script
+  from the **default branch**, never the pull request's copy; the pull request supplies
+  only the ADR file. `issue_comment` runs the default branch's copy of a workflow too, so
+  a change to either takes effect once it reaches `main`.
 
-One thing to know before enabling the `/adr` flow: `adr-status.yml` requests
-`contents: write`, checks out the **pull request's** branch, and then runs that branch's own
-copy of `.github/scripts/adr-status.mjs`. So a maintainer typing `/adr accept` executes
-PR-authored code with a write-scoped token. Cross-fork pull requests are rejected and the
-commenter must already have write access, which keeps the blast radius to existing
-collaborators — but "already trusted" is not a reason to hand a pull request a privileged
-token.
+## 7. Packages
 
-Reading that script from the default branch instead is a small change and is **outstanding
-work**, not something this checklist can configure. Until it lands, treat `/adr accept` on a
-branch you have not reviewed as running code you have not reviewed.
+- **PyPI:** published by `release.yml` through trusted publishing (environment `pypi`),
+  with PEP 740 attestations.
+- **GHCR:** `ghcr.io/vedoma/dailyscout`. The package's visibility is set on the package
+  itself, not inherited from the repository, and must be **public** for an anonymous
+  `docker pull`.
+- **Docker Hub:** optional; pushed only when `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
+  are set (#409).
 
 ## Verifying the setup
 
