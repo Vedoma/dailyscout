@@ -14,6 +14,12 @@ name: ADR status update
 # receives the comment body via an env var (never shell-interpolated) and
 # sanitizes any reason into a single history line.
 #
+# That script runs with a write-scoped token, so it is always the default
+# branch's copy, checked out separately: a pull request supplies only the ADR
+# file it changes, never the code that edits it. A change to the script itself
+# therefore takes effect once it reaches the default branch, as this workflow
+# file does (issue_comment runs the default branch's workflow).
+#
 # Assumes the repo convention of ONE ADR file per PR (the "Detect single ADR
 # file" step enforces it) and that the default branch has branch protection so
 # these bot commits land on the PR branch, not on trunk.
@@ -88,6 +94,15 @@ jobs:
           ref: ${{ steps.pr.outputs.head_ref }}
           fetch-depth: 0
 
+      - name: Checkout the trusted script from the default branch
+        if: steps.auth.outputs.authorized == 'true'
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          path: .adr-trusted
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
       - name: Detect single ADR file
         if: steps.auth.outputs.authorized == 'true'
         id: adr
@@ -121,7 +136,7 @@ jobs:
           PR_NUMBER: ${{ github.event.issue.number }}
         run: |
           export DATE="$(date -u +%Y-%m-%d)"
-          node .github/scripts/adr-status.mjs
+          node .adr-trusted/.github/scripts/adr-status.mjs
 
       - name: Report failure
         if: steps.auth.outputs.authorized == 'true' && steps.apply.outputs.ok == 'false'
