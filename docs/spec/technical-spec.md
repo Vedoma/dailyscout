@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.84 | **Status:** Draft | **Last Updated:** 2026-12-09
+**Version:** 1.85 | **Status:** Draft | **Last Updated:** 2026-12-09
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -98,7 +98,9 @@ rather than after a full fetch.
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 <!-- AMENDED: AMEND-2026-11-30-05, AMEND-2026-12-04-04, AMEND-2026-12-04-13 -->
-Group `dailyscout` with eight commands, one of them an alias and one a group of subcommands. Commands exit `0` on success and
+<!-- AMENDED: AMEND-2026-12-09-03 -->
+Group `dailyscout` with nine commands, one of them an alias and two of them groups of
+subcommands. Commands exit `0` on success and
 `1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
@@ -157,6 +159,19 @@ Group `dailyscout` with eight commands, one of them an alias and one a group of 
   `{"username", "id"}` entry for `x.accounts` and, on stderr, that it was one paid user read
   (`@AC-x-8`). No token, an unknown account or a refused request is a one-line error and
   exit 1; without the token nothing is sent.
+<!-- AMENDED: AMEND-2026-12-09-03 -->
+- **`prices`** — a group with one subcommand. **`prices suggest`** takes `--config PATH`,
+  resolved as for `run`, and suggests prices for the configured models from LiteLLM's
+  community price list (ADR-0029, `price_list.py`, read and matched as §6 states). It
+  prints, as plain text: the list's address and the time it was read, with a request to
+  check the figures against the provider's pricing page; a `"prices"` block in `USD` with
+  one entry per suggested model, valid to paste into the configuration; and a `!` line per
+  model the list does not know, per configured price that differs from the list's, per
+  long-context tier, and, with another `currency`, that nothing was converted
+  (`@AC-prices-1` … `@AC-prices-3`). With `prices` already configured it says to merge.
+  It never writes the configuration. An invalid configuration is refused before any
+  request; a list that cannot be read or parsed exits `1` with one line and no block
+  (`@AC-prices-4`). No other command reads the list (`@AC-prices-5`).
 - **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
   as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
   **`kb ask QUESTION`** answers a question from it. **`kb serve`** offers it to MCP clients
@@ -1227,6 +1242,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.85 | 2026-12-09 | AMEND-2026-12-09-03: §2.1 — `prices suggest`; nine commands (CHANGE-0014, second slice). |
 | 1.84 | 2026-12-09 | AMEND-2026-12-09-02: §6, §8 — suggested prices from the community list (CHANGE-0014, first slice). |
 | 1.83 | 2026-12-09 | AMEND-2026-12-09-01: api-contracts §5 — version 0.5.1 (no technical-spec section changed). |
 | 1.82 | 2026-12-08 | AMEND-2026-12-08-01: §9 — resolved: the sdist is an allowlist. |

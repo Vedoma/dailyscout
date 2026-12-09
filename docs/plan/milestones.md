@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.84 | **Last Updated:** 2026-12-09
+**Spec Version:** 1.85 | **Last Updated:** 2026-12-09
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -334,7 +334,7 @@ suggestion. The configuration is never written, and no other command reads the l
 ### Deliverables
 
 - [x] Reading the list and matching the configured models
-- [ ] `dailyscout prices suggest`
+- [x] `dailyscout prices suggest`
 - [ ] Documentation
 
 **Why now:** ADR-0026 left the reader to look every price up, and with X priced too, setting

@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.84 |
+| **Spec Version** | 1.85 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-09 |
 | **Spec Owner** | Vedoma |
@@ -121,6 +121,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.82 | AMEND-2026-12-08-01 | 2026-12-08 | Vedoma | Known-defects table: the sdist is an allowlist | — |
 | 1.83 | AMEND-2026-12-09-01 | 2026-12-09 | Vedoma | api-contracts §5: the package version is 0.5.1 | — |
 | 1.84 | AMEND-2026-12-09-02 | 2026-12-09 | Vedoma | CHANGE-0014, first slice: reading the community price list and matching models | TASK-085 |
+| 1.85 | AMEND-2026-12-09-03 | 2026-12-09 | Vedoma | CHANGE-0014, second slice: `dailyscout prices suggest` | TASK-086 |
+
+### AMEND-2026-12-09-03
+
+- **Version bump:** 1.84 → 1.85
+- **Change:** CHANGE-0014 (ADR-0029), second slice. technical-spec §2.1 has nine commands, two of
+  them groups, and documents `prices suggest`; api-contracts §1 adds its contract.
+- **Affected tasks:** TASK-086
 
 ### AMEND-2026-12-09-02
 
