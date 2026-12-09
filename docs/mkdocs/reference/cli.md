@@ -17,6 +17,7 @@ Commands:
   discover  Find the RSS or Atom feeds a page announces, as feed-file entries.
   init      Scaffold a starter config.json in the current directory.
   kb        Build, ask and serve the knowledge base of what has been delivered.
+  prices    Prices for the models you use, so each run states its cost.
   report    Report what was delivered over a past period.
   run       Execute the full pipeline: fetch → filter → summarise → deliver.
   validate  Alias for check.
@@ -213,6 +214,54 @@ prices configured now. A paid source such as X is listed under `By source:` with
 totals; with no `prices` at all, only tokens are shown. The average is over the days since
 the period's first entry. The period works as for `report`, including the notice when it
 reaches past `retention_days`. A period with no usage exits `0`.
+
+## `dailyscout prices suggest`
+
+Suggest [prices](configuration.md#cost) for the models in your configuration, from
+LiteLLM's public price list.
+
+```
+Usage: dailyscout prices suggest [OPTIONS]
+
+Options:
+  --config TEXT  Path to config file.
+```
+
+```
+Suggested prices from LiteLLM's community price list
+(https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json, read 2026-12-09 21:50 UTC).
+Check them against your provider's pricing page before you paste them.
+
+"prices": {
+  "currency": "USD",
+  "models": {
+    "claude-haiku-5-5":  {"input": 0.1, "output": 0.5},
+    "claude-sonnet-5-5": {"input": 2, "output": 10}
+  }
+}
+
+Merge it into your prices: models and sources not listed here keep theirs.
+! claude-haiku-5-5: the list prices prompts above 100K tokens higher; this is the base rate.
+! claude-sonnet-5-5: you set input 3, output 15; the list says 2, 10.
+```
+
+The figures above are an example of the output, not current prices.
+
+- **Which models:** `model_filter` and `model_summarize`, each falling back to `model`, as
+  `check` counts them.
+- **Which entry:** the list prices a model once per host, so only your `llm_provider`'s own
+  entry is used (`claude` is the list's `anthropic`, and Gemini is AI Studio's
+  `gemini/…`, not Vertex AI). With `litellm`, your model name is looked up as LiteLLM
+  names it, Bedrock and Vertex AI included.
+- **What is shown:** prices per million tokens in US dollars, the base rate only. A
+  `!` line names each model the list does not know, each price you set that differs, each
+  model that costs more on long prompts, and a `currency` other than `USD`, which is not
+  converted.
+- **What it never does:** write your configuration, or keep a copy of the list. No other
+  command reads the list, so runs still make no request for prices.
+
+It needs access to `raw.githubusercontent.com`. A list that cannot be read exits `1` with
+the reason; a list that knows none of your models exits `0` and says so.
 
 ## `dailyscout kb build`
 
