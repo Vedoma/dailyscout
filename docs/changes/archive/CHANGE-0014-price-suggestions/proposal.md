@@ -1,6 +1,6 @@
 # CHANGE-0014: Suggested prices
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-12-09
 
 ## Why

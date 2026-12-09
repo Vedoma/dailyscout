@@ -24,10 +24,10 @@ The behavioural prerequisite is delivered: `docs/spec/behavior/price-suggestions
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-087 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] `SPEC_VERSION.md` has the delivery row, and the change is archived with its
+- [x] The spec is audited against the running code for claims this change made false
+- [x] `SPEC_VERSION.md` has the delivery row, and the change is archived with its
       registry row updated
-- [ ] M10 is marked met in `docs/plan/milestones.md`
+- [x] M10 is marked met in `docs/plan/milestones.md`

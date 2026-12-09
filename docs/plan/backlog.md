@@ -11,7 +11,7 @@
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
 > The next free id is **TASK-089**. TASK-088 is defined in
-> `docs/changes/CHANGE-0014-price-suggestions/tasks.md`. TASK-084 is defined in
+> `docs/changes/archive/CHANGE-0014-price-suggestions/tasks.md`. TASK-084 is defined in
 > `docs/changes/archive/CHANGE-0013-x-source/tasks.md`. TASK-078 is defined in
 > `docs/changes/archive/CHANGE-0012-publication-sources/tasks.md`. TASK-062 and TASK-068 are defined in
 > `docs/changes/archive/CHANGE-0010-scheduled-delivery/tasks.md` and
