@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.85 |
+| **Spec Version** | 1.86 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-09 |
 | **Spec Owner** | Vedoma |
@@ -122,6 +122,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.83 | AMEND-2026-12-09-01 | 2026-12-09 | Vedoma | api-contracts §5: the package version is 0.5.1 | — |
 | 1.84 | AMEND-2026-12-09-02 | 2026-12-09 | Vedoma | CHANGE-0014, first slice: reading the community price list and matching models | TASK-085 |
 | 1.85 | AMEND-2026-12-09-03 | 2026-12-09 | Vedoma | CHANGE-0014, second slice: `dailyscout prices suggest` | TASK-086 |
+| 1.86 | AMEND-2026-12-09-04 | 2026-12-09 | Vedoma | CHANGE-0014 delivered: suggested prices; spec audited; M10 met in code | TASK-085 … TASK-088 |
+
+### AMEND-2026-12-09-04
+
+- **Version bump:** 1.85 → 1.86
+- **Change:** CHANGE-0014 (ADR-0029) delivered. Audit: technical-spec §2.2 no longer says no price
+  is fetched, only that no run fetches one; §1.2 names the price list's timeout; §5 treats
+  the list as third-party data. The change is archived; milestone M10 is met in code.
+- **Affected tasks:** TASK-085 … TASK-088
 
 ### AMEND-2026-12-09-03
 

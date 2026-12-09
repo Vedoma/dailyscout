@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.85 | **Status:** Draft | **Last Updated:** 2026-12-09
+**Version:** 1.86 | **Status:** Draft | **Last Updated:** 2026-12-09
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -83,7 +83,7 @@ rather than after a full fetch.
 | Language | Python `>=3.11` | CI matrix 3.11 + 3.12 |
 | CLI | Click `>=8.1` | `[project.scripts] dailyscout = "dailyscout.cli:cli"` |
 | Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
-| HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download and the Hacker News API, `timeout=10` |
+| HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download, the Hacker News API and the community price list, `timeout=10` |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
 | Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` extras | Lazily imported, guarded `ImportError` |
 | Article text | `fulltext` extra (`trafilatura`) | Needed only with `fetch_article_text`; checked before any work (ADR-0017) |
@@ -274,7 +274,8 @@ model name to non-negative `input` and `output` prices per million tokens, and `
 (ADR-0028), mapping a source name to non-negative prices per unit, such as
 `{"x": {"post_read": 0.005}}`. It is validated
 field by field like `profile`: an unknown field, a missing or negative price, or a
-non-number is an error naming it. **No price is bundled or fetched.** `cost.py` reads it, for
+non-number is an error naming it. **No price is bundled, and no run fetches one** <!-- AMENDED: AMEND-2026-12-09-04 -->
+(`prices suggest` only prints suggestions for the reader to paste, §2.1). `cost.py` reads it, for
 `check`, for the cost lines of `run`, `kb build` and `kb ask` (§6), and for `dailyscout cost`.
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
@@ -1079,6 +1080,11 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
     10; anything else is ignored, so a steered answer cannot misplace or duplicate articles.
   - *Output* (§2.5, §2.7): titles, summaries and reasons are escaped for each platform, and
     only `http(s)` links are clickable. The email HTML part escapes every value.
+<!-- AMENDED: AMEND-2026-12-09-04 -->
+- **The community price list** (ADR-0029), read only by `prices suggest`, is third-party
+  data: parsed as JSON and nothing else, a price used only when it is a finite,
+  non-negative number, and only configured models' entries shown. It reaches no prompt,
+  and the configuration only by the reader's own paste.
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 - **The knowledge base** (§2.8) keeps untrusted text: stored summaries the model wrote from
   source content, and the model's own extraction answers. The same three boundaries apply
@@ -1242,6 +1248,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.86 | 2026-12-09 | AMEND-2026-12-09-04: §1.2, §2.2, §5 — CHANGE-0014 delivered; audit of claims it made false. |
 | 1.85 | 2026-12-09 | AMEND-2026-12-09-03: §2.1 — `prices suggest`; nine commands (CHANGE-0014, second slice). |
 | 1.84 | 2026-12-09 | AMEND-2026-12-09-02: §6, §8 — suggested prices from the community list (CHANGE-0014, first slice). |
 | 1.83 | 2026-12-09 | AMEND-2026-12-09-01: api-contracts §5 — version 0.5.1 (no technical-spec section changed). |

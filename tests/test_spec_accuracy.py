@@ -182,6 +182,7 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "Two source implementations ship",  # x (CHANGE-0013)
         "Sole implementation: `RSSSource`",  # three sources (CHANGE-0013)
         "with eight commands, one of them an alias and one a group",  # prices (CHANGE-0014)
+        "**No price is bundled or fetched.**",  # prices suggest (CHANGE-0014)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
