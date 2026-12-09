@@ -1,5 +1,5 @@
 site_name: DailyScout
-site_description: AI-powered news curation platform — fetch, filter, score, summarise, deliver
+site_description: "A self-hosted scout for the field you follow: it reads your sources, remembers what it read, and cites every claim."
 site_url: https://vedoma.github.io/dailyscout/
 repo_url: https://github.com/Vedoma/dailyscout
 repo_name: Vedoma/dailyscout
@@ -9,7 +9,7 @@ docs_dir: docs/mkdocs
 theme:
   name: material
   custom_dir: docs/mkdocs/overrides
-  logo: assets/images/favicon.png
+  logo: assets/images/icon.svg
   favicon: assets/images/favicon.png
   palette:
     - scheme: default

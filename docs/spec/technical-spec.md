@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.82 | **Status:** Draft | **Last Updated:** 2026-12-08
+**Version:** 1.83 | **Status:** Draft | **Last Updated:** 2026-12-09
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1212,6 +1212,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.83 | 2026-12-09 | AMEND-2026-12-09-01: api-contracts §5 — version 0.5.1 (no technical-spec section changed). |
 | 1.82 | 2026-12-08 | AMEND-2026-12-08-01: §9 — resolved: the sdist is an allowlist. |
 | 1.81 | 2026-12-06 | AMEND-2026-12-06-01: api-contracts §5 — version 0.5.0 (no technical-spec section changed). |
 | 1.80 | 2026-12-04 | AMEND-2026-12-04-19: CHANGE-0013 delivered — X as a source; spec audited; M9 met in code (§1, §6). |
