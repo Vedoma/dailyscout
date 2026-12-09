@@ -238,3 +238,64 @@ def suggest(config: dict[str, Any], price_list: PriceList) -> Suggestions:
             )
         )
     return result
+
+
+def _number(value: float) -> str:
+    """*value* as a short JSON number: ``0.1``, ``2``, ``1.25``."""
+    return f"{value:g}"
+
+
+def render(suggestions: Suggestions, config: dict[str, Any]) -> str:
+    """The suggestions as plain text, with a ``prices`` block to paste.
+
+    The block holds only what the list suggests, in US dollars. Every model
+    left out, every configured price that differs and every long-context
+    tier gets its own ``!`` line (``@AC-prices-1`` … ``@AC-prices-3``).
+    """
+    read = suggestions.read_at.astimezone(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    lines = [
+        "Suggested prices from LiteLLM's community price list",
+        f"({suggestions.url}, read {read}).",
+        "Check them against your provider's pricing page before you paste them.",
+        "",
+    ]
+    if suggestions.suggested:
+        width = max(len(json.dumps(s.model)) for s in suggestions.suggested)
+        entries = [
+            f"    {json.dumps(s.model) + ':':<{width + 1}} "
+            f'{{"input": {_number(s.input)}, "output": {_number(s.output)}}}'
+            for s in suggestions.suggested
+        ]
+        lines += [
+            '"prices": {',
+            '  "currency": "USD",',
+            '  "models": {',
+            ",\n".join(entries),
+            "  }",
+            "}",
+            "",
+        ]
+        if "prices" in config:
+            lines.append(
+                "Merge it into your prices: models and sources not listed here keep theirs."
+            )
+    else:
+        lines.append("The list has no price for any configured model.")
+    currency = config.get("prices", {}).get("currency", "USD")
+    if suggestions.suggested and currency != "USD":
+        lines.append(f"! Your prices are in {currency}; these are USD, not converted.")
+    for s in suggestions.suggested:
+        if s.long_context_above is not None:
+            lines.append(
+                f"! {s.model}: the list prices prompts above "
+                f"{s.long_context_above}K tokens higher; this is the base rate."
+            )
+        if s.differs and s.configured is not None:
+            lines.append(
+                f"! {s.model}: you set input {_number(s.configured['input'])}, "
+                f"output {_number(s.configured['output'])}; the list says "
+                f"{_number(s.input)}, {_number(s.output)}."
+            )
+    for model, reason in suggestions.unknown.items():
+        lines.append(f"! {model}: {reason}, no suggestion.")
+    return "\n".join(lines) + "\n"
