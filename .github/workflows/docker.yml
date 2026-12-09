@@ -15,6 +15,8 @@ on:
 permissions:
   contents: read
   packages: write
+  id-token: write
+  attestations: write
 
 jobs:
   build-and-push:
@@ -59,6 +61,7 @@ jobs:
             echo "ghcr.io/${GITHUB_REPOSITORY,,}"
             if [ -n "$DOCKERHUB_USERNAME" ]; then echo "$DOCKERHUB_USERNAME/dailyscout"; fi
             echo "EOF"
+            echo "ghcr=ghcr.io/${GITHUB_REPOSITORY,,}"
           } >> "$GITHUB_OUTPUT"
           if [ -z "$DOCKERHUB_USERNAME" ]; then
             echo "::notice::DOCKERHUB_USERNAME is not set: pushing to GHCR only."
@@ -75,6 +78,7 @@ jobs:
             type=raw,value=latest
 
       - name: Build and push
+        id: build
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -84,3 +88,15 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+          # BuildKit's own provenance and SBOM, attached to the image.
+          provenance: mode=max
+          sbom: true
+
+      # Signed provenance in GitHub's attestation store and in GHCR, verifiable with
+      # `gh attestation verify oci://ghcr.io/vedoma/dailyscout:<version> --repo Vedoma/dailyscout`.
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-name: ${{ steps.registries.outputs.ghcr }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
