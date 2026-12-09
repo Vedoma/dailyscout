@@ -3,4 +3,4 @@
 
 """Daily Scout — a self-hosted scout for the field you follow."""
 
-__version__ = "0.5.0"
+__version__ = "0.5.1"
