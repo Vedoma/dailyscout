@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.83 | **Status:** Draft | **Last Updated:** 2026-12-09
+**Version:** 1.84 | **Status:** Draft | **Last Updated:** 2026-12-09
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1118,6 +1118,19 @@ to the filter calls. With article text on, at most `top_n_stories` pages are rea
 another, each bounded to 30 seconds (plus one `robots.txt` per host), and the summarising
 prompt grows by up to `article_text_max_chars` per article.
 
+<!-- AMENDED: AMEND-2026-12-09-02 -->
+**No run reads a price from anywhere but `prices`.** Suggested prices (ADR-0029,
+`price_list.py`) come from LiteLLM's community price list, read only on request: one
+request, bounded to 10 seconds per socket, 30 in total and 32 MB, parsed as JSON and
+nothing else. Each configured model (`configured_models`) matches only the entry the list
+assigns to the configured provider, under its own name or `<provider>/<model>` (`claude` is
+the list's `anthropic`); with `litellm`, the exact entry, or for a prefixed name the bare
+entry of that same host. The list's provider families count as one host
+(`bedrock_converse` is `bedrock`, `vertex_ai-…` is `vertex_ai`). A suggestion is the
+entry's per-token input and output price times one million, used only when both are
+finite and non-negative; a higher price for long prompts is flagged, not suggested
+(`@AC-prices-2`, `@AC-prices-3`, `@AC-prices-4`).
+
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 `dailyscout kb build` sends each delivered article to the model once, in `batch_size`
 batches on `model_filter`, at most `kb_max_articles_per_build` (default 300) per build, and
@@ -1165,7 +1178,9 @@ incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search AP
 Substack, YouTube and blogs are read as RSS or Atom feeds (ADR-0027); Substack pages with the
 reader's cookie; the Gemini API watches public YouTube videos by their address; `discover`
 reads one page the reader names. The X API v2 (`api.x.com`) serves the `x` source with the
-reader's token (ADR-0028). All are outbound-only. No
+reader's token (ADR-0028). <!-- AMENDED: AMEND-2026-12-09-02 -->
+LiteLLM's community price list on GitHub is read only when the reader asks for suggested
+prices (ADR-0029). All are outbound-only. No
 integration is retried at the delivery layer, and only HTTP 200 counts as success.
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
@@ -1212,6 +1227,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.84 | 2026-12-09 | AMEND-2026-12-09-02: §6, §8 — suggested prices from the community list (CHANGE-0014, first slice). |
 | 1.83 | 2026-12-09 | AMEND-2026-12-09-01: api-contracts §5 — version 0.5.1 (no technical-spec section changed). |
 | 1.82 | 2026-12-08 | AMEND-2026-12-08-01: §9 — resolved: the sdist is an allowlist. |
 | 1.81 | 2026-12-06 | AMEND-2026-12-06-01: api-contracts §5 — version 0.5.0 (no technical-spec section changed). |

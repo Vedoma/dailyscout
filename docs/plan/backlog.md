@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.83 | **Last Updated:** 2026-12-09
+**Spec Version:** 1.84 | **Last Updated:** 2026-12-09
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1887,15 +1887,15 @@ Decomposed after ADR-0029 (CHANGE-0014).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the list prices the same model once per host, so a suggestion is only as good as the match to the reader's own provider.
 
 **Acceptance Criteria:**
-- [ ] The list is read from its published address with a timeout, parsed as JSON, and any failure to read or parse it is one error that says why, per `@AC-prices-4`
-- [ ] Each configured model (`configured_models`) matches only the entry the list assigns to the configured provider, under its own name or `<provider>/<model>`; with `litellm`, only the exact entry; anything else is reported as unknown, per `@AC-prices-2`
-- [ ] A suggestion is the entry's input and output per-token price times one million, used only when both are finite and non-negative; a long-context tier is flagged
-- [ ] A configured price that differs from the suggestion is reported beside it, per `@AC-prices-3`
+- [x] The list is read from its published address with a timeout, parsed as JSON, and any failure to read or parse it is one error that says why, per `@AC-prices-4`
+- [x] Each configured model (`configured_models`) matches only the entry the list assigns to the configured provider, under its own name or `<provider>/<model>`; with `litellm`, only the exact entry; anything else is reported as unknown, per `@AC-prices-2`
+- [x] A suggestion is the entry's input and output per-token price times one million, used only when both are finite and non-negative; a long-context tier is flagged
+- [x] A configured price that differs from the suggestion is reported beside it, per `@AC-prices-3`
 
 **Do Not:** cache the list, read it outside this module, or follow its keys beyond the configured models.
 
@@ -2030,7 +2030,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 72 |
+| Done | 73 |
 | Blocked | 0 |
