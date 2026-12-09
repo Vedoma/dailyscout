@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.85 | **Last Updated:** 2026-12-09
+**Spec Version:** 1.86 | **Last Updated:** 2026-12-09
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -330,6 +330,10 @@ naming the list and when it was read. A model the list does not know is named wi
 suggestion; a configured price that differs is shown beside the list's; a long-context
 tier is flagged. A list that cannot be read or parsed ends the command with exit 1 and no
 suggestion. The configuration is never written, and no other command reads the list.
+**Met in code and tests** — CHANGE-0014 (#420 … #423). Every criterion is exercised
+offline against a list shaped like LiteLLM's, and a full run is shown to make no request
+and never load the list's module. The command was also run against the live list: the
+pasted block passes `dailyscout check` with every configured model priced.
 
 ### Deliverables
 
