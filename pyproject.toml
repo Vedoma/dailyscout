@@ -76,6 +76,21 @@ packages = ["src/dailyscout"]
 # it an installed dailyscout cannot fetch anything.
 artifacts = ["src/dailyscout/feeds/*.json"]
 
+[tool.hatch.build.targets.sdist]
+# An allowlist, not the default "everything git does not ignore": hatch reads
+# .gitignore but not .git/info/exclude, so a local build would otherwise pack
+# locally excluded files alongside the repository's tooling.
+# Patterns are anchored: a bare README.md would match every README below.
+include = [
+  "/src",
+  "/tests",
+  "/README.md",
+  "/LICENSE",
+  "/NOTICE",
+  "/CHANGELOG.md",
+  "/config.example.json",
+]
+
 [tool.ruff]
 line-length = 88
 target-version = "py311"
