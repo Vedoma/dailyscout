@@ -27,6 +27,7 @@
 | M7 | Collect continuously, deliver on a schedule, know the cost | §2.1, §2.2, §2.3, §2.6, §4, §6 | `delivery_schedule`; collected articles; `dailyscout cost` | With a weekly or monthly schedule, every run collects and the first run on or after the delivery day delivers the period, losing nothing to a missed run or a failed delivery; every run states its cost from the reader's prices, and a period's cost is shown | — |
 | M8 | Substack, YouTube and blogs | §2.1, §2.2, §2.3, §2.4, §2.7, §4, §5 | Feed text kept; Substack login; YouTube video analysis; `dailyscout discover` | A Substack post, a blog post and a YouTube video are read from their feeds with their text; paid Substack posts are read in full with the reader's login, sent to Substack only; relevant videos are watched by a Gemini model within a per-run bound; a page's feed is found from its address; text is kept for a year and readable in a report | — |
 | M9 | X | §2.1, §2.2, §2.3, §4, §5, §6 | The `x` source with per-run and monthly bounds | Followed accounts' posts arrive through X's official API with full text and a link; reads are bounded per run and by a monthly budget computed from the ledger and the reader's prices; what X cost is logged and kept; a failure of X never stops the run; an account is looked up once, by `discover` | — |
+| M10 | Suggested prices | §2.1, §6 | `dailyscout prices suggest` | The configured models get a prices block from a community list, with its source and time, ready to paste; models the list does not know are named, differing prices shown; nothing is written, and runs still fetch no prices | — |
 
 After M4 the brief describes an accumulating knowledge base, framed in
 [`brief-knowledge-base.md`](../product/brief-knowledge-base.md) (accepted 2026-11-30) and
@@ -319,6 +320,30 @@ after Substack and YouTube), and with M7's ledger and prices its spend can be bo
 **Ordering within M9.** The settings come first; source usage and budgets build on the
 ledger; the adapter on both; `discover` and the documentation last.
 
+## Milestone 10 — Suggested prices
+
+**Spec sections:** §2.1 (CLI), §6 (Cost)
+**Depends on:** M7 (prices and `configured_models`)
+**Exit criteria:** `dailyscout prices suggest` reads LiteLLM's community price list and
+prints a `prices` block for the configured models the list prices under their provider,
+naming the list and when it was read. A model the list does not know is named with no
+suggestion; a configured price that differs is shown beside the list's; a long-context
+tier is flagged. A list that cannot be read or parsed ends the command with exit 1 and no
+suggestion. The configuration is never written, and no other command reads the list.
+
+### Deliverables
+
+- [ ] Reading the list and matching the configured models
+- [ ] `dailyscout prices suggest`
+- [ ] Documentation
+
+**Why now:** ADR-0026 left the reader to look every price up, and with X priced too, setting
+prices is the setup step most likely to be skipped. ADR-0029 removes the looking-up without
+giving up the reader's choice.
+
+**Ordering within M10.** Reading and matching first, the command on it, the documentation
+last.
+
 ## Critical Path
 
 ```
@@ -327,6 +352,7 @@ M0 (registry + config) ──▶ M1 (memory) ──▶ M2 (reports)
                        └─▶ M4 (breadth and depth)
 M1 + M3 ──────────────────────▶ M5 (knowledge base) ──▶ M6 (asking)
 M1 + M2 ──────────────────────▶ M7 (schedule + cost) ──▶ M8 (Substack, YouTube, blogs) ──▶ M9 (X)
+                                M7 ──▶ M10 (suggested prices)
 ```
 
 M3 depends only on M0, so it can run in parallel with M1 if there is capacity. M2 is the only
@@ -348,6 +374,7 @@ milestone with a hard upstream dependency on M1.
 | Collecting costs more than a daily digest | Medium — up to `collect_max_per_run` summaries per run instead of `top_n_stories` | Bounded by configuration and made visible by the cost report (ADR-0026) before any paid source arrives |
 | Paid reads before relevance is known | Medium — every X post in the window costs money | `x.max_posts_per_run` and `x.monthly_budget` bound it; X's prepaid credits are a hard cap; the spend is logged and kept |
 | A stated cost is wrong | Medium — a reader budgets on it | Prices come only from the reader's configuration; an unpriced model is named, never costed at zero; costs are recomputed from kept tokens, so a corrected price corrects history |
+| A suggested price is wrong | Medium — a reader pastes a third party's late or wrong figure | The suggestion names its source and time and asks the reader to check; only the provider's own entry matches; nothing is written for the reader |
 
 ## Decisions Required Before Each Milestone
 
@@ -368,3 +395,4 @@ milestone with a hard upstream dependency on M1.
 | M7 | Where prices come from and how usage is kept | **Decided** — ADR-0026 |
 | M8 | How Substack, YouTube and blogs are read, and how text is kept | **Decided** — ADR-0027 |
 | M9 | The X API, its configuration and its budget | **Decided** — ADR-0028 |
+| M10 | Where suggested prices come from, and what they may change | **Decided** — ADR-0029 |

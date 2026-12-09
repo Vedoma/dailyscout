@@ -7,10 +7,11 @@
 > deliverable decomposed after its ADR; all are done. M5, the knowledge base, is decomposed
 > after ADR-0023 (CHANGE-0008), and M6, asking it, after ADR-0024 (CHANGE-0009). M7 is
 > decomposed after ADR-0025 and ADR-0026 (CHANGE-0010, CHANGE-0011), and M8 after ADR-0027
-> (CHANGE-0012), and M9 after ADR-0028 (CHANGE-0013).
+> (CHANGE-0012), M9 after ADR-0028 (CHANGE-0013), and M10 after ADR-0029 (CHANGE-0014).
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-085**. TASK-084 is defined in
+> The next free id is **TASK-089**. TASK-088 is defined in
+> `docs/changes/CHANGE-0014-price-suggestions/tasks.md`. TASK-084 is defined in
 > `docs/changes/archive/CHANGE-0013-x-source/tasks.md`. TASK-078 is defined in
 > `docs/changes/archive/CHANGE-0012-publication-sources/tasks.md`. TASK-062 and TASK-068 are defined in
 > `docs/changes/archive/CHANGE-0010-scheduled-delivery/tasks.md` and
@@ -1872,6 +1873,80 @@ Decomposed after ADR-0028 (CHANGE-0013).
 
 ---
 
+## Milestone 10 — Suggested prices
+
+Decomposed after ADR-0029 (CHANGE-0014).
+
+### TASK-085: Read the community price list and match the configured models
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0029 (The command; The list is untrusted input), technical-spec §6, §8 |
+| **ADR Reference** | ADR-0029 |
+| **Milestone** | 10 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** the list prices the same model once per host, so a suggestion is only as good as the match to the reader's own provider.
+
+**Acceptance Criteria:**
+- [ ] The list is read from its published address with a timeout, parsed as JSON, and any failure to read or parse it is one error that says why, per `@AC-prices-4`
+- [ ] Each configured model (`configured_models`) matches only the entry the list assigns to the configured provider, under its own name or `<provider>/<model>`; with `litellm`, only the exact entry; anything else is reported as unknown, per `@AC-prices-2`
+- [ ] A suggestion is the entry's input and output per-token price times one million, used only when both are finite and non-negative; a long-context tier is flagged
+- [ ] A configured price that differs from the suggestion is reported beside it, per `@AC-prices-3`
+
+**Do Not:** cache the list, read it outside this module, or follow its keys beyond the configured models.
+
+---
+
+### TASK-086: Add `dailyscout prices suggest`
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0029 (The command; What it never does), technical-spec §2.1, api-contracts §1 |
+| **ADR Reference** | ADR-0029 |
+| **Milestone** | 10 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-085 |
+| **Status** | To Do |
+
+**Context:** the reader, or their agent, pastes the block; nothing is applied for them.
+
+**Acceptance Criteria:**
+- [ ] `dailyscout prices suggest [--config PATH]` prints the list's address and the time it was read, a pasteable `prices` block, and a line for each unknown model, differing price and long-context tier, per `@AC-prices-1` … `@AC-prices-3`
+- [ ] A non-USD `currency` is noted as not converted, and the block says `USD`
+- [ ] It never writes the configuration; an unreadable list exits `1` with the reason and no block, per `@AC-prices-4`
+- [ ] A test pins that a run makes no request to the list's address, per `@AC-prices-5`
+
+**Do Not:** add an option to write the configuration.
+
+---
+
+### TASK-087: Document suggested prices
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0029 |
+| **ADR Reference** | ADR-0029 |
+| **Milestone** | 10 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-086 |
+| **Status** | To Do |
+
+**Context:** the agent setup guide still sends the reader's agent to each pricing page.
+
+**Acceptance Criteria:**
+- [ ] The configuration reference's Cost section, the CLI reference, the agent setup guide and the README describe `prices suggest`, its source and that the reader checks and pastes
+- [ ] CHANGELOG has an Added entry
+
+**Do Not:** state any price as fact in the documentation.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -1943,6 +2018,8 @@ graph TD
     T081 --> T082["TASK-082<br/>discover X"]
     T081 --> T083["TASK-083<br/>X docs"]
     T082 --> T083
+    T085["TASK-085<br/>Read and match"] --> T086["TASK-086<br/>prices suggest"]
+    T086 --> T087["TASK-087<br/>Price docs"]
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -1953,7 +2030,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 3 |
 | In Progress | 0 |
 | Done | 72 |
 | Blocked | 0 |
