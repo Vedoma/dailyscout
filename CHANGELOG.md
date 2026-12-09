@@ -10,6 +10,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-09 - New description and logo; Docker image without Docker Hub
+
 ### Changed
 - **New description and redrawn logo.** Daily Scout now describes itself as *a self-hosted scout for the field you follow: it reads your sources, remembers what it read, and cites every claim*, with the tagline *Reads ahead. Reports back.*, in the README, the docs site, the package summary and `dailyscout --help`. The logo is the same mark redrawn as vector artwork, with light and dark banners; the docs favicon drops from 5.4 MB to 23 KB
 
@@ -216,7 +218,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ---
 
-[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/Vedoma/dailyscout/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Vedoma/dailyscout/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Vedoma/dailyscout/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Vedoma/dailyscout/compare/v0.2.1...v0.3.0
