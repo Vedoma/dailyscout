@@ -1935,13 +1935,13 @@ Decomposed after ADR-0029 (CHANGE-0014).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-086 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the agent setup guide still sends the reader's agent to each pricing page.
 
 **Acceptance Criteria:**
-- [ ] The configuration reference's Cost section, the CLI reference, the agent setup guide and the README describe `prices suggest`, its source and that the reader checks and pastes
-- [ ] CHANGELOG has an Added entry
+- [x] The configuration reference's Cost section, the CLI reference, the agent setup guide and the README describe `prices suggest`, its source and that the reader checks and pastes
+- [x] CHANGELOG has an Added entry
 
 **Do Not:** state any price as fact in the documentation.
 
@@ -2030,7 +2030,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 74 |
+| Done | 75 |
 | Blocked | 0 |

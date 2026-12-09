@@ -335,7 +335,7 @@ suggestion. The configuration is never written, and no other command reads the l
 
 - [x] Reading the list and matching the configured models
 - [x] `dailyscout prices suggest`
-- [ ] Documentation
+- [x] Documentation
 
 **Why now:** ADR-0026 left the reader to look every price up, and with X priced too, setting
 prices is the setup step most likely to be skipped. ADR-0029 removes the looking-up without
