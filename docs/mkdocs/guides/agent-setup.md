@@ -146,10 +146,13 @@ anything. Show the person the titles that passed and ask whether they are what t
 Repeat until they are satisfied. The log's `LLM usage:` lines say how many tokens each run
 used.
 
-**Set prices, so every run states its cost.** Look up the current price per million input
-and output tokens of each model the configuration uses, on the provider's own pricing page,
-and add them under `prices.models` (see [Cost](../reference/configuration.md#cost)). Do not
-use prices from memory: they change. `dailyscout check` warns about any model you missed.
+**Set prices, so every run states its cost.** Run `dailyscout prices suggest`: it prints
+the current price per million input and output tokens of each configured model from
+LiteLLM's public price list, as a `prices` block. Check each figure against the provider's
+own pricing page, then add them under `prices.models` (see
+[Cost](../reference/configuration.md#cost)); for a model it names as unknown, take the
+price from that page. Do not use prices from memory: they change. `dailyscout check` warns
+about any model you missed.
 Then tell the person what one dry run cost and what a month would cost at that rate;
 `dailyscout cost` shows it once a few runs have been kept.
 
