@@ -1947,6 +1947,23 @@ Decomposed after ADR-0029 (CHANGE-0014).
 
 ---
 
+### TASK-999: Gate check (throwaway, never merged)
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | none |
+| **ADR Reference** | none |
+| **Milestone** | 10 |
+| **Priority** | P3 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Acceptance Criteria:**
+- [ ] Only one criterion, which spec-lint must reject
+
+---
+
 ## Dependency Graph
 
 ```mermaid
