@@ -37,6 +37,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0026](0026-run-cost.md) | What Daily Scout Costs — Reader's Prices, a Usage Ledger and `dailyscout cost` | accepted |
 | [0027](0027-publication-sources.md) | Substack, YouTube and Blogs — Feeds First, Text Kept, Videos Watched on Request | accepted |
 | [0028](0028-x-source.md) | X as a Source — the Official Pay-per-Use API, Accounts by Id, a Monthly Budget | accepted |
+| [0029](0029-price-suggestions.md) | Suggested Prices — `dailyscout prices suggest` Reads a Community List on Request | proposed |
 
 ## Creating a New ADR
 
