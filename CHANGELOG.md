@@ -10,6 +10,9 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Changed
+- **New description and redrawn logo.** Daily Scout now describes itself as *a self-hosted scout for the field you follow: it reads your sources, remembers what it read, and cites every claim*, with the tagline *Reads ahead. Reports back.*, in the README, the docs site, the package summary and `dailyscout --help`. The logo is the same mark redrawn as vector artwork, with light and dark banners; the docs favicon drops from 5.4 MB to 23 KB
+
 ## [0.5.0] - 2026-12-06 - Reader profiles, memory, knowledge base, new sources, schedules and cost
 
 ### Added
