@@ -70,6 +70,21 @@ class TestDiscover:
         ):
             discover("https://www.youtube.com/@acme")
 
+    def test_a_redirect_to_a_youtube_consent_page_also_gets_the_hint(self) -> None:
+        with _serve(b"<html>consent</html>", final="https://consent.youtube.com/m?x=1"), pytest.raises(
+            DiscoverError, match="/channel/UC"
+        ):
+            discover("https://youtu.be/acme")
+
+    @pytest.mark.parametrize(
+        "final", ["https://notyoutube.com/", "https://youtube.com.evil.example/", "https://evilyoutube.com/x"]
+    )
+    def test_a_host_that_only_contains_youtube_gets_no_hint(self, final) -> None:
+        """CodeQL py/incomplete-url-substring-sanitization: match the host, not a suffix."""
+        with _serve(b"<html>nothing</html>", final=final), pytest.raises(DiscoverError) as excinfo:
+            discover("https://acme.example/")
+        assert "YouTube" not in str(excinfo.value)
+
     @pytest.mark.parametrize("url", ["ftp://acme.example/", "acme.example", "javascript:alert(1)"])
     def test_only_http_addresses(self, url) -> None:
         with pytest.raises(DiscoverError, match="not an http"):

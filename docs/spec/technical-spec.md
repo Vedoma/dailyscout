@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.87 | **Status:** Draft | **Last Updated:** 2026-12-09
+**Version:** 1.88 | **Status:** Draft | **Last Updated:** 2026-12-10
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -151,7 +151,8 @@ subcommands. Commands exit `0` on success and
   reported as itself; an HTML page yields every distinct `http(s)` `href` of its
   `<link rel="alternate">` tags of type `application/rss+xml` or `application/atom+xml`,
   resolved against the page, named by the tag's `title` or else the page's. No feed, or a
-  page that cannot be read, is a one-line error and exit 1; on YouTube the message suggests
+  page that cannot be read, is a one-line error and exit 1; on YouTube (`youtube.com` or a
+  subdomain of it, matched exactly <!-- AMENDED: AMEND-2026-12-10-01 -->) the message suggests
   the `/channel/` address, since a consent page may stand in for the channel
   (`@AC-pub-9`). Writes nothing. <!-- AMENDED: AMEND-2026-12-04-18 --> An X profile address
   (`x.com` or `twitter.com`, `/<handle>`) is looked up instead (ADR-0028): one
@@ -1224,6 +1225,7 @@ statements:
 | A published wheel could not run — no feed file packaged | Fixed in #134; feeds ship as package data |
 | Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
 | A locally built sdist packed every file `.gitignore` did not exclude, including locally excluded ones | Fixed: the sdist is an anchored allowlist of the package, tests and legal files <!-- AMENDED: AMEND-2026-12-08-01 --> |
+| `discover` gave its YouTube hint to any host ending in `youtube.com`, such as `notyoutube.com` | Fixed: only `youtube.com` and its subdomains match (CodeQL `py/incomplete-url-substring-sanitization`) <!-- AMENDED: AMEND-2026-12-10-01 --> |
 | Email HTML was not escaped | Fixed in #135 |
 | STARTTLS passed no SSL context, so the SMTP server's certificate was never verified | Fixed in #179 |
 | A separate `e2e` CI job received provider secrets that no test read, and re-ran tests the `test` job already runs | Fixed in #200; the job is removed — `tests/e2e/` runs in `test` on every push and pull request |
@@ -1248,6 +1250,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.88 | 2026-12-10 | AMEND-2026-12-10-01: §2.1, §9 — `discover` matches YouTube hosts exactly. |
 | 1.87 | 2026-12-09 | AMEND-2026-12-09-05: §1.2 — the CI matrix covers Python 3.11 to 3.14. |
 | 1.86 | 2026-12-09 | AMEND-2026-12-09-04: §1.2, §2.2, §5 — CHANGE-0014 delivered; audit of claims it made false. |
 | 1.85 | 2026-12-09 | AMEND-2026-12-09-03: §2.1 — `prices suggest`; nine commands (CHANGE-0014, second slice). |
