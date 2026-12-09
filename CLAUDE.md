@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-**Daily Scout** is an AI-powered news curation platform that fetches articles from multiple sources, filters and scores them using LLMs, and delivers curated digests to various platforms.
+**Daily Scout** is a self-hosted scout for the field you follow ("Reads ahead. Reports back."): it fetches articles from multiple sources, filters and scores them against the reader's profile using LLMs, remembers what it delivered, and reports back in digests and a knowledge base where every claim links to its source.
 
 - **Repository**: `github.com/vedoma/dailyscout`
 - **Organization**: Vedoma

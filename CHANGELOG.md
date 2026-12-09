@@ -10,6 +10,9 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Changed
+- **New description and redrawn logo.** Daily Scout now describes itself as *a self-hosted scout for the field you follow: it reads your sources, remembers what it read, and cites every claim*, with the tagline *Reads ahead. Reports back.*, in the README, the docs site, the package summary and `dailyscout --help`. The logo is the same mark redrawn as vector artwork, with light and dark banners; the docs favicon drops from 5.4 MB to 23 KB
+
 ### Fixed
 - **The Docker image reaches GHCR even without Docker Hub.** The release's Docker job logged in to Docker Hub before pushing anywhere, so without `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` no image was published at all, as happened for 0.5.0. Docker Hub is now used only when its secrets are set, and the workflow can be run by hand for an existing tag to publish that release's image (#410)
 

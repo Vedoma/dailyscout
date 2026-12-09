@@ -1,4 +1,10 @@
-<img width="1928" height="542" alt="daily_scout_primary_logo_readme" src="https://github.com/user-attachments/assets/6262a4fd-9a98-4f1d-be22-3da76b12b561" />
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/mkdocs/assets/images/banner-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/mkdocs/assets/images/banner.svg">
+    <img src="https://raw.githubusercontent.com/Vedoma/dailyscout/main/docs/mkdocs/assets/images/banner.png" alt="DailyScout — Reads ahead. Reports back." width="600">
+  </picture>
+</p>
 
 <br>
 
@@ -10,7 +16,7 @@
 
 # Daily Scout
 
-AI-powered news curation platform — fetch articles from RSS feeds, newsletters, YouTube channels, blogs, Hacker News and X, filter and score them with an LLM against the reader you describe, generate concise summaries, and deliver a curated digest to your team — daily, weekly or monthly.
+Daily Scout is a self-hosted scout for the field you follow. Every day it reads the sources you choose (RSS feeds, newsletters, YouTube channels, blogs, Hacker News and X), judges each item against the reader you describe, using the language model of your choice, and remembers what it has read. It reports back daily, weekly or monthly in Slack, Teams, Google Chat or email, and builds a knowledge base you can question, with every claim linked to its source.
 
 ## Features
 
