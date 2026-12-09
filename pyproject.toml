@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 [project]
 name = "dailyscout"
 dynamic = ["version"]
-description = "AI-powered news curation platform — fetch, filter, score, summarise, deliver"
+description = "A self-hosted scout for the field you follow: it reads your sources, remembers what it read, and cites every claim."
 readme = "README.md"
 license = {file = "LICENSE"}
 requires-python = ">=3.11"

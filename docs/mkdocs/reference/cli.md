@@ -6,7 +6,7 @@ when you run `uv sync`.
 ```
 Usage: dailyscout [OPTIONS] COMMAND [ARGS]...
 
-  Daily Scout — AI-powered news curation.
+  Daily Scout — reads ahead, reports back.
 
 Options:
   --help  Show this message and exit.

@@ -19,7 +19,7 @@ from .pipeline import main as pipeline_main
 
 @click.group()
 def cli() -> None:
-    """Daily Scout — AI-powered news curation."""
+    """Daily Scout — reads ahead, reports back."""
 
 
 @cli.command()
