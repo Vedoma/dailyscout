@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.84 | **Last Updated:** 2026-12-09
+**Spec Version:** 1.85 | **Last Updated:** 2026-12-09
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1911,15 +1911,15 @@ Decomposed after ADR-0029 (CHANGE-0014).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-085 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the reader, or their agent, pastes the block; nothing is applied for them.
 
 **Acceptance Criteria:**
-- [ ] `dailyscout prices suggest [--config PATH]` prints the list's address and the time it was read, a pasteable `prices` block, and a line for each unknown model, differing price and long-context tier, per `@AC-prices-1` … `@AC-prices-3`
-- [ ] A non-USD `currency` is noted as not converted, and the block says `USD`
-- [ ] It never writes the configuration; an unreadable list exits `1` with the reason and no block, per `@AC-prices-4`
-- [ ] A test pins that a run makes no request to the list's address, per `@AC-prices-5`
+- [x] `dailyscout prices suggest [--config PATH]` prints the list's address and the time it was read, a pasteable `prices` block, and a line for each unknown model, differing price and long-context tier, per `@AC-prices-1` … `@AC-prices-3`
+- [x] A non-USD `currency` is noted as not converted, and the block says `USD`
+- [x] It never writes the configuration; an unreadable list exits `1` with the reason and no block, per `@AC-prices-4`
+- [x] A test pins that a run makes no request to the list's address, per `@AC-prices-5`
 
 **Do Not:** add an option to write the configuration.
 
@@ -2030,7 +2030,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 73 |
+| Done | 74 |
 | Blocked | 0 |
