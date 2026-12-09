@@ -12,6 +12,8 @@
   <img src="https://github.com/Vedoma/dailyscout/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI">
   <img src="https://img.shields.io/github/license/Vedoma/dailyscout" alt="License">
   <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python">
+  <a href="https://pypi.org/project/dailyscout/"><img src="https://img.shields.io/pypi/v/dailyscout" alt="PyPI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/Vedoma/dailyscout"><img src="https://api.scorecard.dev/projects/github.com/Vedoma/dailyscout/badge" alt="OpenSSF Scorecard"></a>
 </p>
 
 # Daily Scout
