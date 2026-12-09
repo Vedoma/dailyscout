@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.42 | **Status:** Draft | **Last Updated:** 2026-12-06
+**Version:** 1.43 | **Status:** Draft | **Last Updated:** 2026-12-09
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -527,6 +527,7 @@ in the message.
 
 ## 5. Compatibility Notes
 
+<!-- AMENDED: AMEND-2026-12-09-01 -->
 <!-- AMENDED: AMEND-2026-12-06-01 -->
 <!-- AMENDED: AMEND-2026-12-01-07 -->
 <!-- AMENDED: AMEND-2026-11-27-08 -->
@@ -547,13 +548,14 @@ group names; the MCP server's tool names, arguments and result fields (§1). Not
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
-`dailyscout.__version__`, currently `0.5.0`: the first release under this rule.
+`dailyscout.__version__`, currently `0.5.1`; 0.5.0 was the first release under this rule.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.43 | 2026-12-09 | AMEND-2026-12-09-01: §5 — the package version is 0.5.1. |
 | 1.42 | 2026-12-06 | AMEND-2026-12-06-01: §5 — the package version is 0.5.0, the first release under ADR-0018. |
 | 1.41 | 2026-12-04 | AMEND-2026-12-04-18: (CHANGE-0013): §1, `discover` looks up X accounts. |
 | 1.40 | 2026-12-04 | AMEND-2026-12-04-17: (CHANGE-0013): §2 and §3.1 name the `x` source. |
