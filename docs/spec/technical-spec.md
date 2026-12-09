@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.86 | **Status:** Draft | **Last Updated:** 2026-12-09
+**Version:** 1.87 | **Status:** Draft | **Last Updated:** 2026-12-09
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -80,7 +80,7 @@ rather than after a full fetch.
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Language | Python `>=3.11` | CI matrix 3.11 + 3.12 |
+| Language | Python `>=3.11` | CI matrix 3.11, 3.12, 3.13 and 3.14 <!-- AMENDED: AMEND-2026-12-09-05 --> |
 | CLI | Click `>=8.1` | `[project.scripts] dailyscout = "dailyscout.cli:cli"` |
 | Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
 | HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download, the Hacker News API and the community price list, `timeout=10` |
@@ -1248,6 +1248,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.87 | 2026-12-09 | AMEND-2026-12-09-05: §1.2 — the CI matrix covers Python 3.11 to 3.14. |
 | 1.86 | 2026-12-09 | AMEND-2026-12-09-04: §1.2, §2.2, §5 — CHANGE-0014 delivered; audit of claims it made false. |
 | 1.85 | 2026-12-09 | AMEND-2026-12-09-03: §2.1 — `prices suggest`; nine commands (CHANGE-0014, second slice). |
 | 1.84 | 2026-12-09 | AMEND-2026-12-09-02: §6, §8 — suggested prices from the community list (CHANGE-0014, first slice). |
