@@ -82,3 +82,18 @@ jobs:
                 else f"not as locked: {wrong}")
           raise SystemExit(1 if wrong else 0)
           PY
+
+      - name: THROWAWAY - the documented upgrade from a root-run 0.6.0 volume
+        run: |
+          echo '{"store_path": "/var/lib/dailyscout/articles.db"}' > legacy.json
+          docker run --rm -v legacy:/var/lib/dailyscout -v "$PWD/legacy.json:/app/config.json:ro" \
+            ghcr.io/vedoma/dailyscout:0.6.0 report --since 1d --config /app/config.json
+          docker run --rm -v legacy:/var/lib/dailyscout --entrypoint ls ghcr.io/vedoma/dailyscout:0.6.0 -ln /var/lib/dailyscout
+          echo "--- new image, before the chown (expected to fail):"
+          if docker run --rm -v legacy:/var/lib/dailyscout -v "$PWD/legacy.json:/app/config.json:ro" \
+            dailyscout:pr report --since 1d --config /app/config.json; then echo "UNEXPECTED: worked without chown"; else echo "failed as expected"; fi
+          echo "--- the documented chown:"
+          docker run --rm --user 0 --entrypoint chown -v legacy:/var/lib/dailyscout dailyscout:pr -R 10001 /var/lib/dailyscout
+          docker run --rm -v legacy:/var/lib/dailyscout -v "$PWD/legacy.json:/app/config.json:ro" \
+            dailyscout:pr report --since 1d --config /app/config.json
+          docker run --rm -v legacy:/var/lib/dailyscout --entrypoint ls dailyscout:pr -ln /var/lib/dailyscout
