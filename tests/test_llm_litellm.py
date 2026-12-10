@@ -293,3 +293,44 @@ print(f"{{len(attempts)}}|{{os.environ.get('LITELLM_LOCAL_MODEL_COST_MAP')}}")
     def test_a_users_own_setting_is_respected(self) -> None:
         _, value = self._run(setup="os.environ['LITELLM_LOCAL_MODEL_COST_MAP'] = 'False'")
         assert value == "False", "the adapter overrode an explicit user choice"
+
+
+class TestLiteLLMLogsStayOutOfTheOutput:
+    """LiteLLM's per-call INFO logs reach neither stdout nor the run log (#454).
+
+    Asserted in a subprocess: logger levels are process-wide, and LiteLLM's
+    handler picks stdout or stderr per record when it emits.
+    """
+
+    _PROBE = """
+import logging, os
+{setup}
+logging.basicConfig(level=logging.INFO)
+from dailyscout.llm.litellm import LiteLLMAdapter
+LiteLLMAdapter()
+logging.getLogger("LiteLLM").info("per-call chatter")
+logging.getLogger("LiteLLM").warning("a real warning")
+"""
+
+    def _run(self, setup: str = "") -> tuple[str, str]:
+        import pathlib
+        import subprocess
+        import sys
+
+        result = subprocess.run(
+            [sys.executable, "-c", self._PROBE.format(setup=setup)],
+            capture_output=True,
+            text=True,
+            cwd=pathlib.Path(__file__).resolve().parents[1],
+        )
+        assert result.returncode == 0, result.stderr
+        return result.stdout, result.stderr
+
+    def test_info_is_dropped_and_warnings_still_show(self) -> None:
+        out, err = self._run()
+        assert "per-call chatter" not in out + err
+        assert "a real warning" in out + err
+
+    def test_a_users_own_litellm_log_is_respected(self) -> None:
+        out, err = self._run(setup="os.environ['LITELLM_LOG'] = 'INFO'")
+        assert "per-call chatter" in out + err
