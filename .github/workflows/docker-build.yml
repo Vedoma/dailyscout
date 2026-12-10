@@ -58,13 +58,15 @@ jobs:
           python3 - <<'PY'
           import re
           norm = lambda n: re.sub(r"[-_.]+", "-", n).lower()
+          # A package can be locked at more than one version, one per Python
+          # range (`; python_full_version < '3.15'`); any of them is locked.
           locked = {}
           for line in open("locked.txt"):
               m = re.match(r"([A-Za-z0-9_.-]+)==([^\s;]+)", line)
               if m:
-                  locked[norm(m[1])] = m[2]
+                  locked.setdefault(norm(m[1]), set()).add(m[2])
           image = dict(line.strip().split("==") for line in open("image.txt") if "==" in line)
-          wrong = {n: v for n, v in image.items() if locked.get(norm(n)) != v}
+          wrong = {n: v for n, v in image.items() if v not in locked.get(norm(n), set())}
           print(f"{len(image)} packages in the image, all at their locked versions" if not wrong
                 else f"not as locked: {wrong}")
           raise SystemExit(1 if wrong else 0)
