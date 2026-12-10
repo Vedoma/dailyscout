@@ -25,7 +25,8 @@ name: ADR status update
 # these bot commits land on the PR branch, not on trunk.
 
 on:
-  issue_comment:
+  # Acts only for commenters with write access, on same-repository PRs.
+  issue_comment: # zizmor: ignore[dangerous-triggers]
     types: [created]
 
 permissions:
@@ -90,9 +91,10 @@ jobs:
           gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body "ADR auto-status cannot push to forks. Rebase the PR into a branch on the main repository first."
           exit 1
 
+      # Keeps its credentials: the status commit is pushed back to this branch.
       - name: Checkout PR head
         if: steps.auth.outputs.authorized == 'true'
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7 # zizmor: ignore[artipacked]
         with:
           ref: ${{ steps.pr.outputs.head_ref }}
           fetch-depth: 0
