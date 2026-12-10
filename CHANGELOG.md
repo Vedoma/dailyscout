@@ -10,6 +10,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-10 - Suggested prices; security fixes and verifiable releases
+
 ### Added
 - **Suggested prices.** `dailyscout prices suggest` looks the models in your configuration up in LiteLLM's public price list and prints a `prices` block to paste, saying where the figures came from and when. Only your provider's own entry is used, since the list prices a model once per host; models it does not know, prices you set that differ, higher prices for long prompts and a non-USD currency are each pointed out. It writes nothing, and runs still never fetch a price: check the figures against your provider's pricing page before pasting them (ADR-0029)
 
@@ -228,7 +230,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ---
 
-[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Vedoma/dailyscout/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Vedoma/dailyscout/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Vedoma/dailyscout/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Vedoma/dailyscout/compare/v0.3.0...v0.4.0
