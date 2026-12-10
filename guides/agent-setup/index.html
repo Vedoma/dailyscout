@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.7.6">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -31,10 +31,10 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/main.484c7ddc.min.css">
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
       
         
-        <link rel="stylesheet" href="../../assets/stylesheets/palette.ab4e12ef.min.css">
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
       
       
 
@@ -1281,10 +1281,13 @@ anything. Show the person the titles that passed and ask whether they are what t
 </ul>
 <p>Repeat until they are satisfied. The log's <code>LLM usage:</code> lines say how many tokens each run
 used.</p>
-<p><strong>Set prices, so every run states its cost.</strong> Look up the current price per million input
-and output tokens of each model the configuration uses, on the provider's own pricing page,
-and add them under <code>prices.models</code> (see <a href="../../reference/configuration/#cost">Cost</a>). Do not
-use prices from memory: they change. <code>dailyscout check</code> warns about any model you missed.
+<p><strong>Set prices, so every run states its cost.</strong> Run <code>dailyscout prices suggest</code>: it prints
+the current price per million input and output tokens of each configured model from
+LiteLLM's public price list, as a <code>prices</code> block. Check each figure against the provider's
+own pricing page, then add them under <code>prices.models</code> (see
+<a href="../../reference/configuration/#cost">Cost</a>); for a model it names as unknown, take the
+price from that page. Do not use prices from memory: they change. <code>dailyscout check</code> warns
+about any model you missed.
 Then tell the person what one dry run cost and what a month would cost at that rate;
 <code>dailyscout cost</code> shows it once a few runs have been kept.</p>
 <h3 id="7-deliver-once-with-their-agreement">7. Deliver once, with their agreement<a class="headerlink" href="#7-deliver-once-with-their-agreement" title="Permanent link">&para;</a></h3>
@@ -1369,10 +1372,10 @@ what was delivered. <code>dailyscout kb ask "…"</code> answers questions from 
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.2c215733.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
-      <script src="../../assets/javascripts/bundle.79ae519e.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
     
   </body>
