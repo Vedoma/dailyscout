@@ -64,24 +64,24 @@ class TestRunCommand:
 
 
 class TestInitCommand:
-    def test_creates_config_json(self, tmp_path):
+    def test_creates_config_json(self, tmp_path, monkeypatch):
         runner = CliRunner()
-        with runner.isolated_filesystem(temp_dir=tmp_path):
-            result = runner.invoke(cli, ["init"])
-            assert result.exit_code == 0
-            assert "Created config.json" in result.output
-            assert os.path.exists("config.json")
-            with open("config.json") as f:
-                data = json.load(f)
-            assert "llm_provider" in data
+        monkeypatch.chdir(tmp_path)
+        result = runner.invoke(cli, ["init"])
+        assert result.exit_code == 0
+        assert "Created config.json" in result.output
+        assert os.path.exists("config.json")
+        with open("config.json") as f:
+            data = json.load(f)
+        assert "llm_provider" in data
 
-    def test_skips_if_config_json_exists(self, tmp_path):
+    def test_skips_if_config_json_exists(self, tmp_path, monkeypatch):
         runner = CliRunner()
-        with runner.isolated_filesystem(temp_dir=tmp_path):
-            # Pre-create config.json
-            with open("config.json", "w") as f:
-                f.write("{}")
-            result = runner.invoke(cli, ["init"])
+        monkeypatch.chdir(tmp_path)
+        # Pre-create config.json
+        with open("config.json", "w") as f:
+            f.write("{}")
+        result = runner.invoke(cli, ["init"])
 
         assert result.exit_code == 0
         assert "already exists" in result.output
@@ -394,17 +394,17 @@ class TestValidateAlias:
 class TestInitThenUse:
     """The documented quickstart: `init` writes a config the other commands read."""
 
-    def test_check_reads_the_config_init_wrote(self):
+    def test_check_reads_the_config_init_wrote(self, tmp_path, monkeypatch):
         runner = CliRunner()
-        with runner.isolated_filesystem():
-            assert runner.invoke(cli, ["init"]).exit_code == 0
-            with open("config.json") as handle:
-                config = json.load(handle)
-            config["batch_size"] = 0  # make it invalid, so being read is observable
-            with open("config.json", "w") as handle:
-                json.dump(config, handle)
+        monkeypatch.chdir(tmp_path)
+        assert runner.invoke(cli, ["init"]).exit_code == 0
+        with open("config.json") as handle:
+            config = json.load(handle)
+        config["batch_size"] = 0  # make it invalid, so being read is observable
+        with open("config.json", "w") as handle:
+            json.dump(config, handle)
 
-            result = runner.invoke(cli, ["check"])
+        result = runner.invoke(cli, ["check"])
 
         assert result.exit_code == 1, "check ignored the config.json that init wrote"
         assert "batch_size" in result.output
