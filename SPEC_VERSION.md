@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.89 |
+| **Spec Version** | 1.90 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-10 |
 | **Spec Owner** | Vedoma |
@@ -126,6 +126,13 @@ change folds its delta into the spec and records the amendment here:
 | 1.87 | AMEND-2026-12-09-05 | 2026-12-09 | Vedoma | §1.2: CI tests Python 3.11 to 3.14 | — |
 | 1.88 | AMEND-2026-12-10-01 | 2026-12-10 | Vedoma | §2.1 `discover`: YouTube hosts are matched exactly | — |
 | 1.89 | AMEND-2026-12-10-02 | 2026-12-10 | Vedoma | LiteLLM's per-call INFO logs kept out of stdout and the run log (#454) | — |
+| 1.90 | AMEND-2026-12-10-03 | 2026-12-10 | Vedoma | Dependency floors raised past known vulnerabilities: requests >=2.33, litellm >=1.95 (#458) | — |
+
+### AMEND-2026-12-10-03
+
+- **Version bump:** 1.89 → 1.90
+- **Change:** §1.2: the `requests` floor rises from 2.31 to 2.33 and the `litellm` extra gains a floor of 1.95 (from 1.35): every earlier release of either has a published advisory. The lock also moves 14 transitive packages past theirs. A fix (#458), so no CHANGE.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-10-02
 
