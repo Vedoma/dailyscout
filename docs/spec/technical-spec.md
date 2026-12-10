@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.92 | **Status:** Draft | **Last Updated:** 2026-12-10
+**Version:** 1.93 | **Status:** Draft | **Last Updated:** 2026-12-10
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -80,7 +80,7 @@ rather than after a full fetch.
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Language | Python `>=3.11` | CI matrix 3.11, 3.12, 3.13 and 3.14 <!-- AMENDED: AMEND-2026-12-09-05 --> |
+| Language | Python `>=3.11` | CI matrix 3.11, 3.12, 3.13, 3.14 and 3.15 <!-- AMENDED: AMEND-2026-12-10-06 --> |
 | CLI | Click `>=8.1` | `[project.scripts] dailyscout = "dailyscout.cli:cli"` |
 | Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
 | HTTP | requests `>=2.33` | Webhook delivery, `timeout=30`; feed download, the Hacker News API and the community price list, `timeout=10` |
@@ -1255,6 +1255,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.93 | 2026-12-10 | AMEND-2026-12-10-06: §1.2 — the CI matrix covers Python 3.11 to 3.15 (480). |
 | 1.92 | 2026-12-10 | AMEND-2026-12-10-05: §6 Docker image built from uv.lock with hash checking (#478) |
 | 1.91 | 2026-12-10 | AMEND-2026-12-10-04: api-contracts §5 — version 0.6.0 (no technical-spec section changed). |
 | 1.90 | 2026-12-10 | AMEND-2026-12-10-03: §1.2 dependency floors: requests >=2.33, litellm extra >=1.95 (#458) |

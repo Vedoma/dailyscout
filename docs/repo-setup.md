@@ -9,7 +9,7 @@ as of 2026-12-09, when the repository became public.
 
 | Check | Workflow | Enforces |
 | --- | --- | --- |
-| `test (3.11)` … `test (3.14)` | [ci.yml](../.github/workflows/ci.yml) | ruff, mypy, the test suite and C5's 80% coverage gate |
+| `test (3.11)` … `test (3.15)` | [ci.yml](../.github/workflows/ci.yml) | ruff, mypy, the test suite and C5's 80% coverage gate |
 | `security` | [ci.yml](../.github/workflows/ci.yml) | Bandit; part of C7 |
 | `spec-lint` | [spec-lint.yml](../.github/workflows/spec-lint.yml) | the checked parts of C1, C3, C4, C5 and C10; on Dependabot's PRs, all but the PR-body Spec Reference |
 
