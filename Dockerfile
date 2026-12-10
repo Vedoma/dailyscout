@@ -26,7 +26,18 @@ FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0
 
 COPY --from=builder /install /usr/local
 
+# An unprivileged user, and a volume for what Daily Scout remembers between runs:
+# the store, and the knowledge base beside it, default to /data/dailyscout/.
+# /var/lib/dailyscout is where earlier guides put store_path; it is created too, so a
+# fresh volume mounted there is writable.
+RUN useradd --system --uid 10001 --home-dir /data --no-create-home dailyscout \
+ && mkdir -p /data /var/lib/dailyscout \
+ && chown dailyscout /data /var/lib/dailyscout
+ENV XDG_DATA_HOME=/data
+VOLUME /data
+
 WORKDIR /app
+USER 10001
 
 ENTRYPOINT ["dailyscout"]
 CMD ["run", "--config", "/app/config.json"]
