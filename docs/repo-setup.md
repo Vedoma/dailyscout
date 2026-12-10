@@ -114,3 +114,4 @@ you have not watched fail is a gate you have not got.
 One trap while you do this: spec-lint skips the task checks for the whole of
 `docs/plan/backlog.md` if the string `[Task Title]` appears anywhere in it, and reports
 "passed" either way. Delete the shipped template block before you conclude the gate works.
+
