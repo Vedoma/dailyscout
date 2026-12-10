@@ -69,6 +69,7 @@ Related to ADR-XXXX (if applicable)
 
 ## Notes
 
-- All PRs are created as **drafts**
-- Human approval required before merge
-- Never auto-merge
+- All PRs are created as **drafts** and marked ready when complete
+- The author merges into `develop` once the required checks pass and the test outcome is
+  posted as a PR comment (CLAUDE.md §3); a release PR into `main` waits for the owner
+- Never turn on GitHub auto-merge
