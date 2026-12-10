@@ -10,6 +10,9 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Security
+- **The Docker image is built from the lock file.** Its Python dependencies are now exactly the versions `uv.lock` pins, each checked against its published hash, rather than whatever PyPI offered at build time, so the image carries the same patched versions the project is tested with. The tool that builds it is pinned too
+
 ## [0.6.0] - 2026-12-10 - Suggested prices; security fixes and verifiable releases
 
 ### Added
