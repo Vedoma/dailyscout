@@ -34,14 +34,22 @@ jobs:
       # linter's guard (`process.env.PR_BODY != null`) treats "" as present —
       # so every push to main would fail with "the PR body has no filled Spec
       # Reference". Setting the variable only on pull_request avoids that.
+      # Dependabot writes its own PR body and cannot carry a Spec Reference, so
+      # its PRs skip only the PR-body check; the tree is linted as on a push.
+      # Keyed on the PR's author, which a pusher cannot change - not on
+      # github.actor, which is whoever triggered this run.
       - name: Run spec-lint (pull request)
-        if: github.event_name == 'pull_request'
+        if: >-
+          github.event_name == 'pull_request' &&
+          github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           # Passed via env (never inline) so the Spec Reference check runs
           # without shell interpolation of untrusted PR text.
           PR_BODY: ${{ github.event.pull_request.body }}
         run: node scripts/spec-lint.mjs
 
-      - name: Run spec-lint (push)
-        if: github.event_name != 'pull_request'
+      - name: Run spec-lint (push, or a Dependabot pull request)
+        if: >-
+          github.event_name != 'pull_request' ||
+          github.event.pull_request.user.login == 'dependabot[bot]'
         run: node scripts/spec-lint.mjs
