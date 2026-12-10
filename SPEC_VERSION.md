@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.91 |
+| **Spec Version** | 1.92 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-10 |
 | **Spec Owner** | Vedoma |
@@ -128,6 +128,13 @@ change folds its delta into the spec and records the amendment here:
 | 1.89 | AMEND-2026-12-10-02 | 2026-12-10 | Vedoma | LiteLLM's per-call INFO logs kept out of stdout and the run log (#454) | — |
 | 1.90 | AMEND-2026-12-10-03 | 2026-12-10 | Vedoma | Dependency floors raised past known vulnerabilities: requests >=2.33, litellm >=1.95 (#458) | — |
 | 1.91 | AMEND-2026-12-10-04 | 2026-12-10 | Vedoma | api-contracts §5: the package version is 0.6.0 | — |
+| 1.92 | AMEND-2026-12-10-05 | 2026-12-10 | Vedoma | §6: the Docker image installs exactly uv.lock, hash-checked (#478) | — |
+
+### AMEND-2026-12-10-05
+
+- **Version bump:** 1.91 → 1.92
+- **Change:** §6 (security): the Docker image's runtime dependencies come from `uv.lock`, each checked against its hash, instead of being resolved at build time; the base and `uv` images are pinned by digest, and the PR `build` check fails on any package not at its locked version. A fix (#478), so no CHANGE.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-10-04
 

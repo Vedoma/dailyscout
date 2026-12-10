@@ -134,9 +134,11 @@ cd dailyscout
 docker build -t dailyscout:local .
 ```
 
-The Dockerfile uses a multi-stage build: a builder stage compiles the
-Python wheel, and the runtime stage installs only the wheel into a
-slim `python:3.12-slim` base image.
+The Dockerfile uses a multi-stage build. The builder stage installs the runtime
+dependencies exactly as `uv.lock` pins them, refusing any whose hash doesn't match, then
+builds and adds the Daily Scout wheel without resolving anything further. The runtime
+stage copies the result into a slim `python:3.12-slim` base image. The base image and
+the `uv` used to build are pinned by digest, so the same commit builds the same image.
 
 ## Dry Run
 
