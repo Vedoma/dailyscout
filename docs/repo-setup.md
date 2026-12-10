@@ -89,6 +89,9 @@ review.
   `adr-status.yml`'s checkout of the PR branch, which pushes the status commit back.
 - **The release build skips the uv cache**, so nothing another run wrote can reach a
   published artifact.
+- **Every action is pinned to a commit SHA**, with its release tag in a comment
+  (`uses: actions/checkout@<sha> # v7.0.1`). A moved or hijacked tag can't change what
+  runs; Dependabot's `github-actions` updates bump the SHA and the comment together.
 - **Workflows are audited with [zizmor](https://docs.zizmor.sh/)** (`uvx zizmor --offline
   .github/workflows`). A finding kept on purpose carries an inline
   `# zizmor: ignore[...]` that gives the reason.
