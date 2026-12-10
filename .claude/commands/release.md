@@ -47,14 +47,12 @@ gh run list --branch develop --limit 5 --json conclusion,name,status
 
 The latest completed runs must all be `conclusion: success`. If not, stop.
 
-### Step 4 — HITL checkpoint
+### Step 4 — Summarize
 
-Summarize what you're about to do:
+Print what you're about to do, then continue: preparing the release PR is reversible.
 - Version: `<version>`
 - Phase: `<phase-label>`
 - Issues delivered: N (from phase-review output)
-
-Ask for explicit confirmation before proceeding.
 
 ### Step 5 — Create release branch
 
@@ -111,12 +109,12 @@ PR body should include:
 - Link to CHANGELOG diff
 - Checklist: `[ ] CI green`, `[ ] CHANGELOG reviewed`, `[ ] Ready to tag`
 
-### Step 9 — HITL STOP
+### Step 9 — Release checkpoint (STOP)
 
-Output the HITL checkpoint message exactly as specified in CLAUDE.md:
+Merging into `main` publishes to PyPI once tagged, and a publish cannot be undone, so this
+is an owner checkpoint (CLAUDE.md §3). Output exactly:
 
-> ⏸ HITL checkpoint: PR #N is open and awaiting your review.
-> Branch `release/<version>` → `main`. Do not proceed until you confirm the merge.
+> ⏸ Release checkpoint: PR #N (`release/<version>` → `main`) is ready for your merge.
 
 **After the PR is merged**, tell the user to execute the post-merge steps manually:
 
