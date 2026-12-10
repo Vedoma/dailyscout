@@ -14,8 +14,10 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ### Added
 - **Suggested prices.** `dailyscout prices suggest` looks the models in your configuration up in LiteLLM's public price list and prints a `prices` block to paste, saying where the figures came from and when. Only your provider's own entry is used, since the list prices a model once per host; models it does not know, prices you set that differ, higher prices for long prompts and a non-USD currency are each pointed out. It writes nothing, and runs still never fetch a price: check the figures against your provider's pricing page before pasting them (ADR-0029)
+- **Python 3.13 and 3.14.** Both are now tested in CI and declared in the package metadata, alongside 3.11 and 3.12
 
 ### Fixed
+- **`discover` on lookalike hosts.** The YouTube consent hint is given only for `youtube.com` and its subdomains, no longer for any host that merely ends in those letters, such as `notyoutube.com`
 - **Quiet LiteLLM runs.** With the `litellm` provider, LiteLLM no longer prints a few lines of its own per call into the output of `run --dry-run` and `report`, nor blank `INFO` lines into the run log. Its warnings still show; set `LITELLM_LOG` to choose its level yourself
 
 ### Security
