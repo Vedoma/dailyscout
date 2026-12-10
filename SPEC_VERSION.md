@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.92 |
+| **Spec Version** | 1.93 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-10 |
 | **Spec Owner** | Vedoma |
@@ -129,6 +129,13 @@ change folds its delta into the spec and records the amendment here:
 | 1.90 | AMEND-2026-12-10-03 | 2026-12-10 | Vedoma | Dependency floors raised past known vulnerabilities: requests >=2.33, litellm >=1.95 (#458) | — |
 | 1.91 | AMEND-2026-12-10-04 | 2026-12-10 | Vedoma | api-contracts §5: the package version is 0.6.0 | — |
 | 1.92 | AMEND-2026-12-10-05 | 2026-12-10 | Vedoma | §6: the Docker image installs exactly uv.lock, hash-checked (#478) | — |
+| 1.93 | AMEND-2026-12-10-06 | 2026-12-10 | Vedoma | §1.2: the CI matrix covers Python 3.11 to 3.15 (480) | — |
+
+### AMEND-2026-12-10-06
+
+- **Version bump:** 1.92 → 1.93
+- **Change:** §1.2: Python 3.15 joins the CI matrix and the package classifiers. Its last blocker, `rpds-py` without a 3.15 wheel, is lifted by 2026.9.1. A fix (480), so no CHANGE.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-10-05
 
