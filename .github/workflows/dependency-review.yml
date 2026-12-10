@@ -24,4 +24,4 @@ jobs:
           fail-on-severity: moderate
           allow-licenses: >-
             Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, MPL-2.0, PSF-2.0,
-            Python-2.0, CNRI-Python, 0BSD, Unlicense, CC0-1.0, Zlib
+            Python-2.0, Python-2.0.1, CNRI-Python, MIT-0, 0BSD, Unlicense, CC0-1.0, Zlib
