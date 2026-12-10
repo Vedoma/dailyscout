@@ -48,8 +48,9 @@ jobs:
         id: auth
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMENTER: ${{ github.event.comment.user.login }}
         run: |
-          perm=$(gh api "repos/${{ github.repository }}/collaborators/${{ github.event.comment.user.login }}/permission" --jq '.permission' 2>/dev/null || echo "none")
+          perm=$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${COMMENTER}/permission" --jq '.permission' 2>/dev/null || echo "none")
           echo "Commenter permission: $perm"
           if [[ "$perm" == "admin" || "$perm" == "write" ]]; then
             echo "authorized=true" >> "$GITHUB_OUTPUT"
