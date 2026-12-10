@@ -383,9 +383,9 @@ does not is refused before anything is fetched.
 ## Cost
 
 Daily Scout states what each run costs, from **your** prices (ADR-0026). It ships no price
-table and fetches none: providers change prices without notice and contracts differ, so any
-bundled number would be wrong. Look up your provider's current prices and set them per
-million tokens:
+table and no run fetches one: providers change prices without notice and contracts differ,
+so any bundled number would be wrong. Set your provider's current prices per million
+tokens:
 
 ```json
 {
@@ -399,8 +399,12 @@ million tokens:
 }
 ```
 
-The figures above are an example only. Key each model by its name exactly as the log's
-`LLM usage:` lines show it. `currency` is a label (three letters, `USD` by default); nothing
+The figures above are an example only. To fill in current ones, run
+[`dailyscout prices suggest`](cli.md#dailyscout-prices-suggest). It looks your models up in
+LiteLLM's public price list and prints this block to paste, saying where the figures came
+from and when; check them against your provider's pricing page, since a community list can
+be late, and it knows no negotiated price (ADR-0029). Key each model by its name exactly as
+the log's `LLM usage:` lines show it. `currency` is a label (three letters, `USD` by default); nothing
 is converted. A misspelt field, or a negative or missing price, is an error.
 
 Every `run`, `kb build` and `kb ask` then logs its cost after its usage:

@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.83 | **Status:** Draft | **Last Updated:** 2026-12-09
+**Version:** 1.91 | **Status:** Draft | **Last Updated:** 2026-12-10
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -80,12 +80,12 @@ rather than after a full fetch.
 
 | Layer | Choice | Notes |
 |---|---|---|
-| Language | Python `>=3.11` | CI matrix 3.11 + 3.12 |
+| Language | Python `>=3.11` | CI matrix 3.11, 3.12, 3.13 and 3.14 <!-- AMENDED: AMEND-2026-12-09-05 --> |
 | CLI | Click `>=8.1` | `[project.scripts] dailyscout = "dailyscout.cli:cli"` |
 | Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
-| HTTP | requests `>=2.31` | Webhook delivery, `timeout=30`; feed download and the Hacker News API, `timeout=10` |
+| HTTP | requests `>=2.33` | Webhook delivery, `timeout=30`; feed download, the Hacker News API and the community price list, `timeout=10` |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
-| Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` extras | Lazily imported, guarded `ImportError` |
+| Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` (`>=1.95`) extras | Lazily imported, guarded `ImportError` |
 | Article text | `fulltext` extra (`trafilatura`) | Needed only with `fetch_article_text`; checked before any work (ADR-0017) |
 | MCP server | `mcp` extra (`mcp>=2.3,<3`, the official SDK) | Needed only by `dailyscout kb serve`, the only module that imports it (ADR-0024) |
 | Email | stdlib `smtplib` / `email.mime` | STARTTLS, or implicit TLS on port 465; `timeout=30` |
@@ -98,7 +98,9 @@ rather than after a full fetch.
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 <!-- AMENDED: AMEND-2026-11-30-05, AMEND-2026-12-04-04, AMEND-2026-12-04-13 -->
-Group `dailyscout` with eight commands, one of them an alias and one a group of subcommands. Commands exit `0` on success and
+<!-- AMENDED: AMEND-2026-12-09-03 -->
+Group `dailyscout` with nine commands, one of them an alias and two of them groups of
+subcommands. Commands exit `0` on success and
 `1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
 
 - **`run`** — options `--config PATH` (default `None`), `--dry-run` (flag), `--verbose`
@@ -149,7 +151,8 @@ Group `dailyscout` with eight commands, one of them an alias and one a group of 
   reported as itself; an HTML page yields every distinct `http(s)` `href` of its
   `<link rel="alternate">` tags of type `application/rss+xml` or `application/atom+xml`,
   resolved against the page, named by the tag's `title` or else the page's. No feed, or a
-  page that cannot be read, is a one-line error and exit 1; on YouTube the message suggests
+  page that cannot be read, is a one-line error and exit 1; on YouTube (`youtube.com` or a
+  subdomain of it, matched exactly <!-- AMENDED: AMEND-2026-12-10-01 -->) the message suggests
   the `/channel/` address, since a consent page may stand in for the channel
   (`@AC-pub-9`). Writes nothing. <!-- AMENDED: AMEND-2026-12-04-18 --> An X profile address
   (`x.com` or `twitter.com`, `/<handle>`) is looked up instead (ADR-0028): one
@@ -157,6 +160,19 @@ Group `dailyscout` with eight commands, one of them an alias and one a group of 
   `{"username", "id"}` entry for `x.accounts` and, on stderr, that it was one paid user read
   (`@AC-x-8`). No token, an unknown account or a refused request is a one-line error and
   exit 1; without the token nothing is sent.
+<!-- AMENDED: AMEND-2026-12-09-03 -->
+- **`prices`** — a group with one subcommand. **`prices suggest`** takes `--config PATH`,
+  resolved as for `run`, and suggests prices for the configured models from LiteLLM's
+  community price list (ADR-0029, `price_list.py`, read and matched as §6 states). It
+  prints, as plain text: the list's address and the time it was read, with a request to
+  check the figures against the provider's pricing page; a `"prices"` block in `USD` with
+  one entry per suggested model, valid to paste into the configuration; and a `!` line per
+  model the list does not know, per configured price that differs from the list's, per
+  long-context tier, and, with another `currency`, that nothing was converted
+  (`@AC-prices-1` … `@AC-prices-3`). With `prices` already configured it says to merge.
+  It never writes the configuration. An invalid configuration is refused before any
+  request; a list that cannot be read or parsed exits `1` with one line and no block
+  (`@AC-prices-4`). No other command reads the list (`@AC-prices-5`).
 - **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
   as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
   **`kb ask QUESTION`** answers a question from it. **`kb serve`** offers it to MCP clients
@@ -259,7 +275,8 @@ model name to non-negative `input` and `output` prices per million tokens, and `
 (ADR-0028), mapping a source name to non-negative prices per unit, such as
 `{"x": {"post_read": 0.005}}`. It is validated
 field by field like `profile`: an unknown field, a missing or negative price, or a
-non-number is an error naming it. **No price is bundled or fetched.** `cost.py` reads it, for
+non-number is an error naming it. **No price is bundled, and no run fetches one** <!-- AMENDED: AMEND-2026-12-09-04 -->
+(`prices suggest` only prints suggestions for the reader to paste, §2.1). `cost.py` reads it, for
 `check`, for the cost lines of `run`, `kb build` and `kb ask` (§6), and for `dailyscout cost`.
 
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
@@ -1064,6 +1081,11 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
     10; anything else is ignored, so a steered answer cannot misplace or duplicate articles.
   - *Output* (§2.5, §2.7): titles, summaries and reasons are escaped for each platform, and
     only `http(s)` links are clickable. The email HTML part escapes every value.
+<!-- AMENDED: AMEND-2026-12-09-04 -->
+- **The community price list** (ADR-0029), read only by `prices suggest`, is third-party
+  data: parsed as JSON and nothing else, a price used only when it is a finite,
+  non-negative number, and only configured models' entries shown. It reaches no prompt,
+  and the configuration only by the reader's own paste.
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 - **The knowledge base** (§2.8) keeps untrusted text: stored summaries the model wrote from
   source content, and the model's own extraction answers. The same three boundaries apply
@@ -1118,6 +1140,19 @@ to the filter calls. With article text on, at most `top_n_stories` pages are rea
 another, each bounded to 30 seconds (plus one `robots.txt` per host), and the summarising
 prompt grows by up to `article_text_max_chars` per article.
 
+<!-- AMENDED: AMEND-2026-12-09-02 -->
+**No run reads a price from anywhere but `prices`.** Suggested prices (ADR-0029,
+`price_list.py`) come from LiteLLM's community price list, read only on request: one
+request, bounded to 10 seconds per socket, 30 in total and 32 MB, parsed as JSON and
+nothing else. Each configured model (`configured_models`) matches only the entry the list
+assigns to the configured provider, under its own name or `<provider>/<model>` (`claude` is
+the list's `anthropic`); with `litellm`, the exact entry, or for a prefixed name the bare
+entry of that same host. The list's provider families count as one host
+(`bedrock_converse` is `bedrock`, `vertex_ai-…` is `vertex_ai`). A suggestion is the
+entry's per-token input and output price times one million, used only when both are
+finite and non-negative; a higher price for long prompts is flagged, not suggested
+(`@AC-prices-2`, `@AC-prices-3`, `@AC-prices-4`).
+
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 `dailyscout kb build` sends each delivered article to the model once, in `batch_size`
 batches on `model_filter`, at most `kb_max_articles_per_build` (default 300) per build, and
@@ -1153,9 +1188,10 @@ from the measured runs above (NFR-008).
 | `X_BEARER_TOKEN` | X source | `x` among the sources (ADR-0028) |
 | `SUBSTACK_SID` | `article_text.py` | optional; the reader's own `substack.sid` cookie, to read paid Substack posts in full (ADR-0027) |
 
-`LiteLLMAdapter` reads no credential variable itself (it only defaults
-`LITELLM_LOCAL_MODEL_COST_MAP=True`, so LiteLLM does not download its price list on import);
-LiteLLM resolves provider credentials internally,
+`LiteLLMAdapter` reads no credential variable itself. It only defaults
+`LITELLM_LOCAL_MODEL_COST_MAP=True`, so LiteLLM does not download its price list on import,
+and, unless `LITELLM_LOG` is set, holds LiteLLM's own loggers at WARNING, so its per-call
+INFO lines reach neither stdout nor the run log. LiteLLM resolves provider credentials internally,
 so **the `litellm` path performs no key check** and fails later than the others.
 
 ## 8. Third-Party Integrations
@@ -1165,7 +1201,9 @@ incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search AP
 Substack, YouTube and blogs are read as RSS or Atom feeds (ADR-0027); Substack pages with the
 reader's cookie; the Gemini API watches public YouTube videos by their address; `discover`
 reads one page the reader names. The X API v2 (`api.x.com`) serves the `x` source with the
-reader's token (ADR-0028). All are outbound-only. No
+reader's token (ADR-0028). <!-- AMENDED: AMEND-2026-12-09-02 -->
+LiteLLM's community price list on GitHub is read only when the reader asks for suggested
+prices (ADR-0029). All are outbound-only. No
 integration is retried at the delivery layer, and only HTTP 200 counts as success.
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
@@ -1188,6 +1226,7 @@ statements:
 | A published wheel could not run — no feed file packaged | Fixed in #134; feeds ship as package data |
 | Declared version was `0.1.0` at the `v0.4.0` tag | Fixed in #134; version single-sourced |
 | A locally built sdist packed every file `.gitignore` did not exclude, including locally excluded ones | Fixed: the sdist is an anchored allowlist of the package, tests and legal files <!-- AMENDED: AMEND-2026-12-08-01 --> |
+| `discover` gave its YouTube hint to any host ending in `youtube.com`, such as `notyoutube.com` | Fixed: only `youtube.com` and its subdomains match (CodeQL `py/incomplete-url-substring-sanitization`) <!-- AMENDED: AMEND-2026-12-10-01 --> |
 | Email HTML was not escaped | Fixed in #135 |
 | STARTTLS passed no SSL context, so the SMTP server's certificate was never verified | Fixed in #179 |
 | A separate `e2e` CI job received provider secrets that no test read, and re-ran tests the `test` job already runs | Fixed in #200; the job is removed — `tests/e2e/` runs in `test` on every push and pull request |
@@ -1212,6 +1251,14 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.91 | 2026-12-10 | AMEND-2026-12-10-04: api-contracts §5 — version 0.6.0 (no technical-spec section changed). |
+| 1.90 | 2026-12-10 | AMEND-2026-12-10-03: §1.2 dependency floors: requests >=2.33, litellm extra >=1.95 (#458) |
+| 1.89 | 2026-12-10 | AMEND-2026-12-10-02: §7 LiteLLMAdapter keeps LiteLLM's INFO logs out of stdout and the run log (#454) |
+| 1.88 | 2026-12-10 | AMEND-2026-12-10-01: §2.1, §9 — `discover` matches YouTube hosts exactly. |
+| 1.87 | 2026-12-09 | AMEND-2026-12-09-05: §1.2 — the CI matrix covers Python 3.11 to 3.14. |
+| 1.86 | 2026-12-09 | AMEND-2026-12-09-04: §1.2, §2.2, §5 — CHANGE-0014 delivered; audit of claims it made false. |
+| 1.85 | 2026-12-09 | AMEND-2026-12-09-03: §2.1 — `prices suggest`; nine commands (CHANGE-0014, second slice). |
+| 1.84 | 2026-12-09 | AMEND-2026-12-09-02: §6, §8 — suggested prices from the community list (CHANGE-0014, first slice). |
 | 1.83 | 2026-12-09 | AMEND-2026-12-09-01: api-contracts §5 — version 0.5.1 (no technical-spec section changed). |
 | 1.82 | 2026-12-08 | AMEND-2026-12-08-01: §9 — resolved: the sdist is an allowlist. |
 | 1.81 | 2026-12-06 | AMEND-2026-12-06-01: api-contracts §5 — version 0.5.0 (no technical-spec section changed). |

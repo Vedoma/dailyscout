@@ -42,10 +42,10 @@ This gate exists because of a 2026-04-13 incident where 5 issues across phases 7
 
 1. Runs `/phase-review` — aborts if not clean
 2. Verifies `develop` is clean, in sync with origin, and CI is green
-3. HITL checkpoint — asks for your confirmation
+3. Prints a summary of the release it is preparing
 4. Creates `release/<version>` branch, updates `CHANGELOG.md` with the new version entry (drawn from `git log <prev-tag>..develop`)
 5. Opens a draft `develop` → `main` PR
-6. Stops and hands off to you for human review and merge
+6. Stops at the release checkpoint and hands off to you for the merge
 
 You review the PR, verify the CHANGELOG entries look right, and merge it yourself.
 

@@ -355,6 +355,39 @@ def discover(url: str) -> None:
 
 
 @cli.group()
+def prices() -> None:
+    """Prices for the models you use, so each run states its cost."""
+
+
+@prices.command(name="suggest")
+@click.option("--config", default=None, help="Path to config file.")
+def prices_suggest(config: str | None) -> None:
+    """Suggest prices for your models from a community price list.
+
+    Reads LiteLLM's public price list once and prints a prices block for the
+    models in your configuration, to check and paste. Writes nothing, and no
+    run ever reads the list (ADR-0029).
+    """
+    from .config import ConfigError, load_config
+    from .price_list import PriceListError, read_price_list, render, suggest
+
+    path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
+    try:
+        resolved = load_config(path)
+    except ConfigError as exc:
+        raise click.ClickException(str(exc)) from None
+    except json.JSONDecodeError as exc:
+        raise click.ClickException(
+            f"{path or 'config.json'} is not valid JSON: {exc}"
+        ) from None
+    try:
+        price_list = read_price_list()
+    except PriceListError as exc:
+        raise click.ClickException(str(exc)) from None
+    click.echo(render(suggest(resolved, price_list), resolved), nl=False)
+
+
+@cli.group()
 def kb() -> None:
     """Build, ask and serve the knowledge base of what has been delivered."""
 

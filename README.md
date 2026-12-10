@@ -12,6 +12,8 @@
   <img src="https://github.com/Vedoma/dailyscout/actions/workflows/ci.yml/badge.svg?branch=develop" alt="CI">
   <img src="https://img.shields.io/github/license/Vedoma/dailyscout" alt="License">
   <img src="https://img.shields.io/badge/python-3.11%2B-blue" alt="Python">
+  <a href="https://pypi.org/project/dailyscout/"><img src="https://img.shields.io/pypi/v/dailyscout" alt="PyPI"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/Vedoma/dailyscout"><img src="https://api.scorecard.dev/projects/github.com/Vedoma/dailyscout/badge" alt="OpenSSF Scorecard"></a>
 </p>
 
 # Daily Scout
@@ -116,6 +118,7 @@ uv run dailyscout run        # fetch, filter, summarise, deliver
 uv run dailyscout discover https://example.substack.com   # find a page's feed for your feed file
 uv run dailyscout report     # what was delivered over the last 30 days
 uv run dailyscout cost       # what the last 30 days cost, at your prices
+uv run dailyscout prices suggest   # current prices for your models, to check and paste
 uv run dailyscout kb build   # update the knowledge base from delivered articles
 uv run dailyscout kb ask "What has Acme done lately?"   # a cited answer from it
 ```
@@ -143,7 +146,7 @@ Run it once a day — from cron, a systemd timer, Docker or GitHub Actions — e
 | `store_path` | `$XDG_DATA_HOME/dailyscout/articles.db` | Where delivered articles are remembered; keep it between scheduled runs |
 | `retention_days` | `365` | How long delivered articles and their text are remembered, and how far back `report` can see |
 | `kb_path` | beside `store_path` | Where `kb build` writes the knowledge base |
-| `prices` | _(unset)_ | Your prices per million tokens per model, and per paid source, so runs state what they cost |
+| `prices` | _(unset)_ | Your prices per million tokens per model, and per paid source, so runs state what they cost; `dailyscout prices suggest` proposes the model prices |
 
 A default set of feeds ships with the package; point `feed_path` at your own JSON file to replace it. Every key — batching, retries, YouTube video analysis, X limits and budget, and the rest — is listed in the [configuration reference](docs/mkdocs/reference/configuration.md), and `dailyscout check` validates a config without running anything.
 

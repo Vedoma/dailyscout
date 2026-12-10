@@ -100,7 +100,7 @@ dailyscout/
 main       ← stable releases only; never commit directly
   ↑          PR from develop after phase is complete & tested
 develop    ← integration branch; all feature PRs target here
-  ↑          PR from feat/* after human approval
+  ↑          PR from feat/* once checks pass and the test outcome is posted
 feat/*     ← one branch per PR, branched from develop
 fix/*      ← hotfixes, branched from main (backmerge to develop after)
 ```
@@ -126,25 +126,47 @@ fix/*      ← hotfixes, branched from main (backmerge to develop after)
 - Feature PRs target **`develop`**; hotfix PRs target **`main`**
 - PR title follows commit format
 - PR description: What, Why, How, Testing
-- All PRs created as **drafts**, require human approval
+- Opened as **drafts**, marked ready when complete, and merged into `develop` by their author
+  under §3
 
-### 3. Human-in-the-Loop (HITL)
+### 3. Delivery and owner checkpoints
 
-**After every `gh pr create --draft`, STOP immediately.** Output:
+The owner sets direction; agents deliver. On 2026-12-10 the owner replaced the per-PR
+human stop: an agent opens, tests, documents and merges its own pull requests into
+`develop`, and reaches the owner only at the checkpoints below.
 
-> ⏸ HITL checkpoint: PR #N is open and awaiting your review.
-> Branch `feat/X` → `develop`. Do not proceed until you confirm the merge.
+**Before merging a PR into `develop`:**
 
-Do not open the next branch or write the next line of code until the human explicitly says to continue.
+1. **Required checks green** ([`docs/repo-setup.md`](./docs/repo-setup.md) §1). The
+   `develop` ruleset enforces this, with no bypass.
+2. **The tool exercised, not only pytest.** Run the CLI path the change touches, with
+   offline or mocked providers when no credentials are available; for a workflow, watch
+   it run, and for a new gate, watch a throwaway PR fail it. Post the outcome as a PR
+   comment.
+3. **Spec, docs and CHANGELOG** updated in the same PR when behaviour changes.
+4. **Merge with `gh pr merge --merge`**, then close the issue by hand: `Closes #N` does not
+   fire on a merge into `develop`.
 
-**ALWAYS pause and request review before:**
-- Modifying LICENSE file
-- Changes to pyproject.toml dependencies
-- Any changes to .github/workflows/
-- Creating or modifying ADRs
-- Changes to plugin loading mechanism
+Workflows, dependencies, `pyproject.toml` and plugin loading follow the same path: they
+earn a stricter test, not a human stop. A dependency change also passes dependency review
+and a run of the tool on the new versions. Never turn on GitHub auto-merge: the merge
+follows the posted outcome, not the other way round.
 
-**NEVER auto-merge** — all PRs require human approval.
+**Owner checkpoints — stop and ask only for these:**
+
+- **Releases:** merging into `main`, tagging, publishing to PyPI or a registry. A publish
+  cannot be undone. Prepare the release PR (`/release`), then stop:
+
+  > ⏸ Release checkpoint: PR #N (`release/<version>` → `main`) is ready for your merge.
+
+- **ADR acceptance** (`/adr accept`). The ideas are the owner's; while an ADR waits, other
+  work continues.
+- **The licence and the constitution:** `LICENSE`, licensing (C11) and constitutional
+  amendments, which need owner sign-off by the constitution's own rule.
+- **What only the owner can do:** organisation and account settings beyond the agent's
+  token, secrets, anything that costs money.
+- **Irreversible or destructive actions outside this flow:** force-pushing, rewriting
+  history, deleting releases, packages or branches with unmerged work.
 
 ### 4. PR Dependency Rule (Architect decides)
 
@@ -152,7 +174,7 @@ Before starting any sequence of PRs the **Architect** must classify each planned
 
 | Classification | Rule |
 |---|---|
-| **Independent** — PR B does not import or depend on PR A | Create separate PRs, each with its own HITL stop. Order doesn't matter. |
+| **Independent** — PR B does not import or depend on PR A | Create separate PRs, each merged on its own under §3. Order doesn't matter. |
 | **Dependent** — PR B requires code from PR A to exist | Either (a) wait for PR A to merge to `develop` before branching PR B, **or** (b) group A+B into a single PR with multiple commits and a clear explanation in the PR description. |
 
 The classification must be stated explicitly in the phase plan or PR description. When in doubt, group rather than guess.
@@ -199,7 +221,7 @@ All code in this repository is **Apache 2.0**.
 
 Before opening any implementation PR that introduces a **new interface, config key contract,
 architectural pattern, or non-obvious technology choice** — create the relevant ADR(s) first
-(status: `proposed`) and get human approval. Implementation without a preceding ADR for
+(status: `proposed`) and have the owner accept it (§3). Implementation without a preceding ADR for
 decisions that meet this bar is a process violation.
 
 **The test:** *"Would a new team member ask WHY we did this?"*
@@ -232,7 +254,7 @@ Superseding a past decision = new ADR + mark old one as `superseded by ADR-XXXX`
 
 This repository is driven spec-first, using the
 [sdd-starter](https://github.com/Vedoma/sdd-starter) scaffold. **This file stays the
-operational authority** — branch strategy, commit standards, HITL checkpoints and the Phase
+operational authority** — branch strategy, commit standards, owner checkpoints and the Phase
 Completion Gate above are unchanged. The SDD layer sits beneath it and answers a different
 question: not *how work moves*, but *what the work must satisfy*.
 

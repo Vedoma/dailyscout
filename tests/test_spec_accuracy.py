@@ -39,7 +39,7 @@ SPEC = (ROOT / "docs/spec/technical-spec.md").read_text()
 CONTRACTS = (ROOT / "docs/spec/api-contracts.md").read_text()
 DATA_MODEL = (ROOT / "docs/spec/data-model.md").read_text()
 
-NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
 
 
 def test_defaults_table_lists_exactly_the_default_keys():
@@ -181,6 +181,11 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "Until videos are watched, nothing else reads them",  # run does (CHANGE-0012)
         "Two source implementations ship",  # x (CHANGE-0013)
         "Sole implementation: `RSSSource`",  # three sources (CHANGE-0013)
+        "with eight commands, one of them an alias and one a group",  # prices (CHANGE-0014)
+        "**No price is bundled or fetched.**",  # prices suggest (CHANGE-0014)
+        "exit 1; on YouTube the message suggests",  # exact host match (#439)
+        "reads no credential variable itself (it only defaults",  # LITELLM_LOG (#454)
+        "| HTTP | requests `>=2.31` |",  # floor raised (#458)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):

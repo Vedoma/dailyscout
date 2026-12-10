@@ -9,9 +9,8 @@ were accepted silently, and a bad value surfaced — if at all — as a confusin
 failure much later, after network calls had already been made.
 
 Deliberately stdlib-only.  Issue #66 proposed Pydantic, which would model this
-more tersely, but adding a runtime dependency is both a HITL item under
-``CLAUDE.md`` and an ADR-bar technology choice; it is not something to decide
-while implementing a validation task.  The schema below is a plain table, so
+more tersely, but adding a runtime dependency is an ADR-bar technology
+choice; it is not something to decide while implementing a validation task.  The schema below is a plain table, so
 swapping in a library later is a contained change.
 
 Validation **collects every problem** rather than raising on the first, because

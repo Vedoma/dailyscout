@@ -60,6 +60,19 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_MODEL = "gpt-4o"
 
+# LiteLLM logs every call at INFO through its own handler, which sends records
+# below WARNING to stdout - the stream `run --dry-run` and `report` print to.
+_LITELLM_LOGGERS = ("LiteLLM", "LiteLLM Router", "LiteLLM Proxy")
+
+
+def _quiet_litellm_logs() -> None:
+    """Keep LiteLLM's loggers at WARNING unless the user set ``LITELLM_LOG``."""
+    if "LITELLM_LOG" in os.environ:
+        return
+    for name in _LITELLM_LOGGERS:
+        logging.getLogger(name).setLevel(logging.WARNING)
+
+
 # LiteLLM uses the OpenAI tool-calling schema format.
 _FILTER_TOOL = {
     "type": "function",
@@ -143,6 +156,7 @@ class LiteLLMAdapter(LLMAdapter):
             import litellm as _litellm
 
             self._litellm = _litellm
+            _quiet_litellm_logs()
         except ImportError as exc:
             raise ImportError(
                 "litellm package is required for LiteLLMAdapter. "

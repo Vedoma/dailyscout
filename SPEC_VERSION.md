@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.83 |
+| **Spec Version** | 1.91 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-09 |
+| **Last Updated** | 2026-12-10 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -120,6 +120,72 @@ change folds its delta into the spec and records the amendment here:
 | 1.81 | AMEND-2026-12-06-01 | 2026-12-06 | Vedoma | api-contracts §5: the package version is 0.5.0, the first release under ADR-0018 | — |
 | 1.82 | AMEND-2026-12-08-01 | 2026-12-08 | Vedoma | Known-defects table: the sdist is an allowlist | — |
 | 1.83 | AMEND-2026-12-09-01 | 2026-12-09 | Vedoma | api-contracts §5: the package version is 0.5.1 | — |
+| 1.84 | AMEND-2026-12-09-02 | 2026-12-09 | Vedoma | CHANGE-0014, first slice: reading the community price list and matching models | TASK-085 |
+| 1.85 | AMEND-2026-12-09-03 | 2026-12-09 | Vedoma | CHANGE-0014, second slice: `dailyscout prices suggest` | TASK-086 |
+| 1.86 | AMEND-2026-12-09-04 | 2026-12-09 | Vedoma | CHANGE-0014 delivered: suggested prices; spec audited; M10 met in code | TASK-085 … TASK-088 |
+| 1.87 | AMEND-2026-12-09-05 | 2026-12-09 | Vedoma | §1.2: CI tests Python 3.11 to 3.14 | — |
+| 1.88 | AMEND-2026-12-10-01 | 2026-12-10 | Vedoma | §2.1 `discover`: YouTube hosts are matched exactly | — |
+| 1.89 | AMEND-2026-12-10-02 | 2026-12-10 | Vedoma | LiteLLM's per-call INFO logs kept out of stdout and the run log (#454) | — |
+| 1.90 | AMEND-2026-12-10-03 | 2026-12-10 | Vedoma | Dependency floors raised past known vulnerabilities: requests >=2.33, litellm >=1.95 (#458) | — |
+| 1.91 | AMEND-2026-12-10-04 | 2026-12-10 | Vedoma | api-contracts §5: the package version is 0.6.0 | — |
+
+### AMEND-2026-12-10-04
+
+- **Version bump:** 1.90 → 1.91
+- **Change:** api-contracts §5 names the current package version; it is now `0.6.0`, a minor release
+  under ADR-0018 (a new command, `prices suggest`, and security fixes).
+- **Affected tasks:** none
+
+### AMEND-2026-12-10-03
+
+- **Version bump:** 1.89 → 1.90
+- **Change:** §1.2: the `requests` floor rises from 2.31 to 2.33 and the `litellm` extra gains a floor of 1.95 (from 1.35): every earlier release of either has a published advisory. The lock also moves 14 transitive packages past theirs. A fix (#458), so no CHANGE.
+- **Affected tasks:** none
+
+### AMEND-2026-12-10-02
+
+- **Version bump:** 1.88 → 1.89
+- **Change:** §7: `LiteLLMAdapter` holds LiteLLM's loggers at WARNING unless `LITELLM_LOG` is set. LiteLLM 1.113 routes its INFO records to stdout, the stream `run --dry-run` and `report` print to; earlier releases already put a blank `INFO` line per call in the run log. A fix (#454), so no CHANGE.
+- **Affected tasks:** none
+
+### AMEND-2026-12-10-01
+
+- **Version bump:** 1.87 → 1.88
+- **Change:** technical-spec §2.1: `discover`'s YouTube hint applies to `youtube.com` and its
+  subdomains only; a lookalike host such as `notyoutube.com` no longer matched by suffix.
+  §9 records the fix.
+- **Affected tasks:** none
+
+### AMEND-2026-12-09-05
+
+- **Version bump:** 1.86 → 1.87
+- **Change:** technical-spec §1.2: the CI matrix tests Python 3.11, 3.12, 3.13 and 3.14, and
+  pyproject declares 3.13 and 3.14. Python 3.15 is not yet installable: locked
+  dependencies (`pydantic-core`, `tiktoken`) publish no 3.15 wheels.
+- **Affected tasks:** none
+
+### AMEND-2026-12-09-04
+
+- **Version bump:** 1.85 → 1.86
+- **Change:** CHANGE-0014 (ADR-0029) delivered. Audit: technical-spec §2.2 no longer says no price
+  is fetched, only that no run fetches one; §1.2 names the price list's timeout; §5 treats
+  the list as third-party data. The change is archived; milestone M10 is met in code.
+- **Affected tasks:** TASK-085 … TASK-088
+
+### AMEND-2026-12-09-03
+
+- **Version bump:** 1.84 → 1.85
+- **Change:** CHANGE-0014 (ADR-0029), second slice. technical-spec §2.1 has nine commands, two of
+  them groups, and documents `prices suggest`; api-contracts §1 adds its contract.
+- **Affected tasks:** TASK-086
+
+### AMEND-2026-12-09-02
+
+- **Version bump:** 1.83 → 1.84
+- **Change:** CHANGE-0014 (ADR-0029), first slice. technical-spec §6 states that runs read no price
+  but `prices`, and how `price_list.py` reads the list and matches each configured model
+  to its provider's entry; §8 names the list.
+- **Affected tasks:** TASK-085
 
 ### AMEND-2026-12-09-01
 

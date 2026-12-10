@@ -25,6 +25,7 @@ One row per change, active or archived. The Status must match the change's `prop
 | [CHANGE-0011](./archive/CHANGE-0011-run-cost/) | What Daily Scout costs | Delivered | Spec 1.62–1.66 |
 | [CHANGE-0012](./archive/CHANGE-0012-publication-sources/) | Substack, YouTube and blogs | Delivered | Spec 1.67–1.75 |
 | [CHANGE-0013](./archive/CHANGE-0013-x-source/) | X as a source | Delivered | Spec 1.76–1.80 |
+| [CHANGE-0014](./archive/CHANGE-0014-price-suggestions/) | Suggested prices | Delivered | Spec 1.84–1.86 |
 
 ## Lifecycle
 

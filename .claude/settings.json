@@ -1,14 +1,14 @@
 {
   "project": "dailyscout",
   "version": "1.0",
-  "hitl_checkpoints": {
-    "enabled": true,
-    "require_approval": [
-      "LICENSE",
-      "pyproject.toml",
-      ".github/workflows/*",
-      "docs/adr/*.md",
-      "src/dailyscout/plugins.py"
+  "owner_checkpoints": {
+    "see": "CLAUDE.md §3",
+    "stop_for": [
+      "release: merge into main, tag, publish",
+      "ADR acceptance",
+      "LICENSE, licensing, constitution amendments",
+      "owner-only settings, secrets, paid services",
+      "irreversible actions outside the normal flow"
     ]
   },
   "commit_standards": {

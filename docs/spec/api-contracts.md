@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.43 | **Status:** Draft | **Last Updated:** 2026-12-09
+**Version:** 1.45 | **Status:** Draft | **Last Updated:** 2026-12-10
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -133,6 +133,21 @@ anything is priced, `Average per day:` and `A 30-day month at that average:`. Am
 `<n.nnnn> <currency>`. Reads only; contacts no provider. Exits `0` on success, including an
 empty window (`No usage was kept in this period.`), and `1` on an invalid period or
 configuration, or a store that cannot be opened or keeps no usage.
+
+### `dailyscout prices suggest`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--config` | path string | `None` | Config file, resolved as for `run` |
+
+<!-- AMENDED: AMEND-2026-12-09-03 -->
+Prints, as plain text on stdout, prices for the configured models suggested by LiteLLM's
+community price list (ADR-0029): the list's address and when it was read, a `"prices"`
+block (`currency` `USD`, `models` with per-million `input` and `output`) to paste, and a
+`!` line per unknown model, differing configured price, long-context tier, and non-`USD`
+currency. Reads the list once; writes nothing. Exits `0` when the list was read, even if
+it prices no configured model, and `1` on an invalid configuration or a list that cannot
+be read or parsed.
 
 ### `dailyscout kb build`
 
@@ -548,13 +563,15 @@ group names; the MCP server's tool names, arguments and result fields (§1). Not
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
-`dailyscout.__version__`, currently `0.5.1`; 0.5.0 was the first release under this rule.
+`dailyscout.__version__`, currently `0.6.0`; 0.5.0 was the first release under this rule.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.45 | 2026-12-10 | AMEND-2026-12-10-04: §5 — the package version is 0.6.0. |
+| 1.44 | 2026-12-09 | AMEND-2026-12-09-03: §1 — `dailyscout prices suggest` (CHANGE-0014). |
 | 1.43 | 2026-12-09 | AMEND-2026-12-09-01: §5 — the package version is 0.5.1. |
 | 1.42 | 2026-12-06 | AMEND-2026-12-06-01: §5 — the package version is 0.5.0, the first release under ADR-0018. |
 | 1.41 | 2026-12-04 | AMEND-2026-12-04-18: (CHANGE-0013): §1, `discover` looks up X accounts. |

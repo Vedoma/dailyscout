@@ -1,0 +1,27 @@
+name: Dependency review
+
+# Fails a pull request that adds or upgrades a dependency with a known
+# vulnerability of moderate severity or worse, or with a licence outside the
+# permissive set below: everything Daily Scout depends on today, all compatible
+# with shipping it under Apache 2.0. A copyleft dependency is a decision, not an
+# update, so it fails here until the list is changed on purpose.
+on:
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  dependency-review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v5.0.1
+        with:
+          fail-on-severity: moderate
+          allow-licenses: >-
+            Apache-2.0, MIT, BSD-2-Clause, BSD-3-Clause, ISC, MPL-2.0, PSF-2.0,
+            Python-2.0, Python-2.0.1, CNRI-Python, MIT-0, 0BSD, Unlicense, CC0-1.0, Zlib

@@ -10,6 +10,20 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-10 - Suggested prices; security fixes and verifiable releases
+
+### Added
+- **Suggested prices.** `dailyscout prices suggest` looks the models in your configuration up in LiteLLM's public price list and prints a `prices` block to paste, saying where the figures came from and when. Only your provider's own entry is used, since the list prices a model once per host; models it does not know, prices you set that differ, higher prices for long prompts and a non-USD currency are each pointed out. It writes nothing, and runs still never fetch a price: check the figures against your provider's pricing page before pasting them (ADR-0029)
+- **Python 3.13 and 3.14.** Both are now tested in CI and declared in the package metadata, alongside 3.11 and 3.12
+
+### Fixed
+- **`discover` on lookalike hosts.** The YouTube consent hint is given only for `youtube.com` and its subdomains, no longer for any host that merely ends in those letters, such as `notyoutube.com`
+- **Quiet LiteLLM runs.** With the `litellm` provider, LiteLLM no longer prints a few lines of its own per call into the output of `run --dry-run` and `report`, nor blank `INFO` lines into the run log. Its warnings still show; set `LITELLM_LOG` to choose its level yourself
+
+### Security
+- **Dependencies past their advisories.** Daily Scout now requires `requests` 2.33 or later, and its `litellm` extra LiteLLM 1.95 or later: every earlier release of either has a published vulnerability. The Docker image and the lock file also move certifi (dropping root certificates from a compromised authority), aiohttp, anyio, cryptography, pyasn1, filelock, fsspec, multidict and others past theirs. If you installed with pip, `pip install -U "dailyscout[litellm]"` picks them up
+- **Releases you can verify.** The wheel, the source archive and the Docker image now carry signed build provenance, so you can check that a download was built by this repository's release workflow: `gh attestation verify <file> --repo Vedoma/dailyscout`, or `oci://ghcr.io/vedoma/dailyscout:<version>` for the image. The image also carries an SBOM, and its base image is pinned by digest
+
 ## [0.5.1] - 2026-12-09 - New description and logo; Docker image without Docker Hub
 
 ### Changed
@@ -218,7 +232,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ---
 
-[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.5.1...HEAD
+[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Vedoma/dailyscout/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Vedoma/dailyscout/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Vedoma/dailyscout/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Vedoma/dailyscout/compare/v0.3.0...v0.4.0

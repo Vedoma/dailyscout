@@ -3,7 +3,7 @@
 This file defines **who does what** (agent roles, below) and **how the work is sequenced**
 (the SDD lifecycle, immediately following). The **normative** rules — the principles your
 output must satisfy — live in [`constitution.md`](./constitution.md); read it first, it is
-binding. The **operational** rules — branches, commits, PRs, HITL, the Phase Completion
+binding. The **operational** rules — branches, commits, PRs, owner checkpoints, the Phase Completion
 Gate — live in [`CLAUDE.md`](./CLAUDE.md).
 
 ---
@@ -68,7 +68,7 @@ Each agent has:
 1. A clearly defined scope
 2. Minimal permissions needed
 3. Produces atomic, reviewable changes
-4. Respects HITL checkpoints
+4. Stops only at the owner checkpoints (CLAUDE.md §3)
 
 ---
 
@@ -95,7 +95,7 @@ Each agent has:
 - NEVER writes implementation code
 - ALWAYS creates ADR before major changes
 - ALWAYS classifies PR dependencies before handing off to developers
-- Changes require human approval
+- ADR acceptance is the owner's (CLAUDE.md §3)
 
 **Scope**:
 - `docs/adr/*.md`
@@ -191,7 +191,8 @@ Each agent has:
 
 **Constraints**:
 - Only modifies test files and CI
-- CI changes require HITL approval
+- A CI change is proven on its own PR: the workflow runs, and a new gate is watched
+  failing a throwaway PR
 - Tests must be deterministic
 
 **Scope**:
@@ -237,8 +238,8 @@ Each handoff = separate commit.
 ### Changes
 - path/to/file.py: {what changed}
 
-### HITL Required
-- [ ] Yes: {reason}
+### Owner checkpoint
+- [ ] Yes: {which one, CLAUDE.md §3}
 - [x] No
 
 ### Next
