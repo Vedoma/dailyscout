@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.88 | **Status:** Draft | **Last Updated:** 2026-12-10
+**Version:** 1.89 | **Status:** Draft | **Last Updated:** 2026-12-10
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1188,9 +1188,10 @@ from the measured runs above (NFR-008).
 | `X_BEARER_TOKEN` | X source | `x` among the sources (ADR-0028) |
 | `SUBSTACK_SID` | `article_text.py` | optional; the reader's own `substack.sid` cookie, to read paid Substack posts in full (ADR-0027) |
 
-`LiteLLMAdapter` reads no credential variable itself (it only defaults
-`LITELLM_LOCAL_MODEL_COST_MAP=True`, so LiteLLM does not download its price list on import);
-LiteLLM resolves provider credentials internally,
+`LiteLLMAdapter` reads no credential variable itself. It only defaults
+`LITELLM_LOCAL_MODEL_COST_MAP=True`, so LiteLLM does not download its price list on import,
+and, unless `LITELLM_LOG` is set, holds LiteLLM's own loggers at WARNING, so its per-call
+INFO lines reach neither stdout nor the run log. LiteLLM resolves provider credentials internally,
 so **the `litellm` path performs no key check** and fails later than the others.
 
 ## 8. Third-Party Integrations
@@ -1250,6 +1251,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.89 | 2026-12-10 | AMEND-2026-12-10-02: §7 LiteLLMAdapter keeps LiteLLM's INFO logs out of stdout and the run log (#454) |
 | 1.88 | 2026-12-10 | AMEND-2026-12-10-01: §2.1, §9 — `discover` matches YouTube hosts exactly. |
 | 1.87 | 2026-12-09 | AMEND-2026-12-09-05: §1.2 — the CI matrix covers Python 3.11 to 3.14. |
 | 1.86 | 2026-12-09 | AMEND-2026-12-09-04: §1.2, §2.2, §5 — CHANGE-0014 delivered; audit of claims it made false. |

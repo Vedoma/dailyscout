@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.88 |
+| **Spec Version** | 1.89 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-10 |
 | **Spec Owner** | Vedoma |
@@ -125,6 +125,13 @@ change folds its delta into the spec and records the amendment here:
 | 1.86 | AMEND-2026-12-09-04 | 2026-12-09 | Vedoma | CHANGE-0014 delivered: suggested prices; spec audited; M10 met in code | TASK-085 … TASK-088 |
 | 1.87 | AMEND-2026-12-09-05 | 2026-12-09 | Vedoma | §1.2: CI tests Python 3.11 to 3.14 | — |
 | 1.88 | AMEND-2026-12-10-01 | 2026-12-10 | Vedoma | §2.1 `discover`: YouTube hosts are matched exactly | — |
+| 1.89 | AMEND-2026-12-10-02 | 2026-12-10 | Vedoma | LiteLLM's per-call INFO logs kept out of stdout and the run log (#454) | — |
+
+### AMEND-2026-12-10-02
+
+- **Version bump:** 1.88 → 1.89
+- **Change:** §7: `LiteLLMAdapter` holds LiteLLM's loggers at WARNING unless `LITELLM_LOG` is set. LiteLLM 1.113 routes its INFO records to stdout, the stream `run --dry-run` and `report` print to; earlier releases already put a blank `INFO` line per call in the run log. A fix (#454), so no CHANGE.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-10-01
 
