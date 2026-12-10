@@ -42,6 +42,8 @@ jobs:
       - name: Checkout (for the script)
         if: steps.auth.outputs.ok == 'true'
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Node
         if: steps.auth.outputs.ok == 'true'
