@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.86 |
+| **Spec Version** | 1.88 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-09 |
+| **Last Updated** | 2026-12-10 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -123,6 +123,24 @@ change folds its delta into the spec and records the amendment here:
 | 1.84 | AMEND-2026-12-09-02 | 2026-12-09 | Vedoma | CHANGE-0014, first slice: reading the community price list and matching models | TASK-085 |
 | 1.85 | AMEND-2026-12-09-03 | 2026-12-09 | Vedoma | CHANGE-0014, second slice: `dailyscout prices suggest` | TASK-086 |
 | 1.86 | AMEND-2026-12-09-04 | 2026-12-09 | Vedoma | CHANGE-0014 delivered: suggested prices; spec audited; M10 met in code | TASK-085 … TASK-088 |
+| 1.87 | AMEND-2026-12-09-05 | 2026-12-09 | Vedoma | §1.2: CI tests Python 3.11 to 3.14 | — |
+| 1.88 | AMEND-2026-12-10-01 | 2026-12-10 | Vedoma | §2.1 `discover`: YouTube hosts are matched exactly | — |
+
+### AMEND-2026-12-10-01
+
+- **Version bump:** 1.87 → 1.88
+- **Change:** technical-spec §2.1: `discover`'s YouTube hint applies to `youtube.com` and its
+  subdomains only; a lookalike host such as `notyoutube.com` no longer matched by suffix.
+  §9 records the fix.
+- **Affected tasks:** none
+
+### AMEND-2026-12-09-05
+
+- **Version bump:** 1.86 → 1.87
+- **Change:** technical-spec §1.2: the CI matrix tests Python 3.11, 3.12, 3.13 and 3.14, and
+  pyproject declares 3.13 and 3.14. Python 3.15 is not yet installable: locked
+  dependencies (`pydantic-core`, `tiktoken`) publish no 3.15 wheels.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-09-04
 

@@ -1,5 +1,8 @@
+# The base image is pinned by digest, so a build is reproducible; Dependabot proposes
+# each rebuild of python:3.12-slim as a pull request.
+
 # Stage 1: Build
-FROM python:3.12-slim AS builder
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS builder
 
 WORKDIR /build
 RUN pip install --no-cache-dir build
@@ -11,7 +14,7 @@ RUN python -m build --wheel
 RUN pip install --no-cache-dir --prefix=/install dist/*.whl
 
 # Stage 2: Runtime
-FROM python:3.12-slim AS runtime
+FROM python:3.12-slim@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 AS runtime
 
 COPY --from=builder /install /usr/local
 

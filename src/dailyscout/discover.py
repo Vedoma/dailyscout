@@ -68,6 +68,12 @@ class _FeedLinks(HTMLParser):
             self.title += data
 
 
+def _is_youtube(host: str) -> bool:
+    """Whether *host* is youtube.com or one of its subdomains, never a lookalike."""
+    host = host.lower()
+    return host == "youtube.com" or host.endswith(".youtube.com")
+
+
 def _entry(name: str, url: str) -> dict[str, str]:
     return {"name": " ".join(name.split()) or url, "url": url, "description": ""}
 
@@ -139,9 +145,7 @@ def discover(url: str) -> list[dict[str, str]]:
         return entries
 
     hint = ""
-    if host in _YOUTUBE_HOSTS or (urlsplit(final_url).hostname or "").endswith(
-        "youtube.com"
-    ):
+    if host in _YOUTUBE_HOSTS or _is_youtube(urlsplit(final_url).hostname or ""):
         hint = (
             " YouTube may have shown a consent page instead of the channel: use the "
             "channel's https://www.youtube.com/channel/UC… address instead."

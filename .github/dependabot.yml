@@ -1,8 +1,9 @@
 version: 2
 
 updates:
-  # Python dependencies (pip ecosystem via uv)
-  - package-ecosystem: "pip"
+  # Python dependencies: pyproject.toml and uv.lock. The pip ecosystem does not
+  # read uv.lock, so its updates never reached the lock file.
+  - package-ecosystem: "uv"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -30,3 +31,23 @@ updates:
     labels:
       - "type:deps"
       - "type:ci"
+    groups:
+      actions:
+        patterns:
+          - "*"
+
+  # The Dockerfile's base image, pinned by digest: each rebuild of python:3.12-slim
+  # arrives as a pull request. Moving to a newer Python is a decision, not an update.
+  - package-ecosystem: "docker"
+    directory: "/"
+    ignore:
+      - dependency-name: "python"
+        update-types: ["version-update:semver-major", "version-update:semver-minor"]
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    target-branch: "develop"
+    commit-message:
+      prefix: "ci(deps)"
+    labels:
+      - "type:deps"
