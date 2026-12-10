@@ -23,7 +23,8 @@ Creates a master (epic) issue and linked sub-issues for a project phase using Gi
 
 ## Behavior
 
-Execute these steps in order. **Stop at every HITL checkpoint.**
+Execute these steps in order. Stop only at an owner checkpoint (CLAUDE.md §3); creating
+issues is not one.
 
 ### Step 1 - Validate inputs and check for duplicates
 
@@ -41,7 +42,8 @@ Execute these steps in order. **Stop at every HITL checkpoint.**
    ```bash
    gh issue list --repo <owner/repo> --label "<phase-label>" --state open --json number,title
    ```
-   If issues already exist, **warn the user** and ask whether to proceed or abort. Do not silently create duplicates.
+   If issues already exist, reuse them instead of creating duplicates, and list them in the
+   final report.
 
 ### Step 2 - Research and propose issues
 
@@ -53,13 +55,12 @@ Analyze the codebase and project context to generate a proposed set of issues:
    - **Title** - clear, action-oriented (e.g. "Implement LLM adapter registry")
    - **Type label** - `type:feature`, `type:refactor`, `type:test`, `type:docs`, `type:ci`, `type:chore`
    - **Priority label** - `priority:high`, `priority:medium`, `priority:low`
-   - **HITL flag** - add `hitl` label if the issue touches CI workflows, ADRs, license, or security
    - **Effort estimate** - rough hours
    - **Brief scope** - 1 sentence on what it delivers
 
-### Step 3 - HITL checkpoint: propose issues
+### Step 3 - Show the proposed issues
 
-Present the full proposed list to the user. Format:
+Print the full proposed list, then go on to create it. Format:
 
 ```
 Proposed issues for <phase-label> "<phase-title>":
@@ -72,12 +73,8 @@ Master: [<phase-label>] <phase-title>
 Total: N sub-issues + 1 master
 ```
 
-Ask for explicit confirmation before creating. The user may:
-- Approve as-is
-- Request additions, removals, or changes
-- Abort
-
-**Do NOT create any issues until the user confirms.**
+The owner can comment on, change or close any of them afterwards; that is cheaper than a
+stop before they exist.
 
 ### Step 4 - Create master issue
 
@@ -147,7 +144,7 @@ For each approved sub-issue, create it with this template:
 ~N hours
 ```
 
-**Labels:** `<phase-label>`, `<type-label>`, `<priority-label>`, and `hitl` if applicable.
+**Labels:** `<phase-label>`, `<type-label>`, and `<priority-label>`.
 
 ### Step 6 - Link sub-issues to master
 

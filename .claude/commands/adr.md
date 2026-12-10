@@ -27,7 +27,8 @@ Creates a new ADR using MADR template.
 2. Sets status to `proposed`
 3. Fills in date
 4. Opens file for editing
-5. **HITL Checkpoint**: Pauses for human review
+5. **Owner checkpoint**: acceptance is the owner's `/adr accept`; other work continues
+   meanwhile
 
 ## ADR Lifecycle
 
@@ -46,6 +47,6 @@ proposed → accepted → [deprecated | superseded]
 
 ## Notes
 
-- ADRs require human approval before acceptance
+- ADRs are accepted by the owner (CLAUDE.md §3)
 - Reference ADRs in related implementation PRs
 - Update status when decision changes

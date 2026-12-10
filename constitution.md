@@ -13,7 +13,7 @@ every `.claude/commands/` wrapper loads it before its prompt. But loading is not
 clause below therefore names its enforcement mechanism.
 
 `CLAUDE.md` remains the **operational** authority for this repository (branch strategy,
-commit standards, HITL checkpoints, the Phase Completion Gate). The constitution is the
+commit standards, owner checkpoints, the Phase Completion Gate). The constitution is the
 **normative** layer beneath it: CLAUDE.md says how work moves, this file says what the work
 must satisfy. Where the two appear to conflict, the constitution states the principle and
 CLAUDE.md states the procedure — resolve by satisfying both, or amend one of them.
@@ -28,7 +28,9 @@ The **Status** column states how much of each clause is actually enforced today:
 
 - **`automated`** — a check fails the build on violation.
 - **`partial`** — part is checked; the cell says which part, and what carries the rest.
-- **`review`** — judgement-based. The required PR review is the gate.
+- **`review`** — judgement-based. The PR's review is the gate: on `develop`, the author's,
+  recorded in the test outcome it posts before merging; at a release, the owner's
+  (`CLAUDE.md` §3).
 - **`unenforced`** — **the mechanism named here does not exist yet.** The rule still binds,
   but nothing stops you breaking it.
 
@@ -40,7 +42,7 @@ The **Status** column states how much of each clause is actually enforced today:
 | C4 | **ADRs are immutable once accepted.** Supersede with a new ADR; never edit or delete a settled one. | `partial` | `spec-lint` checks only that every ADR file has a registry row in `docs/adr/README.md`. **Immutability itself is unchecked.** Note ADR-0001..0009 predate this scaffold and use the `NNNN-title.md` form with a `## Status` section; `spec-lint` is adapted to that form precisely because renaming them would breach this clause |
 | C5 | **Tests are derived from acceptance criteria,** not from the implementation. | `partial` | `spec-lint`: every task needs >=2 acceptance-criteria checkboxes. That tests *derive from* those criteria rather than from the code is review-only. CI additionally enforces `--cov-fail-under=80` |
 | C6 | **User-facing output is legible and accessible.** For this repository that means CLI and digest output: never colour-only signalling, readable without a terminal that supports ANSI, and delivery payloads that degrade to plain text. | `review` | Review. No automated check; the a11y workflow template in the upstream scaffold targets a browser surface this repository does not have |
-| C7 | **No secrets in the repository.** Credentials come from the environment. | `partial` | Bandit runs in CI and catches hardcoded-credential patterns (B105/B106); it is not a full secret scanner. Enable GitHub push protection as the complement — see [`docs/repo-setup.md`](./docs/repo-setup.md) |
+| C7 | **No secrets in the repository.** Credentials come from the environment. | `partial` | Bandit runs in CI and catches hardcoded-credential patterns (B105/B106); it is not a full secret scanner. GitHub secret scanning with push protection is the complement, and is on — see [`docs/repo-setup.md`](./docs/repo-setup.md) §4 |
 | C8 | **Every change is reviewable and reversible.** Atomic PRs; one ADR per PR; changes archived, never deleted. | `partial` | Branch protection per [`docs/repo-setup.md`](./docs/repo-setup.md) — a **settings-level** guarantee, not code — plus the atomic-commit and PR rules in `CLAUDE.md`. Archive hygiene is not checked |
 | C9 | **Plain Markdown, zero lock-in.** Artifacts stay portable, self-hostable, tool-agnostic. | `review` | Review; no proprietary/binary artifact format introduced without an ADR. `spec-lint` runs on stock Node with no `package.json` |
 | C10 | **Behaviour is specified before it is built.** When a capability has user-facing behaviour, its acceptance scenarios are authored as concrete, human-accepted examples in Phase 3 — *before* the code — and carry stable `@AC-` ids the spec and backlog tasks cite. | `partial` | `spec-lint`: at least one real scenario must exist under `docs/spec/behavior/` carrying an `@AC-` tag, and every `@AC-` a backlog task cites must resolve to a real scenario (dangling citation errors). That scenarios truly precede the code stays review-only |
@@ -70,7 +72,7 @@ amendment is routine, a constitutional amendment should be rare and needs owner 
 
 ## Version
 
-**1.1** (unreleased)
+**1.2** (unreleased)
 
 ### Changelog
 
@@ -78,3 +80,4 @@ amendment is routine, a constitutional amendment should be rare and needs owner 
 | --- | --- | --- |
 | 1.0 | (unreleased) | Initial constitution, adapted from the [sdd-starter](https://github.com/Vedoma/sdd-starter) scaffold (MIT) for a brownfield repository already at v0.4.0. C1–C10 carried over with Status re-assessed against this repository's actual CI (C5 and C7 are stronger here than upstream; C6 is rescoped from a browser surface to CLI/digest output). C11 (Apache 2.0 core boundary) and C12 (claims carry sources) added as Daily Scout-specific principles. |
 | 1.1 | 2026-11-28 | C3 `unenforced` → `partial`: `spec-lint` now checks version-record agreement and the change registry and lifecycle, ported from sdd-starter v0.2.0 (#208). Its `process.mode: sustain` rule — every spec edit must deliver a `CHANGE-NNNN` — was deliberately not adopted while the spec is Draft and fixes amend it directly; revisit on acceptance. No principle text changed. |
+| 1.2 | 2026-12-10 | Clarification at the owner's request (#456): the `review` Status names the review that actually gates a merge — the author's on `develop`, recorded with its test outcome, and the owner's at a release — since the per-PR human stop was replaced by owner checkpoints in `CLAUDE.md` §3. C7's Enforcement records that secret scanning and push protection are on (since 2026-12-09). No principle text changed. |
