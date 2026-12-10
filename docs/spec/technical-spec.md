@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.93 | **Status:** Draft | **Last Updated:** 2026-12-10
+**Version:** 1.94 | **Status:** Draft | **Last Updated:** 2026-12-10
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1072,7 +1072,11 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
   checked against its hash, and the Daily Scout wheel with no further resolution; the
   base and `uv` images are pinned by digest. The `build` check on pull requests fails if
   the image holds a package at any other version.
-- **Known weakness:** the Docker image runs as root.
+- The Docker image runs as an unprivileged user (uid `10001`) and sets
+  `XDG_DATA_HOME=/data`, a declared volume, so the default store and the knowledge base
+  beside it outlive the container when a volume is mounted there. The PR `build` check
+  fails if the image runs as root or a store written by one container is missing in the
+  next.
 <!-- AMENDED: AMEND-2026-11-29-04 -->
 - **Untrusted source content** — feed items and their content, Hacker News titles and post
   text, fetched article text, a video model's account of a video (ADR-0027), and X posts
@@ -1255,6 +1259,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.94 | 2026-12-10 | AMEND-2026-12-10-07: §6 Docker image unprivileged, data on the /data volume (#482) |
 | 1.93 | 2026-12-10 | AMEND-2026-12-10-06: §1.2 — the CI matrix covers Python 3.11 to 3.15 (480). |
 | 1.92 | 2026-12-10 | AMEND-2026-12-10-05: §6 Docker image built from uv.lock with hash checking (#478) |
 | 1.91 | 2026-12-10 | AMEND-2026-12-10-04: api-contracts §5 — version 0.6.0 (no technical-spec section changed). |
