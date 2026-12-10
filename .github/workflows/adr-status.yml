@@ -29,8 +29,7 @@ on:
     types: [created]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   adr-status:
@@ -41,6 +40,9 @@ jobs:
        contains(github.event.comment.body, '/adr reject') ||
        contains(github.event.comment.body, '/adr deprecate'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Verify commenter has write access
         id: auth
