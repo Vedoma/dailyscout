@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.91 | **Status:** Draft | **Last Updated:** 2026-12-10
+**Version:** 1.92 | **Status:** Draft | **Last Updated:** 2026-12-10
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1068,6 +1068,10 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
   `starttls()`, both under a verifying SSL context, so the server's certificate and
   hostname are checked before credentials are sent. Webhooks use TLS when the configured
   URL is `https://`; the scheme is not checked.
+- The Docker image installs its runtime dependencies exactly as `uv.lock` pins them, each
+  checked against its hash, and the Daily Scout wheel with no further resolution; the
+  base and `uv` images are pinned by digest. The `build` check on pull requests fails if
+  the image holds a package at any other version.
 - **Known weakness:** the Docker image runs as root.
 <!-- AMENDED: AMEND-2026-11-29-04 -->
 - **Untrusted source content** — feed items and their content, Hacker News titles and post
@@ -1251,6 +1255,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.92 | 2026-12-10 | AMEND-2026-12-10-05: §6 Docker image built from uv.lock with hash checking (#478) |
 | 1.91 | 2026-12-10 | AMEND-2026-12-10-04: api-contracts §5 — version 0.6.0 (no technical-spec section changed). |
 | 1.90 | 2026-12-10 | AMEND-2026-12-10-03: §1.2 dependency floors: requests >=2.33, litellm extra >=1.95 (#458) |
 | 1.89 | 2026-12-10 | AMEND-2026-12-10-02: §7 LiteLLMAdapter keeps LiteLLM's INFO logs out of stdout and the run log (#454) |

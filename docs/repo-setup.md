@@ -22,7 +22,7 @@ every one:
 
 | Check | Workflow | Runs when |
 | --- | --- | --- |
-| `build` (Docker build) | [docker-build.yml](../.github/workflows/docker-build.yml) | the Dockerfile, `pyproject.toml` or `uv.lock` changes |
+| `build` (Docker build) | [docker-build.yml](../.github/workflows/docker-build.yml) | the Dockerfile, `pyproject.toml` or `uv.lock` changes; it fails if the image holds any package not at its `uv.lock` version |
 | `dependency-review` | [dependency-review.yml](../.github/workflows/dependency-review.yml) | always; it fails only on a dependency change with a moderate or worse vulnerability, or a licence outside the permissive allow-list |
 | CodeQL | default setup (§4) | always, for Python, JavaScript and the workflows |
 
@@ -66,7 +66,7 @@ All are free for a public repository:
 | **Private vulnerability reporting** | The channel [`SECURITY.md`](../SECURITY.md) names: reports arrive as draft advisories, not public issues |
 | **Secret scanning and push protection** | A push containing a recognised credential is blocked; leaked ones are alerted, with non-provider patterns and validity checks. Together with Bandit, this is C7's enforcement |
 | **Dependabot alerts and security updates** | A vulnerable dependency raises an alert and a fix pull request |
-| **Dependabot version updates** | [`dependabot.yml`](../.github/dependabot.yml): `uv` (pyproject and `uv.lock`), GitHub Actions, and the Dockerfile's digest-pinned base image, weekly into `develop` |
+| **Dependabot version updates** | [`dependabot.yml`](../.github/dependabot.yml): `uv` (pyproject and `uv.lock`), GitHub Actions, and the Dockerfile's digest-pinned base and `uv` images (its Python dependencies come from `uv.lock`), weekly into `develop` |
 | **CodeQL default setup** | Python, JavaScript (the spec-lint and ADR scripts) and the workflows themselves; it scans `main` and pull requests into it |
 | **Dependency review** | §1. It needs the **dependency graph** (Settings → Advanced Security), which the repository's owner turns on; without it the check fails with `Forbidden` |
 | **OpenSSF Scorecard** | [scorecard.yml](../.github/workflows/scorecard.yml): weekly and on each push to `main`; it publishes from `main` only |
