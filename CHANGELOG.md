@@ -13,6 +13,9 @@ the CLI, the configuration schema and the adapter interfaces, as
 ### Added
 - **Suggested prices.** `dailyscout prices suggest` looks the models in your configuration up in LiteLLM's public price list and prints a `prices` block to paste, saying where the figures came from and when. Only your provider's own entry is used, since the list prices a model once per host; models it does not know, prices you set that differ, higher prices for long prompts and a non-USD currency are each pointed out. It writes nothing, and runs still never fetch a price: check the figures against your provider's pricing page before pasting them (ADR-0029)
 
+### Fixed
+- **Quiet LiteLLM runs.** With the `litellm` provider, LiteLLM no longer prints a few lines of its own per call into the output of `run --dry-run` and `report`, nor blank `INFO` lines into the run log. Its warnings still show; set `LITELLM_LOG` to choose its level yourself
+
 ### Security
 - **Releases you can verify.** The wheel, the source archive and the Docker image now carry signed build provenance, so you can check that a download was built by this repository's release workflow: `gh attestation verify <file> --repo Vedoma/dailyscout`, or `oci://ghcr.io/vedoma/dailyscout:<version>` for the image. The image also carries an SBOM, and its base image is pinned by digest
 
