@@ -83,8 +83,15 @@ review.
 
 ## 6. Actions
 
-- **Default `GITHUB_TOKEN` permissions are read-only**; each workflow requests exactly
-  what it needs.
+- **Default `GITHUB_TOKEN` permissions are read-only**, and so is every workflow's
+  top-level `permissions`; each job asks for exactly the write scopes it uses.
+- **Checkouts don't keep the token** (`persist-credentials: false`), except
+  `adr-status.yml`'s checkout of the PR branch, which pushes the status commit back.
+- **The release build skips the uv cache**, so nothing another run wrote can reach a
+  published artifact.
+- **Workflows are audited with [zizmor](https://docs.zizmor.sh/)** (`uvx zizmor --offline
+  .github/workflows`). A finding kept on purpose carries an inline
+  `# zizmor: ignore[...]` that gives the reason.
 - **Pull requests from outside contributors wait for approval** before any workflow runs,
   every time, not only the first. Fork pull requests get no secrets either way; this
   keeps strangers' code off the runners until someone has read it.

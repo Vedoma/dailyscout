@@ -25,12 +25,12 @@ name: ADR status update
 # these bot commits land on the PR branch, not on trunk.
 
 on:
-  issue_comment:
+  # Acts only for commenters with write access, on same-repository PRs.
+  issue_comment: # zizmor: ignore[dangerous-triggers]
     types: [created]
 
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 
 jobs:
   adr-status:
@@ -41,13 +41,17 @@ jobs:
        contains(github.event.comment.body, '/adr reject') ||
        contains(github.event.comment.body, '/adr deprecate'))
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
     steps:
       - name: Verify commenter has write access
         id: auth
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMENTER: ${{ github.event.comment.user.login }}
         run: |
-          perm=$(gh api "repos/${{ github.repository }}/collaborators/${{ github.event.comment.user.login }}/permission" --jq '.permission' 2>/dev/null || echo "none")
+          perm=$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${COMMENTER}/permission" --jq '.permission' 2>/dev/null || echo "none")
           echo "Commenter permission: $perm"
           if [[ "$perm" == "admin" || "$perm" == "write" ]]; then
             echo "authorized=true" >> "$GITHUB_OUTPUT"
@@ -87,9 +91,10 @@ jobs:
           gh pr comment "${{ github.event.issue.number }}" --repo "${{ github.repository }}" --body "ADR auto-status cannot push to forks. Rebase the PR into a branch on the main repository first."
           exit 1
 
+      # Keeps its credentials: the status commit is pushed back to this branch.
       - name: Checkout PR head
         if: steps.auth.outputs.authorized == 'true'
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7 # zizmor: ignore[artipacked]
         with:
           ref: ${{ steps.pr.outputs.head_ref }}
           fetch-depth: 0
