@@ -24,6 +24,8 @@ jobs:
         uses: astral-sh/setup-uv@v7
         with:
           version: "latest"
+          # A release builds from a clean slate: no cache another run could have poisoned.
+          enable-cache: false
 
       - name: Set up Python
         run: uv python install 3.12
