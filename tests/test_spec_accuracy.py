@@ -186,6 +186,7 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "exit 1; on YouTube the message suggests",  # exact host match (#439)
         "reads no credential variable itself (it only defaults",  # LITELLM_LOG (#454)
         "| HTTP | requests `>=2.31` |",  # floor raised (#458)
+        "the Docker image runs as root",  # unprivileged image (#482)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):

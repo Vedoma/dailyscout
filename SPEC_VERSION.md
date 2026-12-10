@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.93 |
+| **Spec Version** | 1.94 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-10 |
 | **Spec Owner** | Vedoma |
@@ -130,6 +130,13 @@ change folds its delta into the spec and records the amendment here:
 | 1.91 | AMEND-2026-12-10-04 | 2026-12-10 | Vedoma | api-contracts §5: the package version is 0.6.0 | — |
 | 1.92 | AMEND-2026-12-10-05 | 2026-12-10 | Vedoma | §6: the Docker image installs exactly uv.lock, hash-checked (#478) | — |
 | 1.93 | AMEND-2026-12-10-06 | 2026-12-10 | Vedoma | §1.2: the CI matrix covers Python 3.11 to 3.15 (480) | — |
+| 1.94 | AMEND-2026-12-10-07 | 2026-12-10 | Vedoma | §6: the Docker image runs unprivileged and keeps its data on /data (#482) | — |
+
+### AMEND-2026-12-10-07
+
+- **Version bump:** 1.93 → 1.94
+- **Change:** §6 (security): the known weakness "the Docker image runs as root" is resolved. The image runs as uid 10001 and sets `XDG_DATA_HOME=/data`, a declared volume, so the default store survives between runs when a volume is mounted; the guides mount one. A fix (#482), so no CHANGE.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-10-06
 
