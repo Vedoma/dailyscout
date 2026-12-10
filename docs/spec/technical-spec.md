@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.90 | **Status:** Draft | **Last Updated:** 2026-12-10
+**Version:** 1.91 | **Status:** Draft | **Last Updated:** 2026-12-10
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1251,6 +1251,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.91 | 2026-12-10 | AMEND-2026-12-10-04: api-contracts §5 — version 0.6.0 (no technical-spec section changed). |
 | 1.90 | 2026-12-10 | AMEND-2026-12-10-03: §1.2 dependency floors: requests >=2.33, litellm extra >=1.95 (#458) |
 | 1.89 | 2026-12-10 | AMEND-2026-12-10-02: §7 LiteLLMAdapter keeps LiteLLM's INFO logs out of stdout and the run log (#454) |
 | 1.88 | 2026-12-10 | AMEND-2026-12-10-01: §2.1, §9 — `discover` matches YouTube hosts exactly. |

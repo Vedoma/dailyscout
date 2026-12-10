@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.90 |
+| **Spec Version** | 1.91 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-10 |
 | **Spec Owner** | Vedoma |
@@ -127,6 +127,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.88 | AMEND-2026-12-10-01 | 2026-12-10 | Vedoma | §2.1 `discover`: YouTube hosts are matched exactly | — |
 | 1.89 | AMEND-2026-12-10-02 | 2026-12-10 | Vedoma | LiteLLM's per-call INFO logs kept out of stdout and the run log (#454) | — |
 | 1.90 | AMEND-2026-12-10-03 | 2026-12-10 | Vedoma | Dependency floors raised past known vulnerabilities: requests >=2.33, litellm >=1.95 (#458) | — |
+| 1.91 | AMEND-2026-12-10-04 | 2026-12-10 | Vedoma | api-contracts §5: the package version is 0.6.0 | — |
+
+### AMEND-2026-12-10-04
+
+- **Version bump:** 1.90 → 1.91
+- **Change:** api-contracts §5 names the current package version; it is now `0.6.0`, a minor release
+  under ADR-0018 (a new command, `prices suggest`, and security fixes).
+- **Affected tasks:** none
 
 ### AMEND-2026-12-10-03
 
