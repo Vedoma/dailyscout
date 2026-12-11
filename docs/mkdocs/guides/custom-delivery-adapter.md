@@ -118,7 +118,7 @@ class DiscordAdapter(DeliveryAdapter):
 
     def format_message(self, articles: list[NewsArticle]) -> dict[str, Any]:
         """Format articles as a Discord webhook payload with embeds."""
-        date_str = datetime.now().strftime("%B %d, %Y")
+        today = datetime.now()
         embeds: list[dict[str, Any]] = []
 
         for article in articles:
@@ -139,7 +139,7 @@ class DiscordAdapter(DeliveryAdapter):
 
         return {
             "username": "Daily Scout",
-            "content": f"**Daily Tech & Business Digest — {date_str}**",
+            "content": f"**Daily Scout digest — {today.day} {today:%B %Y}**",
             "embeds": embeds[:10],  # Discord caps at 10 embeds per message
         }
 

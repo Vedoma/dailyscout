@@ -352,7 +352,7 @@ With a weekly or monthly schedule:
   nothing.
 - **The first run on or after the delivery day delivers.** It sends the `top_n_stories`
   highest-scored articles collected since the last delivery, titled with the period, for
-  example *Weekly Tech & Business Digest — 24 November – 1 December 2026*. A delivery is
+  example *Daily Scout weekly digest — 24 November – 1 December 2026*. A delivery is
   due at 00:00 UTC of `delivery_weekday` (weekly) or `delivery_day` (monthly).
 - **Nothing is lost.**
   - A missed run delays the delivery to the next run; it does not skip a week.
