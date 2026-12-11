@@ -73,6 +73,19 @@ class TestFormatMessage:
         for provider in ("Claude", "OpenAI", "GPT", "Gemini", "LiteLLM"):
             assert provider not in text
 
+    def test_footer_says_daily_scout_reported_the_digest(
+        self, adapter: SlackAdapter
+    ) -> None:
+        """@AC-wording-3."""
+        articles = [_make_article("Story 1"), _make_article("Story 2")]
+        for article in articles:
+            article.region = "EMEA"
+        footer = adapter.format_message(articles)["blocks"][-1]
+        assert (
+            footer["elements"][0]["text"]
+            == "Reported by Daily Scout • 2 stories from 1 region"
+        )
+
     @pytest.mark.parametrize(
         "regions, expected",
         [

@@ -11,6 +11,7 @@ import requests
 
 from ..models import NewsArticle
 from ..safe_text import is_web_link
+from ..schedule import daily_title
 from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
@@ -49,7 +50,7 @@ class TeamsAdapter(DeliveryAdapter):
         """
         return self.format_period_message(
             articles,
-            f"Daily Tech & Business Digest — {datetime.now().strftime('%B %d, %Y')}",
+            daily_title(datetime.now().date()),
         )
 
     def format_period_message(

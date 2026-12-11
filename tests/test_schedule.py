@@ -13,6 +13,7 @@ from datetime import date, datetime, timezone
 import pytest
 
 from src.dailyscout.schedule import (
+    daily_title,
     is_due,
     is_scheduled,
     latest_boundary,
@@ -142,11 +143,23 @@ class TestPeriodTitle:
     @pytest.mark.parametrize(
         ("config", "start", "end", "title"),
         [
-            (WEEKLY, date(2026, 11, 24), date(2026, 11, 30), "Weekly Tech & Business Digest — 24–30 November 2026"),
-            (WEEKLY, date(2026, 11, 24), date(2026, 12, 1), "Weekly Tech & Business Digest — 24 November – 1 December 2026"),
-            (MONTHLY, date(2026, 12, 1), date(2027, 1, 1), "Monthly Tech & Business Digest — 1 December 2026 – 1 January 2027"),
-            (WEEKLY, date(2026, 12, 3), date(2026, 12, 3), "Weekly Tech & Business Digest — 3 December 2026"),
+            (WEEKLY, date(2026, 11, 24), date(2026, 11, 30), "Daily Scout weekly digest — 24–30 November 2026"),
+            (WEEKLY, date(2026, 11, 24), date(2026, 12, 1), "Daily Scout weekly digest — 24 November – 1 December 2026"),
+            (MONTHLY, date(2026, 12, 1), date(2027, 1, 1), "Daily Scout monthly digest — 1 December 2026 – 1 January 2027"),
+            (WEEKLY, date(2026, 12, 3), date(2026, 12, 3), "Daily Scout weekly digest — 3 December 2026"),
         ],
     )
     def test_titles(self, config, start, end, title) -> None:
         assert period_title(config, start, end) == title
+
+
+class TestDailyTitle:
+    @pytest.mark.parametrize(
+        ("day", "title"),
+        [
+            (date(2026, 12, 10), "Daily Scout digest — 10 December 2026"),
+            (date(2026, 1, 1), "Daily Scout digest — 1 January 2026"),
+        ],
+    )
+    def test_names_daily_scout_and_the_unpadded_day(self, day, title) -> None:
+        assert daily_title(day) == title
