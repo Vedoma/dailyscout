@@ -129,7 +129,7 @@ class SlackAdapter(DeliveryAdapter):
                     {
                         "type": "mrkdwn",
                         "text": (
-                            f"🤖 Curated by Daily Scout • {story_count} {stories} "
+                            f"Reported by Daily Scout • {story_count} {stories} "
                             f"from {region_count} {regions}"
                         ),
                     }

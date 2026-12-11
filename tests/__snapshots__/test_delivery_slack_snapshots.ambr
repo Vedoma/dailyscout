@@ -16,7 +16,7 @@
       dict({
         'elements': list([
           dict({
-            'text': '🤖 Curated by Daily Scout • 0 stories from 0 regions',
+            'text': 'Reported by Daily Scout • 0 stories from 0 regions',
             'type': 'mrkdwn',
           }),
         ]),
@@ -88,7 +88,7 @@
       dict({
         'elements': list([
           dict({
-            'text': '🤖 Curated by Daily Scout • 2 stories from 1 region',
+            'text': 'Reported by Daily Scout • 2 stories from 1 region',
             'type': 'mrkdwn',
           }),
         ]),
@@ -169,7 +169,7 @@
       dict({
         'elements': list([
           dict({
-            'text': '🤖 Curated by Daily Scout • 3 stories from 3 regions',
+            'text': 'Reported by Daily Scout • 3 stories from 3 regions',
             'type': 'mrkdwn',
           }),
         ]),
@@ -218,7 +218,7 @@
       dict({
         'elements': list([
           dict({
-            'text': '🤖 Curated by Daily Scout • 1 story from 1 region',
+            'text': 'Reported by Daily Scout • 1 story from 1 region',
             'type': 'mrkdwn',
           }),
         ]),
@@ -267,7 +267,7 @@
       dict({
         'elements': list([
           dict({
-            'text': '🤖 Curated by Daily Scout • 1 story from 1 region',
+            'text': 'Reported by Daily Scout • 1 story from 1 region',
             'type': 'mrkdwn',
           }),
         ]),
