@@ -807,6 +807,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#your-data-lives-on-a-volume" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Your data lives on a volume
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#configuration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -938,26 +949,11 @@
 
 
 <h1 id="docker-deployment">Docker Deployment<a class="headerlink" href="#docker-deployment" title="Permanent link">&para;</a></h1>
-<p>Daily Scout publishes multi-arch Docker images (<code>linux/amd64</code> + <code>linux/arm64</code>)
-to two registries on every release:</p>
-<table>
-<thead>
-<tr>
-<th>Registry</th>
-<th>Image</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>GitHub Container Registry</td>
-<td><code>ghcr.io/vedoma/dailyscout</code></td>
-</tr>
-<tr>
-<td>Docker Hub</td>
-<td><code>vedoma/dailyscout</code></td>
-</tr>
-</tbody>
-</table>
+<p>Daily Scout publishes a multi-arch Docker image (<code>linux/amd64</code> + <code>linux/arm64</code>) to the
+GitHub Container Registry on every release: <code>ghcr.io/vedoma/dailyscout</code>. Each image
+carries signed build provenance and an SBOM; check that a pulled image was built by this
+repository with <code>gh attestation verify oci://ghcr.io/vedoma/dailyscout:&lt;version&gt; --repo
+Vedoma/dailyscout</code>.</p>
 <h2 id="quick-start">Quick Start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Pull the latest release</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/vedoma/dailyscout:latest
@@ -967,8 +963,32 @@ to two registries on every release:</p>
 <a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">ANTHROPIC_API_KEY</span><span class="o">=</span><span class="s2">"sk-ant-..."</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">SLACK_WEBHOOK_URL</span><span class="o">=</span><span class="s2">"https://hooks.slack.com/..."</span><span class="w"> </span><span class="se">\</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">  </span>-v<span class="w"> </span>./config.json:/app/config.json:ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest
+<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">  </span>-v<span class="w"> </span>dailyscout-data:/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest
 </code></pre></div>
+<h2 id="your-data-lives-on-a-volume">Your data lives on a volume<a class="headerlink" href="#your-data-lives-on-a-volume" title="Permanent link">&para;</a></h2>
+<p>Daily Scout remembers what it read and delivered: that memory is what keeps a story from
+arriving twice, and what <code>report</code> and the <a href="../knowledge-base/">knowledge base</a> are built
+from. In the container it lives under <code>/data/dailyscout/</code>, a declared volume. <strong>Always
+mount a named volume there</strong> (<code>-v dailyscout-data:/data</code>); without one, each <code>docker run
+--rm</code> starts from an empty store.</p>
+<p>The container runs as an unprivileged user, uid <code>10001</code>, not as root. A named volume is
+created with the right owner. If you bind-mount a host directory instead, give it to that
+user first:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>sudo<span class="w"> </span>mkdir<span class="w"> </span>-p<span class="w"> </span>/srv/dailyscout<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>sudo<span class="w"> </span>chown<span class="w"> </span><span class="m">10001</span><span class="w"> </span>/srv/dailyscout
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>-v<span class="w"> </span>/srv/dailyscout:/data<span class="w"> </span>...<span class="w"> </span>ghcr.io/vedoma/dailyscout:latest
+</code></pre></div>
+<div class="admonition warning">
+<p class="admonition-title">Upgrading from 0.6 or earlier</p>
+<p>Earlier images ran as root, so a volume they wrote belongs to root and the new user
+cannot write to it. Hand it over once, then run as usual:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>--user<span class="w"> </span><span class="m">0</span><span class="w"> </span>--entrypoint<span class="w"> </span>chown<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-v<span class="w"> </span>dailyscout-data:/var/lib/dailyscout<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest<span class="w"> </span>-R<span class="w"> </span><span class="m">10001</span><span class="w"> </span>/var/lib/dailyscout
+</code></pre></div>
+<p>Use the volume name and mount path from your own setup. A config that sets
+<code>store_path</code> under <code>/var/lib/dailyscout</code> keeps working.</p>
+</div>
 <h2 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h2>
 <p>The container expects two things:</p>
 <ol>
@@ -1038,63 +1058,73 @@ a clone with <code>uv sync --extra …</code>.</p>
 </div>
 <h3 id="custom-feeds">Custom Feeds<a class="headerlink" href="#custom-feeds" title="Permanent link">&para;</a></h3>
 <p>To use a custom feeds file, mount it and reference it in your config:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">ANTHROPIC_API_KEY</span><span class="o">=</span><span class="s2">"sk-ant-..."</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">SLACK_WEBHOOK_URL</span><span class="o">=</span><span class="s2">"https://hooks.slack.com/..."</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">  </span>-v<span class="w"> </span>./config.json:/app/config.json:ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">  </span>-v<span class="w"> </span>./my-feeds.json:/app/feeds/custom.json:ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">ANTHROPIC_API_KEY</span><span class="o">=</span><span class="s2">"sk-ant-..."</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">SLACK_WEBHOOK_URL</span><span class="o">=</span><span class="s2">"https://hooks.slack.com/..."</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span>-v<span class="w"> </span>./config.json:/app/config.json:ro<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">  </span>-v<span class="w"> </span>./my-feeds.json:/app/feeds/custom.json:ro<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest
 </code></pre></div>
 <p>Set <code>"feed_path": "/app/feeds/custom.json"</code> in your <code>config.json</code>.</p>
 <h2 id="scheduling-with-cron">Scheduling with Cron<a class="headerlink" href="#scheduling-with-cron" title="Permanent link">&para;</a></h2>
 <p>Daily Scout runs once and exits. Use cron (or systemd timers) to schedule
 recurring digests.</p>
 <h3 id="host-cron">Host cron<a class="headerlink" href="#host-cron" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a># Run at 08:00 UTC every weekday
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>0 8 * * 1-5  docker run --rm \
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>  --env-file /opt/dailyscout/.env \
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>  -v /opt/dailyscout/config.json:/app/config.json:ro \
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>  ghcr.io/vedoma/dailyscout:latest
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a># Run at 08:00 UTC every weekday
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a>0 8 * * 1-5  docker run --rm \
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a>  --env-file /opt/dailyscout/.env \
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a>  -v /opt/dailyscout/config.json:/app/config.json:ro \
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a>  -v dailyscout-data:/data \
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a>  ghcr.io/vedoma/dailyscout:latest
 </code></pre></div>
 <p>Store secrets in an env file (<code>--env-file</code>) rather than passing them inline.</p>
 <h3 id="docker-compose">Docker Compose<a class="headerlink" href="#docker-compose" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="nt">services</span><span class="p">:</span>
-<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">dailyscout</span><span class="p">:</span>
-<a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ghcr.io/vedoma/dailyscout:latest</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">    </span><span class="nt">env_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.env</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./config.json:/app/config.json:ro</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">    </span><span class="c1"># No restart policy — the container runs once and exits.</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">    </span><span class="c1"># Use an external scheduler (cron, systemd timer) to trigger runs.</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nt">services</span><span class="p">:</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">dailyscout</span><span class="p">:</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">image</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ghcr.io/vedoma/dailyscout:latest</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">    </span><span class="nt">env_file</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">.env</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">    </span><span class="nt">volumes</span><span class="p">:</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">./config.json:/app/config.json:ro</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">dailyscout-data:/data</span>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">    </span><span class="c1"># No restart policy — the container runs once and exits.</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">    </span><span class="c1"># Use an external scheduler (cron, systemd timer) to trigger runs.</span>
 </code></pre></div>
 <p>Run manually or from cron:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>dailyscout
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>docker<span class="w"> </span>compose<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span>dailyscout
+</code></pre></div>
+<p>Declare the volume at the top level of the same file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nt">volumes</span><span class="p">:</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">dailyscout-data</span><span class="p">:</span>
 </code></pre></div>
 <h2 id="pinning-versions">Pinning Versions<a class="headerlink" href="#pinning-versions" title="Permanent link">&para;</a></h2>
 <p>Use explicit version tags in production to avoid unexpected changes:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="c1"># Exact version</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/vedoma/dailyscout:0.4.0
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="c1"># Major.minor (receives patch updates)</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/vedoma/dailyscout:0.4
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Exact version</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/vedoma/dailyscout:0.6.1
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Major.minor (receives patch updates)</span>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/vedoma/dailyscout:0.6
 </code></pre></div>
 <p>The <code>latest</code> tag always points to the most recent release.</p>
 <h2 id="building-from-source">Building from Source<a class="headerlink" href="#building-from-source" title="Permanent link">&para;</a></h2>
 <p>To build the image locally:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/vedoma/dailyscout.git
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="nb">cd</span><span class="w"> </span>dailyscout
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>dailyscout:local<span class="w"> </span>.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/vedoma/dailyscout.git
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="nb">cd</span><span class="w"> </span>dailyscout
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>docker<span class="w"> </span>build<span class="w"> </span>-t<span class="w"> </span>dailyscout:local<span class="w"> </span>.
 </code></pre></div>
-<p>The Dockerfile uses a multi-stage build: a builder stage compiles the
-Python wheel, and the runtime stage installs only the wheel into a
-slim <code>python:3.12-slim</code> base image.</p>
+<p>The Dockerfile uses a multi-stage build. The builder stage installs the runtime
+dependencies exactly as <code>uv.lock</code> pins them, refusing any whose hash doesn't match, then
+builds and adds the Daily Scout wheel without resolving anything further. The runtime
+stage copies the result into a slim <code>python:3.12-slim</code> base image, adds the unprivileged
+<code>dailyscout</code> user (uid <code>10001</code>) and declares <code>/data</code>. The base image and the <code>uv</code> used to
+build are pinned by digest, so the same commit builds the same image.</p>
 <h2 id="dry-run">Dry Run<a class="headerlink" href="#dry-run" title="Permanent link">&para;</a></h2>
 <p>Test your configuration without sending a real digest:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">ANTHROPIC_API_KEY</span><span class="o">=</span><span class="s2">"sk-ant-..."</span><span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-v<span class="w"> </span>./config.json:/app/config.json:ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>run<span class="w"> </span>--dry-run<span class="w"> </span>--config<span class="w"> </span>/app/config.json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span>-e<span class="w"> </span><span class="nv">ANTHROPIC_API_KEY</span><span class="o">=</span><span class="s2">"sk-ant-..."</span><span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">  </span>-v<span class="w"> </span>./config.json:/app/config.json:ro<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span>-v<span class="w"> </span>dailyscout-data:/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="w">  </span>run<span class="w"> </span>--dry-run<span class="w"> </span>--config<span class="w"> </span>/app/config.json
 </code></pre></div>
 <p>This fetches and filters articles but skips delivery, printing results
 to stdout instead.</p>
