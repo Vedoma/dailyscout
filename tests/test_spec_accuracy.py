@@ -187,6 +187,9 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "reads no credential variable itself (it only defaults",  # LITELLM_LOG (#454)
         "| HTTP | requests `>=2.31` |",  # floor raised (#458)
         "the Docker image runs as root",  # unprivileged image (#482)
+        "*Daily Tech & Business Digest* and the date",  # Daily Scout heading (CHANGE-0015)
+        "(`\"🤖 Curated by Daily Scout\"`), not a model",  # Slack footer (CHANGE-0015)
+        "names a delivery's period, for example",  # period_title wording (CHANGE-0015)
     ],
 )
 def test_claims_falsified_by_earlier_milestones_stay_gone(claim):
