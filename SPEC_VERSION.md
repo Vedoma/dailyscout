@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.94 |
+| **Spec Version** | 1.95 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-10 |
+| **Last Updated** | 2026-12-11 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -131,6 +131,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.92 | AMEND-2026-12-10-05 | 2026-12-10 | Vedoma | §6: the Docker image installs exactly uv.lock, hash-checked (#478) | — |
 | 1.93 | AMEND-2026-12-10-06 | 2026-12-10 | Vedoma | §1.2: the CI matrix covers Python 3.11 to 3.15 (480) | — |
 | 1.94 | AMEND-2026-12-10-07 | 2026-12-10 | Vedoma | §6: the Docker image runs unprivileged and keeps its data on /data (#482) | — |
+| 1.95 | AMEND-2026-12-11-01 | 2026-12-11 | Vedoma | api-contracts §5: the package version is 0.6.1 | — |
+
+### AMEND-2026-12-11-01
+
+- **Version bump:** 1.94 → 1.95
+- **Change:** api-contracts §5 names the current package version; it is now `0.6.1`, a patch release
+  under ADR-0018: no covered surface changes. It ships the Docker image changes (unprivileged
+  user, `/data` volume, lock-based build), workflow hardening and Python 3.15.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-10-07
 
