@@ -195,7 +195,7 @@ class TestDelivering:
         assert h.run([_article(2, score=9)]) == 0
 
         assert h.message["links"] == ["https://ex.com/2", "https://ex.com/1"]
-        assert h.message["title"].startswith("Weekly Tech & Business Digest — ")
+        assert h.message["title"].startswith("Daily Scout weekly digest — ")
         store = h.store()
         assert store.has_delivered("https://ex.com/1") and store.has_delivered("https://ex.com/2")
         assert store.last_delivery_at() > datetime.now(timezone.utc) - timedelta(minutes=1)
