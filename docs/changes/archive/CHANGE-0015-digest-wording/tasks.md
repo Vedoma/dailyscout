@@ -40,8 +40,8 @@ The behavioural prerequisite is part of this proposal:
 | **Priority** | P2 |
 | **Effort** | S |
 | **Blocked By** | TASK-089 |
-| **Status** | Open |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] technical-spec §2.5 and §2.6 read as the delta's *After* text, with an amendment citing CHANGE-0015
-- [ ] `SPEC_VERSION.md` has the delivery row, and the change is archived with its registry row updated
+- [x] technical-spec §2.5 and §2.6 read as the delta's *After* text, with an amendment citing CHANGE-0015
+- [x] `SPEC_VERSION.md` has the delivery row, and the change is archived with its registry row updated
