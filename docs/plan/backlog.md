@@ -10,7 +10,8 @@
 > (CHANGE-0012), M9 after ADR-0028 (CHANGE-0013), and M10 after ADR-0029 (CHANGE-0014).
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-089**. TASK-088 is defined in
+> The next free id is **TASK-091**. TASK-089 and TASK-090 are defined in
+> `docs/changes/CHANGE-0015-digest-wording/tasks.md`. TASK-088 is defined in
 > `docs/changes/archive/CHANGE-0014-price-suggestions/tasks.md`. TASK-084 is defined in
 > `docs/changes/archive/CHANGE-0013-x-source/tasks.md`. TASK-078 is defined in
 > `docs/changes/archive/CHANGE-0012-publication-sources/tasks.md`. TASK-062 and TASK-068 are defined in

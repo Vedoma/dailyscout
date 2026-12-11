@@ -26,6 +26,7 @@ One row per change, active or archived. The Status must match the change's `prop
 | [CHANGE-0012](./archive/CHANGE-0012-publication-sources/) | Substack, YouTube and blogs | Delivered | Spec 1.67–1.75 |
 | [CHANGE-0013](./archive/CHANGE-0013-x-source/) | X as a source | Delivered | Spec 1.76–1.80 |
 | [CHANGE-0014](./archive/CHANGE-0014-price-suggestions/) | Suggested prices | Delivered | Spec 1.84–1.86 |
+| [CHANGE-0015](./CHANGE-0015-digest-wording/) | The digest names Daily Scout, not a topic | Proposed | — |
 
 ## Lifecycle
 
