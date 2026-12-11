@@ -154,7 +154,7 @@ Use explicit version tags in production to avoid unexpected changes:
 
 ```bash
 # Exact version
-docker pull ghcr.io/vedoma/dailyscout:0.6.1
+docker pull ghcr.io/vedoma/dailyscout:0.6.2
 
 # Major.minor (receives patch updates)
 docker pull ghcr.io/vedoma/dailyscout:0.6
