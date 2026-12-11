@@ -62,7 +62,7 @@ def test_the_title_replaces_the_daily_heading(name) -> None:
     payload = json.dumps(adapter.format_period_message(_articles(), TITLE), ensure_ascii=False)
 
     assert TITLE in payload
-    assert "Daily Tech & Business Digest" not in payload
+    assert "Daily Scout digest" not in payload
     assert "https://ex.com/1" in payload
 
 
@@ -72,7 +72,7 @@ def test_the_daily_message_is_the_period_message_with_the_daily_title(name) -> N
 
     payload = json.dumps(adapter.format_message(_articles()), ensure_ascii=False)
 
-    assert "Daily Tech & Business Digest" in payload
+    assert "Daily Scout digest — " in payload
 
 
 def test_email_subject_and_both_bodies_carry_the_title() -> None:
@@ -82,6 +82,22 @@ def test_email_subject_and_both_bodies_carry_the_title() -> None:
     plain, html_part = (part.get_payload(decode=True).decode() for part in message.get_payload())
     assert plain.splitlines()[0] == TITLE
     assert f"<h1>{TITLE}</h1>" in html_part
+
+
+@pytest.mark.parametrize("name", sorted(ADAPTERS))
+def test_the_daily_heading_names_daily_scout_and_the_day(name, frozen_now) -> None:
+    """@AC-wording-1: no topic in the heading, the day unpadded."""
+    payload = json.dumps(ADAPTERS[name]().format_message(_articles()), ensure_ascii=False)
+
+    assert "Daily Scout digest — 1 January 2026" in payload
+    assert "Tech & Business" not in payload
+
+
+def test_an_emailed_daily_digest_has_the_heading_as_its_subject(frozen_now) -> None:
+    """@AC-wording-1: the email subject is the daily heading."""
+    message = _email().format_message(_articles())
+
+    assert message["Subject"] == "Daily Scout digest — 1 January 2026"
 
 
 def test_email_escapes_the_title_in_html() -> None:
