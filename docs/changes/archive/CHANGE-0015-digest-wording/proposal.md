@@ -1,6 +1,6 @@
 # CHANGE-0015: The digest names Daily Scout, not a topic
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-12-10
 
 ## Why
