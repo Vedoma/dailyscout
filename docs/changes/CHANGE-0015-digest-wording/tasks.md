@@ -17,14 +17,14 @@ The behavioural prerequisite is part of this proposal:
 | **Priority** | P2 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | Open |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] Every built-in adapter's daily heading is *Daily Scout digest — <day> <Month> <year>*, the email subject included, per `@AC-wording-1`
-- [ ] `period_title` gives *Daily Scout weekly digest — …* and *Daily Scout monthly digest — …* with the period spans unchanged, per `@AC-wording-2`
-- [ ] The Slack footer reads *Reported by Daily Scout • N stories from M regions*, singular forms kept, per `@AC-wording-3`
-- [ ] The delivery snapshots are regenerated and reviewed, and no source file or test still contains "Tech & Business Digest" or "Curated by"
-- [ ] The configuration reference and the custom-adapter guide quote the new heading, and CHANGELOG has a Changed entry naming the old and new wording
+- [x] Every built-in adapter's daily heading is *Daily Scout digest — <day> <Month> <year>*, the email subject included, per `@AC-wording-1`
+- [x] `period_title` gives *Daily Scout weekly digest — …* and *Daily Scout monthly digest — …* with the period spans unchanged, per `@AC-wording-2`
+- [x] The Slack footer reads *Reported by Daily Scout • N stories from M regions*, singular forms kept, per `@AC-wording-3`
+- [x] The delivery snapshots are regenerated and reviewed, and no source file or test still contains "Tech & Business Digest" or "Curated by"
+- [x] The configuration reference and the custom-adapter guide quote the new heading, and CHANGELOG has a Changed entry naming the old and new wording
 
 **Do Not:** change the section headings or the categories, add a configuration key, or change the default `format_period_message` third-party adapters inherit.
 
