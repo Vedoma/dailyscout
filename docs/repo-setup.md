@@ -9,9 +9,9 @@ as of 2026-12-09, when the repository became public.
 
 | Check | Workflow | Enforces |
 | --- | --- | --- |
-| `test (3.11)` … `test (3.14)` | [ci.yml](../.github/workflows/ci.yml) | ruff, mypy, the test suite and C5's 80% coverage gate |
+| `test (3.11)` … `test (3.15)` | [ci.yml](../.github/workflows/ci.yml) | ruff, mypy, the test suite and C5's 80% coverage gate |
 | `security` | [ci.yml](../.github/workflows/ci.yml) | Bandit; part of C7 |
-| `spec-lint` | [spec-lint.yml](../.github/workflows/spec-lint.yml) | the checked parts of C1, C3, C4, C5 and C10 |
+| `spec-lint` | [spec-lint.yml](../.github/workflows/spec-lint.yml) | the checked parts of C1, C3, C4, C5 and C10; on Dependabot's PRs, all but the PR-body Spec Reference |
 
 All of them are required on `main` and on `develop` (§2). Read the `Status` column in
 [`constitution.md`](../constitution.md) before assuming a clause is covered: requiring these
@@ -22,7 +22,7 @@ every one:
 
 | Check | Workflow | Runs when |
 | --- | --- | --- |
-| `build` (Docker build) | [docker-build.yml](../.github/workflows/docker-build.yml) | the Dockerfile, `pyproject.toml` or `uv.lock` changes |
+| `build` (Docker build) | [docker-build.yml](../.github/workflows/docker-build.yml) | the Dockerfile, `pyproject.toml` or `uv.lock` changes; it fails if the image holds any package not at its `uv.lock` version |
 | `dependency-review` | [dependency-review.yml](../.github/workflows/dependency-review.yml) | always; it fails only on a dependency change with a moderate or worse vulnerability, or a licence outside the permissive allow-list |
 | CodeQL | default setup (§4) | always, for Python, JavaScript and the workflows |
 
@@ -66,7 +66,7 @@ All are free for a public repository:
 | **Private vulnerability reporting** | The channel [`SECURITY.md`](../SECURITY.md) names: reports arrive as draft advisories, not public issues |
 | **Secret scanning and push protection** | A push containing a recognised credential is blocked; leaked ones are alerted, with non-provider patterns and validity checks. Together with Bandit, this is C7's enforcement |
 | **Dependabot alerts and security updates** | A vulnerable dependency raises an alert and a fix pull request |
-| **Dependabot version updates** | [`dependabot.yml`](../.github/dependabot.yml): `uv` (pyproject and `uv.lock`), GitHub Actions, and the Dockerfile's digest-pinned base image, weekly into `develop` |
+| **Dependabot version updates** | [`dependabot.yml`](../.github/dependabot.yml): `uv` (pyproject and `uv.lock`), GitHub Actions, and the Dockerfile's digest-pinned base and `uv` images (its Python dependencies come from `uv.lock`), weekly into `develop` |
 | **CodeQL default setup** | Python, JavaScript (the spec-lint and ADR scripts) and the workflows themselves; it scans `main` and pull requests into it |
 | **Dependency review** | §1. It needs the **dependency graph** (Settings → Advanced Security), which the repository's owner turns on; without it the check fails with `Forbidden` |
 | **OpenSSF Scorecard** | [scorecard.yml](../.github/workflows/scorecard.yml): weekly and on each push to `main`; it publishes from `main` only |
@@ -83,8 +83,18 @@ review.
 
 ## 6. Actions
 
-- **Default `GITHUB_TOKEN` permissions are read-only**; each workflow requests exactly
-  what it needs.
+- **Default `GITHUB_TOKEN` permissions are read-only**, and so is every workflow's
+  top-level `permissions`; each job asks for exactly the write scopes it uses.
+- **Checkouts don't keep the token** (`persist-credentials: false`), except
+  `adr-status.yml`'s checkout of the PR branch, which pushes the status commit back.
+- **The release build skips the uv cache**, so nothing another run wrote can reach a
+  published artifact.
+- **Every action is pinned to a commit SHA**, with its release tag in a comment
+  (`uses: actions/checkout@<sha> # v7.0.1`). A moved or hijacked tag can't change what
+  runs; Dependabot's `github-actions` updates bump the SHA and the comment together.
+- **Workflows are audited with [zizmor](https://docs.zizmor.sh/)** (`uvx zizmor --offline
+  .github/workflows`). A finding kept on purpose carries an inline
+  `# zizmor: ignore[...]` that gives the reason.
 - **Pull requests from outside contributors wait for approval** before any workflow runs,
   every time, not only the first. Fork pull requests get no secrets either way; this
   keeps strangers' code off the runners until someone has read it.

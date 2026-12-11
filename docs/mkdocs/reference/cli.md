@@ -380,14 +380,19 @@ on:
     - cron: "0 8 * * 1-5"   # weekdays at 08:00 UTC
   workflow_dispatch:         # allow manual trigger
 
+permissions:
+  contents: read
+
 jobs:
   digest:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up uv
-        uses: astral-sh/setup-uv@v4
+        uses: astral-sh/setup-uv@v7
 
       - name: Install dependencies
         run: uv sync

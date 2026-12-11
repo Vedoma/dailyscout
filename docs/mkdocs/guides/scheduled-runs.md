@@ -69,18 +69,21 @@ dailyscout check --config config.json
 
 ## Docker
 
-Mount the store on a volume, or it disappears with the container:
+Mount a volume on `/data`, where the image keeps the store, or it disappears with the
+container:
 
 ```bash
 docker run --rm \
   -v /etc/dailyscout/config.json:/app/config.json:ro \
-  -v dailyscout-data:/var/lib/dailyscout \
+  -v dailyscout-data:/data \
   -e ANTHROPIC_API_KEY \
   -e SLACK_WEBHOOK_URL \
   ghcr.io/vedoma/dailyscout:latest run --config /app/config.json
 ```
 
-with `"store_path": "/var/lib/dailyscout/articles.db"` in the config.
+No `store_path` is needed. The container runs as uid `10001`; see
+[Docker deployment](docker-deployment.md#your-data-lives-on-a-volume) for bind mounts and
+for a volume an earlier, root-run image wrote.
 
 ## systemd timer
 

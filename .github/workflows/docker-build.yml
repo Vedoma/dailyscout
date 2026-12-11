@@ -20,13 +20,15 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
 
       - name: Build
-        uses: docker/build-push-action@v7
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: .
           load: true
@@ -39,3 +41,44 @@ jobs:
         run: |
           docker run --rm dailyscout:pr --help
           docker run --rm dailyscout:pr prices --help
+
+      # The image must not run as root, and the store it writes must outlive the
+      # container: one run creates it on a named volume, the next finds it there.
+      - name: Runs unprivileged, and keeps its store on the volume
+        run: |
+          uid=$(docker run --rm --entrypoint id dailyscout:pr -u)
+          echo "runs as uid $uid"; test "$uid" != 0
+          echo '{}' > config.json
+          docker run --rm -v ds-data:/data -v "$PWD/config.json:/app/config.json:ro" \
+            dailyscout:pr report --since 1d --config /app/config.json
+          docker run --rm -v ds-data:/data --entrypoint ls dailyscout:pr -l /data/dailyscout/articles.db
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7.6.0
+        with:
+          enable-cache: false
+
+      # Every package installed in the image must be one uv.lock pins, at the
+      # locked version: a build that resolved anything on its own fails here.
+      - name: The image holds only locked dependencies
+        run: |
+          uv export --frozen --no-dev --no-emit-project --no-hashes \
+            --format requirements-txt > locked.txt
+          docker run --rm --entrypoint python dailyscout:pr -m pip list \
+            --format freeze --exclude pip --exclude dailyscout > image.txt
+          python3 - <<'PY'
+          import re
+          norm = lambda n: re.sub(r"[-_.]+", "-", n).lower()
+          # A package can be locked at more than one version, one per Python
+          # range (`; python_full_version < '3.15'`); any of them is locked.
+          locked = {}
+          for line in open("locked.txt"):
+              m = re.match(r"([A-Za-z0-9_.-]+)==([^\s;]+)", line)
+              if m:
+                  locked.setdefault(norm(m[1]), set()).add(m[2])
+          image = dict(line.strip().split("==") for line in open("image.txt") if "==" in line)
+          wrong = {n: v for n, v in image.items() if v not in locked.get(norm(n), set())}
+          print(f"{len(image)} packages in the image, all at their locked versions" if not wrong
+                else f"not as locked: {wrong}")
+          raise SystemExit(1 if wrong else 0)
+          PY

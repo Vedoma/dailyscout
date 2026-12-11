@@ -11,27 +11,31 @@ name: Create follow-up issue
 # (never shell-interpolated); see .github/scripts/create-followup.mjs.
 
 on:
-  issue_comment:
+  # Acts only for commenters with write access.
+  issue_comment: # zizmor: ignore[dangerous-triggers]
     types: [created]
   pull_request_review_comment:
     types: [created]
 
 permissions:
   contents: read
-  issues: write
-  pull-requests: write
 
 jobs:
   create-followup:
     if: contains(github.event.comment.body, '/create-followup')
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
     steps:
       - name: Verify commenter has write access
         id: auth
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          COMMENTER: ${{ github.event.comment.user.login }}
         run: |
-          perm=$(gh api "repos/${{ github.repository }}/collaborators/${{ github.event.comment.user.login }}/permission" --jq '.permission' 2>/dev/null || echo none)
+          perm=$(gh api "repos/${GITHUB_REPOSITORY}/collaborators/${COMMENTER}/permission" --jq '.permission' 2>/dev/null || echo none)
           echo "Commenter permission: $perm"
           if [[ "$perm" == "admin" || "$perm" == "write" ]]; then
             echo "ok=true" >> "$GITHUB_OUTPUT"
@@ -41,11 +45,13 @@ jobs:
 
       - name: Checkout (for the script)
         if: steps.auth.outputs.ok == 'true'
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Node
         if: steps.auth.outputs.ok == 'true'
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 20
 
