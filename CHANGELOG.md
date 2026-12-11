@@ -10,6 +10,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-11 - Docker image runs unprivileged and keeps its memory
+
 ### Added
 - **Python 3.15.** Tested in CI and declared in the package metadata, alongside 3.11 to 3.14
 
@@ -20,6 +22,7 @@ the CLI, the configuration schema and the adapter interfaces, as
 ### Security
 - **The Docker image no longer runs as root.** It runs as an unprivileged user, uid `10001`; see Changed for upgrading an existing volume
 - **The Docker image is built from the lock file.** Its Python dependencies are now exactly the versions `uv.lock` pins, each checked against its published hash, rather than whatever PyPI offered at build time, so the image carries the same patched versions the project is tested with. The tool that builds it is pinned too
+- **A hardened release pipeline.** Every workflow now gets a read-only token by default, with write access granted only to the job that needs it; checkouts no longer keep credentials; and every third-party action is pinned to a commit, so a moved tag cannot change what builds a release
 
 ## [0.6.0] - 2026-12-10 - Suggested prices; security fixes and verifiable releases
 
@@ -243,7 +246,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ---
 
-[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.6.1...HEAD
+[0.6.1]: https://github.com/Vedoma/dailyscout/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Vedoma/dailyscout/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Vedoma/dailyscout/compare/v0.5.0...v0.5.1
 [0.5.0]: https://github.com/Vedoma/dailyscout/compare/v0.4.0...v0.5.0

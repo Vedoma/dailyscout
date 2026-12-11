@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.94 | **Status:** Draft | **Last Updated:** 2026-12-10
+**Version:** 1.95 | **Status:** Draft | **Last Updated:** 2026-12-11
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1259,6 +1259,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.95 | 2026-12-11 | AMEND-2026-12-11-01: api-contracts §5 — version 0.6.1 (no technical-spec section changed). |
 | 1.94 | 2026-12-10 | AMEND-2026-12-10-07: §6 Docker image unprivileged, data on the /data volume (#482) |
 | 1.93 | 2026-12-10 | AMEND-2026-12-10-06: §1.2 — the CI matrix covers Python 3.11 to 3.15 (480). |
 | 1.92 | 2026-12-10 | AMEND-2026-12-10-05: §6 Docker image built from uv.lock with hash checking (#478) |
