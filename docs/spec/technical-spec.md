@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.96 | **Status:** Draft | **Last Updated:** 2026-12-11
+**Version:** 1.97 | **Status:** Draft | **Last Updated:** 2026-12-12
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1264,6 +1264,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.97 | 2026-12-12 | AMEND-2026-12-12-01: api-contracts §5 — version 0.6.2 (no technical-spec section changed). |
 | 1.96 | 2026-12-11 | AMEND-2026-12-11-02: §2.5, §2.6 — CHANGE-0015 delivered: the digest is headed by Daily Scout. |
 | 1.95 | 2026-12-11 | AMEND-2026-12-11-01: api-contracts §5 — version 0.6.1 (no technical-spec section changed). |
 | 1.94 | 2026-12-10 | AMEND-2026-12-10-07: §6 Docker image unprivileged, data on the /data volume (#482) |
