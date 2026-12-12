@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.98 |
+| **Spec Version** | 1.99 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-12 |
 | **Spec Owner** | Vedoma |
@@ -135,6 +135,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.96 | AMEND-2026-12-11-02 | 2026-12-11 | Vedoma | §2.5, §2.6: the digest is headed by Daily Scout; Slack footer "Reported by Daily Scout" (CHANGE-0015) | TASK-089, TASK-090 |
 | 1.97 | AMEND-2026-12-12-01 | 2026-12-12 | Vedoma | api-contracts §5: the package version is 0.6.2 | — |
 | 1.98 | AMEND-2026-12-12-02 | 2026-12-12 | Vedoma | CHANGE-0016, first slice: the catalog of disciplines for research papers | TASK-091 |
+| 1.99 | AMEND-2026-12-12-03 | 2026-12-12 | Vedoma | CHANGE-0016, second slice: the `papers` settings | TASK-092 |
+
+### AMEND-2026-12-12-03
+
+- **Version bump:** 1.98 → 1.99
+- **Change:** CHANGE-0016 (ADR-0030). technical-spec §2.2 and api-contracts §2: `papers`,
+  validated field by field; an unknown discipline is named with the valid ids; with
+  `papers` among the sources, at least one discipline is needed. No environment variable.
+- **Affected tasks:** TASK-092
 
 ### AMEND-2026-12-12-02
 

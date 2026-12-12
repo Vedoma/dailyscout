@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.47 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.48 | **Status:** Draft | **Last Updated:** 2026-12-12
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -248,6 +248,7 @@ Unknown top-level keys warn rather than fail.
 | `youtube_video_model` | string | *(absent)* | The Gemini model that watches them; required when analysis is on (ADR-0027) |
 | `youtube_max_videos_per_run` | int | `3` | Most videos watched per run; ≥ 1 (ADR-0027) |
 | `x` | object | *(absent)* | The X source: `accounts` (`[{"username", "id"}]`), `include_replies`, `include_reposts` (bool, default `false`), `max_posts_per_run` (int ≥ 1, default 100), `monthly_budget` (number ≥ 0, needs `prices.sources.x.post_read`). Unknown fields are errors (ADR-0028) |
+| `papers` | object | *(absent)* | Research papers: `disciplines` (list of ids, required and non-empty with `papers` among the sources; the ids are this contract, the catalogs serving them are not), `max_per_run` (int ≥ 1, default 200), `contact_email` (string, sent to Crossref only). Unknown fields and unknown ids are errors (ADR-0030) |
 | `prices` | object | *(absent)* | The reader's prices: `currency` (three letters, default `USD`), `models` (`{name: {"input": n, "output": n}}`, per million tokens, ≥ 0) and `sources` (`{name: {unit: n}}`, per unit, ≥ 0; ADR-0028). Unknown fields are errors (ADR-0026) |
 
 `profile` describes the reader. Every field is optional; `role`, `sector` and `region` are
@@ -570,6 +571,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.48 | 2026-12-12 | AMEND-2026-12-12-03: (CHANGE-0016): §2 adds `papers`. |
 | 1.47 | 2026-12-12 | AMEND-2026-12-12-01: §5 — the package version is 0.6.2. |
 | 1.46 | 2026-12-11 | AMEND-2026-12-11-01: §5 — the package version is 0.6.1. |
 | 1.45 | 2026-12-10 | AMEND-2026-12-10-04: §5 — the package version is 0.6.0. |
