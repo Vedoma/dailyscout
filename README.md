@@ -18,11 +18,11 @@
 
 # Daily Scout
 
-Daily Scout is a self-hosted scout for the field you follow. Every day it reads the sources you choose (RSS feeds, newsletters, YouTube channels, blogs, Hacker News and X), judges each item against the reader you describe, using the language model of your choice, and remembers what it has read. It reports back daily, weekly or monthly in Slack, Teams, Google Chat or email, and builds a knowledge base you can question, with every claim linked to its source.
+Daily Scout is a self-hosted scout for the field you follow. Every day it reads the sources you choose (RSS feeds, newsletters, YouTube channels, blogs, Hacker News, X and research papers), judges each item against the reader you describe, using the language model of your choice, and remembers what it has read. It reports back daily, weekly or monthly in Slack, Teams, Google Chat or email, and builds a knowledge base you can question, with every claim linked to its source.
 
 ## Features
 
-- **Sources** — 24 bundled RSS feeds across APAC, EMEA and US/NORAM, your own feed file, and Hacker News; list several and they are combined, with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file — `dailyscout discover <address>` finds their feeds — with paid Substack posts read in full with your own login, and relevant videos optionally watched by a Gemini model. X accounts are read through X's official API with your own token, bounded per run and by a monthly budget
+- **Sources** — 24 bundled RSS feeds across APAC, EMEA and US/NORAM, your own feed file, and Hacker News; list several and they are combined, with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file — `dailyscout discover <address>` finds their feeds — with paid Substack posts read in full with your own login, and relevant videos optionally watched by a Gemini model. X accounts are read through X's official API with your own token, bounded per run and by a monthly budget. Research papers are read by discipline from arXiv, HAL and preprint servers such as bioRxiv, medRxiv and ChemRxiv, with no key, each summarised from its abstract
 - **Scoring for your reader** — describe who is reading in a `profile` (role, sector, region, interests, topics to ignore, organisations to watch) and articles are judged against that situation; with no profile they are scored for general interest
 - **Concise summaries** — 2–3 sentences written for busy professionals, from the full post when the feed carries it, and optionally from the article's own page rather than the feed's teaser (`fetch_article_text`, with the `fulltext` extra)
 - **Daily, weekly or monthly** — with `delivery_schedule` set to `weekly` or `monthly`, daily runs collect relevant articles and the first run on or after the delivery day sends the period's best; a missed run delays the digest instead of losing it
@@ -131,7 +131,7 @@ Run it once a day — from cron, a systemd timer, Docker or GitHub Actions — e
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `source` | `rss` | `rss`, `hackernews`, `x`, or a list such as `["rss", "hackernews"]` to combine them |
+| `source` | `rss` | `rss`, `hackernews`, `x`, `papers`, or a list such as `["rss", "papers"]` to combine them |
 | `feed_path` | bundled feeds | Your own feed file: newsletters, YouTube channels, blogs |
 | `profile` | _(unset)_ | Who is reading: `role`, `sector`, `region`, `interests`, `ignore`, `watch` |
 | `llm_provider` | `claude` | LLM backend: `claude` / `openai` / `gemini` / `litellm` |
@@ -155,6 +155,7 @@ A default set of feeds ships with the package; point `feed_path` at your own JSO
 - [Quickstart](docs/mkdocs/getting-started/quickstart.md)
 - [Set up with your agent](docs/mkdocs/guides/agent-setup.md) — let an AI agent interview you and write the configuration
 - [Substack, YouTube, blogs and X](docs/mkdocs/guides/sources.md)
+- [Research papers](docs/mkdocs/guides/research-papers.md)
 - [Scheduled runs](docs/mkdocs/guides/scheduled-runs.md) — daily, weekly or monthly delivery
 - [Knowledge base](docs/mkdocs/guides/knowledge-base.md)
 - [Docker deployment](docs/mkdocs/guides/docker-deployment.md)

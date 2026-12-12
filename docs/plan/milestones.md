@@ -369,7 +369,7 @@ run goes on. `check` refuses no disciplines and an unknown one. **Planned** — 
 - [x] The `papers` settings, validated
 - [x] The `papers` source
 - [x] The bound and the limits
-- [ ] Documentation
+- [x] Documentation
 
 **Why now:** the owner asked for it on 2026-12-12, and the survey (#497–#501) found a
 key-free route to an open catalog in every discipline it covered.
