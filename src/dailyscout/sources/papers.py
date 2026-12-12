@@ -18,9 +18,12 @@ from __future__ import annotations
 
 import logging
 import re
+import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from urllib.parse import urlsplit
 
 import feedparser
 import requests
@@ -39,7 +42,19 @@ DEADLINE_SECONDS = 30
 
 DESCRIPTION_LIMIT = 500
 
-CROSSREF_URL = "https://api.crossref.org/works"
+#: Papers kept per run across all catalogs, unless ``papers.max_per_run`` says.
+DEFAULT_MAX_PER_RUN = 200
+
+CROSSREF_HOST = "api.crossref.org"
+CROSSREF_URL = f"https://{CROSSREF_HOST}/works"
+#: Crossref's list-query limits since 2026-07-21, used until its own headers
+#: state one: one request a second, or three with a contact address.
+CROSSREF_SPACING_SECONDS = 1.0
+CROSSREF_POLITE_SPACING_SECONDS = 1 / 3
+#: arXiv asks for no more than one request every three seconds.
+ARXIV_SPACING_SECONDS = 3.0
+#: The longest a ``Retry-After`` is honoured for, so a run cannot stall.
+MAX_RETRY_AFTER_SECONDS = 60.0
 #: Records per page, and pages per catalog: a guard against a runaway query.
 CROSSREF_ROWS = 200
 CROSSREF_MAX_PAGES = 10
@@ -61,6 +76,45 @@ _ABSTRACT_HEADING = re.compile(r"^\s*abstract(?:\s*\n|[:.])\s*", re.IGNORECASE)
 
 class PaperCatalogError(RuntimeError):
     """A catalog could not be read; it contributes nothing this run."""
+
+
+class _Pacer:
+    """Requests to one host one at a time, each at least its spacing after the last.
+
+    The clock and the sleep are injected, so tests never wait.
+    """
+
+    def __init__(
+        self, clock: Callable[[], float], sleep: Callable[[float], None]
+    ) -> None:
+        self._clock, self._sleep = clock, sleep
+        self._next: dict[str, float] = {}
+
+    def wait(self, host: str) -> None:
+        delay = self._next.get(host, 0.0) - self._clock()
+        if delay > 0:
+            self._sleep(delay)
+
+    def space(self, host: str, seconds: float) -> None:
+        self._next[host] = self._clock() + seconds
+
+
+def _stated_spacing(headers: Any) -> float | None:
+    """Crossref's stated limit as seconds between requests: ``1`` per ``1s`` is 1.0."""
+    try:
+        limit = int(headers.get("x-rate-limit-limit", ""))
+        interval = float(str(headers.get("x-rate-limit-interval", "")).rstrip("s"))
+    except (TypeError, ValueError):
+        return None
+    return interval / limit if limit > 0 and interval > 0 else None
+
+
+def _retry_after(headers: Any) -> float:
+    try:
+        seconds = float(headers.get("Retry-After", 0))
+    except (TypeError, ValueError):
+        return 0.0
+    return min(max(seconds, 0.0), MAX_RETRY_AFTER_SECONDS)
 
 
 @dataclass
@@ -109,18 +163,27 @@ def _article(
 class PapersSource(SourceAdapter):
     """New papers of the disciplines in ``papers.disciplines``, in the window."""
 
-    def __init__(self) -> None:
+    def __init__(
+        self,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
         self._session = requests.Session()
+        self._pacer = _Pacer(clock, sleep)
+        self._contact: str | None = None
+        self._limit = DEFAULT_MAX_PER_RUN
 
     def fetch(self, config: dict[str, Any]) -> list[NewsArticle]:
-        """Read every picked discipline's catalogs once, newest papers first."""
+        """Read every picked discipline's catalogs once, then keep the bound by turns."""
         settings = config.get("papers") or {}
         start = datetime.now(timezone.utc) - timedelta(
             hours=config.get("hours_back", 24)
         )
         text_limit: int = config.get("article_text_max_chars", 4000)
+        self._limit = settings.get("max_per_run", DEFAULT_MAX_PER_RUN)
+        self._contact = settings.get("contact_email")
 
-        articles: list[NewsArticle] = []
+        shares: list[tuple[Catalog, list[Paper]]] = []
         seen: set[str] = set()
         for catalog, region in self._catalogs(settings.get("disciplines") or []):
             try:
@@ -135,10 +198,8 @@ class PapersSource(SourceAdapter):
             fresh = [p for p in papers if p.article.link not in seen]
             seen.update(p.article.link for p in fresh)
             fresh.sort(key=lambda p: p.listed, reverse=True)
-            logger.info("Papers: %s — %d paper(s)", catalog.name, len(fresh))
-            articles += [p.article for p in fresh]
-        logger.info("Papers: %d paper(s) in all", len(articles))
-        return articles
+            shares.append((catalog, fresh))
+        return _by_turns(shares, self._limit)
 
     @staticmethod
     def _catalogs(ids: list[str]) -> list[tuple[Catalog, str]]:
@@ -166,21 +227,51 @@ class PapersSource(SourceAdapter):
         raise PaperCatalogError("neither a feed nor a Crossref query")
 
     def _get(self, url: str, params: dict[str, Any] | None = None) -> requests.Response:
-        """One request, bounded in time; an HTTP error fails the catalog."""
-        headers = {"User-Agent": f"dailyscout/{__version__}"}
+        """One request, paced per host and bounded in time; an HTTP error fails the catalog.
+
+        The reader's ``contact_email`` goes to Crossref only, as ``mailto`` in the
+        ``User-Agent``, which selects its polite pool (``@AC-paper-10``).
+        """
+        host = urlsplit(url).hostname or ""
+        agent = f"dailyscout/{__version__}"
+        if host == CROSSREF_HOST and self._contact:
+            agent += f" (mailto:{self._contact})"
+        headers = {"User-Agent": agent}
 
         def call() -> requests.Response:
             return self._session.get(
                 url, params=params, headers=headers, timeout=SOCKET_TIMEOUT_SECONDS
             )
 
+        self._pacer.wait(host)
         try:
             response = run_with_deadline(call, DEADLINE_SECONDS, f"papers {url}")
         except Exception as exc:
+            self._pacer.space(host, self._spacing(host, None))
             raise PaperCatalogError(f"request failed: {exc}") from None
+        answered = getattr(response, "headers", None) or {}
+        self._pacer.space(host, self._spacing(host, answered))
+        if response.status_code == 429:
+            self._pacer.space(
+                host, max(self._spacing(host, answered), _retry_after(answered))
+            )
+            raise PaperCatalogError("HTTP 429, too many requests; stopped for this run")
         if response.status_code != 200:
             raise PaperCatalogError(f"HTTP {response.status_code}")
         return response
+
+    def _spacing(self, host: str, headers: Any) -> float:
+        """Seconds the next request to *host* waits after this one."""
+        if host == CROSSREF_HOST:
+            stated = _stated_spacing(headers) if headers is not None else None
+            if stated is not None:
+                return stated
+            if self._contact:
+                return CROSSREF_POLITE_SPACING_SECONDS
+            return CROSSREF_SPACING_SECONDS
+        if host == "arxiv.org" or host.endswith(".arxiv.org"):
+            return ARXIV_SPACING_SECONDS
+        return 0.0
 
     # Feeds: arXiv and HAL.
 
@@ -253,11 +344,15 @@ class PapersSource(SourceAdapter):
         }
         records: list[dict[str, Any]] = []
         for _ in range(CROSSREF_MAX_PAGES):
-            message = self._crossref_page(params)
+            message = self._crossref_page(dict(params))
             items = message.get("items") or []
             records += items
             cursor = message.get("next-cursor")
             if not items or not cursor or _created(items[-1]) < start:
+                break
+            # No catalog can contribute more than the bound, so stop reading there.
+            mine = [r for r in records if _matches(r, query)]
+            if len(_first_versions(mine)) >= self._limit:
                 break
             params["cursor"] = cursor
         papers: list[Paper] = []
@@ -286,6 +381,43 @@ class PapersSource(SourceAdapter):
         except (ValueError, KeyError, TypeError):
             raise PaperCatalogError("an answer that is not Crossref's") from None
         return message
+
+
+def _by_turns(
+    shares: list[tuple[Catalog, list[Paper]]], bound: int
+) -> list[NewsArticle]:
+    """At most *bound* papers, each catalog giving its newest in turn (``@AC-paper-8``)."""
+    kept = [0] * len(shares)
+    articles: list[NewsArticle] = []
+    while len(articles) < bound:
+        before = len(articles)
+        for index, (_, papers) in enumerate(shares):
+            if kept[index] < len(papers) and len(articles) < bound:
+                articles.append(papers[kept[index]].article)
+                kept[index] += 1
+        if len(articles) == before:
+            break
+    read = 0
+    for (catalog, papers), count in zip(shares, kept):
+        read += len(papers)
+        logger.info(
+            "Papers: %s — %d read, %d kept, %d left out",
+            catalog.name,
+            len(papers),
+            count,
+            len(papers) - count,
+        )
+    if read > len(articles):
+        logger.info(
+            "Papers: %d kept of %d read; %d left out by papers.max_per_run (%d).",
+            len(articles),
+            read,
+            read - len(articles),
+            bound,
+        )
+    else:
+        logger.info("Papers: %d paper(s) in all", len(articles))
+    return articles
 
 
 def _created(record: dict[str, Any]) -> datetime:
