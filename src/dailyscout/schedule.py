@@ -99,13 +99,22 @@ def is_due(
     return last_delivery < latest_boundary(config, now)
 
 
+def daily_title(day: date) -> str:
+    """The heading of a daily digest delivered on *day*.
+
+    For example ``Daily Scout digest — 10 December 2026``. It names Daily Scout
+    and the day rather than a topic, since the reader's profile sets the field.
+    """
+    return f"Daily Scout digest — {day.day} {day:%B %Y}"
+
+
 def period_title(config: dict[str, Any], start: date, end: date) -> str:
     """The heading of a scheduled delivery covering *start* to *end*.
 
-    For example ``Weekly Tech & Business Digest — 24 November – 1 December
-    2026``; a period within one day names that day alone.
+    For example ``Daily Scout weekly digest — 24 November – 1 December 2026``;
+    a period within one day names that day alone.
     """
-    name = f"{schedule_of(config).capitalize()} Tech & Business Digest"
+    name = f"Daily Scout {schedule_of(config)} digest"
     if start >= end:
         return f"{name} — {end.day} {end:%B %Y}"
     if start.year != end.year:

@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.95 | **Status:** Draft | **Last Updated:** 2026-12-11
+**Version:** 1.97 | **Status:** Draft | **Last Updated:** 2026-12-12
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -603,10 +603,12 @@ unrecognised value raises an error listing the registered names. A missing crede
 the same way for every adapter, including email, which previously raised `KeyError` from
 `from_env` rather than producing a build failure.
 
-<!-- AMENDED: AMEND-2026-12-03-04 -->
+<!-- AMENDED: AMEND-2026-12-03-04, AMEND-2026-12-11-02 -->
 Each built-in adapter's `format_message` is its `format_period_message` with the daily
-heading, *Daily Tech & Business Digest* and the date, so daily output is unchanged. A
-scheduled delivery passes a title naming its period instead (ADR-0025); it becomes Slack's
+heading from `schedule.daily_title`, *Daily Scout digest — 10 December 2026*: the day,
+unpadded, then the month and year, as in a scheduled title (`@AC-wording-1`). (Until
+CHANGE-0015 it read *Daily Tech & Business Digest — December 10, 2026*, with a hyphen
+instead of the dash in Slack.) A scheduled delivery passes a title naming its period instead (ADR-0025); it becomes Slack's
 `plain_text` header, Teams' first `TextBlock`, Google Chat's bold first line (with `<` and
 `>` replaced as for any text), and the email's subject, plain-text first line and HTML `<h1>`
 (HTML-escaped).
@@ -641,11 +643,13 @@ the text in `TextRun`s, which are not parsed as Markdown. Characters that would 
 (`|`, `<`, `>`, space) are percent-encoded in the link itself. A bare URL in a summary may
 still be auto-linked by the client. (Until #252 only the email HTML part escaped anything.)
 
-<!-- AMENDED: AMEND-2026-11-27-17 -->
-The Slack footer credits Daily Scout (`"🤖 Curated by Daily Scout"`), not a model: delivery
-adapters are not told the configured provider. (Until #202 it read "Curated by Claude"
-whatever the provider.) The digest date in the Slack, Teams and email headers uses local-time
-`datetime.now()` rather than UTC.
+<!-- AMENDED: AMEND-2026-11-27-17, AMEND-2026-12-11-02 -->
+The Slack footer credits Daily Scout, not a model: delivery adapters are not told the
+configured provider. It reads *Reported by Daily Scout • 2 stories from 1 region*, counting
+the stories and distinct regions in the message (`@AC-wording-3`). (Until #202 it read
+"Curated by Claude" whatever the provider, and until CHANGE-0015 "🤖 Curated by Daily
+Scout".) The daily date in every built-in adapter's heading uses local-time `datetime.now()`
+rather than UTC.
 
 The email HTML part escapes every interpolated value and restricts `href` to `http` and
 `https`; the plain-text part is not markup and is sent as is.
@@ -693,7 +697,7 @@ what it does and stores (`@AC-schedule-1`). **With `weekly` or `monthly`** (ADR-
 - **Not due.** The run logs the date of the next delivery and exits 0.
 - **Afterwards,** history is pruned as for a daily run.
 
-<!-- AMENDED: AMEND-2026-12-04-16 -->
+<!-- AMENDED: AMEND-2026-12-04-16, AMEND-2026-12-11-02 -->
 **Paid sources** (ADR-0028), daily or scheduled. Before fetching, the pipeline takes the
 source's `parts` by configured name, and for each passes `set_budget` its prices from
 `prices.sources.<name>` and, when `<name>.monthly_budget` is set, what is left of it: the
@@ -710,8 +714,9 @@ and the last delivery as arguments. A **boundary** is 00:00 UTC of a scheduled d
 `latest_boundary` is the last one at or before a time and `next_boundary` the first after it.
 A delivery **is due** when there has never been one or the last is older than the latest
 boundary, so a late run still delivers and the next boundary follows the calendar
-(`@AC-schedule-4`). `period_title` names a delivery's period, for example *Weekly Tech &
-Business Digest — 24 November – 1 December 2026*.
+(`@AC-schedule-4`). `period_title` names a delivery's schedule and period, for example
+*Daily Scout weekly digest — 24 November – 1 December 2026* or *Daily Scout monthly digest
+— 1 December 2026 – 1 January 2027* (`@AC-wording-2`; CHANGE-0015).
 
 ### 2.7 Reporting (`report/`)
 
@@ -1259,6 +1264,8 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.97 | 2026-12-12 | AMEND-2026-12-12-01: api-contracts §5 — version 0.6.2 (no technical-spec section changed). |
+| 1.96 | 2026-12-11 | AMEND-2026-12-11-02: §2.5, §2.6 — CHANGE-0015 delivered: the digest is headed by Daily Scout. |
 | 1.95 | 2026-12-11 | AMEND-2026-12-11-01: api-contracts §5 — version 0.6.1 (no technical-spec section changed). |
 | 1.94 | 2026-12-10 | AMEND-2026-12-10-07: §6 Docker image unprivileged, data on the /data volume (#482) |
 | 1.93 | 2026-12-10 | AMEND-2026-12-10-06: §1.2 — the CI matrix covers Python 3.11 to 3.15 (480). |

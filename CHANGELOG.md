@@ -10,6 +10,11 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.6.2] - 2026-12-12 - The digest is headed by Daily Scout
+
+### Changed
+- **The digest is headed by Daily Scout, not a topic.** A daily digest was headed *Daily Tech & Business Digest — December 10, 2026* whatever field your profile follows; it is now *Daily Scout digest — 10 December 2026*, and a scheduled one *Daily Scout weekly digest — …* or *Daily Scout monthly digest — …* instead of *Weekly* or *Monthly Tech & Business Digest — …*. The email subject changes with it, so update any inbox filter that matches the old one. Slack's footer now reads *Reported by Daily Scout • 2 stories from 1 region* instead of *🤖 Curated by Daily Scout • …*. The section headings inside the digest are unchanged
+
 ## [0.6.1] - 2026-12-11 - Docker image runs unprivileged and keeps its memory
 
 ### Added
@@ -246,7 +251,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ---
 
-[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.6.1...HEAD
+[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.6.2...HEAD
+[0.6.2]: https://github.com/Vedoma/dailyscout/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Vedoma/dailyscout/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Vedoma/dailyscout/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/Vedoma/dailyscout/compare/v0.5.0...v0.5.1

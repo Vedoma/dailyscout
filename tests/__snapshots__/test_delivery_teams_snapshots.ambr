@@ -8,7 +8,7 @@
           'body': list([
             dict({
               'size': 'Large',
-              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'text': 'Daily Scout digest — 1 January 2026',
               'type': 'TextBlock',
               'weight': 'Bolder',
             }),
@@ -31,7 +31,7 @@
           'body': list([
             dict({
               'size': 'Large',
-              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'text': 'Daily Scout digest — 1 January 2026',
               'type': 'TextBlock',
               'weight': 'Bolder',
             }),
@@ -118,7 +118,7 @@
           'body': list([
             dict({
               'size': 'Large',
-              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'text': 'Daily Scout digest — 1 January 2026',
               'type': 'TextBlock',
               'weight': 'Bolder',
             }),
@@ -227,7 +227,7 @@
           'body': list([
             dict({
               'size': 'Large',
-              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'text': 'Daily Scout digest — 1 January 2026',
               'type': 'TextBlock',
               'weight': 'Bolder',
             }),
@@ -282,7 +282,7 @@
           'body': list([
             dict({
               'size': 'Large',
-              'text': 'Daily Tech & Business Digest — January 01, 2026',
+              'text': 'Daily Scout digest — 1 January 2026',
               'type': 'TextBlock',
               'weight': 'Bolder',
             }),

@@ -18,6 +18,7 @@ from email.mime.text import MIMEText
 from urllib.parse import urlparse
 
 from ..models import NewsArticle
+from ..schedule import daily_title
 from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
@@ -112,10 +113,7 @@ class EmailAdapter(DeliveryAdapter):
             A :class:`~email.mime.multipart.MIMEMultipart` ``"alternative"``
             message with plain-text and HTML renderings.
         """
-        date_str = datetime.now().strftime("%B %d, %Y")
-        return self.format_period_message(
-            articles, f"Daily Tech & Business Digest — {date_str}"
-        )
+        return self.format_period_message(articles, daily_title(datetime.now().date()))
 
     def format_period_message(
         self, articles: list[NewsArticle], title: str

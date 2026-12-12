@@ -70,7 +70,7 @@ class TestFormatMessage:
     def test_empty_articles(self, adapter: GoogleChatAdapter) -> None:
         payload = adapter.format_message([])
         assert "text" in payload
-        assert "Digest" in payload["text"]
+        assert "Daily Scout digest — " in payload["text"]
 
 
 class TestDeliver:
