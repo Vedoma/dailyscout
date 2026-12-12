@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.48 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.49 | **Status:** Draft | **Last Updated:** 2026-12-12
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -227,7 +227,7 @@ Unknown top-level keys warn rather than fail.
 | `model_summarize` | string | *(absent; falls back to `model`)* | Summarise task |
 | `profile` | object | *(absent)* | Who is reading: `role`, `sector`, `region`, `interests`, `ignore`, `watch` (ADR-0013) |
 | `user_context` | object | *(absent)* | **Deprecated** — mapped onto `profile` with a warning |
-| `source` | string or list of strings | `"rss"` | Selects the source adapter: `rss` \| `hackernews` \| `x`; a list names several, each once (ADR-0015, ADR-0028) |
+| `source` | string or list of strings | `"rss"` | Selects the source adapter: `rss` \| `hackernews` \| `x` \| `papers`; a list names several, each once (ADR-0015, ADR-0028, ADR-0030) |
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
 | `store` | string | `"sqlite"` | Selects the article store backend |
 | `store_path` | string | *(`$XDG_DATA_HOME/dailyscout/articles.db`, else `~/.local/share/dailyscout/articles.db`, on every platform)* | Article store location |
@@ -571,6 +571,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.49 | 2026-12-12 | AMEND-2026-12-12-04: (CHANGE-0016): §2 names the `papers` source. |
 | 1.48 | 2026-12-12 | AMEND-2026-12-12-03: (CHANGE-0016): §2 adds `papers`. |
 | 1.47 | 2026-12-12 | AMEND-2026-12-12-01: §5 — the package version is 0.6.2. |
 | 1.46 | 2026-12-11 | AMEND-2026-12-11-01: §5 — the package version is 0.6.1. |

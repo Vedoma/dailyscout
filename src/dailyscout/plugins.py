@@ -199,6 +199,7 @@ DELIVERY_REGISTRY.register_lazy("email", ".delivery.email:EmailAdapter")
 SOURCE_REGISTRY.register_lazy("rss", ".sources.rss:RSSSource")
 SOURCE_REGISTRY.register_lazy("hackernews", ".sources.hackernews:HackerNewsSource")
 SOURCE_REGISTRY.register_lazy("x", ".sources.x:XSource")
+SOURCE_REGISTRY.register_lazy("papers", ".sources.papers:PapersSource")
 
 STORE_REGISTRY.register_lazy("sqlite", ".store.sqlite:SQLiteArticleStore")
 

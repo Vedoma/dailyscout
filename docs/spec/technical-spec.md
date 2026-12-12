@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.99 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.100 | **Status:** Draft | **Last Updated:** 2026-12-12
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -322,9 +322,10 @@ resolved the defects in §9 that the absence of a schema had caused.
 
 ### 2.3 Source adapters (`sources/`)
 
-<!-- AMENDED: AMEND-2026-11-28-06, AMEND-2026-12-04-17 -->
-Three source implementations ship: `RSSSource`, registered as `rss`, `HackerNewsSource`,
-registered as `hackernews` (ADR-0014), and `XSource`, registered as `x` (ADR-0028). The `source` configuration key (default `rss`) names
+<!-- AMENDED: AMEND-2026-11-28-06, AMEND-2026-12-04-17, AMEND-2026-12-12-04 -->
+Four source implementations ship: `RSSSource`, registered as `rss`, `HackerNewsSource`,
+registered as `hackernews` (ADR-0014), `XSource`, registered as `x` (ADR-0028), and
+`PapersSource`, registered as `papers` (ADR-0030). The `source` configuration key (default `rss`) names
 one source or lists several, and `create_source(config)` constructs them. Adding a source
 means installing a package that registers one, not editing `pipeline.py`.
 
@@ -460,7 +461,51 @@ with both or neither kind, or an unknown Crossref key. The eighteen ids are ADR-
 | `humanities` | HAL search API as RSS, domain `shs`, newest 500 |
 | `multidisciplinary` | Research Square (`10.21203`); Preprints.org (`10.20944`) |
 
-No source reads the catalog yet.
+<!-- AMENDED: AMEND-2026-12-12-04 -->
+#### Research papers (`sources/papers.py`)
+
+`PapersSource` reads, for each discipline in `papers.disciplines` in order, each of its
+catalogs; a catalog two picked disciplines share is read once, under the first one's name
+(`@AC-paper-1`). The window starts `hours_back` before the run and is measured from when
+the catalog listed the paper (`@AC-paper-7`). Every request carries
+`User-Agent: dailyscout/<version>`, times out per socket operation after 10 seconds and is
+abandoned after 30.
+
+- **Feeds** (arXiv, HAL) are parsed with `feedparser`. An entry is kept when its
+  `pubDate`, the listing time, is in the window. arXiv's `replace` and `replace-cross`
+  announcements are skipped, and a link ending in a version above 1 (HAL's `…v2`) too
+  (`@AC-paper-6`); `cross` announcements are kept. The `arXiv:… Announce Type: … Abstract:`
+  preamble, HAL's `[hal-…]` title prefix and HAL's `[...]` for a missing abstract are
+  removed. A feed whose title starts `Feed error`, or that does not parse, fails.
+- **Crossref** is asked `GET https://api.crossref.org/works` with
+  `filter=prefix:<p>,type:posted-content,from-created-date:<window's first day>`,
+  `sort=created`, `order=desc`, 200 rows a page, following `next-cursor` until a page ends
+  before the window, at most 10 pages. Records of another `subtype` than `preprint`
+  (EGUsphere's supplements), of another `institution`, or whose DOI suffix does not start
+  with `doi_stem` are dropped, and so is any record `created` before the window. Records
+  sharing a DOI once a trailing version (`/v2`, `_v2`, `.v2`, `-v2`) is removed are one
+  paper. It is kept only when its first version is among them, or when none is versioned
+  (bioRxiv): OSF's servers register a version-less DOI alongside every version, so a
+  version above 1 and its version-less twin are a revision (`@AC-paper-6`). The
+  version-less DOI is linked when there is one, else the first version's.
+
+Each paper is an article:
+
+| Field | Value |
+|---|---|
+| `title` | The paper's title, on one line |
+| `link` | arXiv's or HAL's page for it; `https://doi.org/<DOI>` from Crossref (`@AC-paper-11`) |
+| `description` | The abstract as plain text (JATS and HTML removed, a leading `Abstract` heading dropped), first 500 characters |
+| `text` | The abstract, capped at `article_text_max_chars`; absent when there is none |
+| `published` | The listing time, `YYYY-MM-DDTHH:MM:SSZ` |
+| `source` / `region` | The catalog's name / the discipline's name |
+
+Because `text` is set, the summary is written from the abstract and article-text fetching
+skips the paper (§2.4, `@AC-paper-5`). Papers are de-duplicated by link across catalogs and
+kept newest first within each. A catalog that fails (network error, timeout, a status other
+than 200, an answer that is not a feed or not Crossref's) is logged at ERROR, `Papers:
+<catalog> failed (<reason>); it contributes nothing this run.`, and the others still run
+(`@AC-paper-9`). Nothing is kept between runs.
 
 ### 2.4 LLM adapters (`llm/`)
 
@@ -1121,8 +1166,8 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
   next.
 <!-- AMENDED: AMEND-2026-11-29-04 -->
 - **Untrusted source content** — feed items and their content, Hacker News titles and post
-  text, fetched article text, a video model's account of a video (ADR-0027), and X posts
-(ADR-0028) — reaches
+  text, fetched article text, a video model's account of a video (ADR-0027), X posts
+(ADR-0028), and papers' titles and abstracts (ADR-0030) — reaches
   LLM prompts and, through the model, rendered messages. ADR-0019
   bounds what it can do at the three boundaries the software owns:
   - *Prompts* (§2.4): articles are escaped `<article>` elements, and every system prompt says
@@ -1251,7 +1296,10 @@ incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search AP
 Substack, YouTube and blogs are read as RSS or Atom feeds (ADR-0027); Substack pages with the
 reader's cookie; the Gemini API watches public YouTube videos by their address; `discover`
 reads one page the reader names. The X API v2 (`api.x.com`) serves the `x` source with the
-reader's token (ADR-0028). <!-- AMENDED: AMEND-2026-12-09-02 -->
+reader's token (ADR-0028). <!-- AMENDED: AMEND-2026-12-12-04 --> The `papers` source reads
+arXiv's RSS feeds (`rss.arxiv.org`), HAL's search API as RSS (`api.archives-ouvertes.fr`)
+and the Crossref REST API (`api.crossref.org`), all without a key (ADR-0030).
+<!-- AMENDED: AMEND-2026-12-09-02 -->
 LiteLLM's community price list on GitHub is read only when the reader asks for suggested
 prices (ADR-0029). All are outbound-only. No
 integration is retried at the delivery layer, and only HTTP 200 counts as success.
@@ -1301,6 +1349,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.100 | 2026-12-12 | AMEND-2026-12-12-04: CHANGE-0016, third slice — the `papers` source (§2.3, §5, §8). |
 | 1.99 | 2026-12-12 | AMEND-2026-12-12-03: CHANGE-0016, second slice — the `papers` settings (§2.2). |
 | 1.98 | 2026-12-12 | AMEND-2026-12-12-02: CHANGE-0016, first slice — the catalog of disciplines for research papers (§2.3). |
 | 1.97 | 2026-12-12 | AMEND-2026-12-12-01: api-contracts §5 — version 0.6.2 (no technical-spec section changed). |

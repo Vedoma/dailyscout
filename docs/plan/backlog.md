@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.99 | **Last Updated:** 2026-12-12
+**Spec Version:** 1.100 | **Last Updated:** 2026-12-12
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2011,16 +2011,16 @@ Decomposed after ADR-0030 (CHANGE-0016).
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-092 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** one source over two kinds of catalog; every paper links to its own page.
 
 **Acceptance Criteria:**
-- [ ] `papers` is registered lazily and reads each picked discipline's catalogs once, a catalog shared by two disciplines once, per `@AC-paper-1`
-- [ ] Feeds: arXiv's `replace` and `replace-cross` items are skipped and its preamble removed; Crossref: `posted-content` by prefix since the window, newest first, cursor-paged, narrowed by `institution` or `doi_stem`, versions above 1 skipped and versions of one DOI kept once, per `@AC-paper-6`
-- [ ] The window is `hours_back` from the listing time, per `@AC-paper-7`
-- [ ] Each paper is an article with ADR-0030's fields: the abstract as `description` and `text`, the catalog as `source`, the discipline as `region`, a link to the paper's page, per `@AC-paper-1`, `@AC-paper-5` and `@AC-paper-11`
-- [ ] A catalog that fails is logged by name and contributes nothing, per `@AC-paper-9`
+- [x] `papers` is registered lazily and reads each picked discipline's catalogs once, a catalog shared by two disciplines once, per `@AC-paper-1`
+- [x] Feeds: arXiv's `replace` and `replace-cross` items are skipped and its preamble removed; Crossref: `posted-content` by prefix since the window, newest first, cursor-paged, narrowed by `institution` or `doi_stem`, versions above 1 skipped and versions of one DOI kept once, per `@AC-paper-6`
+- [x] The window is `hours_back` from the listing time, per `@AC-paper-7`
+- [x] Each paper is an article with ADR-0030's fields: the abstract as `description` and `text`, the catalog as `source`, the discipline as `region`, a link to the paper's page, per `@AC-paper-1`, `@AC-paper-5` and `@AC-paper-11`
+- [x] A catalog that fails is logged by name and contributes nothing, per `@AC-paper-9`
 
 **Do Not:** fetch a paper's page, or keep any state between runs.
 
@@ -2158,7 +2158,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 77 |
+| Done | 78 |
 | Blocked | 0 |
