@@ -2059,13 +2059,13 @@ Decomposed after ADR-0030 (CHANGE-0016).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-094 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the reader needs the ids, the bound's cost and how to add catalogs Daily Scout does not ship.
 
 **Acceptance Criteria:**
-- [ ] The sources guide, the configuration reference and the README describe `papers`, its disciplines and catalogs, the bound and its cost, and adding PubMed, NBER or NEP as the reader's own feeds
-- [ ] CHANGELOG has an Added entry
+- [x] The sources guide, the configuration reference and the README describe `papers`, its disciplines and catalogs, the bound and its cost, and adding PubMed, NBER or NEP as the reader's own feeds
+- [x] CHANGELOG has an Added entry
 
 **Do Not:** promise a catalog's contents, which can change in any release.
 
@@ -2158,7 +2158,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 79 |
+| Done | 80 |
 | Blocked | 0 |
