@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.101 | **Last Updated:** 2026-12-12
+**Spec Version:** 1.102 | **Last Updated:** 2026-12-12
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -361,7 +361,13 @@ not read again, and a paper listed late is read when it is listed. No more than
 `papers.max_per_run` papers are returned, shared by turns between catalogs, and the log
 says what was left out. arXiv, HAL and Crossref are read within their published limits,
 and `contact_email` reaches Crossref only. A catalog that fails is named in the log and the
-run goes on. `check` refuses no disciplines and an unknown one. **Planned** — CHANGE-0016.
+run goes on. `check` refuses no disciplines and an unknown one. **Met in code and tests**
+— CHANGE-0016 (#505 … #515). Every criterion is exercised offline against feeds and
+Crossref records shaped like the live ones, with an injected clock, so no test waits. The
+real CLI was run against the live arXiv, HAL and Crossref with a mocked model and a local
+webhook: papers from five catalogs arrived in one digest, summarised from their abstracts.
+The run before the limits hit Crossref's 429; the run after did not. `contact_email` was
+not sent live.
 
 ### Deliverables
 

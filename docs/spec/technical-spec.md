@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.101 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.102 | **Status:** Draft | **Last Updated:** 2026-12-12
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -52,13 +52,13 @@ exits when the client disconnects.
 
 ### 1.1 Architecture Diagram
 
-<!-- AMENDED: AMEND-2026-11-28-11, AMEND-2026-12-04-14 -->
+<!-- AMENDED: AMEND-2026-11-28-11, AMEND-2026-12-04-14, AMEND-2026-12-12-06 -->
 ```mermaid
 flowchart TD
     CLI["dailyscout run<br/>(cli.py)"] --> MAIN["pipeline.main()"]
     MAIN --> CFG["load_config()<br/>defaults + JSON, shallow merge"]
     MAIN --> BUILD["create_source() / create_llm()<br/>create_delivery() / create_store()<br/>registry lookup"]
-    BUILD --> FETCH["SourceAdapter.fetch()<br/>RSS feeds, Hacker News, or both merged,<br/>dedup, hours_back"]
+    BUILD --> FETCH["SourceAdapter.fetch()<br/>RSS feeds, Hacker News, X, research papers;<br/>several merged, dedup, hours_back"]
     FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
     SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
@@ -83,7 +83,7 @@ rather than after a full fetch.
 | Language | Python `>=3.11` | CI matrix 3.11, 3.12, 3.13, 3.14 and 3.15 <!-- AMENDED: AMEND-2026-12-10-06 --> |
 | CLI | Click `>=8.1` | `[project.scripts] dailyscout = "dailyscout.cli:cli"` |
 | Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
-| HTTP | requests `>=2.33` | Webhook delivery, `timeout=30`; feed download, the Hacker News API and the community price list, `timeout=10` |
+| HTTP | requests `>=2.33` | Webhook delivery, `timeout=30`; feed download, the Hacker News API, the X API, the papers catalogs (arXiv, HAL, Crossref) and the community price list, `timeout=10` <!-- AMENDED: AMEND-2026-12-12-06 --> |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
 | Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` (`>=1.95`) extras | Lazily imported, guarded `ImportError` |
 | Article text | `fulltext` extra (`trafilatura`) | Needed only with `fetch_article_text`; checked before any work (ADR-0017) |
@@ -514,7 +514,11 @@ Each paper is an article:
 | `source` / `region` | The catalog's name / the discipline's name |
 
 Because `text` is set, the summary is written from the abstract and article-text fetching
-skips the paper (§2.4, `@AC-paper-5`). Papers are de-duplicated by link across catalogs and
+skips the paper (§2.4, `@AC-paper-5`). <!-- AMENDED: AMEND-2026-12-12-06 --> A paper whose
+catalog gives no abstract (about half of HAL's) has an empty `description` and no `text`: it
+is scored and summarised from its title, and with `fetch_article_text` on its page is read
+like any article's. ADR-0030's "never fetches a paper's page" holds for papers with an
+abstract. Papers are de-duplicated by link across catalogs and
 kept newest first within each.
 
 <!-- AMENDED: AMEND-2026-12-12-05 -->
@@ -1371,6 +1375,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.102 | 2026-12-12 | AMEND-2026-12-12-06: CHANGE-0016 delivered — research papers as a source; spec audited (§1.1, §1.2, §2.3). |
 | 1.101 | 2026-12-12 | AMEND-2026-12-12-05: CHANGE-0016, fourth slice — the papers bound and each catalog's limits (§2.3). |
 | 1.100 | 2026-12-12 | AMEND-2026-12-12-04: CHANGE-0016, third slice — the `papers` source (§2.3, §5, §8). |
 | 1.99 | 2026-12-12 | AMEND-2026-12-12-03: CHANGE-0016, second slice — the `papers` settings (§2.2). |
