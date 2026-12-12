@@ -29,7 +29,7 @@ from .. import __version__
 from ..helpers import html_to_text, run_with_deadline
 from ..models import NewsArticle
 from .base import SourceAdapter
-from .papers_catalog import Catalog, load_disciplines
+from .papers_catalog import Catalog, CrossrefQuery, load_disciplines
 
 logger = logging.getLogger(__name__)
 
@@ -158,8 +158,12 @@ class PapersSource(SourceAdapter):
         self, catalog: Catalog, region: str, start: datetime, text_limit: int
     ) -> list[Paper]:
         if catalog.feed is not None:
-            return self._read_feed(catalog, region, start, text_limit)
-        return self._read_crossref(catalog, region, start, text_limit)
+            return self._read_feed(catalog, catalog.feed, region, start, text_limit)
+        if catalog.crossref is not None:
+            return self._read_crossref(
+                catalog, catalog.crossref, region, start, text_limit
+            )
+        raise PaperCatalogError("neither a feed nor a Crossref query")
 
     def _get(self, url: str, params: dict[str, Any] | None = None) -> requests.Response:
         """One request, bounded in time; an HTTP error fails the catalog."""
@@ -181,10 +185,14 @@ class PapersSource(SourceAdapter):
     # Feeds: arXiv and HAL.
 
     def _read_feed(
-        self, catalog: Catalog, region: str, start: datetime, text_limit: int
+        self,
+        catalog: Catalog,
+        url: str,
+        region: str,
+        start: datetime,
+        text_limit: int,
     ) -> list[Paper]:
-        assert catalog.feed is not None
-        response = self._get(catalog.feed)
+        response = self._get(url)
         feed = feedparser.parse(
             response.content,
             response_headers={
@@ -227,11 +235,14 @@ class PapersSource(SourceAdapter):
     # Crossref: preprint servers by DOI prefix.
 
     def _read_crossref(
-        self, catalog: Catalog, region: str, start: datetime, text_limit: int
+        self,
+        catalog: Catalog,
+        query: CrossrefQuery,
+        region: str,
+        start: datetime,
+        text_limit: int,
     ) -> list[Paper]:
         """``posted-content`` created since the window opened, newest first."""
-        query = catalog.crossref
-        assert query is not None
         params: dict[str, Any] = {
             "filter": f"prefix:{query.prefix},type:posted-content,"
             f"from-created-date:{start:%Y-%m-%d}",
@@ -250,7 +261,7 @@ class PapersSource(SourceAdapter):
                 break
             params["cursor"] = cursor
         papers: list[Paper] = []
-        for record in _first_versions(r for r in records if _matches(r, catalog)):
+        for record in _first_versions(r for r in records if _matches(r, query)):
             listed = _created(record)
             if listed < start:
                 continue
@@ -286,10 +297,8 @@ def _created(record: dict[str, Any]) -> datetime:
         return datetime.min.replace(tzinfo=timezone.utc)
 
 
-def _matches(record: dict[str, Any], catalog: Catalog) -> bool:
-    """A preprint (not a supplement) of this catalog's server."""
-    query = catalog.crossref
-    assert query is not None
+def _matches(record: dict[str, Any], query: CrossrefQuery) -> bool:
+    """A preprint (not a supplement) of this query's server."""
     if record.get("subtype", "preprint") != "preprint" or not record.get("DOI"):
         return False
     if query.institution is not None and not any(
