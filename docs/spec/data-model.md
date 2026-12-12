@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.18 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.19 | **Status:** Draft | **Last Updated:** 2026-12-12
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -125,14 +125,14 @@ validators, no `__post_init__`.
 | `title` | `str` | — | source | Also the secondary dedup key, lowercased and stripped |
 | `link` | `str` | — | source | Primary dedup key; `""` when the feed entry has none |
 | `description` | `str` | — | source | HTML stripped, then truncated to 500 characters; Hacker News states points and comments first |
-| `published` | `str` | — | source | Raw feed string (Hacker News and X: ISO 8601), or `"Unknown"`; never parsed into a datetime |
-| `source` | `str` | — | source | Feed `name` from the feed file; `"Hacker News"` for that source; `"X · @<username>"` for X (ADR-0028) |
-| `region` | `str` | — | source | Top-level key in the feed file (`APAC`, `EMEA`, `US/NORAM`); `"Global"` for Hacker News; `"X"` for X |
+| `published` | `str` | — | source | Raw feed string (Hacker News and X: ISO 8601; papers: the listing time, `YYYY-MM-DDTHH:MM:SSZ`), or `"Unknown"`; never parsed into a datetime |
+| `source` | `str` | — | source | Feed `name` from the feed file; `"Hacker News"` for that source; `"X · @<username>"` for X (ADR-0028); the catalog's name for a paper, such as `"arXiv"` or `"ChemRxiv"` (ADR-0030) |
+| `region` | `str` | — | source | Top-level key in the feed file (`APAC`, `EMEA`, `US/NORAM`); `"Global"` for Hacker News; `"X"` for X; the discipline's name for a paper, such as `"Chemistry"` |
 | `relevance_score` | `int` | `0` | LLM filter | Tool schema constrains `0..10`; runtime does not |
 | `category` | `Optional[str]` | `None` | LLM filter | Documented `Tech \| Business \| Skip`; unconstrained at runtime |
 | `reasoning` | `Optional[str]` | `None` | LLM filter | Shown in period reports; not in delivery payloads (ADR-0013) |
 | `summary` | `Optional[str]` | `None` | LLM summarise | Falls back to `description[:200] + "…"` |
-| `text` | `Optional[str]` | `None` | source, or article-text step | The article's own text, capped at `article_text_max_chars`: the feed entry's content when it carries one (ADR-0027), else the page's with `fetch_article_text` (ADR-0017). Stored with the article (ADR-0027) |
+| `text` | `Optional[str]` | `None` | source, or article-text step | The article's own text, capped at `article_text_max_chars`: the feed entry's content when it carries one (ADR-0027), else the page's with `fetch_article_text` (ADR-0017); a paper's abstract (ADR-0030). Stored with the article (ADR-0027) |
 
 **Two distinct timestamps are conflated.** `published` retains the feed's raw string for
 display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple,
@@ -264,6 +264,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.19 | 2026-12-12 | AMEND-2026-12-12-06: (CHANGE-0016): §2.1 — papers' fields. |
 | 1.18 | 2026-12-04 | AMEND-2026-12-04-19: (CHANGE-0013): §2.1 — X articles' fields. |
 | 1.17 | 2026-12-04 | AMEND-2026-12-04-16: (CHANGE-0013): the ledger's `kind` and `unit`; schema version 6. |
 | 1.16 | 2026-12-04 | AMEND-2026-12-04-14: (CHANGE-0012): §2.2 — the Substack and video steps. |

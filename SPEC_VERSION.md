@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.101 |
+| **Spec Version** | 1.102 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-12 |
 | **Spec Owner** | Vedoma |
@@ -138,6 +138,19 @@ change folds its delta into the spec and records the amendment here:
 | 1.99 | AMEND-2026-12-12-03 | 2026-12-12 | Vedoma | CHANGE-0016, second slice: the `papers` settings | TASK-092 |
 | 1.100 | AMEND-2026-12-12-04 | 2026-12-12 | Vedoma | CHANGE-0016, third slice: the `papers` source | TASK-093 |
 | 1.101 | AMEND-2026-12-12-05 | 2026-12-12 | Vedoma | CHANGE-0016, fourth slice: the papers bound and each catalog's limits | TASK-094 |
+| 1.102 | AMEND-2026-12-12-06 | 2026-12-12 | Vedoma | CHANGE-0016 delivered: research papers as a source; spec audited; M11 met in code | TASK-091 … TASK-096 |
+
+### AMEND-2026-12-12-06
+
+- **Version bump:** 1.101 → 1.102
+- **Change:** CHANGE-0016 (ADR-0030) delivered (#505, #507, #509, #511, #513, #515). Audit:
+  the architecture diagram (§1.1) names X and research papers among the sources; §1.2's
+  HTTP row names the X API and the papers catalogs; §2.3 records that a paper without an
+  abstract is scored and summarised from its title, and that with `fetch_article_text` on
+  its page is read, so ADR-0030's "never fetches a paper's page" holds for papers with an
+  abstract; data-model §2.1 gives papers' `published`, `source`, `region` and `text`. The
+  change is archived; milestone M11 is met in code.
+- **Affected tasks:** TASK-091 … TASK-096
 
 ### AMEND-2026-12-12-05
 
