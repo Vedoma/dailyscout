@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.97 | **Last Updated:** 2026-12-12
+**Spec Version:** 1.98 | **Last Updated:** 2026-12-12
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -365,7 +365,7 @@ run goes on. `check` refuses no disciplines and an unknown one. **Planned** — 
 
 ### Deliverables
 
-- [ ] The catalog of disciplines
+- [x] The catalog of disciplines
 - [ ] The `papers` settings, validated
 - [ ] The `papers` source
 - [ ] The bound and the limits
