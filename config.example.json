@@ -59,6 +59,7 @@
   "retry_max_attempts": 3,
 
   "_x_comment": "Optional: add \"x\" to source to read X accounts through the official API with your X_BEARER_TOKEN. Find each account's id once with: dailyscout discover https://x.com/<handle>. Every post read costs money: max_posts_per_run bounds a run, and monthly_budget (with prices.sources.x.post_read from X's pricing page) bounds a month. Example: \"x\": {\"accounts\": [{\"username\": \"acme\", \"id\": \"1234567890\"}], \"max_posts_per_run\": 100, \"monthly_budget\": 20}",
+  "_papers_comment": "Optional: add \"papers\" to source to read new research papers by discipline from arXiv, HAL and preprint servers through Crossref, with no key. Ids: ai, computer-science, mathematics, statistics, physics, astronomy, materials, engineering, economics, biology, medicine, chemistry, earth-sciences, agriculture, psychology, social-sciences, humanities, multidisciplinary. Every paper passed on is scored: max_per_run (default 200) bounds a run. contact_email is sent to Crossref only. Example: \"papers\": {\"disciplines\": [\"ai\", \"chemistry\"], \"max_per_run\": 200}",
 
   "_youtube_comment": "Optional: have a Gemini model watch the best-scored YouTube videos (at most youtube_max_videos_per_run per run) and summarise what they say. Needs GOOGLE_API_KEY and pip install \"dailyscout[gemini]\" whatever llm_provider is. youtube_video_model has no default: name a current Gemini model that accepts video. Costs tokens per minute of video.",
   "youtube_video_analysis": false,
