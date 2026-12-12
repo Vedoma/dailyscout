@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.96 |
+| **Spec Version** | 1.97 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-11 |
+| **Last Updated** | 2026-12-12 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -133,6 +133,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.94 | AMEND-2026-12-10-07 | 2026-12-10 | Vedoma | §6: the Docker image runs unprivileged and keeps its data on /data (#482) | — |
 | 1.95 | AMEND-2026-12-11-01 | 2026-12-11 | Vedoma | api-contracts §5: the package version is 0.6.1 | — |
 | 1.96 | AMEND-2026-12-11-02 | 2026-12-11 | Vedoma | §2.5, §2.6: the digest is headed by Daily Scout; Slack footer "Reported by Daily Scout" (CHANGE-0015) | TASK-089, TASK-090 |
+| 1.97 | AMEND-2026-12-12-01 | 2026-12-12 | Vedoma | api-contracts §5: the package version is 0.6.2 | — |
+
+### AMEND-2026-12-12-01
+
+- **Version bump:** 1.96 → 1.97
+- **Change:** api-contracts §5 names the current package version; it is now `0.6.2`, a patch release
+  under ADR-0018: the digest heading and Slack footer wording (CHANGE-0015) are outside
+  the covered surfaces.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-11-02
 
