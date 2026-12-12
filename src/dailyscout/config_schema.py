@@ -120,6 +120,8 @@ SCHEMA: dict[str, Field] = {
     "youtube_max_videos_per_run": Field((int,), minimum=1),
     # X (ADR-0028); read only by the x source.
     "x": Field((dict,), note="validated field by field; see validate_x"),
+    # Research papers (ADR-0030); read only by the papers source.
+    "papers": Field((dict,), note="validated field by field; see validate_papers"),
     # The reader's prices (ADR-0026); nothing is bundled or fetched.
     "prices": Field((dict,), note="validated field by field; see validate_prices"),
 }
@@ -314,6 +316,60 @@ def validate_x(x: dict[str, Any]) -> list[str]:
     return problems
 
 
+#: The fields of ``papers`` (ADR-0030), with the types each takes.
+PAPERS_FIELDS: dict[str, tuple[type, ...]] = {
+    "disciplines": (list,),
+    "max_per_run": (int,),
+    "contact_email": (str,),
+}
+
+
+def validate_papers(papers: dict[str, Any]) -> list[str]:
+    """Return one problem per invalid entry in ``papers`` (ADR-0030).
+
+    A discipline must be one Daily Scout ships; an unknown one is named with
+    the valid ids. An unknown field is an error, as in ``x``.
+    """
+    from .sources.papers_catalog import load_disciplines
+
+    problems: list[str] = []
+    for key, value in sorted(papers.items()):
+        types = PAPERS_FIELDS.get(key)
+        if types is None:
+            problems.append(
+                f"papers.{key}: unknown field. Expected one of: "
+                + ", ".join(PAPERS_FIELDS)
+            )
+            continue
+        if isinstance(value, bool) or not isinstance(value, types):
+            problems.append(
+                f"papers.{key}: expected {types[0].__name__}, "
+                f"got {type(value).__name__}"
+            )
+            continue
+        if key == "max_per_run" and isinstance(value, int) and value < 1:
+            problems.append(f"papers.max_per_run: must be >= 1, got {value}")
+        if key == "contact_email" and isinstance(value, str) and "@" not in value:
+            problems.append("papers.contact_email: expected an email address")
+    known = load_disciplines()
+    disciplines = papers.get("disciplines")
+    for index, discipline in enumerate(
+        disciplines if isinstance(disciplines, list) else []
+    ):
+        if isinstance(discipline, str) and discipline in known:
+            continue
+        problems.append(
+            f"papers.disciplines[{index}]: unknown discipline {discipline!r}. "
+            "Expected one of: " + ", ".join(known)
+        )
+    return problems
+
+
+def _names_source(config: dict[str, Any], name: str) -> bool:
+    names = config.get("source", "rss")
+    return name in names if isinstance(names, list) else bool(name == names)
+
+
 def validate_source(source: list[Any]) -> list[str]:
     """Return one problem per invalid entry in a list of source names (ADR-0015).
 
@@ -398,6 +454,8 @@ def validate(config: dict[str, Any]) -> list[str]:
             problems.extend(validate_prices(value))
         if key == "x":
             problems.extend(validate_x(value))
+        if key == "papers":
+            problems.extend(validate_papers(value))
         if key == "source" and isinstance(value, list):
             problems.extend(validate_source(value))
 
@@ -416,6 +474,15 @@ def validate(config: dict[str, Any]) -> list[str]:
                 "post read, to know when the budget is spent"
             )
 
+    if _names_source(config, "papers"):
+        papers = config.get("papers")
+        disciplines = papers.get("disciplines") if isinstance(papers, dict) else None
+        if disciplines is None or disciplines == []:
+            problems.append(
+                "papers.disciplines: research papers need at least one discipline. "
+                "Expected some of: " + ", ".join(_discipline_ids())
+            )
+
     if config.get("youtube_video_analysis") is True and not config.get(
         "youtube_video_model"
     ):
@@ -425,6 +492,12 @@ def validate(config: dict[str, Any]) -> list[str]:
         )
 
     return problems
+
+
+def _discipline_ids() -> list[str]:
+    from .sources.papers_catalog import load_disciplines
+
+    return list(load_disciplines())
 
 
 def required_credentials(config: dict[str, Any]) -> dict[str, list[str]]:

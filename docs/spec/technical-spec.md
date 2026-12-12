@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.98 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.99 | **Status:** Draft | **Last Updated:** 2026-12-12
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -268,6 +268,15 @@ integer ≥ 1) configure watching YouTube videos (ADR-0027). With analysis on an
 an error. A `monthly_budget` without `prices.sources.x.post_read` is a problem, since the
 budget cannot be measured (`@AC-x-6`). With `x` among the sources, `check` lists
 `X_BEARER_TOKEN` under `source:x`.
+
+<!-- AMENDED: AMEND-2026-12-12-03 -->
+`papers` (absent by default; ADR-0030) configures research papers: `disciplines`, a list of
+ids from the shipped catalog (§2.3); `max_per_run` (an integer ≥ 1); and `contact_email` (a
+string with an `@`). It is validated field by field like `x`, and an unknown field is an
+error. An id the catalog does not ship is a problem naming it and listing the valid ids
+(`@AC-paper-2`). With `papers` among the sources, a missing or empty `disciplines` is a
+problem saying one is needed (`@AC-paper-3`). Nothing in `papers` is a secret: `check`
+lists no environment variable for it.
 
 `prices` (absent by default; ADR-0026) is the reader's price table: `currency`, a
 three-letter label defaulting to `USD` that is never converted, and `models`, mapping each
@@ -1292,6 +1301,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.99 | 2026-12-12 | AMEND-2026-12-12-03: CHANGE-0016, second slice — the `papers` settings (§2.2). |
 | 1.98 | 2026-12-12 | AMEND-2026-12-12-02: CHANGE-0016, first slice — the catalog of disciplines for research papers (§2.3). |
 | 1.97 | 2026-12-12 | AMEND-2026-12-12-01: api-contracts §5 — version 0.6.2 (no technical-spec section changed). |
 | 1.96 | 2026-12-11 | AMEND-2026-12-11-02: §2.5, §2.6 — CHANGE-0015 delivered: the digest is headed by Daily Scout. |

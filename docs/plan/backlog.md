@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.98 | **Last Updated:** 2026-12-12
+**Spec Version:** 1.99 | **Last Updated:** 2026-12-12
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1987,15 +1987,15 @@ Decomposed after ADR-0030 (CHANGE-0016).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | TASK-091 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the reader names disciplines, not catalogs.
 
 **Acceptance Criteria:**
-- [ ] `papers` is an object: `disciplines` (a list of ids), `max_per_run` (integer ≥ 1, default 200) and `contact_email` (a string, optional); an unknown field is an error
-- [ ] With `papers` in `source`, no disciplines fails `check`, saying one is needed, per `@AC-paper-3`
-- [ ] An unknown discipline fails `check`, naming it and listing the valid ids, per `@AC-paper-2`
-- [ ] `papers` needs no environment variable
+- [x] `papers` is an object: `disciplines` (a list of ids), `max_per_run` (integer ≥ 1, default 200) and `contact_email` (a string, optional); an unknown field is an error
+- [x] With `papers` in `source`, no disciplines fails `check`, saying one is needed, per `@AC-paper-3`
+- [x] An unknown discipline fails `check`, naming it and listing the valid ids, per `@AC-paper-2`
+- [x] `papers` needs no environment variable
 
 **Do Not:** read any catalog.
 
@@ -2158,7 +2158,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 76 |
+| Done | 77 |
 | Blocked | 0 |
