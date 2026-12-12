@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.100 | **Last Updated:** 2026-12-12
+**Spec Version:** 1.101 | **Last Updated:** 2026-12-12
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -368,7 +368,7 @@ run goes on. `check` refuses no disciplines and an unknown one. **Planned** — 
 - [x] The catalog of disciplines
 - [x] The `papers` settings, validated
 - [x] The `papers` source
-- [ ] The bound and the limits
+- [x] The bound and the limits
 - [ ] Documentation
 
 **Why now:** the owner asked for it on 2026-12-12, and the survey (#497–#501) found a

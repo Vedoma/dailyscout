@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.100 | **Last Updated:** 2026-12-12
+**Spec Version:** 1.101 | **Last Updated:** 2026-12-12
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2036,14 +2036,14 @@ Decomposed after ADR-0030 (CHANGE-0016).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-093 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** everything a source returns is scored, and busy disciplines list hundreds of papers a day.
 
 **Acceptance Criteria:**
-- [ ] At most `max_per_run` papers are returned, kept newest first by turns between catalogs, and the log gives each catalog's read and left-out counts, per `@AC-paper-8`
-- [ ] Requests to one host are sequential; arXiv's at least 3 seconds apart; Crossref's within its stated limit, else 1 a second, or 3 with `contact_email`; a 429 stops that catalog for the run, per `@AC-paper-10`
-- [ ] `contact_email` is sent as `mailto` in the `User-Agent` of requests to `api.crossref.org` only; a test pins that no other host receives it, per `@AC-paper-10`
+- [x] At most `max_per_run` papers are returned, kept newest first by turns between catalogs, and the log gives each catalog's read and left-out counts, per `@AC-paper-8`
+- [x] Requests to one host are sequential; arXiv's at least 3 seconds apart; Crossref's within its stated limit, else 1 a second, or 3 with `contact_email`; a 429 stops that catalog for the run, per `@AC-paper-10`
+- [x] `contact_email` is sent as `mailto` in the `User-Agent` of requests to `api.crossref.org` only; a test pins that no other host receives it, per `@AC-paper-10`
 
 **Do Not:** sleep in tests; inject the clock.
 
@@ -2158,7 +2158,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 78 |
+| Done | 79 |
 | Blocked | 0 |
