@@ -39,6 +39,10 @@ DEADLINE_SECONDS = 30
 
 DESCRIPTION_LIMIT = 500
 
+CROSSREF_URL = "https://api.crossref.org/works"
+#: Records per page, and pages per catalog: a guard against a runaway query.
+CROSSREF_ROWS = 200
+CROSSREF_MAX_PAGES = 10
 
 #: arXiv announces revisions too; they are not news (``@AC-paper-6``).
 REVISION_ANNOUNCEMENTS = {"replace", "replace-cross"}
@@ -49,6 +53,10 @@ _ARXIV_PREAMBLE = re.compile(r"^\s*arXiv:\S+\s+Announce Type:\s*\S+\s*Abstract:\
 _HAL_ID = re.compile(r"^\[[a-z]+-\d+\]\s*")
 #: A version at the end of a link or DOI: ``…v2``, ``/v2``, ``_v2``, ``.v2``, ``-v2``.
 _LINK_VERSION = re.compile(r"v(\d+)$")
+_DOI_VERSION = re.compile(r"[-_/.]v(\d+)$")
+#: Crossref's JATS abstracts often open with a heading.
+#: ``Abstract`` as a heading line, or ``Abstract.`` or ``Abstract:`` before the text.
+_ABSTRACT_HEADING = re.compile(r"^\s*abstract(?:\s*\n|[:.])\s*", re.IGNORECASE)
 
 
 class PaperCatalogError(RuntimeError):
@@ -216,7 +224,110 @@ class PapersSource(SourceAdapter):
             )
         return papers
 
+    # Crossref: preprint servers by DOI prefix.
+
     def _read_crossref(
         self, catalog: Catalog, region: str, start: datetime, text_limit: int
     ) -> list[Paper]:
-        raise PaperCatalogError("Crossref is not read yet")
+        """``posted-content`` created since the window opened, newest first."""
+        query = catalog.crossref
+        assert query is not None
+        params: dict[str, Any] = {
+            "filter": f"prefix:{query.prefix},type:posted-content,"
+            f"from-created-date:{start:%Y-%m-%d}",
+            "sort": "created",
+            "order": "desc",
+            "rows": CROSSREF_ROWS,
+            "cursor": "*",
+        }
+        records: list[dict[str, Any]] = []
+        for _ in range(CROSSREF_MAX_PAGES):
+            message = self._crossref_page(params)
+            items = message.get("items") or []
+            records += items
+            cursor = message.get("next-cursor")
+            if not items or not cursor or _created(items[-1]) < start:
+                break
+            params["cursor"] = cursor
+        papers: list[Paper] = []
+        for record in _first_versions(r for r in records if _matches(r, catalog)):
+            listed = _created(record)
+            if listed < start:
+                continue
+            titles = record.get("title") or [""]
+            papers.append(
+                _article(
+                    _plain(titles[0]),
+                    f"https://doi.org/{record['DOI']}",
+                    _ABSTRACT_HEADING.sub("", _plain(record.get("abstract"))),
+                    catalog,
+                    region,
+                    listed,
+                    text_limit,
+                )
+            )
+        return papers
+
+    def _crossref_page(self, params: dict[str, Any]) -> dict[str, Any]:
+        response = self._get(CROSSREF_URL, params)
+        try:
+            message: dict[str, Any] = response.json()["message"]
+        except (ValueError, KeyError, TypeError):
+            raise PaperCatalogError("an answer that is not Crossref's") from None
+        return message
+
+
+def _created(record: dict[str, Any]) -> datetime:
+    """When Crossref first registered the record: the catalog's listing time."""
+    stamp = (record.get("created") or {}).get("date-time", "")
+    try:
+        return datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        return datetime.min.replace(tzinfo=timezone.utc)
+
+
+def _matches(record: dict[str, Any], catalog: Catalog) -> bool:
+    """A preprint (not a supplement) of this catalog's server."""
+    query = catalog.crossref
+    assert query is not None
+    if record.get("subtype", "preprint") != "preprint" or not record.get("DOI"):
+        return False
+    if query.institution is not None and not any(
+        place.get("name") == query.institution
+        for place in record.get("institution") or []
+    ):
+        return False
+    suffix = record["DOI"].split("/", 1)[-1].lower()
+    return query.doi_stem is None or suffix.startswith(query.doi_stem.lower())
+
+
+def _first_versions(records: Any) -> list[dict[str, Any]]:
+    """One record per paper new in the window; revisions dropped (``@AC-paper-6``).
+
+    Versions of one paper share a DOI once the version is removed. A paper is
+    new when its first version is among the records, or when its server
+    versions nothing (bioRxiv). OSF servers register a version-less DOI with
+    every version, so a paper whose records are a version above 1 and that
+    twin is a revision. The version-less DOI, which follows the paper, is
+    linked when there is one.
+    """
+    papers: dict[str, list[tuple[int | None, dict[str, Any]]]] = {}
+    for record in records:
+        doi = record["DOI"].lower()
+        match = _DOI_VERSION.search(doi)
+        stem = doi[: match.start()] if match else doi
+        papers.setdefault(stem, []).append(
+            (int(match.group(1)) if match else None, record)
+        )
+    kept: list[dict[str, Any]] = []
+    for versions in papers.values():
+        numbers = {number for number, _ in versions}
+        if numbers - {None} and 1 not in numbers:
+            continue
+        unversioned = [r for n, r in versions if n is None]
+        first = [r for n, r in versions if n == 1]
+        chosen = dict((first or unversioned)[0])
+        if unversioned:
+            chosen["DOI"] = unversioned[0]["DOI"]
+        kept.append(chosen)
+    return kept

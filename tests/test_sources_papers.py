@@ -202,12 +202,100 @@ def test_papers_is_a_registered_source() -> None:
     assert SOURCE_REGISTRY.get("papers") is PapersSource
 
 
+def test_the_picked_disciplines_papers_become_articles(source) -> None:
+    """@AC-paper-1."""
+    articles = _fetch(source, "chemistry")
+
+    by_link = {a.link: a for a in articles}
+    chem = by_link["https://doi.org/10.26434/chemrxiv.1/v1"]
+    assert chem.title == "Title of 10.26434/chemrxiv.1/v1"
+    assert chem.description == "About 10.26434/chemrxiv.1/v1."
+    assert (chem.source, chem.region) == ("ChemRxiv", "Chemistry")
+    arxiv = by_link["https://arxiv.org/abs/2612.00001"]
+    assert arxiv.description == "The abstract of 2612.00001."
+    assert (arxiv.source, arxiv.region) == ("arXiv", "Chemistry")
+
+
+def test_a_catalog_two_disciplines_share_is_read_once(source) -> None:
+    """@AC-paper-1: arXiv serves chemistry and physics here."""
+    articles = _fetch(source, "chemistry", "physics")
+
+    assert [url for url, _ in source._session.calls].count(ARXIV_URL) == 1
+    links = [a.link for a in articles]
+    assert len(links) == len(set(links))
+    assert {a.region for a in articles if a.source == "arXiv"} == {"Chemistry"}
+
+
+def test_a_paper_is_summarised_from_its_abstract(source) -> None:
+    """@AC-paper-5: the abstract is the text, so its page is never fetched."""
+    articles = _fetch(source, "chemistry")
+
+    assert all(a.text and a.text == a.description for a in articles)
+
+
+def test_a_revised_paper_is_not_news_again(source) -> None:
+    """@AC-paper-6: arXiv replacements, versions above 1, OSF's twin of a revision."""
+    links = {a.link for a in _fetch(source, "chemistry", "psychology", "humanities")}
+
+    assert "https://arxiv.org/abs/2612.00003" not in links
+    assert "https://arxiv.org/abs/2612.00004" not in links
+    assert "https://arxiv.org/abs/2612.00002" in links  # a cross-list is new here
+    assert not any("chemrxiv.2" in link or "fghij" in link for link in links)
+    assert "https://hal.science/hal-0003v2" not in links
+    # OSF: one article per new paper, linked by the DOI that follows the paper.
+    assert [link for link in links if "abcde" in link] == ["https://doi.org/10.31234/abcde"]
+
+
+def test_a_paper_listed_late_is_still_read(source) -> None:
+    """@AC-paper-7: the window runs from Crossref's creation, not the paper's date."""
+    links = {a.link for a in _fetch(source, "chemistry")}
+
+    assert "https://doi.org/10.26434/chemrxiv.3/v1" in links
+    assert "https://doi.org/10.26434/chemrxiv.4/v1" not in links
+    assert "https://arxiv.org/abs/2612.00005" not in links
+
+
+def test_a_server_sharing_a_prefix_is_told_apart(source) -> None:
+    articles = _fetch(source, "earth-sciences")
+
+    assert sorted(a.link for a in articles) == [
+        "https://doi.org/10.22541/essoar.7/v1",
+        "https://doi.org/10.5194/egusphere-2026-1",
+    ]
+    assert {a.description for a in articles} == {"Earth.", "About 10.5194/egusphere-2026-1."}
+
+
 def test_hal_titles_lose_their_id_and_a_missing_abstract_is_empty(source) -> None:
     articles = {a.title: a for a in _fetch(source, "humanities")}
 
     assert set(articles) == {"Un article", "Sans résumé"}
     assert articles["Sans résumé"].description == ""
     assert articles["Sans résumé"].text is None
+
+
+def test_papers_are_newest_first_within_a_catalog(source) -> None:
+    chem = [a for a in _fetch(source, "chemistry") if a.source == "ChemRxiv"]
+
+    assert [a.published for a in chem] == sorted((a.published for a in chem), reverse=True)
+
+
+def test_each_paper_links_to_its_own_page(source) -> None:
+    """@AC-paper-11."""
+    for article in _fetch(source, "chemistry", "psychology", "humanities"):
+        assert article.link.startswith(
+            ("https://doi.org/", "https://arxiv.org/abs/", "https://hal.science/")
+        )
+
+
+def test_a_catalog_that_fails_does_not_stop_the_run(source, caplog) -> None:
+    """@AC-paper-9."""
+    source._session = FakeSession(failing={"10.26434"})
+
+    with caplog.at_level(logging.ERROR):
+        articles = _fetch(source, "chemistry")
+
+    assert {a.source for a in articles} == {"arXiv"}
+    assert "Papers: ChemRxiv failed (HTTP 503)" in caplog.text
 
 
 @pytest.mark.parametrize(
@@ -225,3 +313,47 @@ def test_a_feed_error_fails_that_catalog(source, caplog, content) -> None:
     with caplog.at_level(logging.ERROR):
         assert _fetch(source, "physics") == []
     assert "Papers: arXiv failed" in caplog.text
+
+
+def test_crossref_is_asked_for_preprints_since_the_window(source) -> None:
+    _fetch(source, "psychology")
+
+    [(url, params)] = source._session.calls
+    assert url == "https://api.crossref.org/works"
+    start = NOW - timedelta(hours=24)
+    assert params["filter"] == (
+        f"prefix:10.31234,type:posted-content,from-created-date:{start:%Y-%m-%d}"
+    )
+    assert (params["sort"], params["order"], params["cursor"]) == ("created", "desc", "*")
+
+
+def test_crossref_pages_until_the_window_is_passed(source) -> None:
+    pages = [
+        {"items": [_record("10.31234/p1_v1", 1)], "next-cursor": "c2"},
+        {"items": [_record("10.31234/p2_v1", 30)], "next-cursor": "c3"},
+        {"items": [_record("10.31234/p3_v1", 40)], "next-cursor": "c4"},
+    ]
+    cursors: list[str] = []
+
+    def get(url, params=None, headers=None, timeout=None):
+        cursors.append(params["cursor"])
+        body = {"message": pages[len(cursors) - 1]}
+        return SimpleNamespace(status_code=200, json=lambda: body)
+
+    source._session.get = get
+
+    articles = _fetch(source, "psychology")
+
+    assert cursors == ["*", "c2"]
+    assert [a.link for a in articles] == ["https://doi.org/10.31234/p1_v1"]
+
+
+def test_an_answer_that_is_not_crossref_fails_that_catalog(source, caplog) -> None:
+    def get(url, params=None, headers=None, timeout=None):
+        return SimpleNamespace(status_code=200, json=lambda: {"status": "ok"})
+
+    source._session.get = get
+
+    with caplog.at_level(logging.ERROR):
+        assert _fetch(source, "psychology") == []
+    assert "Papers: PsyArXiv failed (an answer that is not Crossref's)" in caplog.text
