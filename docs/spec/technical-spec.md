@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.100 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.101 | **Status:** Draft | **Last Updated:** 2026-12-12
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -469,7 +469,20 @@ catalogs; a catalog two picked disciplines share is read once, under the first o
 (`@AC-paper-1`). The window starts `hours_back` before the run and is measured from when
 the catalog listed the paper (`@AC-paper-7`). Every request carries
 `User-Agent: dailyscout/<version>`, times out per socket operation after 10 seconds and is
-abandoned after 30.
+abandoned after 30. <!-- AMENDED: AMEND-2026-12-12-05 --> Requests to one host are made one
+at a time, each waiting its spacing after the last (`@AC-paper-10`):
+
+- **`api.crossref.org`:** the limit its `x-rate-limit-limit` and `x-rate-limit-interval`
+  headers state (`1` per `1s` is one second); before any is stated, one second, or a third
+  of a second with `papers.contact_email`. The contact address is sent only here, as
+  `User-Agent: dailyscout/<version> (mailto:<address>)`, which selects Crossref's polite
+  pool; no other host receives it.
+- **`*.arxiv.org`:** three seconds, as arXiv's terms ask.
+- **Other hosts** (HAL): no spacing beyond one request at a time.
+
+An HTTP 429 fails that catalog for the run, and the host's next request waits its
+`Retry-After`, at most 60 seconds. The clock and the sleep are injected, so tests never
+wait.
 
 - **Feeds** (arXiv, HAL) are parsed with `feedparser`. An entry is kept when its
   `pubDate`, the listing time, is in the window. arXiv's `replace` and `replace-cross`
@@ -502,7 +515,16 @@ Each paper is an article:
 
 Because `text` is set, the summary is written from the abstract and article-text fetching
 skips the paper (§2.4, `@AC-paper-5`). Papers are de-duplicated by link across catalogs and
-kept newest first within each. A catalog that fails (network error, timeout, a status other
+kept newest first within each.
+
+<!-- AMENDED: AMEND-2026-12-12-05 -->
+**Reading is bounded** (`@AC-paper-8`). At most `papers.max_per_run` papers (default 200)
+are returned, by turns: each catalog gives its newest paper, in catalog order, before any
+gives a second, until the bound is met or every catalog is exhausted. Crossref stops paging
+a catalog once it holds as many papers as the bound, since no catalog can contribute more.
+Each catalog's line in the log says how many papers were read, kept and left out, and a
+final line says `Papers: <kept> kept of <read> read; <n> left out by papers.max_per_run
+(<bound>).` A catalog that fails (network error, timeout, a status other
 than 200, an answer that is not a feed or not Crossref's) is logged at ERROR, `Papers:
 <catalog> failed (<reason>); it contributes nothing this run.`, and the others still run
 (`@AC-paper-9`). Nothing is kept between runs.
@@ -1349,6 +1371,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.101 | 2026-12-12 | AMEND-2026-12-12-05: CHANGE-0016, fourth slice — the papers bound and each catalog's limits (§2.3). |
 | 1.100 | 2026-12-12 | AMEND-2026-12-12-04: CHANGE-0016, third slice — the `papers` source (§2.3, §5, §8). |
 | 1.99 | 2026-12-12 | AMEND-2026-12-12-03: CHANGE-0016, second slice — the `papers` settings (§2.2). |
 | 1.98 | 2026-12-12 | AMEND-2026-12-12-02: CHANGE-0016, first slice — the catalog of disciplines for research papers (§2.3). |

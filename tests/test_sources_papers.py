@@ -186,10 +186,30 @@ DISCIPLINES = {
 }
 
 
+class FakeClock:
+    """A clock that moves only when slept on, so pacing is checked without waiting."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+        self.slept: list[float] = []
+
+    def __call__(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.slept.append(seconds)
+        self.now += seconds
+
+
 @pytest.fixture
-def source(monkeypatch) -> PapersSource:
+def clock() -> FakeClock:
+    return FakeClock()
+
+
+@pytest.fixture
+def source(monkeypatch, clock) -> PapersSource:
     monkeypatch.setattr(papers_module, "load_disciplines", lambda: dict(DISCIPLINES))
-    adapter = PapersSource()
+    adapter = PapersSource(clock=clock, sleep=clock.sleep)
     adapter._session = FakeSession()
     return adapter
 

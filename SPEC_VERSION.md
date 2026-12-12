@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.100 |
+| **Spec Version** | 1.101 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-12 |
 | **Spec Owner** | Vedoma |
@@ -137,6 +137,18 @@ change folds its delta into the spec and records the amendment here:
 | 1.98 | AMEND-2026-12-12-02 | 2026-12-12 | Vedoma | CHANGE-0016, first slice: the catalog of disciplines for research papers | TASK-091 |
 | 1.99 | AMEND-2026-12-12-03 | 2026-12-12 | Vedoma | CHANGE-0016, second slice: the `papers` settings | TASK-092 |
 | 1.100 | AMEND-2026-12-12-04 | 2026-12-12 | Vedoma | CHANGE-0016, third slice: the `papers` source | TASK-093 |
+| 1.101 | AMEND-2026-12-12-05 | 2026-12-12 | Vedoma | CHANGE-0016, fourth slice: the papers bound and each catalog's limits | TASK-094 |
+
+### AMEND-2026-12-12-05
+
+- **Version bump:** 1.100 → 1.101
+- **Change:** CHANGE-0016 (ADR-0030). technical-spec §2.3: at most `papers.max_per_run`
+  papers, kept by turns between catalogs, with what was left out logged; Crossref paging
+  stops at the bound. Requests are paced per host: Crossref by its stated limit (else one a
+  second, or three with `contact_email`), arXiv three seconds apart; a 429 stops that
+  catalog and the host waits `Retry-After` (at most 60 s). `contact_email` reaches Crossref
+  only.
+- **Affected tasks:** TASK-094
 
 ### AMEND-2026-12-12-04
 
