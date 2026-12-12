@@ -28,6 +28,7 @@
 | M8 | Substack, YouTube and blogs | §2.1, §2.2, §2.3, §2.4, §2.7, §4, §5 | Feed text kept; Substack login; YouTube video analysis; `dailyscout discover` | A Substack post, a blog post and a YouTube video are read from their feeds with their text; paid Substack posts are read in full with the reader's login, sent to Substack only; relevant videos are watched by a Gemini model within a per-run bound; a page's feed is found from its address; text is kept for a year and readable in a report | — |
 | M9 | X | §2.1, §2.2, §2.3, §4, §5, §6 | The `x` source with per-run and monthly bounds | Followed accounts' posts arrive through X's official API with full text and a link; reads are bounded per run and by a monthly budget computed from the ledger and the reader's prices; what X cost is logged and kept; a failure of X never stops the run; an account is looked up once, by `discover` | — |
 | M10 | Suggested prices | §2.1, §6 | `dailyscout prices suggest` | The configured models get a prices block from a community list, with its source and time, ready to paste; models the list does not know are named, differing prices shown; nothing is written, and runs still fetch no prices | — |
+| M11 | Research papers | §2.2, §2.3, §5, §8 | The `papers` source over a shipped catalog of disciplines | The new papers of the disciplines the reader picks arrive from arXiv, HAL and Crossref with their abstract and a link, revised papers excluded; reading is bounded per run and shared between catalogs; each catalog is read within its limits; a failing catalog never stops the run | — |
 
 After M4 the brief describes an accumulating knowledge base, framed in
 [`brief-knowledge-base.md`](../product/brief-knowledge-base.md) (accepted 2026-11-30) and
@@ -348,6 +349,34 @@ giving up the reader's choice.
 **Ordering within M10.** Reading and matching first, the command on it, the documentation
 last.
 
+## Milestone 11 — Research papers
+
+**Spec sections:** §2.2 (Configuration), §2.3 (Sources), §5 (Security), §8 (External
+services)
+**Depends on:** ADR-0015 (combined sources), ADR-0017 (article text)
+**Exit criteria:** with `papers` in `source` and a list of disciplines, each paper those
+disciplines' catalogs listed in the `hours_back` window arrives as an article with its
+title, its abstract as text, its catalog's name and a link to its page; a revised paper is
+not read again, and a paper listed late is read when it is listed. No more than
+`papers.max_per_run` papers are returned, shared by turns between catalogs, and the log
+says what was left out. arXiv, HAL and Crossref are read within their published limits,
+and `contact_email` reaches Crossref only. A catalog that fails is named in the log and the
+run goes on. `check` refuses no disciplines and an unknown one. **Planned** — CHANGE-0016.
+
+### Deliverables
+
+- [ ] The catalog of disciplines
+- [ ] The `papers` settings, validated
+- [ ] The `papers` source
+- [ ] The bound and the limits
+- [ ] Documentation
+
+**Why now:** the owner asked for it on 2026-12-12, and the survey (#497–#501) found a
+key-free route to an open catalog in every discipline it covered.
+
+**Ordering within M11.** The catalog first, because the settings check ids against it; the
+source on both; the bound and the limits on the source; the documentation last.
+
 ## Critical Path
 
 ```
@@ -357,6 +386,7 @@ M0 (registry + config) ──▶ M1 (memory) ──▶ M2 (reports)
 M1 + M3 ──────────────────────▶ M5 (knowledge base) ──▶ M6 (asking)
 M1 + M2 ──────────────────────▶ M7 (schedule + cost) ──▶ M8 (Substack, YouTube, blogs) ──▶ M9 (X)
                                 M7 ──▶ M10 (suggested prices)
+M4 (combined sources, article text) ──▶ M11 (research papers)
 ```
 
 M3 depends only on M0, so it can run in parallel with M1 if there is capacity. M2 is the only
@@ -378,6 +408,8 @@ milestone with a hard upstream dependency on M1.
 | Collecting costs more than a daily digest | Medium — up to `collect_max_per_run` summaries per run instead of `top_n_stories` | Bounded by configuration and made visible by the cost report (ADR-0026) before any paid source arrives |
 | Paid reads before relevance is known | Medium — every X post in the window costs money | `x.max_posts_per_run` and `x.monthly_budget` bound it; X's prepaid credits are a hard cap; the spend is logged and kept |
 | A stated cost is wrong | Medium — a reader budgets on it | Prices come only from the reader's configuration; an unpriced model is named, never costed at zero; costs are recomputed from kept tokens, so a corrected price corrects history |
+| Scoring cost from busy disciplines | Medium — arXiv's AI categories alone list hundreds of papers a day | `papers.max_per_run` (default 200) bounds what is scored, shared by turns between catalogs; the log says what was left out |
+| A catalog moves or closes | Medium — a discipline silently returns nothing | Each catalog fails on its own and is named in the log; the catalog file is Daily Scout's to update, with a CHANGELOG entry |
 | A suggested price is wrong | Medium — a reader pastes a third party's late or wrong figure | The suggestion names its source and time and asks the reader to check; only the provider's own entry matches; nothing is written for the reader |
 
 ## Decisions Required Before Each Milestone
@@ -400,3 +432,4 @@ milestone with a hard upstream dependency on M1.
 | M8 | How Substack, YouTube and blogs are read, and how text is kept | **Decided** — ADR-0027 |
 | M9 | The X API, its configuration and its budget | **Decided** — ADR-0028 |
 | M10 | Where suggested prices come from, and what they may change | **Decided** — ADR-0029 |
+| M11 | Which catalogs, how they are read and bounded — a public config contract | **Decided** — ADR-0030 |

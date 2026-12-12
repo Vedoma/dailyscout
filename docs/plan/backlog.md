@@ -7,10 +7,12 @@
 > deliverable decomposed after its ADR; all are done. M5, the knowledge base, is decomposed
 > after ADR-0023 (CHANGE-0008), and M6, asking it, after ADR-0024 (CHANGE-0009). M7 is
 > decomposed after ADR-0025 and ADR-0026 (CHANGE-0010, CHANGE-0011), and M8 after ADR-0027
-> (CHANGE-0012), M9 after ADR-0028 (CHANGE-0013), and M10 after ADR-0029 (CHANGE-0014).
+> (CHANGE-0012), M9 after ADR-0028 (CHANGE-0013), M10 after ADR-0029 (CHANGE-0014), and M11
+> after ADR-0030 (CHANGE-0016).
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-091**. TASK-089 and TASK-090 are defined in
+> The next free id is **TASK-097**. TASK-096 is defined in
+> `docs/changes/CHANGE-0016-research-papers/tasks.md`. TASK-089 and TASK-090 are defined in
 > `docs/changes/archive/CHANGE-0015-digest-wording/tasks.md`. TASK-088 is defined in
 > `docs/changes/archive/CHANGE-0014-price-suggestions/tasks.md`. TASK-084 is defined in
 > `docs/changes/archive/CHANGE-0013-x-source/tasks.md`. TASK-078 is defined in
@@ -1948,6 +1950,127 @@ Decomposed after ADR-0029 (CHANGE-0014).
 
 ---
 
+## Milestone 11 — Research papers
+
+Decomposed after ADR-0030 (CHANGE-0016).
+
+### TASK-091: Ship the catalog of disciplines
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0030 (The shipped catalog), technical-spec §2.3 |
+| **ADR Reference** | ADR-0030 |
+| **Milestone** | 11 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** the discipline ids are a public surface; which catalogs serve them is Daily Scout's to maintain.
+
+**Acceptance Criteria:**
+- [ ] `src/dailyscout/feeds/papers.json` holds ADR-0030's eighteen disciplines, each with a name and at least one catalog: a feed URL, or a Crossref `prefix` with an optional `institution` or `doi_stem`
+- [ ] A loader returns the disciplines in file order and refuses a malformed file; a test pins that every discipline has a name and a catalog
+- [ ] Every feed and query was read against the live catalog before merging, and any that failed is left out and named in the PR
+
+**Do Not:** read the catalog from a reader's file, or add a discipline ADR-0030 does not list.
+
+---
+
+### TASK-092: Validate the `papers` settings
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0030 (Configuration), technical-spec §2.2, api-contracts §2 |
+| **ADR Reference** | ADR-0030 |
+| **Milestone** | 11 |
+| **Priority** | P0 |
+| **Effort** | S |
+| **Blocked By** | TASK-091 |
+| **Status** | To Do |
+
+**Context:** the reader names disciplines, not catalogs.
+
+**Acceptance Criteria:**
+- [ ] `papers` is an object: `disciplines` (a list of ids), `max_per_run` (integer ≥ 1, default 200) and `contact_email` (a string, optional); an unknown field is an error
+- [ ] With `papers` in `source`, no disciplines fails `check`, saying one is needed, per `@AC-paper-3`
+- [ ] An unknown discipline fails `check`, naming it and listing the valid ids, per `@AC-paper-2`
+- [ ] `papers` needs no environment variable
+
+**Do Not:** read any catalog.
+
+---
+
+### TASK-093: Add the `papers` source
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0030 (Reading), technical-spec §2.3, §5, api-contracts §3.4 |
+| **ADR Reference** | ADR-0030 |
+| **Milestone** | 11 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | TASK-092 |
+| **Status** | To Do |
+
+**Context:** one source over two kinds of catalog; every paper links to its own page.
+
+**Acceptance Criteria:**
+- [ ] `papers` is registered lazily and reads each picked discipline's catalogs once, a catalog shared by two disciplines once, per `@AC-paper-1`
+- [ ] Feeds: arXiv's `replace` and `replace-cross` items are skipped and its preamble removed; Crossref: `posted-content` by prefix since the window, newest first, cursor-paged, narrowed by `institution` or `doi_stem`, versions above 1 skipped and versions of one DOI kept once, per `@AC-paper-6`
+- [ ] The window is `hours_back` from the listing time, per `@AC-paper-7`
+- [ ] Each paper is an article with ADR-0030's fields: the abstract as `description` and `text`, the catalog as `source`, the discipline as `region`, a link to the paper's page, per `@AC-paper-1`, `@AC-paper-5` and `@AC-paper-11`
+- [ ] A catalog that fails is logged by name and contributes nothing, per `@AC-paper-9`
+
+**Do Not:** fetch a paper's page, or keep any state between runs.
+
+---
+
+### TASK-094: Bound the papers read and keep to each catalog's limits
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0030 (The bound; Limits and failures), technical-spec §2.3, §8 |
+| **ADR Reference** | ADR-0030 |
+| **Milestone** | 11 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-093 |
+| **Status** | To Do |
+
+**Context:** everything a source returns is scored, and busy disciplines list hundreds of papers a day.
+
+**Acceptance Criteria:**
+- [ ] At most `max_per_run` papers are returned, kept newest first by turns between catalogs, and the log gives each catalog's read and left-out counts, per `@AC-paper-8`
+- [ ] Requests to one host are sequential; arXiv's at least 3 seconds apart; Crossref's within its stated limit, else 1 a second, or 3 with `contact_email`; a 429 stops that catalog for the run, per `@AC-paper-10`
+- [ ] `contact_email` is sent as `mailto` in the `User-Agent` of requests to `api.crossref.org` only; a test pins that no other host receives it, per `@AC-paper-10`
+
+**Do Not:** sleep in tests; inject the clock.
+
+---
+
+### TASK-095: Document research papers
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0030 |
+| **ADR Reference** | ADR-0030 |
+| **Milestone** | 11 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-094 |
+| **Status** | To Do |
+
+**Context:** the reader needs the ids, the bound's cost and how to add catalogs Daily Scout does not ship.
+
+**Acceptance Criteria:**
+- [ ] The sources guide, the configuration reference and the README describe `papers`, its disciplines and catalogs, the bound and its cost, and adding PubMed, NBER or NEP as the reader's own feeds
+- [ ] CHANGELOG has an Added entry
+
+**Do Not:** promise a catalog's contents, which can change in any release.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -2021,6 +2144,10 @@ graph TD
     T082 --> T083
     T085["TASK-085<br/>Read and match"] --> T086["TASK-086<br/>prices suggest"]
     T086 --> T087["TASK-087<br/>Price docs"]
+    T091["TASK-091<br/>Paper catalog"] --> T092["TASK-092<br/>papers settings"]
+    T092 --> T093["TASK-093<br/>papers source"]
+    T093 --> T094["TASK-094<br/>Bound and limits"]
+    T094 --> T095["TASK-095<br/>Paper docs"]
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -2031,7 +2158,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 5 |
 | In Progress | 0 |
 | Done | 75 |
 | Blocked | 0 |
