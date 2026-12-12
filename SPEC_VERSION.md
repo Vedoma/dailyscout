@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.99 |
+| **Spec Version** | 1.100 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-12 |
 | **Spec Owner** | Vedoma |
@@ -136,6 +136,19 @@ change folds its delta into the spec and records the amendment here:
 | 1.97 | AMEND-2026-12-12-01 | 2026-12-12 | Vedoma | api-contracts §5: the package version is 0.6.2 | — |
 | 1.98 | AMEND-2026-12-12-02 | 2026-12-12 | Vedoma | CHANGE-0016, first slice: the catalog of disciplines for research papers | TASK-091 |
 | 1.99 | AMEND-2026-12-12-03 | 2026-12-12 | Vedoma | CHANGE-0016, second slice: the `papers` settings | TASK-092 |
+| 1.100 | AMEND-2026-12-12-04 | 2026-12-12 | Vedoma | CHANGE-0016, third slice: the `papers` source | TASK-093 |
+
+### AMEND-2026-12-12-04
+
+- **Version bump:** 1.99 → 1.100
+- **Change:** CHANGE-0016 (ADR-0030). technical-spec §2.3: `PapersSource`, registered as
+  `papers`, reads the picked disciplines' feeds and Crossref queries; §5 counts papers'
+  titles and abstracts as untrusted; §8 names arXiv, HAL and Crossref. api-contracts §2
+  names the source. ADR-0030's version rule is applied as the live records require: OSF's
+  servers register a version-less DOI with every version, so a paper counts as new only
+  when its first version is in the window (or its server versions nothing), and only
+  Crossref `subtype: preprint` records are papers.
+- **Affected tasks:** TASK-093
 
 ### AMEND-2026-12-12-03
 
