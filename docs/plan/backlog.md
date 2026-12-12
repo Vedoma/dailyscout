@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.97 | **Last Updated:** 2026-12-12
+**Spec Version:** 1.98 | **Last Updated:** 2026-12-12
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -1964,14 +1964,14 @@ Decomposed after ADR-0030 (CHANGE-0016).
 | **Priority** | P0 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the discipline ids are a public surface; which catalogs serve them is Daily Scout's to maintain.
 
 **Acceptance Criteria:**
-- [ ] `src/dailyscout/feeds/papers.json` holds ADR-0030's eighteen disciplines, each with a name and at least one catalog: a feed URL, or a Crossref `prefix` with an optional `institution` or `doi_stem`
-- [ ] A loader returns the disciplines in file order and refuses a malformed file; a test pins that every discipline has a name and a catalog
-- [ ] Every feed and query was read against the live catalog before merging, and any that failed is left out and named in the PR
+- [x] `src/dailyscout/feeds/papers.json` holds ADR-0030's eighteen disciplines, each with a name and at least one catalog: a feed URL, or a Crossref `prefix` with an optional `institution` or `doi_stem`
+- [x] A loader returns the disciplines in file order and refuses a malformed file; a test pins that every discipline has a name and a catalog
+- [x] Every feed and query was read against the live catalog before merging, and any that failed is left out and named in the PR
 
 **Do Not:** read the catalog from a reader's file, or add a discipline ADR-0030 does not list.
 
@@ -2158,7 +2158,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 5 |
+| To Do | 4 |
 | In Progress | 0 |
-| Done | 75 |
+| Done | 76 |
 | Blocked | 0 |

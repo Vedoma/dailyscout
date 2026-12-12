@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.97 |
+| **Spec Version** | 1.98 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-12 |
 | **Spec Owner** | Vedoma |
@@ -134,6 +134,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.95 | AMEND-2026-12-11-01 | 2026-12-11 | Vedoma | api-contracts §5: the package version is 0.6.1 | — |
 | 1.96 | AMEND-2026-12-11-02 | 2026-12-11 | Vedoma | §2.5, §2.6: the digest is headed by Daily Scout; Slack footer "Reported by Daily Scout" (CHANGE-0015) | TASK-089, TASK-090 |
 | 1.97 | AMEND-2026-12-12-01 | 2026-12-12 | Vedoma | api-contracts §5: the package version is 0.6.2 | — |
+| 1.98 | AMEND-2026-12-12-02 | 2026-12-12 | Vedoma | CHANGE-0016, first slice: the catalog of disciplines for research papers | TASK-091 |
+
+### AMEND-2026-12-12-02
+
+- **Version bump:** 1.97 → 1.98
+- **Change:** CHANGE-0016 (ADR-0030). technical-spec §2.3: the package ships
+  `feeds/papers.json`, eighteen disciplines each with a name and its feeds or Crossref
+  queries, loaded and checked by `sources/papers_catalog.py`. Every feed and query was read
+  against the live catalog on 2026-12-12. Nothing reads the catalog yet.
+- **Affected tasks:** TASK-091
 
 ### AMEND-2026-12-12-01
 

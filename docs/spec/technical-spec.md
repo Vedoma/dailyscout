@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.97 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.98 | **Status:** Draft | **Last Updated:** 2026-12-12
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -424,6 +424,34 @@ X's smallest page, so the allowance is never exceeded; the accounts not reached 
 (10 s per operation, 30 s in all). A failed request, a status other than 200, or an answer
 that is not JSON ends X's part of the run with one ERROR line naming X; what was read stays,
 and the other sources of a list still arrive (`@AC-x-9`). The token is never logged.
+
+#### Research papers: the catalog of disciplines (`feeds/papers.json`)
+
+<!-- AMENDED: AMEND-2026-12-12-02 -->
+The package ships `feeds/papers.json`, read by `sources/papers_catalog.py` (ADR-0030). It
+maps each discipline id to its name and its catalogs, in the order `load_disciplines()`
+returns them. A catalog is either an RSS `feed` or a `crossref` query: a DOI `prefix`,
+optionally narrowed by the record's `institution` or by `doi_stem`, the start of the DOI's
+suffix. Loading refuses a malformed file: an empty catalog list, a missing name, a catalog
+with both or neither kind, or an unknown Crossref key. The eighteen ids are ADR-0030's:
+
+| Id | Catalogs |
+| --- | --- |
+| `ai` | arXiv `cs.AI+cs.CL+cs.CV+cs.LG+stat.ML` |
+| `computer-science`, `mathematics`, `statistics` | arXiv `cs`, `math`, `stat` |
+| `physics` | arXiv's physics archives, `astro-ph` excepted |
+| `astronomy`, `materials` | arXiv `astro-ph`, `cond-mat.mtrl-sci` |
+| `engineering` | arXiv `eess`; engrXiv (`10.31224`) |
+| `economics` | arXiv `econ+q-fin` |
+| `biology`, `medicine` | bioRxiv, medRxiv (`10.64898`, by `institution`); `biology` also arXiv `q-bio` |
+| `chemistry` | ChemRxiv (`10.26434`); arXiv `physics.chem-ph` |
+| `earth-sciences` | EGUsphere (`10.5194`, by `institution`); ESS Open Archive (`10.22541`, stem `essoar`); EarthArXiv (`10.31223`) |
+| `agriculture`, `psychology` | agriRxiv (`10.31220`); PsyArXiv (`10.31234`) |
+| `social-sciences` | SocArXiv (`10.31235`); EdArXiv (`10.35542`) |
+| `humanities` | HAL search API as RSS, domain `shs`, newest 500 |
+| `multidisciplinary` | Research Square (`10.21203`); Preprints.org (`10.20944`) |
+
+No source reads the catalog yet.
 
 ### 2.4 LLM adapters (`llm/`)
 
@@ -1264,6 +1292,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.98 | 2026-12-12 | AMEND-2026-12-12-02: CHANGE-0016, first slice — the catalog of disciplines for research papers (§2.3). |
 | 1.97 | 2026-12-12 | AMEND-2026-12-12-01: api-contracts §5 — version 0.6.2 (no technical-spec section changed). |
 | 1.96 | 2026-12-11 | AMEND-2026-12-11-02: §2.5, §2.6 — CHANGE-0015 delivered: the digest is headed by Daily Scout. |
 | 1.95 | 2026-12-11 | AMEND-2026-12-11-01: api-contracts §5 — version 0.6.1 (no technical-spec section changed). |
