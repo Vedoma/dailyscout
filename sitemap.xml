@@ -2,174 +2,174 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://vedoma.github.io/dailyscout/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0000-template/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0001-apache2-licensing/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0002-plugin-architecture/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0003-llm-adapter-pattern/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0004-delivery-adapter-pattern/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0005-click-cli-entry-point/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0006-per-task-model-routing/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0007-documentation-tooling/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0008-pypi-publishing-strategy/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0009-container-strategy/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0010-plugin-registry/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0011-article-store/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0012-report-rendering/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0013-reader-profile/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0014-hackernews-source/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0015-combined-sources/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0016-reddit-source-deferred/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0017-article-text/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0018-semver-public-surfaces/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0019-untrusted-source-content/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0020-llm-usage-reporting/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0021-relevance-evaluation/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0022-category-string-contract/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0023-knowledge-base-format/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0024-asking-the-knowledge-base/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0025-scheduled-delivery/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0026-run-cost/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0027-publication-sources/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0028-x-source/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/adr/0029-price-suggestions/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/getting-started/quickstart/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/guides/agent-setup/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/guides/custom-delivery-adapter/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/guides/custom-llm-adapter/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/guides/custom-source-adapter/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/guides/docker-deployment/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/guides/knowledge-base/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/guides/scheduled-runs/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/guides/sources/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/reference/cli/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
     <url>
          <loc>https://vedoma.github.io/dailyscout/reference/configuration/</loc>
-         <lastmod>2026-12-11</lastmod>
+         <lastmod>2026-12-12</lastmod>
     </url>
 </urlset>
