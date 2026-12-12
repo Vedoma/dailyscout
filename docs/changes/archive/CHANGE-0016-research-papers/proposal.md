@@ -1,6 +1,6 @@
 # CHANGE-0016: Research papers as a source
 
-**Status:** Proposed
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-12-12
 
 ## Why

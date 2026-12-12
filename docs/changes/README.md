@@ -27,7 +27,7 @@ One row per change, active or archived. The Status must match the change's `prop
 | [CHANGE-0013](./archive/CHANGE-0013-x-source/) | X as a source | Delivered | Spec 1.76–1.80 |
 | [CHANGE-0014](./archive/CHANGE-0014-price-suggestions/) | Suggested prices | Delivered | Spec 1.84–1.86 |
 | [CHANGE-0015](./archive/CHANGE-0015-digest-wording/) | The digest names Daily Scout, not a topic | Delivered | Spec 1.96 |
-| [CHANGE-0016](./CHANGE-0016-research-papers/) | Research papers as a source | Proposed | — |
+| [CHANGE-0016](./archive/CHANGE-0016-research-papers/) | Research papers as a source | Delivered | Spec 1.98–1.102 |
 
 ## Lifecycle
 
