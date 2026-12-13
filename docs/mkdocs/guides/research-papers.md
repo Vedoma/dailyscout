@@ -118,7 +118,8 @@ These feeds were checked on 2026-12-13:
 | **PubMed** | Run a narrow search (a MeSH term, a journal list), choose *Create RSS* under the search box, and copy the feed's address | The abstract's first 500 characters; the full abstract is in a field the `rss` source does not read | PubMed adds about 5,000 records a day, so keep the search narrow. The feed lists the search's newest results, 15 unless you choose up to 100 |
 | **bioRxiv, medRxiv** by subject | `https://connect.biorxiv.org/biorxiv_xml.php?subject=neuroscience`, `https://connect.medrxiv.org/medrxiv_xml.php?subject=Epidemiology` | The abstract | The 30 newest papers of one subject. Items carry a day but no time, which the `rss` source does not read, so every item is read on every run until it leaves the feed |
 | **Research Square** | `https://www.researchsquare.com/rss.xml` | The abstract | Its 1,000 newest preprints, every subject mixed. Times carry no zone and are read as UTC. The `multidisciplinary` discipline reads it already |
-| **Copernicus journals** | `https://acp.copernicus.org/xml/rss2_0.xml`, one per journal | Not checked | |
+| **Copernicus journals** | `https://acp.copernicus.org/xml/rss2_0.xml`, one per journal | The title, authors and citation, then a short plain-language summary, not the abstract; the 500-character cut leaves part of it | The 20 newest papers |
+| **EGUsphere** | `https://egusphere.copernicus.org/xml/rss2_0.xml` | As the Copernicus journals | 20 preprints, not in date order, each dated by its first posting, often months before: few fall in a daily window. The `earth-sciences` discipline reads EGUsphere's new preprints with their abstracts |
 | **NBER, RePEc NEP** | On their own sites; `dailyscout discover <page>` finds a page's feed | Not checked | |
 
 Some catalogs' feeds are no use to the `rss` source, and the papers source reads them
@@ -127,6 +128,13 @@ through Crossref instead:
 - **engrXiv:** its feed is gone (HTTP 404). Read it with the `engineering` discipline.
 - **Preprints.org:** its feed refuses the `rss` source (HTTP 403). Read it with the
   `multidisciplinary` discipline.
+- **agriRxiv:** its feed carries no abstract, only the volume and month. Read it with the
+  `agriculture` discipline, whose Crossref records carry the abstract.
+- **ChemRxiv** and **ESS Open Archive:** they offer no working feed, and their sites sit
+  behind a bot wall since moving platform in 2026. Read them with the `chemistry` and
+  `earth-sciences` disciplines.
+- **Materials science** has no open server of its own; the `materials` discipline reads
+  arXiv's `cond-mat.mtrl-sci`, its main open stream.
 
 ## Catalogs Daily Scout does not read yet
 
@@ -144,6 +152,8 @@ are as checked on 2026-12-12.
 | **PubMed E-utilities** | All of PubMed by the day each record was added, about 5,000 a day | A reader per catalog is deferred, and so much needs a search of its own. Three requests a second, ten with your own free NCBI key |
 | **Europe PMC** | PubMed and the preprint servers in one search | A reader per catalog is deferred. About ten requests a second, unconfirmed, and it answered HTTP 503 at times |
 | **bioRxiv's and medRxiv's API** | Each paper's licence | Crossref already reads both servers, with the abstract. No stated limit, no key |
+| **EarthArXiv's API** | Each paper's licence | Crossref already reads EarthArXiv, with the abstract. No documented limit, no key. Its `/feed/` is all of eScholarship, not EarthArXiv |
+| **Copernicus's OAI-PMH** | The journals' full abstracts, which their feeds lack | A reader per catalog is deferred; Crossref reads EGUsphere. No documented limit, no key |
 
 ## What is not covered
 
