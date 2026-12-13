@@ -120,7 +120,8 @@ These feeds were checked on 2026-12-13:
 | **Research Square** | `https://www.researchsquare.com/rss.xml` | The abstract | Its 1,000 newest preprints, every subject mixed. Times carry no zone and are read as UTC. The `multidisciplinary` discipline reads it already |
 | **Copernicus journals** | `https://acp.copernicus.org/xml/rss2_0.xml`, one per journal | The title, authors and citation, then a short plain-language summary, not the abstract; the 500-character cut leaves part of it | The 20 newest papers |
 | **EGUsphere** | `https://egusphere.copernicus.org/xml/rss2_0.xml` | As the Copernicus journals | 20 preprints, not in date order, each dated by its first posting, often months before: few fall in a daily window. The `earth-sciences` discipline reads EGUsphere's new preprints with their abstracts |
-| **NBER, RePEc NEP** | On their own sites; `dailyscout discover <page>` finds a page's feed | Not checked | |
+| **HAL**, any domain | `https://api.archives-ouvertes.fr/search/?q=*:*&fq=level0_domain_s:info&sort=submittedDate_tdate%20desc&rows=100&wt=rss`, with the domain's code (`info`, `sdv`, `phys`…) after `level0_domain_s:` | The abstract, when the deposit has one; titles start with the deposit's id, such as `[hal-05907208]` | `rows` sets how many of the newest deposits it lists; computer science alone takes about 100 in two days. The `humanities` discipline reads the `shs` domain and skips revised versions, which this feed does not |
+| **RePEc NEP** | `https://nep.repec.org/rss/nep-mac.rss.xml`, one per report, about 105 of them listed at `nep.repec.org` | The abstract | A report's latest issue, about 15 papers. Papers are dated by year or month, which the `rss` source does not read, so each is read on every run until the next issue. RePEc excludes commercial use |
 
 Some catalogs' feeds are no use to the `rss` source, and the papers source reads them
 through Crossref instead:
@@ -133,6 +134,8 @@ through Crossref instead:
 - **ChemRxiv** and **ESS Open Archive:** they offer no working feed, and their sites sit
   behind a bot wall since moving platform in 2026. Read them with the `chemistry` and
   `earth-sciences` disciplines.
+- **NBER:** its feeds' host (`back.nber.org`) did not answer on 2026-12-12 or 2026-12-13,
+  so none is listed here.
 - **Materials science** has no open server of its own; the `materials` discipline reads
   arXiv's `cond-mat.mtrl-sci`, its main open stream.
 
@@ -154,15 +157,22 @@ are as checked on 2026-12-12.
 | **bioRxiv's and medRxiv's API** | Each paper's licence | Crossref already reads both servers, with the abstract. No stated limit, no key |
 | **EarthArXiv's API** | Each paper's licence | Crossref already reads EarthArXiv, with the abstract. No documented limit, no key. Its `/feed/` is all of eScholarship, not EarthArXiv |
 | **Copernicus's OAI-PMH** | The journals' full abstracts, which their feeds lack | A reader per catalog is deferred; Crossref reads EGUsphere. No documented limit, no key |
+| **OSF's API** | PsyArXiv, SocArXiv and EdArXiv with each paper's licence, and Law Archive and MetaArXiv, which Crossref does not reach | A reader per catalog is deferred; Crossref reads the first three. About 100 requests an hour without a token, as others report |
+| **KC Works** (Humanities Commons) | Humanities deposits, about 1,700 a month | Its newest deposits look barely moderated, some possibly machine-written. 200 requests in a window it does not document |
 
 ## What is not covered
 
-- **Catalogs whose terms reserve automated or AI use:** SSRN, PhilPapers.
+- **Catalogs whose terms reserve automated or AI use,** left out of the shipped catalog:
+    - **SSRN** has no public API and feeds only per author or ranking; Elsevier reserves
+      text and data mining and AI use, and its `robots.txt` blocks AI crawlers.
+    - **PhilPapers and PhilArchive** offer feeds only by arrangement, and their
+      `robots.txt` excludes AI-written summaries (`ai-train=no, use=reference`).
 - **Catalogs that refuse automated reading:** DBLP's website (a bot challenge; only its
   XML dump is sanctioned, and it is no daily feed) and TechRxiv (its `robots.txt`
   disallows the feed, and requests get HTTP 403).
 - **Catalogs that need a key, scraping or a paid plan:** Semantic Scholar, J-STAGE, BASE,
-  Google Scholar and OpenAlex's date filters.
+  Google Scholar, OpenAlex's date filters, and RePEc's IDEAS API (granted on application,
+  for non-commercial use; NEP's feeds are the open route).
 - **Searching within a discipline.** Your [profile](../reference/configuration.md#reader-profile) does the
   fine filtering.
 - **Full text.** Papers are summarised from their abstracts.
