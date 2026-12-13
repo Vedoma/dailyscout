@@ -115,7 +115,9 @@ These feeds were checked on 2026-12-13:
 | --- | --- | --- | --- |
 | **arXiv**, any categories | `https://rss.arxiv.org/rss/cs.RO+eess.SY`, categories joined with `+` | The abstract | Replacements come through as new papers. A busy category lists more than 20 papers a day, so raise `entries_per_feed` |
 | **ACL Anthology** | `https://aclanthology.org/papers/index.xml` | Its authors and venue, not the abstract | About 1,000 recent additions, each dated by its proceedings, often weeks before it was added: a daily window rarely holds any |
-| **PubMed** | Run a narrow search (a MeSH term, a journal list), choose *Create RSS* under the search box | Not checked | PubMed adds about 5,000 records a day, so keep the search narrow |
+| **PubMed** | Run a narrow search (a MeSH term, a journal list), choose *Create RSS* under the search box, and copy the feed's address | The abstract's first 500 characters; the full abstract is in a field the `rss` source does not read | PubMed adds about 5,000 records a day, so keep the search narrow. The feed lists the search's newest results, 15 unless you choose up to 100 |
+| **bioRxiv, medRxiv** by subject | `https://connect.biorxiv.org/biorxiv_xml.php?subject=neuroscience`, `https://connect.medrxiv.org/medrxiv_xml.php?subject=Epidemiology` | The abstract | The 30 newest papers of one subject. Items carry a day but no time, which the `rss` source does not read, so every item is read on every run until it leaves the feed |
+| **Research Square** | `https://www.researchsquare.com/rss.xml` | The abstract | Its 1,000 newest preprints, every subject mixed. Times carry no zone and are read as UTC. The `multidisciplinary` discipline reads it already |
 | **Copernicus journals** | `https://acp.copernicus.org/xml/rss2_0.xml`, one per journal | Not checked | |
 | **NBER, RePEc NEP** | On their own sites; `dailyscout discover <page>` finds a page's feed | Not checked | |
 
@@ -123,6 +125,8 @@ Some catalogs' feeds are no use to the `rss` source, and the papers source reads
 through Crossref instead:
 
 - **engrXiv:** its feed is gone (HTTP 404). Read it with the `engineering` discipline.
+- **Preprints.org:** its feed refuses the `rss` source (HTTP 403). Read it with the
+  `multidisciplinary` discipline.
 
 ## Catalogs Daily Scout does not read yet
 
@@ -137,6 +141,9 @@ are as checked on 2026-12-12.
 | **NASA ADS** | Astronomy and physics beyond arXiv | It needs a personal token. 5,000 requests a day |
 | **Hugging Face Daily Papers** | A curated subset of the day's AI papers | Its endpoint is not documented, only seen in others' code |
 | **OpenReview** | Machine learning conference submissions | Its limits are not documented, and submissions arrive in bursts around deadlines, not daily |
+| **PubMed E-utilities** | All of PubMed by the day each record was added, about 5,000 a day | A reader per catalog is deferred, and so much needs a search of its own. Three requests a second, ten with your own free NCBI key |
+| **Europe PMC** | PubMed and the preprint servers in one search | A reader per catalog is deferred. About ten requests a second, unconfirmed, and it answered HTTP 503 at times |
+| **bioRxiv's and medRxiv's API** | Each paper's licence | Crossref already reads both servers, with the abstract. No stated limit, no key |
 
 ## What is not covered
 
@@ -149,3 +156,5 @@ are as checked on 2026-12-12.
 - **Searching within a discipline.** Your [profile](../reference/configuration.md#reader-profile) does the
   fine filtering.
 - **Full text.** Papers are summarised from their abstracts.
+- **PubMed Central** as a daily source: it serves an article's full text, not a feed of new
+  ones.
