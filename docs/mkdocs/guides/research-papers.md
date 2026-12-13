@@ -104,20 +104,46 @@ what it cost.
 ## Catalogs you add yourself
 
 Anything that publishes a feed can go in your [feed file](sources.md#add-a-source), read by
-the `rss` source:
+the `rss` source. That source reads the first `entries_per_feed` items of a feed (20
+unless you raise it), skips those dated before the run's window and keeps those it cannot
+date. It passes on the item's description, cut to 500 characters, and does not skip
+revised papers as the papers source does.
 
-- **PubMed:** run a narrow search (a MeSH term, a journal list) on PubMed, choose *Create
-  RSS* under the search box, and paste the feed's address into your feed file. PubMed adds
-  about 5,000 records a day, so keep the search narrow.
-- **Copernicus journals** publish feeds such as `https://acp.copernicus.org/xml/rss2_0.xml`.
-- **NBER working papers** and **RePEc's NEP reports** publish feeds on their own sites;
-  `dailyscout discover <page>` finds a page's feed.
+These feeds were checked on 2026-12-13:
 
-These items come with whatever the feed carries, which is not always the abstract.
+| Catalog | Feed | An item carries | Mind |
+| --- | --- | --- | --- |
+| **arXiv**, any categories | `https://rss.arxiv.org/rss/cs.RO+eess.SY`, categories joined with `+` | The abstract | Replacements come through as new papers. A busy category lists more than 20 papers a day, so raise `entries_per_feed` |
+| **ACL Anthology** | `https://aclanthology.org/papers/index.xml` | Its authors and venue, not the abstract | About 1,000 recent additions, each dated by its proceedings, often weeks before it was added: a daily window rarely holds any |
+| **PubMed** | Run a narrow search (a MeSH term, a journal list), choose *Create RSS* under the search box | Not checked | PubMed adds about 5,000 records a day, so keep the search narrow |
+| **Copernicus journals** | `https://acp.copernicus.org/xml/rss2_0.xml`, one per journal | Not checked | |
+| **NBER, RePEc NEP** | On their own sites; `dailyscout discover <page>` finds a page's feed | Not checked | |
+
+Some catalogs' feeds are no use to the `rss` source, and the papers source reads them
+through Crossref instead:
+
+- **engrXiv:** its feed is gone (HTTP 404). Read it with the `engineering` discipline.
+
+## Catalogs Daily Scout does not read yet
+
+Each catalog below would need a reader of its own. ADR-0030 deferred these: they would
+make the papers source more precise, not cover more disciplines. Their limits and keys
+are as checked on 2026-12-12.
+
+| Catalog | It would add | Not yet, because |
+| --- | --- | --- |
+| **arXiv's query API** | Catching up after a missed run, which arXiv's feed cannot do | A reader per catalog is deferred. One request every three seconds, no key |
+| **INSPIRE-HEP** | High-energy physics records beyond arXiv | Most of its new papers come from arXiv's `hep` archives, which the `physics` discipline reads. 15 requests per five seconds, no key |
+| **NASA ADS** | Astronomy and physics beyond arXiv | It needs a personal token. 5,000 requests a day |
+| **Hugging Face Daily Papers** | A curated subset of the day's AI papers | Its endpoint is not documented, only seen in others' code |
+| **OpenReview** | Machine learning conference submissions | Its limits are not documented, and submissions arrive in bursts around deadlines, not daily |
 
 ## What is not covered
 
 - **Catalogs whose terms reserve automated or AI use:** SSRN, PhilPapers.
+- **Catalogs that refuse automated reading:** DBLP's website (a bot challenge; only its
+  XML dump is sanctioned, and it is no daily feed) and TechRxiv (its `robots.txt`
+  disallows the feed, and requests get HTTP 403).
 - **Catalogs that need a key, scraping or a paid plan:** Semantic Scholar, J-STAGE, BASE,
   Google Scholar and OpenAlex's date filters.
 - **Searching within a discipline.** Your [profile](../reference/configuration.md#reader-profile) does the
