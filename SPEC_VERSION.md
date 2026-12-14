@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.102 |
+| **Spec Version** | 1.103 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-12 |
+| **Last Updated** | 2026-12-14 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -139,6 +139,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.100 | AMEND-2026-12-12-04 | 2026-12-12 | Vedoma | CHANGE-0016, third slice: the `papers` source | TASK-093 |
 | 1.101 | AMEND-2026-12-12-05 | 2026-12-12 | Vedoma | CHANGE-0016, fourth slice: the papers bound and each catalog's limits | TASK-094 |
 | 1.102 | AMEND-2026-12-12-06 | 2026-12-12 | Vedoma | CHANGE-0016 delivered: research papers as a source; spec audited; M11 met in code | TASK-091 … TASK-096 |
+| 1.103 | AMEND-2026-12-14-01 | 2026-12-14 | Vedoma | api-contracts §5: the package version is 0.7.0 | — |
+
+### AMEND-2026-12-14-01
+
+- **Version bump:** 1.102 → 1.103
+- **Change:** api-contracts §5 names the current package version; it is now `0.7.0`, a minor
+  release under ADR-0018: research papers as a source (CHANGE-0016) add a source and a
+  configuration key, and remove or change nothing covered.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-12-06
 

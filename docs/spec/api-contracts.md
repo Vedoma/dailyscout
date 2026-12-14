@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.49 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.50 | **Status:** Draft | **Last Updated:** 2026-12-14
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -564,13 +564,14 @@ group names; the MCP server's tool names, arguments and result fields (§1). Not
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
-`dailyscout.__version__`, currently `0.6.2`; 0.5.0 was the first release under this rule.
+`dailyscout.__version__`, currently `0.7.0`; 0.5.0 was the first release under this rule.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.50 | 2026-12-14 | AMEND-2026-12-14-01: §5 — the package version is 0.7.0. |
 | 1.49 | 2026-12-12 | AMEND-2026-12-12-04: (CHANGE-0016): §2 names the `papers` source. |
 | 1.48 | 2026-12-12 | AMEND-2026-12-12-03: (CHANGE-0016): §2 adds `papers`. |
 | 1.47 | 2026-12-12 | AMEND-2026-12-12-01: §5 — the package version is 0.6.2. |
