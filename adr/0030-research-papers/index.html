@@ -1,0 +1,1577 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A self-hosted scout for the field you follow: it reads your sources, remembers what it read, and cites every claim.">
+      
+      
+      
+        <link rel="canonical" href="https://vedoma.github.io/dailyscout/adr/0030-research-papers/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>ADR-0030: Research Papers — Disciplines From a Shipped Catalog, Read From arXiv, HAL and Crossref - DailyScout</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adr-0030-research-papers-disciplines-from-a-shipped-catalog-read-from-arxiv-hal-and-crossref" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DailyScout" class="md-header__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DailyScout
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-0030: Research Papers — Disciplines From a Shipped Catalog, Read From arXiv, HAL and Crossref
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+  
+
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DailyScout" class="md-nav__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/icon.svg" alt="logo">
+
+    </a>
+    DailyScout
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agent-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up with Your Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Substack, YouTube, Blogs and X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/research-papers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Papers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/scheduled-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/knowledge-base/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-llm-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom LLM Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-delivery-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Delivery Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-source-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Source Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision Records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#status-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status history
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision Drivers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#considered-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Considered Options
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Decision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#configuration" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Configuration
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-shipped-catalog" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The shipped catalog
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#reading" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Reading
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-bound" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        The bound
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#limits-and-failures" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Limits and failures
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#delivery" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Delivery
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-stays-out" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What stays out
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consequences
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Consequences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#positive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Positive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#negative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Negative
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#neutral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Neutral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adr-0030-research-papers-disciplines-from-a-shipped-catalog-read-from-arxiv-hal-and-crossref">ADR-0030: Research Papers — Disciplines From a Shipped Catalog, Read From arXiv, HAL and Crossref<a class="headerlink" href="#adr-0030-research-papers-disciplines-from-a-shipped-catalog-read-from-arxiv-hal-and-crossref" title="Permanent link">&para;</a></h1>
+<h2 id="status-history">Status history<a class="headerlink" href="#status-history" title="Permanent link">&para;</a></h2>
+<ul>
+<li>2026-12-12 - proposed by @akei9 (#502)</li>
+<li>2026-12-12 - accepted by @akei9 (#503)</li>
+</ul>
+<h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
+<p>The owner wants Daily Scout to read research papers. A survey of open catalogs by
+discipline (issues #497–#501, 2026-12-12) found that most fields have a large open
+catalog, and that the friction is in reading them, not in finding them. The owner's
+answers of 2026-12-12 set the frame:</p>
+<ol>
+<li><strong>Scope:</strong> catalogs that publish feeds, plus <strong>Crossref</strong>, the only free route found
+   to ChemRxiv and ESS Open Archive since both moved behind a bot wall in 2026.</li>
+<li><strong>Selection:</strong> the reader picks <strong>disciplines</strong> from a list Daily Scout ships; scoring
+   against their profile does the fine filtering.</li>
+<li><strong>Delivery:</strong> papers are <strong>mixed into the normal digest</strong>.</li>
+</ol>
+<p>The scenarios in <code>docs/spec/behavior/research-papers.feature</code> (<code>@AC-paper-1</code> …
+<code>@AC-paper-11</code>) were written first.</p>
+<p>What the survey and a check on 2026-12-12 established:</p>
+<ul>
+<li><strong>Crossref carries most preprint servers,</strong> as <code>posted-content</code> records under each
+  server's DOI prefix. On that day every sampled record had a creation time, and most had
+  an abstract and a licence. The records also name the server (<code>institution</code>) and, for
+  some, the subject (<code>group-title</code>):</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Server</th>
+<th>Prefix</th>
+<th>Created 8–11 Dec 2026</th>
+<th>Tells servers apart by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>bioRxiv, medRxiv (openRxiv)</td>
+<td><code>10.64898</code></td>
+<td>1,300</td>
+<td><code>institution</code></td>
+</tr>
+<tr>
+<td>Research Square</td>
+<td><code>10.21203</code></td>
+<td>2,064</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Preprints.org</td>
+<td><code>10.20944</code></td>
+<td>704</td>
+<td>—</td>
+</tr>
+<tr>
+<td>PsyArXiv</td>
+<td><code>10.31234</code></td>
+<td>438</td>
+<td>—</td>
+</tr>
+<tr>
+<td>ChemRxiv</td>
+<td><code>10.26434</code></td>
+<td>290</td>
+<td>—</td>
+</tr>
+<tr>
+<td>SocArXiv</td>
+<td><code>10.31235</code></td>
+<td>260</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EGUsphere (Copernicus)</td>
+<td><code>10.5194</code></td>
+<td>158</td>
+<td><code>institution</code></td>
+</tr>
+<tr>
+<td>ESS Open Archive (Authorea)</td>
+<td><code>10.22541</code></td>
+<td>135</td>
+<td>DOI stem <code>essoar</code></td>
+</tr>
+<tr>
+<td>EarthArXiv</td>
+<td><code>10.31223</code></td>
+<td>37</td>
+<td>—</td>
+</tr>
+<tr>
+<td>engrXiv</td>
+<td><code>10.31224</code></td>
+<td>29</td>
+<td>—</td>
+</tr>
+<tr>
+<td>EdArXiv</td>
+<td><code>10.35542</code></td>
+<td>2</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>New bioRxiv and medRxiv DOIs have used <code>10.64898</code> since 2025-12-01; <code>10.1101</code> had no new
+  records. agriRxiv (<code>10.31220</code>) has about 16 a month, with abstracts.
+- <strong>arXiv is not in Crossref.</strong> Its DOIs are registered with DataCite. Its RSS feeds
+  (<code>https://rss.arxiv.org/rss/&lt;cat&gt;+&lt;cat&gt;</code>) carry the abstract, mark each item
+  <code>new</code>, <code>cross</code>, <code>replace</code> or <code>replace-cross</code>, are empty on days without an announcement,
+  and keep no history. Its metadata, abstracts included, is CC0, and arXiv explicitly
+  allows notification tools that link to its abstract pages.
+- <strong>HAL</strong> outputs RSS from its search API; its humanities and social-sciences domain
+  (<code>level0_domain_s:shs</code>) adds about 450 records a day.
+- <strong>Volume.</strong> arXiv's AI categories alone announce hundreds of papers on a weekday.
+  Everything a source returns is scored by the model, so reading must be bounded.
+- <strong>Licences.</strong> Crossref treats metadata as facts but says abstracts belong to their
+  publishers or authors; bioRxiv, medRxiv and ChemRxiv authors may choose non-commercial
+  or no-reuse terms. Daily Scout's digest already carries its own summary and a link,
+  as it does for news.
+- <strong>Crossref limits</strong> changed twice in 2025–2026. Since 2026-07-21, list queries are
+  limited to 1 request a second in the public pool and 3 in the "polite" pool, which a
+  <code>mailto</code> contact address in the request selects.</p>
+<h2 id="decision-drivers">Decision Drivers<a class="headerlink" href="#decision-drivers" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Only open interfaces:</strong> feeds and documented APIs, within their published limits. No
+  scraping, no key, no paid tier.</li>
+<li><strong>Bounded cost:</strong> the number of papers scored per run is capped, and the cap is shared
+  fairly between catalogs.</li>
+<li><strong>No new dependency:</strong> <code>requests</code> and <code>feedparser</code> are already used.</li>
+<li><strong>The configuration stays small:</strong> the reader names disciplines, not catalogs or DOI
+  prefixes. Which catalogs serve a discipline is Daily Scout's to maintain.</li>
+<li><strong>Sources stay stateless,</strong> and the pipeline free of adapter names (ADR-0010). Whether a
+  paper was delivered is the store's to decide, as for every source.</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="headerlink" href="#considered-options" title="Permanent link">&para;</a></h2>
+<ul>
+<li><strong>Papers as feeds in the reader's own feed file.</strong> Rejected by the owner's answer 2:
+  every reader would have to find and maintain the URLs, and Crossref has no feed.</li>
+<li><strong>A search query per catalog.</strong> Rejected by the owner's answer 2: a query to maintain
+  for each catalog, where the profile already judges relevance.</li>
+<li><strong>OpenAlex as one adapter for every discipline.</strong> Rejected: since 2026 its "created
+  since" filters need a paid plan, it serves abstracts only as an inverted index, and it
+  covers ChemRxiv and agriRxiv poorly.</li>
+<li><strong>An adapter per catalog</strong> (arXiv API, PubMed E-utilities, Europe PMC, OSF, INSPIRE, NASA
+  ADS). Deferred: it would add precision, not reach, and #497–#501 stay open for it.</li>
+<li><strong>One <code>papers</code> source over a shipped catalog of feeds and Crossref queries</strong> (chosen).</li>
+</ul>
+<h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
+<h3 id="configuration">Configuration<a class="headerlink" href="#configuration" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rss"</span><span class="p">,</span><span class="w"> </span><span class="s2">"papers"</span><span class="p">],</span>
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nt">"papers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">  </span><span class="nt">"disciplines"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"ai"</span><span class="p">,</span><span class="w"> </span><span class="s2">"chemistry"</span><span class="p">],</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">  </span><span class="nt">"max_per_run"</span><span class="p">:</span><span class="w"> </span><span class="mi">200</span><span class="p">,</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">  </span><span class="nt">"contact_email"</span><span class="p">:</span><span class="w"> </span><span class="s2">"reader@example.org"</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="p">}</span>
+</code></pre></div>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Values</th>
+<th>Default</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>disciplines</code></td>
+<td>a non-empty list of discipline ids from the table below</td>
+<td>required</td>
+</tr>
+<tr>
+<td><code>max_per_run</code></td>
+<td>integer ≥ 1: papers kept per run, across all catalogs</td>
+<td><code>200</code></td>
+</tr>
+<tr>
+<td><code>contact_email</code></td>
+<td>an address sent to Crossref, selecting its polite pool</td>
+<td>none</td>
+</tr>
+</tbody>
+</table>
+<p><code>dailyscout check</code> refuses a <code>papers</code> source without disciplines (<code>@AC-paper-3</code>) and an
+unknown discipline, listing the valid ids (<code>@AC-paper-2</code>). Unknown keys inside <code>papers</code>
+are refused, as inside <code>x</code>. Nothing in <code>papers</code> is a secret, and no environment variable
+is needed.</p>
+<p>The discipline ids are part of the configuration's public surface (ADR-0018): an id is
+never removed or renamed in a minor or patch release. <strong>Which catalogs serve an id is
+not:</strong> a catalog may be added, moved or dropped in any release, with a CHANGELOG entry.</p>
+<h3 id="the-shipped-catalog">The shipped catalog<a class="headerlink" href="#the-shipped-catalog" title="Permanent link">&para;</a></h3>
+<p>A file in the package, <code>src/dailyscout/feeds/papers.json</code>, maps each discipline id to
+its name and its catalogs. A catalog is either an RSS feed or a Crossref query:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nt">"chemistry"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Chemistry"</span><span class="p">,</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">  </span><span class="nt">"catalogs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ChemRxiv"</span><span class="p">,</span><span class="w"> </span><span class="nt">"crossref"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"prefix"</span><span class="p">:</span><span class="w"> </span><span class="s2">"10.26434"</span><span class="p">}},</span>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">    </span><span class="p">{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"arXiv"</span><span class="p">,</span><span class="w"> </span><span class="nt">"feed"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://rss.arxiv.org/rss/physics.chem-ph"</span><span class="p">}</span>
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="p">}</span>
+</code></pre></div>
+<p>A Crossref query is a <code>prefix</code>, optionally narrowed by <code>institution</code> (the record's server)
+or <code>doi_stem</code> (the start of the DOI's suffix). The file's format is internal: readers do
+not write it. The first release ships:</p>
+<table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Name</th>
+<th>Catalogs</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ai</code></td>
+<td>AI and machine learning</td>
+<td>arXiv <code>cs.AI+cs.CL+cs.CV+cs.LG+stat.ML</code></td>
+</tr>
+<tr>
+<td><code>computer-science</code></td>
+<td>Computer science</td>
+<td>arXiv <code>cs</code></td>
+</tr>
+<tr>
+<td><code>mathematics</code></td>
+<td>Mathematics</td>
+<td>arXiv <code>math</code></td>
+</tr>
+<tr>
+<td><code>statistics</code></td>
+<td>Statistics</td>
+<td>arXiv <code>stat</code></td>
+</tr>
+<tr>
+<td><code>physics</code></td>
+<td>Physics</td>
+<td>arXiv's physics archives, astrophysics excepted</td>
+</tr>
+<tr>
+<td><code>astronomy</code></td>
+<td>Astronomy and astrophysics</td>
+<td>arXiv <code>astro-ph</code></td>
+</tr>
+<tr>
+<td><code>materials</code></td>
+<td>Materials science</td>
+<td>arXiv <code>cond-mat.mtrl-sci</code></td>
+</tr>
+<tr>
+<td><code>engineering</code></td>
+<td>Engineering</td>
+<td>arXiv <code>eess</code>; engrXiv</td>
+</tr>
+<tr>
+<td><code>economics</code></td>
+<td>Economics and finance</td>
+<td>arXiv <code>econ+q-fin</code></td>
+</tr>
+<tr>
+<td><code>biology</code></td>
+<td>Biology</td>
+<td>bioRxiv; arXiv <code>q-bio</code></td>
+</tr>
+<tr>
+<td><code>medicine</code></td>
+<td>Medicine</td>
+<td>medRxiv</td>
+</tr>
+<tr>
+<td><code>chemistry</code></td>
+<td>Chemistry</td>
+<td>ChemRxiv; arXiv <code>physics.chem-ph</code></td>
+</tr>
+<tr>
+<td><code>earth-sciences</code></td>
+<td>Earth and environmental sciences</td>
+<td>EGUsphere; ESS Open Archive; EarthArXiv</td>
+</tr>
+<tr>
+<td><code>agriculture</code></td>
+<td>Agriculture</td>
+<td>agriRxiv</td>
+</tr>
+<tr>
+<td><code>psychology</code></td>
+<td>Psychology</td>
+<td>PsyArXiv</td>
+</tr>
+<tr>
+<td><code>social-sciences</code></td>
+<td>Social sciences and education</td>
+<td>SocArXiv; EdArXiv</td>
+</tr>
+<tr>
+<td><code>humanities</code></td>
+<td>Humanities and social sciences</td>
+<td>HAL, domain <code>shs</code></td>
+</tr>
+<tr>
+<td><code>multidisciplinary</code></td>
+<td>Multidisciplinary</td>
+<td>Research Square; Preprints.org</td>
+</tr>
+</tbody>
+</table>
+<p>Every feed URL and Crossref query is checked against the live catalog in the
+implementation; a catalog that fails that check is left out and named in the PR.</p>
+<h3 id="reading">Reading<a class="headerlink" href="#reading" title="Permanent link">&para;</a></h3>
+<p>The <code>papers</code> source is a registered source (ADR-0010), combined with others as any source
+is (ADR-0015). For each picked discipline, in configuration order, it reads each catalog
+once; a catalog serving two picked disciplines is read once.</p>
+<ul>
+<li><strong>RSS:</strong> the feed is parsed as the RSS source parses feeds. arXiv items announced as
+  <code>replace</code> or <code>replace-cross</code> are skipped (<code>@AC-paper-6</code>), and the <code>arXiv:… Announce
+  Type: … Abstract:</code> preamble is removed from the abstract.</li>
+<li><strong>Crossref:</strong> <code>GET https://api.crossref.org/works</code> with
+  <code>filter=prefix:&lt;p&gt;,type:posted-content,from-created-date:&lt;date&gt;</code>, sorted by <code>created</code>,
+  newest first, paged with Crossref's cursor. <code>institution</code> and <code>doi_stem</code> are applied to
+  each record. A record whose DOI ends in a version above 1 (<code>/v2</code>, <code>_v2</code>, <code>.v2</code>) is
+  skipped, and records that share a DOI once the version is removed are one paper
+  (<code>@AC-paper-6</code>).</li>
+<li><strong>The window</strong> is the run's <code>hours_back</code>, measured from when the catalog listed the
+  paper: arXiv's announcement, HAL's submission, Crossref's <code>created</code> time. A paper
+  listed late is therefore read when it is listed (<code>@AC-paper-7</code>).</li>
+</ul>
+<p>Each paper becomes an article (<code>@AC-paper-1</code>):</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>title</code></td>
+<td>the paper's title</td>
+</tr>
+<tr>
+<td><code>link</code></td>
+<td>arXiv's or HAL's abstract page; <code>https://doi.org/&lt;DOI&gt;</code> for Crossref</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>the abstract as plain text, first 500 characters</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>the abstract as plain text, capped at <code>article_text_max_chars</code></td>
+</tr>
+<tr>
+<td><code>source</code></td>
+<td>the catalog's name, e.g. <code>arXiv</code>, <code>bioRxiv</code>, <code>ChemRxiv</code></td>
+</tr>
+<tr>
+<td><code>region</code></td>
+<td>the discipline's name</td>
+</tr>
+<tr>
+<td><code>published</code></td>
+<td>the listing time above</td>
+</tr>
+</tbody>
+</table>
+<p>Because <code>text</code> is set, the summary is written from the abstract and
+<code>fetch_article_text</code> never fetches a paper's page (ADR-0017, <code>@AC-paper-5</code>). The abstract
+is untrusted source content like any feed text (ADR-0019).</p>
+<h3 id="the-bound">The bound<a class="headerlink" href="#the-bound" title="Permanent link">&para;</a></h3>
+<p>Papers are kept newest first, by turns: each catalog contributes one paper per round
+until <code>max_per_run</code> papers are kept or every catalog is exhausted (<code>@AC-paper-8</code>). The log
+says, per catalog, how many papers were read and how many were left out. A catalog stops
+being read once it can no longer contribute.</p>
+<h3 id="limits-and-failures">Limits and failures<a class="headerlink" href="#limits-and-failures" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Rate:</strong> requests to one host are made one at a time. Crossref's are spaced to stay
+  within the limit its response headers state, and otherwise one a second, or three a
+  second with <code>contact_email</code>. arXiv's are at least three seconds apart, as its terms ask
+  (<code>@AC-paper-10</code>).</li>
+<li><strong>Contact address:</strong> <code>contact_email</code> is sent as <code>mailto</code> in the <code>User-Agent</code> of requests
+  to <code>api.crossref.org</code>, and to no other host (<code>@AC-paper-10</code>).</li>
+<li><strong>Failure:</strong> a catalog that times out, refuses or returns an error is logged by name and
+  contributes nothing; the other catalogs and sources still run (<code>@AC-paper-9</code>). An HTTP
+  429 stops that catalog for the run.</li>
+</ul>
+<h3 id="delivery">Delivery<a class="headerlink" href="#delivery" title="Permanent link">&para;</a></h3>
+<p>Nothing changes in delivery (owner's answer 3). Papers are scored with every other article
+against the reader's profile and compete for <code>top_n_stories</code> (<code>@AC-paper-4</code>). A paper's
+item shows its summary and its catalog's name, and links to the paper's page, where its
+abstract and full text are (<code>@AC-paper-11</code>).</p>
+<h3 id="what-stays-out">What stays out<a class="headerlink" href="#what-stays-out" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Catalogs whose terms reserve automated or AI use:</strong> SSRN, PhilPapers.</li>
+<li><strong>Catalogs without a key-free, scrape-free route:</strong> Semantic Scholar (non-commercial
+  licence), J-STAGE (forbids storing data for 24 hours), BASE (IP whitelisting), Google
+  Scholar (no API), and ChemRxiv's and ESS Open Archive's own sites (bot wall; Crossref
+  reaches both).</li>
+<li><strong>Catalogs a reader adds as feeds themselves:</strong> a PubMed saved search, NBER, RePEc NEP
+  reports, Copernicus journals. The RSS source reads them today, and the guide says how.</li>
+</ul>
+<h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
+<h3 id="positive">Positive<a class="headerlink" href="#positive" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Eighteen disciplines from two kinds of catalog, with no key, no new dependency and no
+  change to delivery.</li>
+<li>One Crossref reader covers thirteen servers, and later servers are a line in the catalog
+  file.</li>
+<li>Summaries come from the abstract, so no paper's page is fetched.</li>
+</ul>
+<h3 id="negative">Negative<a class="headerlink" href="#negative" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>The bound cuts arbitrarily within a catalog.</strong> Past <code>max_per_run</code>, the oldest papers
+  of the run's window are not scored at all. A reader with a busy discipline narrows the
+  list or raises the bound, and pays for the scoring.</li>
+<li><strong>A missed run loses arXiv's announcement,</strong> because its feed has no history. Crossref
+  catalogs recover when the window covers the gap.</li>
+<li><strong>Crossref's abstracts belong to their authors or publishers.</strong> Daily Scout summarises
+  them and links to the paper, as it does with news, but it does not check each record's
+  licence.</li>
+<li><strong>The catalog's contents need upkeep.</strong> Servers change prefixes and platforms, as
+  bioRxiv and ChemRxiv did in 2025–2026.</li>
+</ul>
+<h3 id="neutral">Neutral<a class="headerlink" href="#neutral" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A paper that makes no digest is scored again if a later run's window still includes it,
+  as for any source.</li>
+<li><code>region</code> holds a discipline's name for papers, as it holds <code>X</code> for posts.</li>
+</ul>
+<h2 id="compliance">Compliance<a class="headerlink" href="#compliance" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] api-contracts:</li>
+<li>§2: <code>papers</code>, its keys and the discipline ids;</li>
+<li>§3.4: the <code>papers</code> source.</li>
+<li>[ ] technical-spec: the source section gains papers; §5 lists abstracts as untrusted.</li>
+<li>[ ] Enforcement mechanism:</li>
+<li>a test for each <code>@AC-paper-</code> scenario, offline, against recorded feed and Crossref
+    responses;</li>
+<li>a test that the bound is never exceeded and is shared by turns;</li>
+<li>a test that <code>contact_email</code> reaches no host but <code>api.crossref.org</code>;</li>
+<li>a test that every discipline in <code>papers.json</code> has at least one catalog and a name.</li>
+<li>[ ] <code>docs/adr/README.md</code> registry row added</li>
+</ul>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Owner's answers of 2026-12-12 and the catalog survey: #497–#502</li>
+<li>Acceptance scenarios: <code>docs/spec/behavior/research-papers.feature</code></li>
+<li><a href="../0010-plugin-registry/">ADR-0010</a>: the registry</li>
+<li><a href="../0015-combined-sources/">ADR-0015</a>: combined sources</li>
+<li><a href="../0017-article-text/">ADR-0017</a>: article text</li>
+<li><a href="../0018-semver-public-surfaces/">ADR-0018</a>: public surfaces</li>
+<li><a href="../0019-untrusted-source-content/">ADR-0019</a>: untrusted content</li>
+<li><a href="https://info.arxiv.org/help/rss.html">arXiv RSS</a> and
+  <a href="https://info.arxiv.org/help/api/tou.html">API terms of use</a></li>
+<li><a href="https://crossref.org/documentation/retrieve-metadata/rest-api/rest-api-filters">Crossref REST API filters</a>
+  and <a href="https://crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/">access and limits</a></li>
+<li><a href="https://api.archives-ouvertes.fr/docs/search">HAL search API</a></li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

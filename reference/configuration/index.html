@@ -757,6 +757,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/research-papers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Papers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/scheduled-runs/" class="md-nav__link">
         
   
@@ -1437,6 +1465,12 @@ the <code>DAILYSCOUT_CONFIG</code> environment variable.</p>
 <td>The X accounts to read and the bounds on what reading them costs. See <a href="../../guides/sources/#x">X</a>.</td>
 </tr>
 <tr>
+<td><code>papers</code></td>
+<td>object</td>
+<td><em>(unset)</em></td>
+<td>Research papers: <code>disciplines</code> to read (required with <code>papers</code> among the sources), <code>max_per_run</code> (default <code>200</code>) and an optional <code>contact_email</code> for Crossref. See <a href="../../guides/research-papers/">Research papers</a>.</td>
+</tr>
+<tr>
 <td><code>prices</code></td>
 <td>object</td>
 <td><em>(unset)</em></td>
@@ -1896,7 +1930,8 @@ comment count. To have those summaries written from the article's own page:</p>
 <code>dailyscout run</code> stops before fetching anything.</p>
 <h2 id="sources">Sources<a class="headerlink" href="#sources" title="Permanent link">&para;</a></h2>
 <p><code>source</code> names one source, or lists several to combine in one digest. The built-in sources
-are <code>rss</code>, <code>hackernews</code> and <code>x</code> (see <a href="../../guides/sources/#x">X</a>):</p>
+are <code>rss</code>, <code>hackernews</code>, <code>x</code> (see <a href="../../guides/sources/#x">X</a>) and <code>papers</code> (see
+<a href="../../guides/research-papers/">Research papers</a>):</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="p">{</span>
 <a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rss"</span><span class="p">,</span><span class="w"> </span><span class="s2">"hackernews"</span><span class="p">]</span>
 <a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="p">}</span>
@@ -1915,7 +1950,7 @@ are <code>rss</code>, <code>hackernews</code> and <code>x</code> (see <a href=".
   returns anything does the run end without a digest.</li>
 <li>Each name may appear once, and <code>dailyscout check</code> reports an unknown name by its position,
   e.g. <code>source[1]</code>.</li>
-<li>Source-specific settings (<code>feed_path</code>, <code>hn_min_points</code>, <code>hn_max_stories</code>, <code>x</code>) apply to
+<li>Source-specific settings (<code>feed_path</code>, <code>hn_min_points</code>, <code>hn_max_stories</code>, <code>x</code>, <code>papers</code>) apply to
   their source wherever it appears in the list. Every source's articles add to the LLM calls a run
   makes.</li>
 </ul>

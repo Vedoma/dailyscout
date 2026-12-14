@@ -540,6 +540,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../research-papers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Papers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../scheduled-runs/" class="md-nav__link">
         
   
@@ -1099,10 +1127,10 @@ recurring digests.</p>
 <h2 id="pinning-versions">Pinning Versions<a class="headerlink" href="#pinning-versions" title="Permanent link">&para;</a></h2>
 <p>Use explicit version tags in production to avoid unexpected changes:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># Exact version</span>
-<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/vedoma/dailyscout:0.6.2
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/vedoma/dailyscout:0.7.0
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="c1"># Major.minor (receives patch updates)</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/vedoma/dailyscout:0.6
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>docker<span class="w"> </span>pull<span class="w"> </span>ghcr.io/vedoma/dailyscout:0.7
 </code></pre></div>
 <p>The <code>latest</code> tag always points to the most recent release.</p>
 <h2 id="building-from-source">Building from Source<a class="headerlink" href="#building-from-source" title="Permanent link">&para;</a></h2>
