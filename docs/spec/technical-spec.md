@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.102 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.103 | **Status:** Draft | **Last Updated:** 2026-12-14
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1375,6 +1375,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.103 | 2026-12-14 | AMEND-2026-12-14-01: api-contracts §5 — version 0.7.0 (no technical-spec section changed). |
 | 1.102 | 2026-12-12 | AMEND-2026-12-12-06: CHANGE-0016 delivered — research papers as a source; spec audited (§1.1, §1.2, §2.3). |
 | 1.101 | 2026-12-12 | AMEND-2026-12-12-05: CHANGE-0016, fourth slice — the papers bound and each catalog's limits (§2.3). |
 | 1.100 | 2026-12-12 | AMEND-2026-12-12-04: CHANGE-0016, third slice — the `papers` source (§2.3, §5, §8). |

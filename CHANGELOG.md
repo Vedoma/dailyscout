@@ -10,6 +10,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-14 - Research papers as a source
+
 ### Added
 - **Research papers as a source.** Add `"papers"` to `source` and pick disciplines (`"papers": {"disciplines": ["ai", "chemistry"]}`) from 18 that Daily Scout ships, from `ai` and `physics` to `medicine`, `psychology` and `humanities`. New papers are read from arXiv and HAL feeds, and through Crossref from preprint servers such as bioRxiv, medRxiv, ChemRxiv, PsyArXiv, SocArXiv and Research Square, with no key. Each paper is summarised from its abstract, names its catalog and links to its own page, and competes with your other sources for the digest. A revised paper is not news again, and a paper listed late is still read. At most `papers.max_per_run` papers (default 200) are scored a run, shared in turns between catalogs, and the log says what was left out. Each catalog is read within its published limits; an optional `contact_email` goes to Crossref only, which then serves you faster. `dailyscout check` refuses an unknown discipline, listing the valid ones. See the [research papers guide](docs/mkdocs/guides/research-papers.md)
 
@@ -254,7 +256,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ---
 
-[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.6.2...HEAD
+[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Vedoma/dailyscout/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/Vedoma/dailyscout/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Vedoma/dailyscout/compare/v0.6.0...v0.6.1
 [0.6.0]: https://github.com/Vedoma/dailyscout/compare/v0.5.1...v0.6.0
