@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.97 |
+| **Spec Version** | 1.103 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-12 |
+| **Last Updated** | 2026-12-14 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -134,6 +134,72 @@ change folds its delta into the spec and records the amendment here:
 | 1.95 | AMEND-2026-12-11-01 | 2026-12-11 | Vedoma | api-contracts §5: the package version is 0.6.1 | — |
 | 1.96 | AMEND-2026-12-11-02 | 2026-12-11 | Vedoma | §2.5, §2.6: the digest is headed by Daily Scout; Slack footer "Reported by Daily Scout" (CHANGE-0015) | TASK-089, TASK-090 |
 | 1.97 | AMEND-2026-12-12-01 | 2026-12-12 | Vedoma | api-contracts §5: the package version is 0.6.2 | — |
+| 1.98 | AMEND-2026-12-12-02 | 2026-12-12 | Vedoma | CHANGE-0016, first slice: the catalog of disciplines for research papers | TASK-091 |
+| 1.99 | AMEND-2026-12-12-03 | 2026-12-12 | Vedoma | CHANGE-0016, second slice: the `papers` settings | TASK-092 |
+| 1.100 | AMEND-2026-12-12-04 | 2026-12-12 | Vedoma | CHANGE-0016, third slice: the `papers` source | TASK-093 |
+| 1.101 | AMEND-2026-12-12-05 | 2026-12-12 | Vedoma | CHANGE-0016, fourth slice: the papers bound and each catalog's limits | TASK-094 |
+| 1.102 | AMEND-2026-12-12-06 | 2026-12-12 | Vedoma | CHANGE-0016 delivered: research papers as a source; spec audited; M11 met in code | TASK-091 … TASK-096 |
+| 1.103 | AMEND-2026-12-14-01 | 2026-12-14 | Vedoma | api-contracts §5: the package version is 0.7.0 | — |
+
+### AMEND-2026-12-14-01
+
+- **Version bump:** 1.102 → 1.103
+- **Change:** api-contracts §5 names the current package version; it is now `0.7.0`, a minor
+  release under ADR-0018: research papers as a source (CHANGE-0016) add a source and a
+  configuration key, and remove or change nothing covered.
+- **Affected tasks:** none
+
+### AMEND-2026-12-12-06
+
+- **Version bump:** 1.101 → 1.102
+- **Change:** CHANGE-0016 (ADR-0030) delivered (#505, #507, #509, #511, #513, #515). Audit:
+  the architecture diagram (§1.1) names X and research papers among the sources; §1.2's
+  HTTP row names the X API and the papers catalogs; §2.3 records that a paper without an
+  abstract is scored and summarised from its title, and that with `fetch_article_text` on
+  its page is read, so ADR-0030's "never fetches a paper's page" holds for papers with an
+  abstract; data-model §2.1 gives papers' `published`, `source`, `region` and `text`. The
+  change is archived; milestone M11 is met in code.
+- **Affected tasks:** TASK-091 … TASK-096
+
+### AMEND-2026-12-12-05
+
+- **Version bump:** 1.100 → 1.101
+- **Change:** CHANGE-0016 (ADR-0030). technical-spec §2.3: at most `papers.max_per_run`
+  papers, kept by turns between catalogs, with what was left out logged; Crossref paging
+  stops at the bound. Requests are paced per host: Crossref by its stated limit (else one a
+  second, or three with `contact_email`), arXiv three seconds apart; a 429 stops that
+  catalog and the host waits `Retry-After` (at most 60 s). `contact_email` reaches Crossref
+  only.
+- **Affected tasks:** TASK-094
+
+### AMEND-2026-12-12-04
+
+- **Version bump:** 1.99 → 1.100
+- **Change:** CHANGE-0016 (ADR-0030). technical-spec §2.3: `PapersSource`, registered as
+  `papers`, reads the picked disciplines' feeds and Crossref queries; §5 counts papers'
+  titles and abstracts as untrusted; §8 names arXiv, HAL and Crossref. api-contracts §2
+  names the source. ADR-0030's version rule is applied as the live records require: OSF's
+  servers register a version-less DOI with every version, so a paper counts as new only
+  when its first version is in the window (or its server versions nothing), and only
+  Crossref `subtype: preprint` records are papers.
+- **Affected tasks:** TASK-093
+
+### AMEND-2026-12-12-03
+
+- **Version bump:** 1.98 → 1.99
+- **Change:** CHANGE-0016 (ADR-0030). technical-spec §2.2 and api-contracts §2: `papers`,
+  validated field by field; an unknown discipline is named with the valid ids; with
+  `papers` among the sources, at least one discipline is needed. No environment variable.
+- **Affected tasks:** TASK-092
+
+### AMEND-2026-12-12-02
+
+- **Version bump:** 1.97 → 1.98
+- **Change:** CHANGE-0016 (ADR-0030). technical-spec §2.3: the package ships
+  `feeds/papers.json`, eighteen disciplines each with a name and its feeds or Crossref
+  queries, loaded and checked by `sources/papers_catalog.py`. Every feed and query was read
+  against the live catalog on 2026-12-12. Nothing reads the catalog yet.
+- **Affected tasks:** TASK-091
 
 ### AMEND-2026-12-12-01
 

@@ -1,6 +1,6 @@
 ## Features
 
-- **Sources** — 24 bundled RSS feeds, your own feed file, Hacker News and X, combined in one run with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file, and `dailyscout discover` finds their feeds ([guide](guides/sources.md))
+- **Sources** — 24 bundled RSS feeds, your own feed file, Hacker News and X, combined in one run with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file, and `dailyscout discover` finds their feeds ([guide](guides/sources.md)). Research papers are read by discipline from arXiv, HAL and preprint servers ([guide](guides/research-papers.md))
 - **Scoring for your reader** — describe who is reading in a [`profile`](reference/configuration.md#reader-profile) and articles are judged against that situation
 - **Summaries from the article itself** — from the full post when the feed carries it, and optionally from the article's own page rather than the feed's teaser; paid Substack posts with your own login, and YouTube videos watched by a Gemini model if you switch it on
 - **Daily, weekly or monthly** — with a [`delivery_schedule`](reference/configuration.md#delivery-schedule), daily runs collect and the delivery day sends the period's best; a missed run delays the digest instead of losing it ([guide](guides/scheduled-runs.md#weekly-or-monthly-delivery))

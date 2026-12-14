@@ -57,6 +57,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `youtube_video_model` | string | _(unset)_ | The Gemini model that watches videos; required when analysis is on. No default. |
 | `youtube_max_videos_per_run` | integer | `3` | Most videos watched per run, highest score first. At least 1. |
 | `x` | object | _(unset)_ | The X accounts to read and the bounds on what reading them costs. See [X](../guides/sources.md#x). |
+| `papers` | object | _(unset)_ | Research papers: `disciplines` to read (required with `papers` among the sources), `max_per_run` (default `200`) and an optional `contact_email` for Crossref. See [Research papers](../guides/research-papers.md). |
 | `prices` | object | _(unset)_ | Your prices per million tokens, so each run states its cost. Nothing is bundled. See [Cost](#cost). |
 
 !!! note "Validation and unknown names"
@@ -462,7 +463,8 @@ With `fetch_article_text` on but the extra not installed, `dailyscout check` rep
 ## Sources
 
 `source` names one source, or lists several to combine in one digest. The built-in sources
-are `rss`, `hackernews` and `x` (see [X](../guides/sources.md#x)):
+are `rss`, `hackernews`, `x` (see [X](../guides/sources.md#x)) and `papers` (see
+[Research papers](../guides/research-papers.md)):
 
 ```json
 {
@@ -484,7 +486,7 @@ With a list:
   returns anything does the run end without a digest.
 - Each name may appear once, and `dailyscout check` reports an unknown name by its position,
   e.g. `source[1]`.
-- Source-specific settings (`feed_path`, `hn_min_points`, `hn_max_stories`, `x`) apply to
+- Source-specific settings (`feed_path`, `hn_min_points`, `hn_max_stories`, `x`, `papers`) apply to
   their source wherever it appears in the list. Every source's articles add to the LLM calls a run
   makes.
 

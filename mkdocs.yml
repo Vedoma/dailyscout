@@ -57,6 +57,7 @@ nav:
   - Guides:
       - Set Up with Your Agent: guides/agent-setup.md
       - Substack, YouTube, Blogs and X: guides/sources.md
+      - Research Papers: guides/research-papers.md
       - Scheduled Runs: guides/scheduled-runs.md
       - Knowledge Base: guides/knowledge-base.md
       - Custom LLM Adapter: guides/custom-llm-adapter.md

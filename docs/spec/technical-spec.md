@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.97 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.103 | **Status:** Draft | **Last Updated:** 2026-12-14
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -52,13 +52,13 @@ exits when the client disconnects.
 
 ### 1.1 Architecture Diagram
 
-<!-- AMENDED: AMEND-2026-11-28-11, AMEND-2026-12-04-14 -->
+<!-- AMENDED: AMEND-2026-11-28-11, AMEND-2026-12-04-14, AMEND-2026-12-12-06 -->
 ```mermaid
 flowchart TD
     CLI["dailyscout run<br/>(cli.py)"] --> MAIN["pipeline.main()"]
     MAIN --> CFG["load_config()<br/>defaults + JSON, shallow merge"]
     MAIN --> BUILD["create_source() / create_llm()<br/>create_delivery() / create_store()<br/>registry lookup"]
-    BUILD --> FETCH["SourceAdapter.fetch()<br/>RSS feeds, Hacker News, or both merged,<br/>dedup, hours_back"]
+    BUILD --> FETCH["SourceAdapter.fetch()<br/>RSS feeds, Hacker News, X, research papers;<br/>several merged, dedup, hours_back"]
     FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
     SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
@@ -83,7 +83,7 @@ rather than after a full fetch.
 | Language | Python `>=3.11` | CI matrix 3.11, 3.12, 3.13, 3.14 and 3.15 <!-- AMENDED: AMEND-2026-12-10-06 --> |
 | CLI | Click `>=8.1` | `[project.scripts] dailyscout = "dailyscout.cli:cli"` |
 | Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
-| HTTP | requests `>=2.33` | Webhook delivery, `timeout=30`; feed download, the Hacker News API and the community price list, `timeout=10` |
+| HTTP | requests `>=2.33` | Webhook delivery, `timeout=30`; feed download, the Hacker News API, the X API, the papers catalogs (arXiv, HAL, Crossref) and the community price list, `timeout=10` <!-- AMENDED: AMEND-2026-12-12-06 --> |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
 | Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` (`>=1.95`) extras | Lazily imported, guarded `ImportError` |
 | Article text | `fulltext` extra (`trafilatura`) | Needed only with `fetch_article_text`; checked before any work (ADR-0017) |
@@ -269,6 +269,15 @@ an error. A `monthly_budget` without `prices.sources.x.post_read` is a problem, 
 budget cannot be measured (`@AC-x-6`). With `x` among the sources, `check` lists
 `X_BEARER_TOKEN` under `source:x`.
 
+<!-- AMENDED: AMEND-2026-12-12-03 -->
+`papers` (absent by default; ADR-0030) configures research papers: `disciplines`, a list of
+ids from the shipped catalog (§2.3); `max_per_run` (an integer ≥ 1); and `contact_email` (a
+string with an `@`). It is validated field by field like `x`, and an unknown field is an
+error. An id the catalog does not ship is a problem naming it and listing the valid ids
+(`@AC-paper-2`). With `papers` among the sources, a missing or empty `disciplines` is a
+problem saying one is needed (`@AC-paper-3`). Nothing in `papers` is a secret: `check`
+lists no environment variable for it.
+
 `prices` (absent by default; ADR-0026) is the reader's price table: `currency`, a
 three-letter label defaulting to `USD` that is never converted, and `models`, mapping each
 model name to non-negative `input` and `output` prices per million tokens, and `sources`
@@ -313,9 +322,10 @@ resolved the defects in §9 that the absence of a schema had caused.
 
 ### 2.3 Source adapters (`sources/`)
 
-<!-- AMENDED: AMEND-2026-11-28-06, AMEND-2026-12-04-17 -->
-Three source implementations ship: `RSSSource`, registered as `rss`, `HackerNewsSource`,
-registered as `hackernews` (ADR-0014), and `XSource`, registered as `x` (ADR-0028). The `source` configuration key (default `rss`) names
+<!-- AMENDED: AMEND-2026-11-28-06, AMEND-2026-12-04-17, AMEND-2026-12-12-04 -->
+Four source implementations ship: `RSSSource`, registered as `rss`, `HackerNewsSource`,
+registered as `hackernews` (ADR-0014), `XSource`, registered as `x` (ADR-0028), and
+`PapersSource`, registered as `papers` (ADR-0030). The `source` configuration key (default `rss`) names
 one source or lists several, and `create_source(config)` constructs them. Adding a source
 means installing a package that registers one, not editing `pipeline.py`.
 
@@ -424,6 +434,104 @@ X's smallest page, so the allowance is never exceeded; the accounts not reached 
 (10 s per operation, 30 s in all). A failed request, a status other than 200, or an answer
 that is not JSON ends X's part of the run with one ERROR line naming X; what was read stays,
 and the other sources of a list still arrive (`@AC-x-9`). The token is never logged.
+
+#### Research papers: the catalog of disciplines (`feeds/papers.json`)
+
+<!-- AMENDED: AMEND-2026-12-12-02 -->
+The package ships `feeds/papers.json`, read by `sources/papers_catalog.py` (ADR-0030). It
+maps each discipline id to its name and its catalogs, in the order `load_disciplines()`
+returns them. A catalog is either an RSS `feed` or a `crossref` query: a DOI `prefix`,
+optionally narrowed by the record's `institution` or by `doi_stem`, the start of the DOI's
+suffix. Loading refuses a malformed file: an empty catalog list, a missing name, a catalog
+with both or neither kind, or an unknown Crossref key. The eighteen ids are ADR-0030's:
+
+| Id | Catalogs |
+| --- | --- |
+| `ai` | arXiv `cs.AI+cs.CL+cs.CV+cs.LG+stat.ML` |
+| `computer-science`, `mathematics`, `statistics` | arXiv `cs`, `math`, `stat` |
+| `physics` | arXiv's physics archives, `astro-ph` excepted |
+| `astronomy`, `materials` | arXiv `astro-ph`, `cond-mat.mtrl-sci` |
+| `engineering` | arXiv `eess`; engrXiv (`10.31224`) |
+| `economics` | arXiv `econ+q-fin` |
+| `biology`, `medicine` | bioRxiv, medRxiv (`10.64898`, by `institution`); `biology` also arXiv `q-bio` |
+| `chemistry` | ChemRxiv (`10.26434`); arXiv `physics.chem-ph` |
+| `earth-sciences` | EGUsphere (`10.5194`, by `institution`); ESS Open Archive (`10.22541`, stem `essoar`); EarthArXiv (`10.31223`) |
+| `agriculture`, `psychology` | agriRxiv (`10.31220`); PsyArXiv (`10.31234`) |
+| `social-sciences` | SocArXiv (`10.31235`); EdArXiv (`10.35542`) |
+| `humanities` | HAL search API as RSS, domain `shs`, newest 500 |
+| `multidisciplinary` | Research Square (`10.21203`); Preprints.org (`10.20944`) |
+
+<!-- AMENDED: AMEND-2026-12-12-04 -->
+#### Research papers (`sources/papers.py`)
+
+`PapersSource` reads, for each discipline in `papers.disciplines` in order, each of its
+catalogs; a catalog two picked disciplines share is read once, under the first one's name
+(`@AC-paper-1`). The window starts `hours_back` before the run and is measured from when
+the catalog listed the paper (`@AC-paper-7`). Every request carries
+`User-Agent: dailyscout/<version>`, times out per socket operation after 10 seconds and is
+abandoned after 30. <!-- AMENDED: AMEND-2026-12-12-05 --> Requests to one host are made one
+at a time, each waiting its spacing after the last (`@AC-paper-10`):
+
+- **`api.crossref.org`:** the limit its `x-rate-limit-limit` and `x-rate-limit-interval`
+  headers state (`1` per `1s` is one second); before any is stated, one second, or a third
+  of a second with `papers.contact_email`. The contact address is sent only here, as
+  `User-Agent: dailyscout/<version> (mailto:<address>)`, which selects Crossref's polite
+  pool; no other host receives it.
+- **`*.arxiv.org`:** three seconds, as arXiv's terms ask.
+- **Other hosts** (HAL): no spacing beyond one request at a time.
+
+An HTTP 429 fails that catalog for the run, and the host's next request waits its
+`Retry-After`, at most 60 seconds. The clock and the sleep are injected, so tests never
+wait.
+
+- **Feeds** (arXiv, HAL) are parsed with `feedparser`. An entry is kept when its
+  `pubDate`, the listing time, is in the window. arXiv's `replace` and `replace-cross`
+  announcements are skipped, and a link ending in a version above 1 (HAL's `…v2`) too
+  (`@AC-paper-6`); `cross` announcements are kept. The `arXiv:… Announce Type: … Abstract:`
+  preamble, HAL's `[hal-…]` title prefix and HAL's `[...]` for a missing abstract are
+  removed. A feed whose title starts `Feed error`, or that does not parse, fails.
+- **Crossref** is asked `GET https://api.crossref.org/works` with
+  `filter=prefix:<p>,type:posted-content,from-created-date:<window's first day>`,
+  `sort=created`, `order=desc`, 200 rows a page, following `next-cursor` until a page ends
+  before the window, at most 10 pages. Records of another `subtype` than `preprint`
+  (EGUsphere's supplements), of another `institution`, or whose DOI suffix does not start
+  with `doi_stem` are dropped, and so is any record `created` before the window. Records
+  sharing a DOI once a trailing version (`/v2`, `_v2`, `.v2`, `-v2`) is removed are one
+  paper. It is kept only when its first version is among them, or when none is versioned
+  (bioRxiv): OSF's servers register a version-less DOI alongside every version, so a
+  version above 1 and its version-less twin are a revision (`@AC-paper-6`). The
+  version-less DOI is linked when there is one, else the first version's.
+
+Each paper is an article:
+
+| Field | Value |
+|---|---|
+| `title` | The paper's title, on one line |
+| `link` | arXiv's or HAL's page for it; `https://doi.org/<DOI>` from Crossref (`@AC-paper-11`) |
+| `description` | The abstract as plain text (JATS and HTML removed, a leading `Abstract` heading dropped), first 500 characters |
+| `text` | The abstract, capped at `article_text_max_chars`; absent when there is none |
+| `published` | The listing time, `YYYY-MM-DDTHH:MM:SSZ` |
+| `source` / `region` | The catalog's name / the discipline's name |
+
+Because `text` is set, the summary is written from the abstract and article-text fetching
+skips the paper (§2.4, `@AC-paper-5`). <!-- AMENDED: AMEND-2026-12-12-06 --> A paper whose
+catalog gives no abstract (about half of HAL's) has an empty `description` and no `text`: it
+is scored and summarised from its title, and with `fetch_article_text` on its page is read
+like any article's. ADR-0030's "never fetches a paper's page" holds for papers with an
+abstract. Papers are de-duplicated by link across catalogs and
+kept newest first within each.
+
+<!-- AMENDED: AMEND-2026-12-12-05 -->
+**Reading is bounded** (`@AC-paper-8`). At most `papers.max_per_run` papers (default 200)
+are returned, by turns: each catalog gives its newest paper, in catalog order, before any
+gives a second, until the bound is met or every catalog is exhausted. Crossref stops paging
+a catalog once it holds as many papers as the bound, since no catalog can contribute more.
+Each catalog's line in the log says how many papers were read, kept and left out, and a
+final line says `Papers: <kept> kept of <read> read; <n> left out by papers.max_per_run
+(<bound>).` A catalog that fails (network error, timeout, a status other
+than 200, an answer that is not a feed or not Crossref's) is logged at ERROR, `Papers:
+<catalog> failed (<reason>); it contributes nothing this run.`, and the others still run
+(`@AC-paper-9`). Nothing is kept between runs.
 
 ### 2.4 LLM adapters (`llm/`)
 
@@ -1084,8 +1192,8 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
   next.
 <!-- AMENDED: AMEND-2026-11-29-04 -->
 - **Untrusted source content** — feed items and their content, Hacker News titles and post
-  text, fetched article text, a video model's account of a video (ADR-0027), and X posts
-(ADR-0028) — reaches
+  text, fetched article text, a video model's account of a video (ADR-0027), X posts
+(ADR-0028), and papers' titles and abstracts (ADR-0030) — reaches
   LLM prompts and, through the model, rendered messages. ADR-0019
   bounds what it can do at the three boundaries the software owns:
   - *Prompts* (§2.4): articles are escaped `<article>` elements, and every system prompt says
@@ -1214,7 +1322,10 @@ incoming webhooks; arbitrary SMTP; 24 public RSS feeds; the Algolia HN Search AP
 Substack, YouTube and blogs are read as RSS or Atom feeds (ADR-0027); Substack pages with the
 reader's cookie; the Gemini API watches public YouTube videos by their address; `discover`
 reads one page the reader names. The X API v2 (`api.x.com`) serves the `x` source with the
-reader's token (ADR-0028). <!-- AMENDED: AMEND-2026-12-09-02 -->
+reader's token (ADR-0028). <!-- AMENDED: AMEND-2026-12-12-04 --> The `papers` source reads
+arXiv's RSS feeds (`rss.arxiv.org`), HAL's search API as RSS (`api.archives-ouvertes.fr`)
+and the Crossref REST API (`api.crossref.org`), all without a key (ADR-0030).
+<!-- AMENDED: AMEND-2026-12-09-02 -->
 LiteLLM's community price list on GitHub is read only when the reader asks for suggested
 prices (ADR-0029). All are outbound-only. No
 integration is retried at the delivery layer, and only HTTP 200 counts as success.
@@ -1264,6 +1375,12 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.103 | 2026-12-14 | AMEND-2026-12-14-01: api-contracts §5 — version 0.7.0 (no technical-spec section changed). |
+| 1.102 | 2026-12-12 | AMEND-2026-12-12-06: CHANGE-0016 delivered — research papers as a source; spec audited (§1.1, §1.2, §2.3). |
+| 1.101 | 2026-12-12 | AMEND-2026-12-12-05: CHANGE-0016, fourth slice — the papers bound and each catalog's limits (§2.3). |
+| 1.100 | 2026-12-12 | AMEND-2026-12-12-04: CHANGE-0016, third slice — the `papers` source (§2.3, §5, §8). |
+| 1.99 | 2026-12-12 | AMEND-2026-12-12-03: CHANGE-0016, second slice — the `papers` settings (§2.2). |
+| 1.98 | 2026-12-12 | AMEND-2026-12-12-02: CHANGE-0016, first slice — the catalog of disciplines for research papers (§2.3). |
 | 1.97 | 2026-12-12 | AMEND-2026-12-12-01: api-contracts §5 — version 0.6.2 (no technical-spec section changed). |
 | 1.96 | 2026-12-11 | AMEND-2026-12-11-02: §2.5, §2.6 — CHANGE-0015 delivered: the digest is headed by Daily Scout. |
 | 1.95 | 2026-12-11 | AMEND-2026-12-11-01: api-contracts §5 — version 0.6.1 (no technical-spec section changed). |

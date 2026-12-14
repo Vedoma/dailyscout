@@ -1,0 +1,222 @@
+{
+  "ai": {
+    "name": "AI and machine learning",
+    "catalogs": [
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/cs.AI+cs.CL+cs.CV+cs.LG+stat.ML"
+      }
+    ]
+  },
+  "computer-science": {
+    "name": "Computer science",
+    "catalogs": [
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/cs"
+      }
+    ]
+  },
+  "mathematics": {
+    "name": "Mathematics",
+    "catalogs": [
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/math"
+      }
+    ]
+  },
+  "statistics": {
+    "name": "Statistics",
+    "catalogs": [
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/stat"
+      }
+    ]
+  },
+  "physics": {
+    "name": "Physics",
+    "catalogs": [
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/cond-mat+gr-qc+hep-ex+hep-lat+hep-ph+hep-th+math-ph+nlin+nucl-ex+nucl-th+physics+quant-ph"
+      }
+    ]
+  },
+  "astronomy": {
+    "name": "Astronomy and astrophysics",
+    "catalogs": [
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/astro-ph"
+      }
+    ]
+  },
+  "materials": {
+    "name": "Materials science",
+    "catalogs": [
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/cond-mat.mtrl-sci"
+      }
+    ]
+  },
+  "engineering": {
+    "name": "Engineering",
+    "catalogs": [
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/eess"
+      },
+      {
+        "name": "engrXiv",
+        "crossref": {
+          "prefix": "10.31224"
+        }
+      }
+    ]
+  },
+  "economics": {
+    "name": "Economics and finance",
+    "catalogs": [
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/econ+q-fin"
+      }
+    ]
+  },
+  "biology": {
+    "name": "Biology",
+    "catalogs": [
+      {
+        "name": "bioRxiv",
+        "crossref": {
+          "prefix": "10.64898",
+          "institution": "bioRxiv"
+        }
+      },
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/q-bio"
+      }
+    ]
+  },
+  "medicine": {
+    "name": "Medicine",
+    "catalogs": [
+      {
+        "name": "medRxiv",
+        "crossref": {
+          "prefix": "10.64898",
+          "institution": "medRxiv"
+        }
+      }
+    ]
+  },
+  "chemistry": {
+    "name": "Chemistry",
+    "catalogs": [
+      {
+        "name": "ChemRxiv",
+        "crossref": {
+          "prefix": "10.26434"
+        }
+      },
+      {
+        "name": "arXiv",
+        "feed": "https://rss.arxiv.org/rss/physics.chem-ph"
+      }
+    ]
+  },
+  "earth-sciences": {
+    "name": "Earth and environmental sciences",
+    "catalogs": [
+      {
+        "name": "EGUsphere",
+        "crossref": {
+          "prefix": "10.5194",
+          "institution": "EGUsphere"
+        }
+      },
+      {
+        "name": "ESS Open Archive",
+        "crossref": {
+          "prefix": "10.22541",
+          "doi_stem": "essoar"
+        }
+      },
+      {
+        "name": "EarthArXiv",
+        "crossref": {
+          "prefix": "10.31223"
+        }
+      }
+    ]
+  },
+  "agriculture": {
+    "name": "Agriculture",
+    "catalogs": [
+      {
+        "name": "agriRxiv",
+        "crossref": {
+          "prefix": "10.31220"
+        }
+      }
+    ]
+  },
+  "psychology": {
+    "name": "Psychology",
+    "catalogs": [
+      {
+        "name": "PsyArXiv",
+        "crossref": {
+          "prefix": "10.31234"
+        }
+      }
+    ]
+  },
+  "social-sciences": {
+    "name": "Social sciences and education",
+    "catalogs": [
+      {
+        "name": "SocArXiv",
+        "crossref": {
+          "prefix": "10.31235"
+        }
+      },
+      {
+        "name": "EdArXiv",
+        "crossref": {
+          "prefix": "10.35542"
+        }
+      }
+    ]
+  },
+  "humanities": {
+    "name": "Humanities and social sciences",
+    "catalogs": [
+      {
+        "name": "HAL",
+        "feed": "https://api.archives-ouvertes.fr/search/?q=*:*&fq=level0_domain_s:shs&sort=submittedDate_tdate%20desc&rows=500&wt=rss"
+      }
+    ]
+  },
+  "multidisciplinary": {
+    "name": "Multidisciplinary",
+    "catalogs": [
+      {
+        "name": "Research Square",
+        "crossref": {
+          "prefix": "10.21203"
+        }
+      },
+      {
+        "name": "Preprints.org",
+        "crossref": {
+          "prefix": "10.20944"
+        }
+      }
+    ]
+  }
+}
