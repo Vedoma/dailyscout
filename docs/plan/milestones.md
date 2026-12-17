@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.114 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.115 | **Last Updated:** 2026-12-18
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -396,7 +396,14 @@ plans the question, selects recent articles and shares the slots between the are
 about, shows sections, figures counted by code, and suggestions that each cite articles
 from the call. `kb trends` ranks what is rising without a model, and the MCP server offers
 the same. `feed_collections` reads the three shipped collections, each feed checked.
-**Not yet met** — CHANGE-0017.
+**Met in code and tests** — CHANGE-0017 (#529 onwards). Every criterion is exercised offline;
+the real CLI ran each slice through the real `anthropic` SDK against a local fake model
+and webhook. End to end on 2026-12-18, a daily run read the three collections and two paper
+disciplines live (241 articles, 60 papers), delivered 8 and kept 40; `kb build` extracted
+all 48 into 8 topic and 3 area pages; `kb ask` answered both of the owner's example
+questions with sections, figures counted by code and, for the second, a labelled
+suggestion; `kb trends` ranked the rising topics. Answer quality with a real model is not
+measured, as ADR-0032 records.
 
 ### Deliverables
 
