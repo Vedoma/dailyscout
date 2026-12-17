@@ -134,7 +134,7 @@ class TestFirstBuild:
             f"timeline/{datetime.now(timezone.utc):%Y-%m}.md",
         }
         manifest = json.loads(files[MANIFEST])
-        assert manifest == {"format": 1, "files": sorted(set(files) - {MANIFEST})}
+        assert manifest == {"format": 2, "files": sorted(set(files) - {MANIFEST})}
         assert b"About Story 1." in files["organisations/acme.md"]
 
     def test_the_default_location_is_beside_the_store(self, setup) -> None:
