@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.113 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.114 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2294,13 +2294,13 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | TASK-105 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the owner's examples are veterinary medicine and AI in healthcare under European regulation.
 
 **Acceptance Criteria:**
-- [ ] `health-ai`, `health-regulation` and `veterinary` ship, every feed fetched with feedparser's own User-Agent and found alive, with links, before merging; a feed that refused is left out and named in the PR
-- [ ] A test pins that every shipped collection is well formed, per `@AC-feeds-5`
+- [x] `health-ai`, `health-regulation` and `veterinary` ship, every feed fetched with feedparser's own User-Agent and found alive, with links, before merging; a feed that refused is left out and named in the PR
+- [x] A test pins that every shipped collection is well formed, per `@AC-feeds-5`
 
 **Do Not:** work around a feed that refuses automated readers.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 90 |
+| Done | 91 |
 | Blocked | 0 |
