@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.114 |
+| **Spec Version** | 1.115 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-17 |
+| **Last Updated** | 2026-12-18 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -151,6 +151,18 @@ change folds its delta into the spec and records the amendment here:
 | 1.112 | AMEND-2026-12-17-09 | 2026-12-17 | Vedoma | CHANGE-0017, ninth slice: feed items dated by their update time | TASK-108 |
 | 1.113 | AMEND-2026-12-17-10 | 2026-12-17 | Vedoma | CHANGE-0017, tenth slice: feed collections | TASK-105 |
 | 1.114 | AMEND-2026-12-17-11 | 2026-12-17 | Vedoma | CHANGE-0017, eleventh slice: the health-AI, health-regulation and veterinary collections | TASK-106 |
+| 1.115 | AMEND-2026-12-18-01 | 2026-12-18 | Vedoma | CHANGE-0017 delivered: a research assistant; spec audited; M12 met in code | TASK-097 … TASK-109 |
+
+### AMEND-2026-12-18-01
+
+- **Version bump:** 1.114 → 1.115
+- **Change:** CHANGE-0017 (ADR-0031, ADR-0032, ADR-0033) delivered: a research assistant.
+  Audit: §1's overview names kept articles, planning and `kb trends`; §2.1's `kb` group lists
+  `kb trends`; §2.4's answer paragraph names `<statements>` and `<areas>` and defers to the
+  sections bounds; §2.8's introduction names kept articles, topics and places, and the MCP
+  server offers four tools; §4.3 names topics and places among what the knowledge base
+  keeps. The change is archived; milestone M12 is met in code and tests.
+- **Affected tasks:** TASK-097 … TASK-109
 
 ### AMEND-2026-12-17-11
 

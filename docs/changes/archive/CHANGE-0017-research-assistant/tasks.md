@@ -29,9 +29,9 @@ authored before the ADRs.
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-107 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
-- [ ] Milestone M12 is marked met, or what is missing is stated
+- [x] The spec is audited against the running code for claims this change made false
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] Milestone M12 is marked met, or what is missing is stated
