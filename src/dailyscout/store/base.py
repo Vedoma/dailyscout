@@ -46,14 +46,24 @@ class KBCitation:
     published: str
     delivered_at: str
     build_id: int | None = None
+    #: the source's region key (ADR-0031)
+    region: str = ""
+    #: ``False`` for an article kept for the knowledge base but never
+    #: delivered (ADR-0031); ``delivered_at`` is then when it was kept
+    delivered: bool = True
+
+
+#: The kinds of mention the knowledge base stores (ADR-0023, ADR-0031).
+MENTION_KINDS = ("organisation", "theme", "topic", "place")
 
 
 @dataclass(frozen=True)
 class KBMention:
-    """One thing an article says about an organisation, or one theme it matches.
+    """One thing an article says about something, or one theme it matches.
 
-    ``kind`` is ``"organisation"`` or ``"theme"``. A theme has no statement.
-    ``build_id`` is set by the store when the mention is read back.
+    ``kind`` is one of :data:`MENTION_KINDS`. A theme has no statement; an
+    organisation, a topic or a place has one. ``build_id`` is set by the
+    store when the mention is read back.
     """
 
     link: str
@@ -65,10 +75,15 @@ class KBMention:
 
 @dataclass(frozen=True)
 class KBPending:
-    """A delivered article not yet sent for extraction, with when it was delivered."""
+    """An article not yet sent for extraction, with when it was delivered.
+
+    ``delivered`` is ``False`` for an article kept but never delivered
+    (ADR-0031); ``delivered_at`` is then when it was kept.
+    """
 
     article: NewsArticle
     delivered_at: str
+    delivered: bool = True
 
     def citation(self) -> KBCitation:
         return KBCitation(
@@ -77,6 +92,8 @@ class KBPending:
             source=self.article.source,
             published=self.article.published,
             delivered_at=self.delivered_at,
+            region=self.article.region,
+            delivered=self.delivered,
         )
 
 
@@ -171,16 +188,26 @@ class ArticleStore(ABC):
             f"{type(self).__name__} does not support the knowledge base"
         )
 
-    def kb_pending(self, limit: int) -> list[KBPending]:
-        """Return up to ``limit`` delivered articles never sent for extraction.
+    def kb_pending(self, limit: int, scope: str = "delivered") -> list[KBPending]:
+        """Return up to ``limit`` articles never sent for extraction.
 
-        Oldest delivery first, one per link.
+        Oldest first, one per link. With ``scope="delivered"``, delivered
+        articles only; with ``"kept"`` (ADR-0031), collected and kept articles
+        too, a delivered one taking precedence over its collected copy.
         """
         raise self._kb_unsupported()
 
-    def kb_pending_count(self) -> int:
-        """Return how many delivered links have not been sent for extraction."""
+    def kb_pending_count(self, scope: str = "delivered") -> int:
+        """Return how many links :meth:`kb_pending` could still return."""
         raise self._kb_unsupported()
+
+    def kb_sync_delivered(self) -> int:
+        """Mark cited articles delivered once they have been; return how many.
+
+        A kept article a later run delivers is cited as delivered from the
+        next build on (ADR-0031). The default does nothing.
+        """
+        return 0
 
     def kb_record_build(
         self,
@@ -205,9 +232,11 @@ class ArticleStore(ABC):
     ) -> dict[str, tuple[str | None, str | None]]:
         """Return ``{link: (summary, reason)}`` for each link still in history.
 
-        The latest delivery's values; a pruned or unknown link is absent
-        (ADR-0024). The default returns nothing, so a store without it still
-        answers questions, from the knowledge-base statements alone.
+        The latest delivery's values; for an article collected or kept but
+        never delivered, its summary, or its feed snippet when it has none
+        (ADR-0031). A pruned or unknown link is absent (ADR-0024). The default
+        returns nothing, so a store without it still answers questions, from
+        the knowledge-base statements alone.
         """
         return {}
 
@@ -232,6 +261,18 @@ class ArticleStore(ABC):
     def has_collected(self, link: str) -> bool:
         """Return whether ``link`` has been collected."""
         raise self._collection_unsupported()
+
+    def record_kept(
+        self, articles: list[NewsArticle], at: datetime | None = None
+    ) -> None:
+        """Keep ``articles`` for the knowledge base only, at ``at`` (now).
+
+        A kept article is never delivered or reported (ADR-0031). A link
+        already kept, collected or delivered is skipped.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} cannot keep articles for the knowledge base"
+        )
 
     def collected_since(self, start: datetime) -> list[NewsArticle]:
         """Return the articles collected after ``start`` and never delivered.
