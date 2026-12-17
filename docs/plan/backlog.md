@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.107 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.108 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2179,14 +2179,14 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-099 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** "what is rising" is a count, not a guess.
 
 **Acceptance Criteria:**
-- [ ] `dailyscout kb trends` ranks topics and organisations by the rise between the last window and the one before, shows both counts as numbers and the three most recent articles, and calls no model, per `@AC-research-7`
-- [ ] `--about` and `--area` narrow what is counted, per `@AC-research-8`; `--since` and `--limit` are validated
-- [ ] The MCP `trends` tool returns the same result as data, read-only, per `@AC-research-9`
+- [x] `dailyscout kb trends` ranks topics and organisations by the rise between the last window and the one before, shows both counts as numbers and the three most recent articles, and calls no model, per `@AC-research-7`
+- [x] `--about` and `--area` narrow what is counted, per `@AC-research-8`; `--since` and `--limit` are validated
+- [x] The MCP `trends` tool returns the same result as data, read-only, per `@AC-research-9`
 
 **Do Not:** count an article twice for the same topic.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 8 |
+| To Do | 7 |
 | In Progress | 0 |
-| Done | 84 |
+| Done | 85 |
 | Blocked | 0 |
