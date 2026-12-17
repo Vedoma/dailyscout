@@ -14,6 +14,7 @@ import json
 import logging
 import unicodedata
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from typing import Any
 
 import click
@@ -29,6 +30,7 @@ from ..plugins import (
 )
 from ..safe_text import is_web_link
 from ..store.base import ArticleStore, StoreError
+from .figures import Figures, describe, figures
 from .select import KBDocument, documents, select
 
 logger = logging.getLogger(__name__)
@@ -56,6 +58,11 @@ class AskResult:
     answer: KBAnswer | None = None
     #: the validated plan, when one was made (ADR-0032)
     plan: QuestionPlan | None = None
+
+    @property
+    def figures(self) -> Figures:
+        """What the answer is based on, counted from the selection (ADR-0032)."""
+        return figures(self.selected, self.plan.areas if self.plan else None)
 
     @property
     def status(self) -> str:
@@ -128,12 +135,10 @@ def _select(
     limit: int | None = None,
     plan: QuestionPlan | None = None,
 ) -> list[KBDocument]:
-    bound: int = config.get("kb_ask_max_articles", 20)
+    bound: int = config.get("kb_ask_max_articles", 30)
     if limit is not None:
         bound = max(1, min(limit, bound))
-    if plan is not None and plan.terms:
-        query = " ".join([query, *plan.terms])
-    return select(docs, query, bound)
+    return select(docs, query, bound, plan, datetime.now(timezone.utc))
 
 
 def _create_llm(config: dict[str, Any]) -> LLMAdapter:
@@ -245,7 +250,7 @@ def render_text(result: AskResult) -> str:
         f"{plain(text)} [{', '.join(str(n) for n in numbers)}]"
         for text, numbers in result.renumbered()
     ]
-    lines += ["", "Sources:"]
+    lines += ["", describe(result.figures), "", "Sources:"]
     for shown, document in result.sources():
         citation = document.citation
         parts = [plain(citation.title) or plain(citation.link)]
