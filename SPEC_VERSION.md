@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.106 |
+| **Spec Version** | 1.107 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -143,6 +143,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.104 | AMEND-2026-12-17-01 | 2026-12-17 | Vedoma | CHANGE-0017, first slice: store schema 7 — kept articles, topics and places | TASK-097 |
 | 1.105 | AMEND-2026-12-17-02 | 2026-12-17 | Vedoma | CHANGE-0017, second slice: topics, places and areas | TASK-099 |
 | 1.106 | AMEND-2026-12-17-03 | 2026-12-17 | Vedoma | CHANGE-0017, third slice: `kb_scope` — daily runs keep, builds extract kept articles | TASK-098 |
+| 1.107 | AMEND-2026-12-17-04 | 2026-12-17 | Vedoma | CHANGE-0017, fourth slice: topic and area pages | TASK-100 |
+
+### AMEND-2026-12-17-04
+
+- **Version bump:** 1.106 → 1.107
+- **Change:** CHANGE-0017, fourth slice (ADR-0031, What is rendered). `topics/<slug>.md` for
+  each topic named by at least `kb_min_mentions` articles and `areas/<slug>.md` for each
+  area with an article; the index lists both and counts kept articles; a kept article is
+  cited as `read`; the manifest's format is 2, and a format-1 manifest is honoured. §2.8.
+- **Affected tasks:** TASK-100
 
 ### AMEND-2026-12-17-03
 

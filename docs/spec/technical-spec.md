@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.106 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.107 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -920,10 +920,12 @@ give the same bytes (`@AC-kb-3`). With no citations it returns nothing.
 
 | File | Content |
 |---|---|
-| `index.md` | the number of articles, every organisation and theme page with its article count, and every month, newest first |
+| `index.md` | the number of articles (and, when some were kept but not delivered, how many), every organisation, theme, topic and area page with its article count, and every month, newest first |
 | `organisations/<slug>.md` | one statement per citing article, newest delivery first, each followed by its citation |
 | `themes/<slug>.md` | each article matched to that interest, newest first, with the organisation pages that cite it |
-| `timeline/<YYYY-MM>.md` | that month's articles, newest first, each with the organisation and theme pages that cite it |
+| `topics/<slug>.md` | <!-- AMENDED: AMEND-2026-12-17-04 --> one statement per citing article, newest first, each followed by its citation (ADR-0031) |
+| `areas/<slug>.md` | <!-- AMENDED: AMEND-2026-12-17-04 --> the area's places, most articles first, then its articles newest first, each with what it says happens in each of its places there (ADR-0031) |
+| `timeline/<YYYY-MM>.md` | that month's articles, newest first, each with the organisation, theme and topic pages that cite it |
 | `changelog.md` | per build, newest first: its time, how many articles it extracted, and the pages it created and changed, each with the articles that did it |
 
 - **Organisation pages.** Names are grouped ignoring case and titled by the spelling the
@@ -932,8 +934,15 @@ give the same bytes (`@AC-kb-3`). With no citations it returns nothing.
   `profile.watch` ignoring case, which needs one (`@AC-kb-1`).
 - **Theme pages.** One per current profile interest matched by at least one article; none
   without interests, and none for an interest no longer in the profile (`@AC-kb-9`).
+- <!-- AMENDED: AMEND-2026-12-17-04 --> **Topic pages** (ADR-0031). Topic names are grouped ignoring case
+  and spacing and titled by the spelling used most (ties: first in code-point order); a
+  page needs `kb_min_mentions` distinct citing articles (`@AC-kbinfo-7`).
+- **Area pages** (ADR-0031). One per area of §2.8's table with at least one article, listed
+  in the table's order. A place no area knows gets no page. Area pages are left out of the
+  timeline's lists, since every article concerns some area (`@AC-kbinfo-7`).
 - **Citations.** Each statement or entry cites `[title](link), source, delivered
-  YYYY-MM-DD` (`@AC-kb-2`). Text from the store is escaped with ADR-0019's Markdown escaping,
+  YYYY-MM-DD` (`@AC-kb-2`), <!-- AMENDED: AMEND-2026-12-17-04 --> or `read YYYY-MM-DD` for an article
+  kept but never delivered (ADR-0031). Text from the store is escaped with ADR-0019's Markdown escaping,
   and a link that is not `http(s)` renders as its title alone (`@AC-kb-8`).
 - **Paths.** Slugs are lower-case ASCII words joined by hyphens (`page` when nothing is
   left), and a collision takes `-2`, `-3`… in name order. A delivery time that is not
@@ -965,8 +974,9 @@ does, opens the store, then:
    sends them again (`@AC-kb-7`). A build with nothing new constructs no adapter and calls
    no model (`@AC-kb-3`).
 3. **Render** every file from the store (above).
-4. **Write** under `kb_path` (§2.2). The manifest `.dailyscout-kb.json` (`{"format": 1,
-   "files": [...]}`) lists every file the build wrote. If a file it is about to write
+4. **Write** under `kb_path` (§2.2). <!-- AMENDED: AMEND-2026-12-17-04 --> The manifest
+   `.dailyscout-kb.json` (`{"format": 2,
+   "files": [...]}`; 1 before ADR-0031, read the same way) lists every file the build wrote. If a file it is about to write
    exists and is not in the manifest, the build stops **before writing anything**, naming
    the file, and exits `1`; a file it would not write is left alone, and `notes/` is never
    read, written or deleted (`@AC-kb-5`). A file whose content is unchanged is not
@@ -1426,6 +1436,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.107 | 2026-12-17 | AMEND-2026-12-17-04: (CHANGE-0017): §2.8 — topic and area pages. |
 | 1.106 | 2026-12-17 | AMEND-2026-12-17-03: (CHANGE-0017): §2.2, §2.6, §2.8 — `kb_scope`. |
 | 1.105 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §2.4, §2.8 — topics and places in extraction; areas by code. |
 | 1.104 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §4.3 — schema version 7: kept articles, topics and places, citations' region. |
