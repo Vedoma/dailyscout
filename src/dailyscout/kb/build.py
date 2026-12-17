@@ -83,17 +83,32 @@ def main(config_path: str | None = None, verbose: bool = False) -> int:
         )
 
 
+def _scope(config: dict[str, Any]) -> dict[str, str]:
+    """``kb_pending``'s scope argument, passed only when it is not the default.
+
+    A third-party store written before ADR-0031 takes no scope; it keeps
+    working for a reader who has not chosen ``kb_scope: "kept"``.
+    """
+    return {"scope": "kept"} if config.get("kb_scope") == "kept" else {}
+
+
 def _build(config: dict[str, Any], store: ArticleStore) -> int:
     try:
-        pending_count = store.kb_pending_count()
+        store.kb_sync_delivered()
+        pending_count = store.kb_pending_count(**_scope(config))
         snapshot = store.kb_snapshot()
     except NotImplementedError as exc:
         logger.error("%s.", exc)
         return 1
+    except StoreError as exc:
+        logger.error("%s", exc)
+        return 1
 
     if pending_count == 0 and not snapshot.citations:
         logger.info(
-            "Nothing to build from yet: no delivered articles. Nothing written."
+            "Nothing to build from yet: no delivered or kept articles. Nothing written."
+            if _scope(config)
+            else "Nothing to build from yet: no delivered articles. Nothing written."
         )
         return 0
 
@@ -148,7 +163,7 @@ def _extract(
         return None
 
     limit: int = config.get("kb_max_articles_per_build", 300)
-    pending = store.kb_pending(limit)
+    pending = store.kb_pending(limit, **_scope(config))
     if pending_count > len(pending):
         logger.info(
             "Extracting %d of %d new article(s); %d left for later builds "
