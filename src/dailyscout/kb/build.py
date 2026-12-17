@@ -180,6 +180,12 @@ def _extract(
             for o in result.organisations
         ]
         mentions += [KBMention(link, "theme", theme) for theme in result.themes]
+        mentions += [
+            KBMention(link, "topic", t.name, t.statement) for t in result.topics
+        ]
+        mentions += [
+            KBMention(link, "place", p.name, p.statement) for p in result.places
+        ]
     if len(done) < len(pending):
         logger.warning(
             "%d article(s) could not be extracted and are left for a later build.",

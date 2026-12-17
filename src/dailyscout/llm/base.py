@@ -34,10 +34,18 @@ class ModelUsage:
 
 @dataclass(frozen=True)
 class OrganisationMention:
-    """An organisation an article concerns, and what the article says about it."""
+    """Something an article concerns, and what the article says about it.
+
+    Named for organisations (ADR-0023); topics and places (ADR-0031) take the
+    same shape, through the :data:`Mention` alias.
+    """
 
     name: str
     statement: str
+
+
+#: A named thing and what one article says about it (ADR-0031).
+Mention = OrganisationMention
 
 
 @dataclass
@@ -50,11 +58,17 @@ class ArticleMentions:
             statement; at most once per name, ignoring case.
         themes: Which of the reader's profile ``interests`` it concerns,
             each spelt exactly as in the profile.
+        topics: What it is about, each a short noun phrase with a statement
+            (ADR-0031); at most five, once per name ignoring case.
+        places: The places it concerns, each with what happens there
+            (ADR-0031); at most five, once per name ignoring case.
     """
 
     article: NewsArticle
     organisations: list[OrganisationMention] = field(default_factory=list)
     themes: list[str] = field(default_factory=list)
+    topics: list[Mention] = field(default_factory=list)
+    places: list[Mention] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
