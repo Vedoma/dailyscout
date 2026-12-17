@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.108 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.109 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2202,14 +2202,14 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-099 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the reader's words are not always the articles' words.
 
 **Acceptance Criteria:**
-- [ ] `LLMAdapter.plan_question` raises `NotImplementedError` by default; the four built-in adapters implement it with the `plan_search` tool, its usage recorded
-- [ ] Each field of the plan is validated within ADR-0032's bounds; a failure or an unusable answer is logged and asking goes on with the question's words, per `@AC-research-2`
-- [ ] `kb_ask_plan` (default `true`) is validated; with `false`, no planning call is made, per `@AC-research-10`
+- [x] `LLMAdapter.plan_question` raises `NotImplementedError` by default; the four built-in adapters implement it with the `plan_search` tool, its usage recorded
+- [x] Each field of the plan is validated within ADR-0032's bounds; a failure or an unusable answer is logged and asking goes on with the question's words, per `@AC-research-2`
+- [x] `kb_ask_plan` (default `true`) is validated; with `false`, no planning call is made, per `@AC-research-10`
 
 **Do Not:** let the plan add an article that the store does not hold.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 7 |
+| To Do | 6 |
 | In Progress | 0 |
-| Done | 85 |
+| Done | 86 |
 | Blocked | 0 |
