@@ -410,9 +410,16 @@ def kb_build(config: str | None, verbose: bool) -> None:
 
 @kb.command(name="ask")
 @click.argument("question")
+@click.option(
+    "--format",
+    "output",
+    default="text",
+    type=click.Choice(["text", "markdown"]),
+    help="Plain text (default), or Markdown to keep the answer.",
+)
 @click.option("--config", default=None, help="Path to config file.")
 @click.option("--verbose", is_flag=True, help="Set log level to DEBUG.")
-def kb_ask(question: str, config: str | None, verbose: bool) -> None:
+def kb_ask(question: str, output: str, config: str | None, verbose: bool) -> None:
     """Answer QUESTION from the knowledge base, citing its articles.
 
     Plans the search with one small call (unless kb_ask_plan is false),
@@ -423,7 +430,9 @@ def kb_ask(question: str, config: str | None, verbose: bool) -> None:
 
     config_path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
     raise SystemExit(
-        ask_main(question=question, config_path=config_path, verbose=verbose)
+        ask_main(
+            question=question, config_path=config_path, verbose=verbose, output=output
+        )
     )
 
 
