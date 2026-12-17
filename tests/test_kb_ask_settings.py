@@ -13,8 +13,9 @@ from src.dailyscout.config import _DEFAULT_CONFIG
 from src.dailyscout.config_schema import validate
 
 
-def test_defaults_to_twenty() -> None:
-    assert _DEFAULT_CONFIG["kb_ask_max_articles"] == 20
+def test_defaults_to_thirty() -> None:
+    """Thirty since ADR-0032, as an answer may cover several areas."""
+    assert _DEFAULT_CONFIG["kb_ask_max_articles"] == 30
 
 
 @pytest.mark.parametrize("value", [0, -3])
