@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.106 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.107 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2157,13 +2157,13 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-099 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the knowledge base stays readable without asking it anything.
 
 **Acceptance Criteria:**
-- [ ] `topics/<slug>.md` for each topic named by at least `kb_min_mentions` articles, and `areas/<slug>.md` for each area with an article, newest first with statements; the index links both, per `@AC-kbinfo-7`
-- [ ] Rendering stays deterministic and escapes stored text as ADR-0019 requires; `read_page` serves the new pages
+- [x] `topics/<slug>.md` for each topic named by at least `kb_min_mentions` articles, and `areas/<slug>.md` for each area with an article, newest first with statements; the index links both, per `@AC-kbinfo-7`
+- [x] Rendering stays deterministic and escapes stored text as ADR-0019 requires; `read_page` serves the new pages
 
 **Do Not:** call a model while rendering.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 9 |
+| To Do | 8 |
 | In Progress | 0 |
-| Done | 83 |
+| Done | 84 |
 | Blocked | 0 |

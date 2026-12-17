@@ -11,6 +11,7 @@ the CLI, the configuration schema and the adapter interfaces, as
 ## [Unreleased]
 
 ### Added
+- **Topic and area pages in the knowledge base.** `topics/` gets a page for each topic at least `kb_min_mentions` articles name, and `areas/` a page for each world area with its places and articles; the index lists both. An article kept but never delivered is cited as *read* rather than *delivered*
 - **The knowledge base can learn from every relevant article, not only the digest.** Set `"kb_scope": "kept"` and each daily run keeps the relevant articles its digest had no room for, up to `collect_max_per_run` (default 30). They are never summarised or delivered, so they cost nothing beyond the scoring already done, and the next `dailyscout kb build` extracts them with the delivered ones. The digest is the same articles as before. The default, `"delivered"`, changes nothing
 - **The knowledge base keeps what each article is about and where it happens.** `dailyscout kb build` now asks, for every article it extracts, for up to five topics (a technology, a treatment, a rule…) and up to five places (countries, the European Union or worldwide), each with one sentence of what the article says. Daily Scout, not the model, puts each place in one of seven world areas. Articles extracted before keep what they have and are not sent again
 
