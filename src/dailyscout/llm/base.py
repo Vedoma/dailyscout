@@ -108,6 +108,28 @@ class KBAnswer:
         return sorted({n for sentence in self.sentences for n in sentence.articles})
 
 
+@dataclass
+class QuestionPlan:
+    """How to search the knowledge base for one question (ADR-0032, 1. Planning).
+
+    Validated before use: it can only steer which stored articles are
+    selected, never add one.
+
+    Attributes:
+        terms: Words and short phrases an answering article would use.
+        areas: The world areas the question asks about or compares.
+        focus_area: The area the reader wants to apply what they learn to.
+        since_days: How recent the articles should be, or ``None``.
+        wants_suggestions: Whether the question asks what to do or apply.
+    """
+
+    terms: list[str] = field(default_factory=list)
+    areas: list[str] = field(default_factory=list)
+    focus_area: str | None = None
+    since_days: int | None = None
+    wants_suggestions: bool = False
+
+
 #: Usage per model name, as :meth:`LLMAdapter.usage` returns it.
 LLMUsage = dict[str, ModelUsage]
 
@@ -226,6 +248,19 @@ class LLMAdapter(ABC):
         """
         raise NotImplementedError(
             f"{type(self).__name__} does not support the knowledge base"
+        )
+
+    def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:
+        """Plan the search for *question*, with one small call (ADR-0032).
+
+        Not abstract, so an adapter written before planning keeps working;
+        asking then searches by the question's own words.
+
+        Returns:
+            The validated plan. Raises if the provider call fails.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support planning a question"
         )
 
     def answer_question(
