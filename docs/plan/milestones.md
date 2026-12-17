@@ -383,6 +383,41 @@ key-free route to an open catalog in every discipline it covered.
 **Ordering within M11.** The catalog first, because the settings check ids against it; the
 source on both; the bound and the limits on the source; the documentation last.
 
+## Milestone 12 — Research assistant
+
+**Spec sections:** §2.2 (Configuration), §2.3 (Sources), §2.4 (LLM adapters), §2.6
+(Orchestration), §2.8 (Knowledge base), §4.3 (Article store)
+**Depends on:** ADR-0023 and ADR-0024 (the knowledge base and asking it), ADR-0025
+(collection)
+**Exit criteria:** with `kb_scope: "kept"`, a daily run delivers the same digest and keeps
+the relevant articles it left out, never delivering them; `kb build` extracts them, with
+topics and places, and places map to areas by code. Topic and area pages render. `kb ask`
+plans the question, selects recent articles and shares the slots between the areas asked
+about, shows sections, figures counted by code, and suggestions that each cite articles
+from the call. `kb trends` ranks what is rising without a model, and the MCP server offers
+the same. `feed_collections` reads the three shipped collections, each feed checked.
+**Not yet met** — CHANGE-0017.
+
+### Deliverables
+
+- [ ] Schema 7: kept articles, topics and places
+- [ ] `kb_scope`
+- [ ] Topics, places and areas in extraction
+- [ ] Topic and area pages
+- [ ] `kb trends` and the MCP `trends` tool
+- [ ] Question planning
+- [ ] Planned selection and figures
+- [ ] Sections and suggestions
+- [ ] Feed collections, and three of them
+- [ ] Documentation
+
+**Why now:** the owner set this direction on 2026-12-17
+(`docs/product/brief-research-assistant.md`).
+
+**Ordering within M12.** The store first, because everything reads it; extraction before
+pages, trends and planning, which need topics and places; selection before the answer,
+which is given its figures. Collections are independent and run alongside.
+
 ## Critical Path
 
 ```
@@ -393,6 +428,7 @@ M1 + M3 ──────────────────────▶ M5
 M1 + M2 ──────────────────────▶ M7 (schedule + cost) ──▶ M8 (Substack, YouTube, blogs) ──▶ M9 (X)
                                 M7 ──▶ M10 (suggested prices)
 M4 (combined sources, article text) ──▶ M11 (research papers)
+M5 + M6 + M7 ─────────────────▶ M12 (research assistant)
 ```
 
 M3 depends only on M0, so it can run in parallel with M1 if there is capacity. M2 is the only
@@ -417,6 +453,9 @@ milestone with a hard upstream dependency on M1.
 | Scoring cost from busy disciplines | Medium — arXiv's AI categories alone list hundreds of papers a day | `papers.max_per_run` (default 200) bounds what is scored, shared by turns between catalogs; the log says what was left out |
 | A catalog moves or closes | Medium — a discipline silently returns nothing | Each catalog fails on its own and is named in the log; the catalog file is Daily Scout's to update, with a CHANGELOG entry |
 | A suggested price is wrong | Medium — a reader pastes a third party's late or wrong figure | The suggestion names its source and time and asks the reader to check; only the provider's own entry matches; nothing is written for the reader |
+| A suggestion read as advice | High — a reader acts on an inference as if a source said it | Suggestions are shown apart, labelled as Daily Scout's inference, each with the articles it rests on; one citing nothing is dropped; the guide says what they are not |
+| Research answers cost more | Medium — a planning call per question, up to 30 articles, kept articles to extract | `kb_ask_plan`, `kb_ask_max_articles`, `collect_max_per_run` and `kb_max_articles_per_build` bound it; every call is in the usage ledger |
+| Bundled feeds rot | Medium — a collection silently thins | Each dead feed is logged and skipped; the guide dates each collection's check; fixes ship in releases |
 
 ## Decisions Required Before Each Milestone
 
@@ -439,3 +478,6 @@ milestone with a hard upstream dependency on M1.
 | M9 | The X API, its configuration and its budget | **Decided** — ADR-0028 |
 | M10 | Where suggested prices come from, and what they may change | **Decided** — ADR-0029 |
 | M11 | Which catalogs, how they are read and bounded — a public config contract | **Decided** — ADR-0030 |
+| M12 | What the knowledge base learns from and keeps — a store and config contract | **Decided** — ADR-0031 |
+| M12 | How research questions are answered, and trends counted — a CLI, adapter and MCP contract | **Decided** — ADR-0032 |
+| M12 | Bundled feed collections — a public config contract | **Decided** — ADR-0033 |
