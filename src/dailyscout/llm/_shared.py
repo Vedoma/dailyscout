@@ -251,7 +251,7 @@ def _score(raw: Any) -> int | None:
 def _ignore(kind: str, entry: Any, reason: str) -> None:
     # repr() keeps model-controlled text on one line; the cap keeps it short.
     logger.warning(
-        "Ignored a %s answer from the model (%s): %s", kind, reason, repr(entry)[:200]
+        "Ignored part of the model's %s answer (%s): %s", kind, reason, repr(entry)[:200]
     )
 
 
