@@ -33,7 +33,7 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "kb_min_mentions": 3,
     "kb_max_articles_per_build": 300,
     "kb_scope": "delivered",
-    "kb_ask_max_articles": 20,
+    "kb_ask_max_articles": 30,
     "kb_ask_plan": True,
     "delivery_schedule": "daily",
     "delivery_weekday": "monday",

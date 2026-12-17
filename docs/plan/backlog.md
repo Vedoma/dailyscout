@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.109 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.110 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2225,14 +2225,14 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-102 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the right articles, from the right period and regions, and an honest count of them.
 
 **Acceptance Criteria:**
-- [ ] Selection weighs the plan's terms below the question's, puts recent articles first with `since_days`, and shares slots between the areas the plan names, per `@AC-research-1`, `-3`, `-4`; it stays deterministic and `search` agrees with `ask`
-- [ ] The figures (count, period, per area, areas with none, top topics) are computed from the selection alone, per `@AC-research-5`
-- [ ] `kb_ask_max_articles` defaults to 30
+- [x] Selection weighs the plan's terms below the question's, puts recent articles first with `since_days`, and shares slots between the areas the plan names, per `@AC-research-1`, `-3`, `-4`; it stays deterministic and `search` agrees with `ask`
+- [x] The figures (count, period, per area, areas with none, top topics) are computed from the selection alone, per `@AC-research-5`
+- [x] `kb_ask_max_articles` defaults to 30
 
 **Do Not:** let the model's answer change a figure.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 6 |
+| To Do | 5 |
 | In Progress | 0 |
-| Done | 86 |
+| Done | 87 |
 | Blocked | 0 |

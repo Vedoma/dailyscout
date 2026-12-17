@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.109 |
+| **Spec Version** | 1.110 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -146,6 +146,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.107 | AMEND-2026-12-17-04 | 2026-12-17 | Vedoma | CHANGE-0017, fourth slice: topic and area pages | TASK-100 |
 | 1.108 | AMEND-2026-12-17-05 | 2026-12-17 | Vedoma | CHANGE-0017, fifth slice: `kb trends` and the MCP `trends` tool | TASK-101 |
 | 1.109 | AMEND-2026-12-17-06 | 2026-12-17 | Vedoma | CHANGE-0017, sixth slice: planning the question | TASK-102 |
+| 1.110 | AMEND-2026-12-17-07 | 2026-12-17 | Vedoma | CHANGE-0017, seventh slice: planned selection and figures | TASK-103 |
+
+### AMEND-2026-12-17-07
+
+- **Version bump:** 1.109 → 1.110
+- **Change:** CHANGE-0017, seventh slice (ADR-0032, 2. Selecting; 3. Figures). With a plan,
+  selection scores its terms at half weight, puts articles within `since_days` first and
+  shares the slots between the areas it names; `kb_ask_max_articles` defaults to 30; the
+  figures (count, period, areas, missing areas, top topics) are counted from the selection
+  and printed before the sources. §2.2, §2.8, §6; api-contracts §1, §2.
+- **Affected tasks:** TASK-103
 
 ### AMEND-2026-12-17-06
 
