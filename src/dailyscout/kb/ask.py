@@ -81,7 +81,8 @@ class AskResult:
         ]
 
     def _shown(self) -> dict[int, int]:
-        assert self.answer is not None
+        if self.answer is None:
+            return {}
         return {number: i for i, number in enumerate(self.answer.cited(), 1)}
 
     def renumbered(self) -> list[tuple[str, list[int]]]:
