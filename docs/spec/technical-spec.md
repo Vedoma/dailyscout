@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.104 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.105 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -669,6 +669,18 @@ and ignored. Every article of an answered batch is returned, with nothing extrac
 nothing valid named it; a batch that fails or carries no tool call is logged and **left
 out**, so its articles stay unextracted for a later build. Usage is recorded as for scoring.
 
+<!-- AMENDED: AMEND-2026-12-17-02 -->
+**Topics and places** (ADR-0031). The prompt also asks for at most 5 **topics** the article is
+about (a technology, a treatment, a product category, a practice, a rule or a policy), each
+a short English noun phrase of at most 60 characters, and at most 5 **places** it concerns,
+each a country's usual English short name, `European Union` or `Worldwide`, of at most 60
+characters, each with one sentence of at most 300 of what the article says. Both lists are
+required by the schema (`maxItems` 5) and validated as organisations are: within bounds,
+once per name ignoring case, at most 5; anything else is logged and ignored, and the rest of
+the answer counts (`@AC-kbinfo-6`). An article without a summary (a kept one) is shown with
+its feed snippet as `<snippet>` in place of `<summary>`. `kb build` stores topics and places
+as mentions of kind `topic` and `place` (`@AC-kbinfo-4`).
+
 <!-- AMENDED: AMEND-2026-12-01-04 -->
 **`answer_question`** (ADR-0024) — used only when the knowledge base is asked (§2.8). One
 forced call of the `answer_question` tool to `model_summarize` (else `model`), carrying the
@@ -1017,6 +1029,14 @@ among them, so no path reaches the filesystem, and an unknown one is a tool erro
 to `index.md`. Text fields have control characters removed, and a link that is not
 `http(s)` is returned as `null`. Every problem `kb ask` reports in one line is a tool error
 with that line. Opening the store migrates an older schema in place, as every command does.
+
+<!-- AMENDED: AMEND-2026-12-17-02 -->
+**Areas, by code** (ADR-0031). `kb/areas.py` maps place names and common aliases (`USA`,
+`UK`, `EU`, `South Korea`) to one of seven areas: Europe, North America, Latin America and
+the Caribbean, Asia-Pacific, Middle East and North Africa, Sub-Saharan Africa, Worldwide.
+Names match ignoring case and surrounding whitespace; a place it does not know belongs to no
+area, and the model never names an area (`@AC-kbinfo-5`). An article's areas are those of
+its places.
 
 ## 3. API Contracts
 
@@ -1387,6 +1407,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.105 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §2.4, §2.8 — topics and places in extraction; areas by code. |
 | 1.104 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §4.3 — schema version 7: kept articles, topics and places, citations' region. |
 | 1.103 | 2026-12-14 | AMEND-2026-12-14-01: api-contracts §5 — version 0.7.0 (no technical-spec section changed). |
 | 1.102 | 2026-12-12 | AMEND-2026-12-12-06: CHANGE-0016 delivered — research papers as a source; spec audited (§1.1, §1.2, §2.3). |

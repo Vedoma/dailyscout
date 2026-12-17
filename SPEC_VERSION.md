@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.104 |
+| **Spec Version** | 1.105 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -141,6 +141,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.102 | AMEND-2026-12-12-06 | 2026-12-12 | Vedoma | CHANGE-0016 delivered: research papers as a source; spec audited; M11 met in code | TASK-091 … TASK-096 |
 | 1.103 | AMEND-2026-12-14-01 | 2026-12-14 | Vedoma | api-contracts §5: the package version is 0.7.0 | — |
 | 1.104 | AMEND-2026-12-17-01 | 2026-12-17 | Vedoma | CHANGE-0017, first slice: store schema 7 — kept articles, topics and places | TASK-097 |
+| 1.105 | AMEND-2026-12-17-02 | 2026-12-17 | Vedoma | CHANGE-0017, second slice: topics, places and areas | TASK-099 |
+
+### AMEND-2026-12-17-02
+
+- **Version bump:** 1.104 → 1.105
+- **Change:** CHANGE-0017, second slice (ADR-0031, Topics and places; Areas, by code).
+  Extraction asks for at most five topics and five places per article, each with a
+  statement, validated as organisations are, and stored as mentions of kind `topic` and
+  `place`; an unsummarised article is shown with its snippet. `kb/areas.py` maps places to
+  seven world areas by code. §2.4, §2.8; api-contracts §3.2.
+- **Affected tasks:** TASK-099
 
 ### AMEND-2026-12-17-01
 

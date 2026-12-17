@@ -19,17 +19,21 @@ from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from ..profile import resolve_profile
 from ._shared import UNTRUSTED_NOTICE, _article_index, _article_xml, _ignore
-from .base import ArticleMentions, OrganisationMention
+from .base import ArticleMentions, Mention, OrganisationMention
 
 logger = logging.getLogger(__name__)
 
 TOOL_NAME = "extract_mentions"
 TOOL_DESCRIPTION = (
-    "Return, for each article, the organisations it concerns and the reader's "
-    "interests it matches."
+    "Return, for each article, the organisations it concerns, the reader's "
+    "interests it matches, what it is about and where it happens."
 )
 MAX_NAME = 80
 MAX_STATEMENT = 300
+#: Topics and places (ADR-0031): at most this many per article, each name at
+#: most MAX_SHORT_NAME characters.
+MAX_PER_ARTICLE = 5
+MAX_SHORT_NAME = 60
 
 
 def interests(config: dict[str, Any]) -> list[str]:
@@ -55,7 +59,21 @@ def build_extract_system(config: dict[str, Any]) -> str:
         "products or places). Give each its usual name, in at most "
         f"{MAX_NAME} characters, and one sentence, in at most {MAX_STATEMENT} "
         "characters, stating what this article says about it. Use only what the "
-        "article says.\n\n" + themes + "\n\n" + UNTRUSTED_NOTICE
+        "article says.\n\n"
+        f"List at most {MAX_PER_ARTICLE} topics the article is about: a technology, "
+        "a treatment, a product category, a practice, a rule or a policy. Name "
+        f"each as a short noun phrase in English, in at most {MAX_SHORT_NAME} "
+        "characters, lower case unless it is a proper name, the same way each "
+        "time (for example 'telemedicine', 'canine vaccines', 'EU AI Act'), with "
+        "one sentence of what the article says about it.\n\n"
+        f"List at most {MAX_PER_ARTICLE} places the article concerns: each "
+        "country by its usual English short name (for example 'Germany', "
+        "'United States', 'South Korea'), or 'European Union' for the EU as a "
+        "whole, or 'Worldwide' for the whole world, with one sentence of what "
+        "happens there. Give no place the article does not concern.\n\n"
+        + themes
+        + "\n\n"
+        + UNTRUSTED_NOTICE
     )
 
 
@@ -89,8 +107,16 @@ def tool_parameters(config: dict[str, Any]) -> dict[str, Any]:
                             },
                         },
                         "themes": {"type": "array", "items": theme},
+                        "topics": _named_list(),
+                        "places": _named_list(),
                     },
-                    "required": ["article_number", "organisations", "themes"],
+                    "required": [
+                        "article_number",
+                        "organisations",
+                        "themes",
+                        "topics",
+                        "places",
+                    ],
                 },
             }
         },
@@ -98,15 +124,38 @@ def tool_parameters(config: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _named_list() -> dict[str, Any]:
+    """The schema of a list of topics or places, each with a statement."""
+    return {
+        "type": "array",
+        "maxItems": MAX_PER_ARTICLE,
+        "items": {
+            "type": "object",
+            "properties": {
+                "name": {"type": "string", "maxLength": MAX_SHORT_NAME},
+                "statement": {"type": "string", "maxLength": MAX_STATEMENT},
+            },
+            "required": ["name", "statement"],
+        },
+    }
+
+
 def format_articles_for_extraction(articles: list[NewsArticle]) -> str:
-    """One ``<article>`` element per article: title, source, summary, reason."""
+    """One ``<article>`` element per article: title, source, summary, reason.
+
+    An article kept without a summary (ADR-0031) gives its feed snippet instead.
+    """
     return "\n\n".join(
         _article_xml(
             number,
             [
                 ("title", article.title),
                 ("source", article.source),
-                ("summary", article.summary),
+                (
+                    ("summary", article.summary)
+                    if article.summary
+                    else ("snippet", article.description)
+                ),
                 ("reason", article.reasoning),
             ],
         )
@@ -120,6 +169,39 @@ def _text(raw: Any, limit: int) -> str | None:
         return None
     text = " ".join(raw.split())
     return text if 0 < len(text) <= limit else None
+
+
+def _named(raw: Any, what: str) -> list[Mention]:
+    """Validate a list of topics or places, as organisations are (ADR-0031).
+
+    A name of at most ``MAX_SHORT_NAME`` characters and a statement of at most
+    ``MAX_STATEMENT``, once per name ignoring case, at most
+    ``MAX_PER_ARTICLE``; anything else is ignored and logged (``@AC-kbinfo-6``).
+    """
+    kept: list[Mention] = []
+    names: set[str] = set()
+    for item in raw if isinstance(raw, list) else []:
+        name = (
+            _text(item.get("name"), MAX_SHORT_NAME) if isinstance(item, dict) else None
+        )
+        statement = (
+            _text(item.get("statement"), MAX_STATEMENT)
+            if isinstance(item, dict)
+            else None
+        )
+        if name is None or statement is None:
+            _ignore("extraction", item, f"{what} name or statement missing or too long")
+            continue
+        if name.casefold() in names:
+            continue
+        if len(kept) == MAX_PER_ARTICLE:
+            _ignore("extraction", item, f"more than {MAX_PER_ARTICLE} {what}s")
+            continue
+        names.add(name.casefold())
+        kept.append(Mention(name, statement))
+    if raw is not None and not isinstance(raw, list):
+        _ignore("extraction", raw, f"{what}s not a list")
+    return kept
 
 
 def apply_mentions(
@@ -171,6 +253,8 @@ def apply_mentions(
                 continue
             names.add(name.casefold())
             mentions.organisations.append(OrganisationMention(name, statement))
+        mentions.topics = _named(entry.get("topics"), "topic")
+        mentions.places = _named(entry.get("places"), "place")
         themes = entry.get("themes")
         for theme in themes if isinstance(themes, list) else []:
             if theme not in wanted:

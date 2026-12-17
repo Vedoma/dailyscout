@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.51 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.52 | **Status:** Draft | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -346,6 +346,10 @@ article concerns, spelt as in the profile. An article missing from the result wa
 processed and may be sent again. The default implementation raises `NotImplementedError`
 naming the adapter, so an adapter written before it keeps working and `dailyscout kb build`
 reports it unsupported. All four built-in adapters implement it.
+<!-- AMENDED: AMEND-2026-12-17-02 --> Since ADR-0031, `ArticleMentions` also has `topics` and `places`,
+each a list of at most five `Mention(name, statement)` (`Mention` is `OrganisationMention`),
+with a name of at most 60 characters and a statement of at most 300, once per name ignoring
+case; both default to empty, so an adapter that sets neither keeps working.
 
 <!-- AMENDED: AMEND-2026-12-01-04 -->
 `answer_question` answers a question of at most 500 characters from the given articles
@@ -587,6 +591,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.52 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §3.2 — `ArticleMentions.topics` and `places`. |
 | 1.51 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §3.5 — `record_kept`, `kb_sync_delivered`, `kb_pending` scope, topics and places. |
 | 1.50 | 2026-12-14 | AMEND-2026-12-14-01: §5 — the package version is 0.7.0. |
 | 1.49 | 2026-12-12 | AMEND-2026-12-12-04: (CHANGE-0016): §2 names the `papers` source. |

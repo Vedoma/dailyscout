@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.104 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.105 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2134,14 +2134,14 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-097 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** trends need topics and regions need places.
 
 **Acceptance Criteria:**
-- [ ] The extraction tool asks for at most 5 topics and 5 places per article, each with a statement; the four built-in adapters send it, per `@AC-kbinfo-4`
-- [ ] A topic or place outside its bounds is ignored and logged, and the rest of the answer counts, per `@AC-kbinfo-6`
-- [ ] `kb/areas.py` maps place names and aliases to the seven areas ignoring case; an unknown place belongs to no area, per `@AC-kbinfo-5`; a test pins that every value is one of the seven
+- [x] The extraction tool asks for at most 5 topics and 5 places per article, each with a statement; the four built-in adapters send it, per `@AC-kbinfo-4`
+- [x] A topic or place outside its bounds is ignored and logged, and the rest of the answer counts, per `@AC-kbinfo-6`
+- [x] `kb/areas.py` maps place names and aliases to the seven areas ignoring case; an unknown place belongs to no area, per `@AC-kbinfo-5`; a test pins that every value is one of the seven
 
 **Do Not:** let the model name an area.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 11 |
+| To Do | 10 |
 | In Progress | 0 |
-| Done | 81 |
+| Done | 82 |
 | Blocked | 0 |
