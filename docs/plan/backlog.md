@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.105 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.106 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2110,15 +2110,15 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-097 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** the knowledge base learns from what a run judged relevant, not only from the digest.
 
 **Acceptance Criteria:**
-- [ ] `kb_scope` accepts `delivered` (default) and `kept`; anything else fails `check`; `kept` with a store that cannot keep fails the run's start-up check
-- [ ] With `kept`, a daily run delivers the same digest as with `delivered` and then keeps up to `collect_max_per_run` further relevant articles, unsummarised, per `@AC-kbinfo-1`
-- [ ] With `kept`, `kb build` extracts delivered, collected and kept articles once per link, oldest first, within `kb_max_articles_per_build`; an unsummarised article is presented with its snippet; with `delivered`, only delivered articles, per `@AC-kbinfo-2`
-- [ ] A kept article delivered later is marked delivered at the next build
+- [x] `kb_scope` accepts `delivered` (default) and `kept`; anything else fails `check`; `kept` with a store that cannot keep fails the run's start-up check
+- [x] With `kept`, a daily run delivers the same digest as with `delivered` and then keeps up to `collect_max_per_run` further relevant articles, unsummarised, per `@AC-kbinfo-1`
+- [x] With `kept`, `kb build` extracts delivered, collected and kept articles once per link, oldest first, within `kb_max_articles_per_build`; an unsummarised article is presented with its snippet; with `delivered`, only delivered articles, per `@AC-kbinfo-2`
+- [x] A kept article delivered later is marked delivered at the next build
 
 **Do Not:** summarise a kept article.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 10 |
+| To Do | 9 |
 | In Progress | 0 |
-| Done | 82 |
+| Done | 83 |
 | Blocked | 0 |
