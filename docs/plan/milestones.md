@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.109 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.110 | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -406,7 +406,7 @@ the same. `feed_collections` reads the three shipped collections, each feed chec
 - [x] Topic and area pages
 - [x] `kb trends` and the MCP `trends` tool
 - [x] Question planning
-- [ ] Planned selection and figures
+- [x] Planned selection and figures
 - [ ] Sections and suggestions
 - [ ] Feed collections, and three of them
 - [ ] Documentation
