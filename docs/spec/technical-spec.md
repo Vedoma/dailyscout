@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.109 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.110 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -213,7 +213,7 @@ file present, a copy of the defaults is returned.
 | `kb_min_mentions` | `3` |
 | `kb_max_articles_per_build` | `300` |
 | `kb_scope` | `"delivered"` |
-| `kb_ask_max_articles` | `20` |
+| `kb_ask_max_articles` | `30` |
 | `kb_ask_plan` | `true` |
 | `delivery_schedule` | `"daily"` |
 | `delivery_weekday` | `"monday"` |
@@ -1008,7 +1008,23 @@ from a selection of the cited articles.
   delivery first and then by link. A document with no token in common with the question is
   never selected, so a question sharing no word with the history selects nothing
   (`@AC-ask-3`).
-- **Bound.** At most `kb_ask_max_articles` documents are kept (`@AC-ask-5`).
+- **Bound.** At most `kb_ask_max_articles` documents are kept (`@AC-ask-5`); <!-- AMENDED: AMEND-2026-12-17-07 -->
+  30 by default since ADR-0032 (20 before), as an answer may cover several areas.
+- <!-- AMENDED: AMEND-2026-12-17-07 --> **With a plan** (ADR-0032): the plan's terms are scored at weight
+  ½ beside the question's own words at weight 1 (`@AC-research-1`); with `since_days`,
+  articles read within that many days of now come before older ones, each group in rank
+  order (`@AC-research-3`); and when the plan names two or more areas (a focus area counts),
+  each area gets `bound ÷ areas` slots, filled by rank from the articles concerning it, and
+  the slots left go to the best remaining articles, the result keeping rank order
+  (`@AC-research-4`). Selection takes the plan and the time as arguments, so it stays
+  deterministic, and `search` with the same plan selects what `ask` does.
+- <!-- AMENDED: AMEND-2026-12-17-07 --> **Figures** (`kb/figures.py`, ADR-0032 §3), counted from the
+  selection alone before the model is asked: how many articles, the first and last day
+  they were read, how many concern each area (in area order), how many concern no known
+  area (stated only beside known ones), the areas the plan named that none concerns, and
+  the eight topics named most. `kb ask` prints them as one line before the sources, e.g.
+  `Based on 24 articles read 2026-09-14 to 2026-12-16: Europe 9, North America 11. No
+  articles concern Latin America and the Caribbean.` (`@AC-research-5`).
 - <!-- AMENDED: AMEND-2026-12-17-06 --> **Planning** (ADR-0032). With `kb_ask_plan` (the default),
   `kb ask` and the MCP `ask` tool first read the store (so a missing knowledge base costs no
   call), then make one forced `plan_search` call through `plan_question`, on `model_filter`
@@ -1371,7 +1387,7 @@ nothing new costs no model call.
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
 A question to the knowledge base (`kb ask`, or the MCP server's `ask` tool) costs at most one
-call on `model_summarize`, carrying at most `kb_ask_max_articles` (default 20) articles,
+call on `model_summarize`, carrying at most `kb_ask_max_articles` (default 30) articles,
 <!-- AMENDED: AMEND-2026-12-17-06 --> plus, with `kb_ask_plan` (the default), one small planning call on
 `model_filter`; with planning off, none when no stored article shares a word with it. Its
 usage and cost are logged the same way.
@@ -1465,6 +1481,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.110 | 2026-12-17 | AMEND-2026-12-17-07: (CHANGE-0017): §2.2, §2.8, §6 — planned selection and figures. |
 | 1.109 | 2026-12-17 | AMEND-2026-12-17-06: (CHANGE-0017): §2.2, §2.8, §6 — planning the question. |
 | 1.108 | 2026-12-17 | AMEND-2026-12-17-05: (CHANGE-0017): §2.8 — trends. |
 | 1.107 | 2026-12-17 | AMEND-2026-12-17-04: (CHANGE-0017): §2.8 — topic and area pages. |
