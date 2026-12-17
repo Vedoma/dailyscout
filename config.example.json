@@ -61,6 +61,13 @@
   "_x_comment": "Optional: add \"x\" to source to read X accounts through the official API with your X_BEARER_TOKEN. Find each account's id once with: dailyscout discover https://x.com/<handle>. Every post read costs money: max_posts_per_run bounds a run, and monthly_budget (with prices.sources.x.post_read from X's pricing page) bounds a month. Example: \"x\": {\"accounts\": [{\"username\": \"acme\", \"id\": \"1234567890\"}], \"max_posts_per_run\": 100, \"monthly_budget\": 20}",
   "_papers_comment": "Optional: add \"papers\" to source to read new research papers by discipline from arXiv, HAL and preprint servers through Crossref, with no key. Ids: ai, computer-science, mathematics, statistics, physics, astronomy, materials, engineering, economics, biology, medicine, chemistry, earth-sciences, agriculture, psychology, social-sciences, humanities, multidisciplinary. Every paper passed on is scored: max_per_run (default 200) bounds a run. contact_email is sent to Crossref only. Example: \"papers\": {\"disciplines\": [\"ai\", \"chemistry\"], \"max_per_run\": 200}",
 
+  "_feed_collections_comment": "Optional: bundled, checked feed collections to read with the rss source, instead of or beside your feed_path file: default (the 24 tech and business feeds), health-ai, health-regulation, veterinary. Example: \"feed_collections\": [\"default\", \"health-ai\"]",
+
+  "_knowledge_base_comment": "For dailyscout kb build, ask and trends. kb_scope \"kept\" lets the knowledge base learn from every relevant article a run scored (up to collect_max_per_run beyond the digest, never summarised or delivered), not only the digest. kb_ask_plan has one small call plan each question's search; false matches the question's words alone.",
+  "kb_scope": "delivered",
+  "kb_ask_plan": true,
+  "kb_ask_max_articles": 30,
+
   "_youtube_comment": "Optional: have a Gemini model watch the best-scored YouTube videos (at most youtube_max_videos_per_run per run) and summarise what they say. Needs GOOGLE_API_KEY and pip install \"dailyscout[gemini]\" whatever llm_provider is. youtube_video_model has no default: name a current Gemini model that accepts video. Costs tokens per minute of video.",
   "youtube_video_analysis": false,
   "youtube_max_videos_per_run": 3,

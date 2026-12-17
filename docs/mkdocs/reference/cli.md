@@ -265,7 +265,8 @@ the reason; a list that knows none of your models exits `0` and says so.
 
 ## `dailyscout kb build`
 
-Build or update the [knowledge base](../guides/knowledge-base.md) from delivered articles.
+Build or update the [knowledge base](../guides/knowledge-base.md) from delivered articles,
+and with `kb_scope: "kept"` from the relevant articles runs kept for it.
 
 ```
 Usage: dailyscout kb build [OPTIONS]
@@ -289,26 +290,63 @@ Sends each delivered article not yet extracted to the scoring model, at most
 ## `dailyscout kb ask`
 
 Answer a question from the [knowledge base](../guides/knowledge-base.md#asking-it-a-question),
-citing the articles each sentence comes from.
+citing the articles each sentence and suggestion comes from.
 
 ```
 Usage: dailyscout kb ask [OPTIONS] QUESTION
 
 Options:
-  --config TEXT  Path to config file.
-  --verbose      Set log level to DEBUG.
+  --format [text|markdown]  Plain text (default), or Markdown to keep the
+                            answer.
+  --config TEXT             Path to config file.
+  --verbose                 Set log level to DEBUG.
 ```
 
-Picks at most `kb_ask_max_articles` stored articles that match the question and asks your
-summarising model once, from those alone. Prints each sentence with its source numbers, then
-the sources. A question that matches no stored article calls no model. The question is at
-most 500 characters.
+Plans the search with one small call to your scoring model (unless `kb_ask_plan` is
+`false`), picks at most `kb_ask_max_articles` stored articles, recent ones first and a share
+for each region the question names, and asks your summarising model once, from those
+alone. Prints the answer in sections, then any suggestions under a label saying they are
+Daily Scout's inference, then the figures it rests on, then the sources. With planning off,
+a question that matches no stored article calls no model. The question is at most 500
+characters.
 
 | Exit code | Meaning |
 | --- | --- |
 | `0` | Answered; or nothing stored matches the question; or the matching articles do not answer it |
 | `1` | No knowledge base built yet; an empty or over-long question; invalid configuration; or the store, provider or model call failed |
 | `2` | Command-line usage error |
+
+## `dailyscout kb trends`
+
+Show which topics and organisations are rising in the
+[knowledge base](../guides/knowledge-base.md#what-is-rising-trends). Calls no model.
+
+```
+Usage: dailyscout kb trends [OPTIONS]
+
+Options:
+  --since TEXT           The window to compare with the one before: 30d, 12w,
+                         6m. Default 90d.
+  --about TEXT           Count only the articles these words select.
+  --area [europe|north america|...]
+                         Count only the articles concerning this world area.
+  --limit INTEGER RANGE  Most topics and organisations to list, each. Default
+                         15.  [1<=x<=100]
+  --config TEXT          Path to config file.
+  --verbose              Set log level to DEBUG.
+```
+
+Counts, for each topic and organisation, the articles that named it in the last window and
+in the one before, and lists those named by at least two recent articles, by how much they
+rose, each with both counts and its three latest articles. `--area` takes Europe, North
+America, Latin America and the Caribbean, Asia-Pacific, Middle East and North Africa,
+Sub-Saharan Africa or Worldwide, in any case.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | Printed what rose, or that nothing has |
+| `1` | No knowledge base built yet; invalid configuration; or the store cannot be used |
+| `2` | Command-line usage error, an unknown area or a period it cannot read |
 
 ## `dailyscout kb serve`
 
@@ -324,8 +362,8 @@ Options:
   --verbose      Set log level to DEBUG.
 ```
 
-Runs until the client disconnects; logs go to stderr. Its tools are `search` and
-`read_page`, which call no model, and `ask`.
+Runs until the client disconnects; logs go to stderr. Its tools are `search`, `read_page`
+and `trends`, which call no model, and `ask`.
 
 | Exit code | Meaning |
 | --- | --- |
