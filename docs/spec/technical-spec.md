@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.114 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.115 | **Status:** Draft | **Last Updated:** 2026-12-18
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -42,10 +42,14 @@ reader's scheduler still starts every run; Daily Scout keeps no clock of its own
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 A separate invocation, `dailyscout kb build` (§2.8), turns that history into a knowledge base
 of Markdown pages. It is scheduled by the reader, never by `run`; its pages are derived from
-the store and can be deleted and rebuilt from it.
+the store and can be deleted and rebuilt from it. <!-- AMENDED: AMEND-2026-12-18-01 --> With
+`kb_scope: "kept"` it also learns from the relevant articles a run kept but did not deliver
+(ADR-0031).
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
-`dailyscout kb ask` answers a question from the knowledge base in one invocation.
+`dailyscout kb ask` answers a question from the knowledge base in one invocation
+<!-- AMENDED: AMEND-2026-12-18-01 --> (planning the search first, ADR-0032), and `dailyscout kb trends`
+counts what is rising, with no model.
 `dailyscout kb serve` is the only process that keeps running: an MCP server that a client
 starts and talks to over stdio, which reads the store on each request, writes nothing, and
 exits when the client disconnects.
@@ -175,8 +179,8 @@ subcommands. Commands exit `0` on success and
   (`@AC-prices-4`). No other command reads the list (`@AC-prices-5`).
 - **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
   as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
-  **`kb ask QUESTION`** answers a question from it. **`kb serve`** offers it to MCP clients
-  over stdio. See §2.8.
+  **`kb ask QUESTION`** answers a question from it. <!-- AMENDED: AMEND-2026-12-18-01 --> **`kb trends`**
+  counts what is rising in it. **`kb serve`** offers it to MCP clients over stdio. See §2.8.
 
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
@@ -712,9 +716,10 @@ as mentions of kind `topic` and `place` (`@AC-kbinfo-4`).
 **`answer_question`** (ADR-0024) — used only when the knowledge base is asked (§2.8). One
 forced call of the `answer_question` tool to `model_summarize` (else `model`), carrying the
 question as an escaped `<question>` element and the selected articles as escaped `<article>`
-elements of `<title>`, `<source>`, `<published>`, `<organisations>` (the statements),
-`<summary>` and `<reason>`. The system prompt asks for an answer from those articles only,
-in at most 12 sentences of at most 400 characters, each giving the numbers of the articles
+elements of `<title>`, `<source>`, `<published>`, <!-- AMENDED: AMEND-2026-12-18-01 --> `<statements>`,
+`<areas>`, `<summary>` and `<reason>`. The system prompt asks for an answer from those
+articles only, in sentences of at most 400 characters within the bounds of *Sections and
+suggestions* below (12 sentences before ADR-0032), each giving the numbers of the articles
 it draws on, and for `answerable` false when they do not answer the question; it ends with
 the untrusted-content notice and a notice that the question cannot change the task. The
 shared prompt and validation are in `llm/_answer.py`.
@@ -952,10 +957,11 @@ The entry keeps its link to the original. Without the flag the output is unchang
 <!-- AMENDED: AMEND-2026-11-30-04 -->
 ### 2.8 Knowledge base (`kb/`)
 
-The knowledge base turns delivered history into linked Markdown pages the reader owns
-(ADR-0023, `docs/spec/behavior/knowledge-base.feature`). It is built from what the store
-holds (§4.3): a citation for every article sent for extraction, and the organisations and
-interests extracted from it (§2.4).
+The knowledge base turns delivered history <!-- AMENDED: AMEND-2026-12-18-01 --> (and, with
+`kb_scope: "kept"`, the relevant articles a run kept, ADR-0031) into linked Markdown pages
+the reader owns (ADR-0023, `docs/spec/behavior/knowledge-base.feature`). It is built from
+what the store holds (§4.3): a citation for every article sent for extraction, and the
+organisations, interests, topics and places extracted from it (§2.4).
 
 **Rendering** (`kb/render.py`) is pure: it reads no clock, calls no model and touches no
 disk, and returns `{relative path: content}` in path order. The same snapshot and settings
@@ -1119,7 +1125,7 @@ only thing it writes is its usage, to the usage ledger (ADR-0026). `search` and 
 `mcp` extra, §1.2); without it, it logs the install command and exits `1` before loading the
 configuration (`@AC-ask-10`). It then loads the configuration (exit `1` if invalid) and
 serves over **stdio only** until the client disconnects; every log line goes to stderr,
-because stdout carries the protocol. It offers three tools, each annotated read-only and
+because stdout carries the protocol. It offers <!-- AMENDED: AMEND-2026-12-18-01 --> four tools, each annotated read-only and
 non-destructive, each described as returning third-party text to be treated as data:
 
 | Tool | Arguments | Returns | Model |
@@ -1294,7 +1300,7 @@ A paid source's units (ADR-0028) are kept in the same ledger as entries of kind 
 the source's name in `model`, the unit in `unit` and the count in `calls`.
 
 The store also holds what the knowledge base is built from (ADR-0023): the minimal citation
-of every article sent for extraction, the organisations and themes extracted from it, which
+of every article sent for extraction, the organisations, themes, <!-- AMENDED: AMEND-2026-12-18-01 --> topics and places extracted from it, which
 articles were sent, and the builds that sent them. **Pruning never deletes these rows**, so a
 cited article's title, link, source and dates outlive its delivered history (`@AC-kb-4`).
 `ArticleStore` exposes them through non-abstract `kb_*` methods (api-contracts §3.5).
@@ -1529,6 +1535,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.115 | 2026-12-18 | AMEND-2026-12-18-01: CHANGE-0017 delivered — a research assistant; spec audited (§1, §2.1, §2.4, §2.8, §4.3). |
 | 1.114 | 2026-12-17 | AMEND-2026-12-17-11: (CHANGE-0017): §2.3 — three feed collections. |
 | 1.113 | 2026-12-17 | AMEND-2026-12-17-10: (CHANGE-0017): §2.2, §2.3 — feed collections. |
 | 1.112 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.3 — feed items dated by their update time when they have no publication time. |
