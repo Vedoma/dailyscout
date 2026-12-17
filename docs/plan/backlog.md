@@ -7,11 +7,12 @@
 > deliverable decomposed after its ADR; all are done. M5, the knowledge base, is decomposed
 > after ADR-0023 (CHANGE-0008), and M6, asking it, after ADR-0024 (CHANGE-0009). M7 is
 > decomposed after ADR-0025 and ADR-0026 (CHANGE-0010, CHANGE-0011), and M8 after ADR-0027
-> (CHANGE-0012), M9 after ADR-0028 (CHANGE-0013), M10 after ADR-0029 (CHANGE-0014), and M11
-> after ADR-0030 (CHANGE-0016).
+> (CHANGE-0012), M9 after ADR-0028 (CHANGE-0013), M10 after ADR-0029 (CHANGE-0014), M11
+> after ADR-0030 (CHANGE-0016), and M12 after ADR-0031–ADR-0033 (CHANGE-0017).
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-097**. TASK-096 is defined in
+> The next free id is **TASK-110**. TASK-109 is defined in
+> `docs/changes/CHANGE-0017-research-assistant/tasks.md`. TASK-096 is defined in
 > `docs/changes/archive/CHANGE-0016-research-papers/tasks.md`. TASK-089 and TASK-090 are defined in
 > `docs/changes/archive/CHANGE-0015-digest-wording/tasks.md`. TASK-088 is defined in
 > `docs/changes/archive/CHANGE-0014-price-suggestions/tasks.md`. TASK-084 is defined in
@@ -2071,6 +2072,284 @@ Decomposed after ADR-0030 (CHANGE-0016).
 
 ---
 
+## Milestone 12 — Research assistant
+
+Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
+
+### TASK-097: Store kept articles, topics and places (schema 7)
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0031 (What is stored), technical-spec §4.3, api-contracts §3.5 |
+| **ADR Reference** | ADR-0031 |
+| **Milestone** | 12 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** everything else in M12 reads what this stores.
+
+**Acceptance Criteria:**
+- [ ] A schema-6 store opens as schema 7 in place: `kb_mentions` accepts `topic` and `place` with every row kept, `kb_citations` gains `region` and `delivered`, `collected_articles` gains `kept_only`, per `@AC-kbinfo-8`
+- [ ] `record_kept` stores articles with `kept_only` set, skipping links already kept or delivered; `collected_since` and the report paths never return them, per `@AC-kbinfo-3`
+- [ ] Kept articles are pruned by age, and the citations of extracted ones stay, per `@AC-kbinfo-9`
+- [ ] `ArticleStore.record_kept` raises `NotImplementedError` by default
+
+**Do Not:** change what a run records when `kb_scope` is `delivered`.
+
+---
+
+### TASK-098: `kb_scope` — daily runs keep, builds extract kept articles
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0031 (Which articles reach the knowledge base), technical-spec §2.2, §2.6, §2.8, api-contracts §2 |
+| **ADR Reference** | ADR-0031 |
+| **Milestone** | 12 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-097 |
+| **Status** | To Do |
+
+**Context:** the knowledge base learns from what a run judged relevant, not only from the digest.
+
+**Acceptance Criteria:**
+- [ ] `kb_scope` accepts `delivered` (default) and `kept`; anything else fails `check`; `kept` with a store that cannot keep fails the run's start-up check
+- [ ] With `kept`, a daily run delivers the same digest as with `delivered` and then keeps up to `collect_max_per_run` further relevant articles, unsummarised, per `@AC-kbinfo-1`
+- [ ] With `kept`, `kb build` extracts delivered, collected and kept articles once per link, oldest first, within `kb_max_articles_per_build`; an unsummarised article is presented with its snippet; with `delivered`, only delivered articles, per `@AC-kbinfo-2`
+- [ ] A kept article delivered later is marked delivered at the next build
+
+**Do Not:** summarise a kept article.
+
+---
+
+### TASK-099: Extract topics and places; map places to areas
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0031 (Topics and places; Areas, by code), technical-spec §2.4, §2.8 |
+| **ADR Reference** | ADR-0031 |
+| **Milestone** | 12 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-097 |
+| **Status** | To Do |
+
+**Context:** trends need topics and regions need places.
+
+**Acceptance Criteria:**
+- [ ] The extraction tool asks for at most 5 topics and 5 places per article, each with a statement; the four built-in adapters send it, per `@AC-kbinfo-4`
+- [ ] A topic or place outside its bounds is ignored and logged, and the rest of the answer counts, per `@AC-kbinfo-6`
+- [ ] `kb/areas.py` maps place names and aliases to the seven areas ignoring case; an unknown place belongs to no area, per `@AC-kbinfo-5`; a test pins that every value is one of the seven
+
+**Do Not:** let the model name an area.
+
+---
+
+### TASK-100: Topic and area pages
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0031 (What is rendered), technical-spec §2.8 |
+| **ADR Reference** | ADR-0031 |
+| **Milestone** | 12 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-099 |
+| **Status** | To Do |
+
+**Context:** the knowledge base stays readable without asking it anything.
+
+**Acceptance Criteria:**
+- [ ] `topics/<slug>.md` for each topic named by at least `kb_min_mentions` articles, and `areas/<slug>.md` for each area with an article, newest first with statements; the index links both, per `@AC-kbinfo-7`
+- [ ] Rendering stays deterministic and escapes stored text as ADR-0019 requires; `read_page` serves the new pages
+
+**Do Not:** call a model while rendering.
+
+---
+
+### TASK-101: `kb trends` and the MCP `trends` tool
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0032 (6. Trends; 7. The MCP server), technical-spec §2.8, api-contracts §1 |
+| **ADR Reference** | ADR-0032 |
+| **Milestone** | 12 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-099 |
+| **Status** | To Do |
+
+**Context:** "what is rising" is a count, not a guess.
+
+**Acceptance Criteria:**
+- [ ] `dailyscout kb trends` ranks topics and organisations by the rise between the last window and the one before, shows both counts as numbers and the three most recent articles, and calls no model, per `@AC-research-7`
+- [ ] `--about` and `--area` narrow what is counted, per `@AC-research-8`; `--since` and `--limit` are validated
+- [ ] The MCP `trends` tool returns the same result as data, read-only, per `@AC-research-9`
+
+**Do Not:** count an article twice for the same topic.
+
+---
+
+### TASK-102: Plan the question
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0032 (1. Planning the question), technical-spec §2.4, api-contracts §2, §3.2 |
+| **ADR Reference** | ADR-0032 |
+| **Milestone** | 12 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-099 |
+| **Status** | To Do |
+
+**Context:** the reader's words are not always the articles' words.
+
+**Acceptance Criteria:**
+- [ ] `LLMAdapter.plan_question` raises `NotImplementedError` by default; the four built-in adapters implement it with the `plan_search` tool, its usage recorded
+- [ ] Each field of the plan is validated within ADR-0032's bounds; a failure or an unusable answer is logged and asking goes on with the question's words, per `@AC-research-2`
+- [ ] `kb_ask_plan` (default `true`) is validated; with `false`, no planning call is made, per `@AC-research-10`
+
+**Do Not:** let the plan add an article that the store does not hold.
+
+---
+
+### TASK-103: Planned selection and figures
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0032 (2. Selecting; 3. Figures), technical-spec §2.8 |
+| **ADR Reference** | ADR-0032 |
+| **Milestone** | 12 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-102 |
+| **Status** | To Do |
+
+**Context:** the right articles, from the right period and regions, and an honest count of them.
+
+**Acceptance Criteria:**
+- [ ] Selection weighs the plan's terms below the question's, puts recent articles first with `since_days`, and shares slots between the areas the plan names, per `@AC-research-1`, `-3`, `-4`; it stays deterministic and `search` agrees with `ask`
+- [ ] The figures (count, period, per area, areas with none, top topics) are computed from the selection alone, per `@AC-research-5`
+- [ ] `kb_ask_max_articles` defaults to 30
+
+**Do Not:** let the model's answer change a figure.
+
+---
+
+### TASK-104: Sections and suggestions
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0032 (4. The answer; 5. What is shown; 7. The MCP server), technical-spec §2.8, api-contracts §1, §3.2 |
+| **ADR Reference** | ADR-0032 |
+| **Milestone** | 12 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-103 |
+| **Status** | To Do |
+
+**Context:** an organised answer, and advice that says what it rests on.
+
+**Acceptance Criteria:**
+- [ ] The answer tool returns sections and suggestions within ADR-0032's bounds; any sentence or suggestion citing nothing from the call is dropped and logged, per `@AC-research-6`; `KBAnswer.sentences` still lists every sentence
+- [ ] `kb ask` prints sections, labelled suggestions, the figures line and sources with their area, "read" for a kept article; `--format markdown` prints the same, escaped
+- [ ] The MCP `ask` returns sections, suggestions and figures, per `@AC-research-9`
+
+**Do Not:** show a suggestion as anything but Daily Scout's inference.
+
+---
+
+### TASK-105: Feed collections
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0033 (The setting), technical-spec §2.3, api-contracts §2 |
+| **ADR Reference** | ADR-0033 |
+| **Milestone** | 12 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** a reader picks checked feeds for their field by name.
+
+**Acceptance Criteria:**
+- [ ] `feed_collections` reads the named collections from package data, merged by region in order, each URL once, with `feed_path` when both are set, per `@AC-feeds-1`, `-3`; with neither, as before, per `@AC-feeds-2`
+- [ ] `check` rejects an unknown name, a repeated name and an empty list, naming the collections that exist, per `@AC-feeds-4`
+- [ ] `default` is a collection holding today's bundled feeds
+
+**Do Not:** change what a reader with no `feed_collections` reads.
+
+---
+
+### TASK-106: Ship the health-AI, health-regulation and veterinary collections
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0033 (The collections shipped) |
+| **ADR Reference** | ADR-0033 |
+| **Milestone** | 12 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-105 |
+| **Status** | To Do |
+
+**Context:** the owner's examples are veterinary medicine and AI in healthcare under European regulation.
+
+**Acceptance Criteria:**
+- [ ] `health-ai`, `health-regulation` and `veterinary` ship, every feed fetched with feedparser's own User-Agent and found alive, with links, before merging; a feed that refused is left out and named in the PR
+- [ ] A test pins that every shipped collection is well formed, per `@AC-feeds-5`
+
+**Do Not:** work around a feed that refuses automated readers.
+
+---
+
+### TASK-107: Document the research assistant
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0031, ADR-0032, ADR-0033; the guides and references |
+| **ADR Reference** | ADR-0031, ADR-0032, ADR-0033 |
+| **Milestone** | 12 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-098, TASK-100, TASK-101, TASK-104, TASK-106 |
+| **Status** | To Do |
+
+**Context:** a reader should get from install to the owner's example questions by following one guide.
+
+**Acceptance Criteria:**
+- [ ] A research-assistant guide: a configuration for a field, building, asking, trends, the MCP server, what it costs and how to bound it, and what suggestions are and are not
+- [ ] The configuration and CLI references, the knowledge-base guides, the feed-collections list with the date each was checked, the README and the CHANGELOG are updated
+
+**Do Not:** describe a suggestion as advice.
+
+---
+
+### TASK-108: Date a feed item by its update time when it has no publication time
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | technical-spec §2.3 (the RSS source's window) |
+| **ADR Reference** | — (a fix; no new contract) |
+| **Milestone** | 12 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** GOV.UK and canada.ca Atom feeds date items only with `<updated>`, and RSS 1.0 feeds only with `dc:date`; feedparser gives them no publication time, so the RSS source treats them as undated, ignores `hours_back` and sends them for scoring on every run. Found while checking the TASK-106 collections (2026-12-17).
+
+**Acceptance Criteria:**
+- [ ] An item with no publication time is dated by its update time, and the `hours_back` window applies to it; an item with neither stays undated, as before
+- [ ] A test with an Atom item dated only by `<updated>` and an RSS 1.0 item dated only by `dc:date`; the spec and CHANGELOG say so
+
+**Do Not:** prefer the update time over a publication time the item carries.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -2148,6 +2427,20 @@ graph TD
     T092 --> T093["TASK-093<br/>papers source"]
     T093 --> T094["TASK-094<br/>Bound and limits"]
     T094 --> T095["TASK-095<br/>Paper docs"]
+    T097["TASK-097<br/>Store v7"] --> T098["TASK-098<br/>kb_scope"]
+    T097 --> T099["TASK-099<br/>Topics and places"]
+    T099 --> T100["TASK-100<br/>Topic and area pages"]
+    T099 --> T101["TASK-101<br/>kb trends"]
+    T099 --> T102["TASK-102<br/>Plan the question"]
+    T102 --> T103["TASK-103<br/>Selection and figures"]
+    T103 --> T104["TASK-104<br/>Sections and suggestions"]
+    T105["TASK-105<br/>Feed collections"] --> T106["TASK-106<br/>Three collections"]
+    T108["TASK-108<br/>Feed dates"] --> T106
+    T098 --> T107["TASK-107<br/>Research docs"]
+    T100 --> T107
+    T101 --> T107
+    T104 --> T107
+    T106 --> T107
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -2158,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 12 |
 | In Progress | 0 |
 | Done | 80 |
 | Blocked | 0 |
