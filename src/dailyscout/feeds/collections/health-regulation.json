@@ -1,0 +1,85 @@
+{
+  "EMEA": [
+    {
+      "name": "European Medicines Agency",
+      "url": "https://www.ema.europa.eu/en/news.xml",
+      "description": "EU medicines regulator news and press releases"
+    },
+    {
+      "name": "European Commission Public Health",
+      "url": "https://health.ec.europa.eu/node/2/rss_en",
+      "description": "EU public health policy updates (DG SANTE)"
+    },
+    {
+      "name": "European Data Protection Supervisor",
+      "url": "https://www.edps.europa.eu/feed/news_en",
+      "description": "EU data protection supervisor news"
+    },
+    {
+      "name": "European Data Protection Board",
+      "url": "https://www.edpb.europa.eu/feed/news_en",
+      "description": "EU data protection guidance and GDPR enforcement news"
+    },
+    {
+      "name": "MHRA",
+      "url": "https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency.atom",
+      "description": "UK medicines and medical devices regulator activity on GOV.UK"
+    },
+    {
+      "name": "POLITICO Europe Health Care",
+      "url": "https://www.politico.eu/section/health-care/feed/",
+      "description": "EU health policy news"
+    }
+  ],
+  "US/NORAM": [
+    {
+      "name": "FDA Press Releases",
+      "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml",
+      "description": "US Food and Drug Administration press releases"
+    },
+    {
+      "name": "FDA MedWatch",
+      "url": "https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml",
+      "description": "US safety alerts for drugs and medical devices"
+    },
+    {
+      "name": "MedTech Dive",
+      "url": "https://www.medtechdive.com/feeds/news/",
+      "description": "Medical device industry and regulatory news"
+    },
+    {
+      "name": "KFF Health News",
+      "url": "https://kffhealthnews.org/feed/",
+      "description": "US health policy journalism"
+    },
+    {
+      "name": "Health Canada",
+      "url": "https://api.io.canada.ca/io-server/gc/news/en/v2?dept=departmentofhealth&sort=publishedDate&orderBy=desc&publishedDate%3E=2021-07-23&pick=50&format=atom&atomtitle=Health%20Canada",
+      "description": "Canadian federal health department and regulator news"
+    }
+  ],
+  "APAC": [
+    {
+      "name": "ETHealthworld Policy",
+      "url": "https://health.economictimes.indiatimes.com/rss/policy",
+      "description": "Indian health policy and government news"
+    },
+    {
+      "name": "Croakey Health Media",
+      "url": "https://www.croakey.org/feed/",
+      "description": "Australian public health policy journalism"
+    },
+    {
+      "name": "PMDA (Japan)",
+      "url": "https://www.pmda.go.jp/rss_008.xml",
+      "description": "Japanese medicines and medical devices agency notices, in English"
+    }
+  ],
+  "Global": [
+    {
+      "name": "Health Policy Watch",
+      "url": "https://healthpolicy-watch.news/feed/",
+      "description": "Global health policy news from Geneva"
+    }
+  ]
+}

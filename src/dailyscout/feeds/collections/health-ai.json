@@ -1,0 +1,90 @@
+{
+  "EMEA": [
+    {
+      "name": "Health Tech World",
+      "url": "https://htworld.co.uk/feed/",
+      "description": "UK and European health technology news"
+    },
+    {
+      "name": "Healthtech Digital",
+      "url": "https://healthtechdigital.com/feed/",
+      "description": "UK digital health technology news"
+    },
+    {
+      "name": "ICT&health",
+      "url": "https://www.icthealth.org/rss/news.xml",
+      "description": "European digital health news (international edition)"
+    },
+    {
+      "name": "Med-Tech Insights",
+      "url": "https://med-techinsights.com/rss/",
+      "description": "UK medical technology and innovation news"
+    }
+  ],
+  "US/NORAM": [
+    {
+      "name": "HIT Consultant",
+      "url": "https://hitconsultant.net/feed/",
+      "description": "US health IT and digital health news, funding and deals"
+    },
+    {
+      "name": "Healthcare IT Today",
+      "url": "https://www.healthcareittoday.com/feed/",
+      "description": "US healthcare IT news and commentary"
+    },
+    {
+      "name": "MedCity News",
+      "url": "https://medcitynews.com/feed/",
+      "description": "US healthcare business, health tech and medtech news"
+    },
+    {
+      "name": "Healthcare Innovation",
+      "url": "https://www.hcinnovationgroup.com/__rss/website-scheduled-content.xml?input=%7B%22sectionAlias%22%3A%22home%22%7D",
+      "description": "US health IT, data and care delivery news"
+    },
+    {
+      "name": "Canadian Healthcare Technology",
+      "url": "https://www.canhealth.com/feed/",
+      "description": "Canadian health IT and digital health news"
+    }
+  ],
+  "APAC": [
+    {
+      "name": "Pulse+IT",
+      "url": "https://www.pulseit.news/feed/",
+      "description": "Australian and New Zealand health IT news"
+    },
+    {
+      "name": "HealthTechAsia",
+      "url": "https://healthtechasia.co/feed/",
+      "description": "Asia-Pacific health technology news"
+    },
+    {
+      "name": "Korea Biomedical Review",
+      "url": "https://www.koreabiomed.com/rss/allArticle.xml",
+      "description": "Korean healthcare, biotech and health policy news"
+    },
+    {
+      "name": "Express Healthcare",
+      "url": "https://www.expresshealthcare.in/feed/",
+      "description": "Indian healthcare and health technology news"
+    }
+  ],
+  "Global": [
+    {
+      "name": "npj Digital Medicine",
+      "url": "https://www.nature.com/npjdigitalmed.rss",
+      "description": "Open-access digital medicine research (Nature)"
+    },
+    {
+      "name": "Journal of Medical Internet Research",
+      "url": "https://www.jmir.org/feed/atom",
+      "description": "Open-access digital health research"
+    },
+    {
+      "name": "The Medical Futurist",
+      "url": "https://medicalfuturist.com/feed",
+      "description": "Analysis of technology and AI in medicine"
+    }
+  ]
+}
