@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.112 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.113 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2271,14 +2271,14 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** a reader picks checked feeds for their field by name.
 
 **Acceptance Criteria:**
-- [ ] `feed_collections` reads the named collections from package data, merged by region in order, each URL once, with `feed_path` when both are set, per `@AC-feeds-1`, `-3`; with neither, as before, per `@AC-feeds-2`
-- [ ] `check` rejects an unknown name, a repeated name and an empty list, naming the collections that exist, per `@AC-feeds-4`
-- [ ] `default` is a collection holding today's bundled feeds
+- [x] `feed_collections` reads the named collections from package data, merged by region in order, each URL once, with `feed_path` when both are set, per `@AC-feeds-1`, `-3`; with neither, as before, per `@AC-feeds-2`
+- [x] `check` rejects an unknown name, a repeated name and an empty list, naming the collections that exist, per `@AC-feeds-4`
+- [x] `default` is a collection holding today's bundled feeds
 
 **Do Not:** change what a reader with no `feed_collections` reads.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 89 |
+| Done | 90 |
 | Blocked | 0 |
