@@ -21,6 +21,7 @@ from typing import Any
 from ..profile import resolve_profile
 from ..safe_text import is_web_link, markdown_link, markdown_text
 from ..store.base import KBCitation, KBSnapshot
+from .areas import AREAS, area_of
 
 GENERATED = (
     "<!-- Written by `dailyscout kb build`. Edits here are overwritten; "
@@ -32,7 +33,7 @@ GENERATED = (
 class _Page:
     """One organisation or theme page, and the articles that cite it."""
 
-    kind: str  # "organisation" or "theme"
+    kind: str  # "organisation", "theme", "topic" or "area"
     title: str
     path: str = ""
     # link -> statement ("" for a theme)
@@ -88,12 +89,26 @@ def _article_link(citation: KBCitation) -> str:
 
 
 def _citation(citation: KBCitation) -> str:
-    """``[Title](link), Source, delivered YYYY-MM-DD``: the source of a statement."""
+    """``[Title](link), Source, delivered YYYY-MM-DD``: the source of a statement.
+
+    An article kept but never delivered (ADR-0031) reads ``read YYYY-MM-DD``.
+    """
     parts = [_article_link(citation)]
     if citation.source:
         parts.append(markdown_text(citation.source))
-    parts.append(f"delivered {markdown_text(_date(citation))}")
+    seen = "delivered" if citation.delivered else "read"
+    parts.append(f"{seen} {markdown_text(_date(citation))}")
     return ", ".join(parts)
+
+
+def _key(name: str) -> str:
+    """A topic's or place's grouping key: case and spacing ignored (ADR-0031)."""
+    return " ".join(name.split()).casefold()
+
+
+def _most_used(spellings: dict[str, int]) -> str:
+    """The spelling the model used most, then the first in code-point order."""
+    return min(spellings, key=lambda s: (-spellings[s], s))
 
 
 def _page_link(page: _Page, prefix: str) -> str:
@@ -118,6 +133,18 @@ class _Model:
         spellings: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
         org_statements: dict[str, dict[str, str]] = defaultdict(dict)
         theme_links: dict[str, dict[str, str]] = defaultdict(dict)
+        # Topics and places (ADR-0031), grouped ignoring case and spacing.
+        topic_spellings: dict[str, dict[str, int]] = defaultdict(
+            lambda: defaultdict(int)
+        )
+        topic_statements: dict[str, dict[str, str]] = defaultdict(dict)
+        place_spellings: dict[str, dict[str, int]] = defaultdict(
+            lambda: defaultdict(int)
+        )
+        # area -> link -> [(place key, statement)]
+        area_entries: dict[str, dict[str, list[tuple[str, str]]]] = defaultdict(
+            lambda: defaultdict(list)
+        )
         # The build in which each (page key, link) first appeared.
         self.first_seen: dict[tuple[str, str], int] = {}
         for mention in snapshot.mentions:
@@ -132,6 +159,19 @@ class _Model:
             elif mention.kind == "theme" and mention.name in interests:
                 theme_links[mention.name].setdefault(mention.link, "")
                 self.first_seen.setdefault((f"t:{mention.name}", mention.link), build)
+            elif mention.kind == "topic":
+                key = _key(mention.name)
+                topic_spellings[key][mention.name] += 1
+                topic_statements[key].setdefault(mention.link, mention.statement)
+                self.first_seen.setdefault((f"c:{key}", mention.link), build)
+            elif mention.kind == "place":
+                area = area_of(mention.name)
+                if area is None:
+                    continue
+                key = _key(mention.name)
+                place_spellings[key][mention.name] += 1
+                area_entries[area][mention.link].append((key, mention.statement))
+                self.first_seen.setdefault((f"a:{area}", mention.link), build)
 
         self.pages: dict[str, _Page] = {}
         self.thresholds: dict[str, int] = {}
@@ -148,12 +188,41 @@ class _Model:
                     "theme", theme, statements=theme_links[theme]
                 )
                 self.thresholds[f"t:{theme}"] = 1
+        for key, statements in topic_statements.items():
+            if len(statements) < min_mentions:
+                continue
+            title = _most_used(topic_spellings[key])
+            self.pages[f"c:{key}"] = _Page("topic", title, statements=statements)
+            self.thresholds[f"c:{key}"] = min_mentions
+        self.place_names = {key: _most_used(s) for key, s in place_spellings.items()}
+        # area -> place title -> distinct articles
+        self.area_places: dict[str, dict[str, int]] = {}
+        for area in AREAS:
+            entries = area_entries.get(area)
+            if not entries:
+                continue
+            statements = {
+                link: "; ".join(
+                    f"{self.place_names[key]}: {statement}" for key, statement in pairs
+                )
+                for link, pairs in entries.items()
+            }
+            self.pages[f"a:{area}"] = _Page("area", area, statements=statements)
+            self.thresholds[f"a:{area}"] = 1
+            counts: dict[str, int] = defaultdict(int)
+            for pairs in entries.values():
+                for name in {self.place_names[key] for key, _ in pairs}:
+                    counts[name] += 1
+            self.area_places[area] = dict(counts)
         _assign_paths(self.organisations, "organisations")
         _assign_paths(self.themes, "themes")
+        _assign_paths(self.topics, "topics")
+        _assign_paths(self.areas, "areas")
 
-        # Which pages cite each article, for the timeline.
+        # Which pages cite each article, for the timeline; every article
+        # concerns some area, so area pages are left out of it.
         self.cited_by: dict[str, list[_Page]] = defaultdict(list)
-        for page in self.organisations + self.themes:
+        for page in self.organisations + self.themes + self.topics:
             for link in page.statements:
                 self.cited_by[link].append(page)
 
@@ -170,6 +239,16 @@ class _Model:
     def themes(self) -> list[_Page]:
         pages = [p for p in self.pages.values() if p.kind == "theme"]
         return sorted(pages, key=lambda p: (p.title.casefold(), p.title))
+
+    @property
+    def topics(self) -> list[_Page]:
+        pages = [p for p in self.pages.values() if p.kind == "topic"]
+        return sorted(pages, key=lambda p: (p.title.casefold(), p.title))
+
+    @property
+    def areas(self) -> list[_Page]:
+        """Area pages in :data:`AREAS` order, not alphabetical."""
+        return [self.pages[f"a:{a}"] for a in AREAS if f"a:{a}" in self.pages]
 
 
 def _organisation_page(model: _Model, page: _Page) -> str:
@@ -210,6 +289,44 @@ def _theme_page(model: _Model, page: _Page) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _topic_page(model: _Model, page: _Page) -> str:
+    citations = _newest_first(model.citations[link] for link in page.statements)
+    lines = [
+        GENERATED,
+        "",
+        f"# {markdown_text(page.title)}",
+        "",
+        f"Topic · {_plural(len(citations), 'article')} · [Index](../index.md)",
+        "",
+    ]
+    for citation in citations:
+        lines.append(f"- {markdown_text(page.statements[citation.link])}")
+        lines.append(f"  — {_citation(citation)}")
+    return "\n".join(lines) + "\n"
+
+
+def _area_page(model: _Model, page: _Page) -> str:
+    citations = _newest_first(model.citations[link] for link in page.statements)
+    places = model.area_places[page.title]
+    lines = [
+        GENERATED,
+        "",
+        f"# {markdown_text(page.title)}",
+        "",
+        f"Area · {_plural(len(citations), 'article')} · [Index](../index.md)",
+        "",
+        "## Places",
+        "",
+    ]
+    for name in sorted(places, key=lambda n: (-places[n], n.casefold(), n)):
+        lines.append(f"- {markdown_text(name)} — {_plural(places[name], 'article')}")
+    lines += ["", "## Articles", ""]
+    for citation in citations:
+        lines.append(f"- {markdown_text(page.statements[citation.link])}")
+        lines.append(f"  — {_citation(citation)}")
+    return "\n".join(lines) + "\n"
+
+
 def _month_page(model: _Model, month: str) -> str:
     citations = _newest_first(model.months[month])
     lines = [
@@ -229,18 +346,28 @@ def _month_page(model: _Model, month: str) -> str:
 
 
 def _index(model: _Model) -> str:
+    kept = sum(1 for c in model.citations.values() if not c.delivered)
+    if kept:
+        built_from = (
+            f"{_plural(len(model.citations), 'article')}, "
+            f"{kept} of them read but not delivered"
+        )
+    else:
+        built_from = _plural(len(model.citations), "delivered article")
     lines = [
         GENERATED,
         "",
         "# Knowledge base",
         "",
-        f"Built by Daily Scout from {_plural(len(model.citations), 'delivered article')}. "
+        f"Built by Daily Scout from {built_from}. "
         "See the [change log](changelog.md). Your own notes belong in `notes/`, which "
         "the build never reads or changes.",
     ]
     sections = [
         ("Organisations", model.organisations),
         ("Themes", model.themes),
+        ("Topics", model.topics),
+        ("Areas", model.areas),
     ]
     for heading, pages in sections:
         lines += ["", f"## {heading}", ""]
@@ -340,6 +467,10 @@ def render(
         files[page.path] = _organisation_page(model, page)
     for page in model.themes:
         files[page.path] = _theme_page(model, page)
+    for page in model.topics:
+        files[page.path] = _topic_page(model, page)
+    for page in model.areas:
+        files[page.path] = _area_page(model, page)
     for month in model.months:
         files[f"timeline/{month}.md"] = _month_page(model, month)
     return dict(sorted(files.items()))
