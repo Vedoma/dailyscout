@@ -48,16 +48,23 @@ from .base import (
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 6
+SCHEMA_VERSION = 7
 
 # Versions this build can open, migrating them to SCHEMA_VERSION.
-_MIGRATABLE = {1, 2, 3, 4, 5}
+_MIGRATABLE = {1, 2, 3, 4, 5, 6}
 
 # Columns added to tables that already existed, by the version that added
 # them; CREATE TABLE IF NOT EXISTS cannot add a column to an existing table.
 _ADDED_COLUMNS = {
     "delivered_articles": [("text", "TEXT")],
-    "collected_articles": [("text", "TEXT")],
+    "collected_articles": [
+        ("text", "TEXT"),
+        ("kept_only", "INTEGER NOT NULL DEFAULT 0"),
+    ],
+    "kb_citations": [
+        ("region", "TEXT NOT NULL DEFAULT ''"),
+        ("delivered", "INTEGER NOT NULL DEFAULT 1"),
+    ],
     "usage_ledger": [
         ("kind", "TEXT NOT NULL DEFAULT 'model'"),
         ("unit", "TEXT NOT NULL DEFAULT ''"),
@@ -108,7 +115,10 @@ CREATE TABLE IF NOT EXISTS kb_citations (
     title        TEXT NOT NULL,
     source       TEXT NOT NULL,
     published    TEXT NOT NULL,
-    delivered_at TEXT NOT NULL
+    delivered_at TEXT NOT NULL,
+    region       TEXT NOT NULL DEFAULT '',
+    -- 0 for an article kept but never delivered (ADR-0031)
+    delivered    INTEGER NOT NULL DEFAULT 1
 );
 
 CREATE TABLE IF NOT EXISTS kb_extracted (
@@ -118,7 +128,8 @@ CREATE TABLE IF NOT EXISTS kb_extracted (
 
 CREATE TABLE IF NOT EXISTS kb_mentions (
     link      TEXT    NOT NULL,
-    kind      TEXT    NOT NULL CHECK (kind IN ('organisation', 'theme')),
+    kind      TEXT    NOT NULL
+              CHECK (kind IN ('organisation', 'theme', 'topic', 'place')),
     name      TEXT    NOT NULL,
     statement TEXT    NOT NULL,
     build_id  INTEGER NOT NULL REFERENCES kb_builds(id),
@@ -140,7 +151,10 @@ CREATE TABLE IF NOT EXISTS collected_articles (
     reasoning       TEXT,
     summary         TEXT,
     collected_at    TEXT    NOT NULL,
-    text            TEXT
+    text            TEXT,
+    -- 1 for an article kept for the knowledge base only (ADR-0031): never
+    -- delivered, never reported
+    kept_only       INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE INDEX IF NOT EXISTS idx_collected_link ON collected_articles(link);
@@ -235,6 +249,7 @@ class SQLiteArticleStore(ArticleStore):
                     if row["version"] < 3:
                         self._connection.execute(_BACKFILL_DELIVERIES)
                     _add_missing_columns(self._connection)
+                    _widen_mention_kinds(self._connection)
                     self._connection.execute(
                         "UPDATE schema_version SET version = ?", (SCHEMA_VERSION,)
                     )
@@ -422,10 +437,59 @@ class SQLiteArticleStore(ArticleStore):
             return False
         row = (
             self._require_connection()
-            .execute("SELECT 1 FROM collected_articles WHERE link = ? LIMIT 1", (link,))
+            .execute(
+                "SELECT 1 FROM collected_articles WHERE link = ? AND kept_only = 0 LIMIT 1",
+                (link,),
+            )
             .fetchone()
         )
         return row is not None
+
+    def record_kept(
+        self, articles: list[NewsArticle], at: datetime | None = None
+    ) -> None:
+        if not articles:
+            return
+        when = _utc(at or datetime.now(timezone.utc))
+        try:
+            with self._require_connection() as connection:
+                for a in articles:
+                    if not a.link:
+                        continue
+                    connection.execute(
+                        """
+                        INSERT INTO collected_articles (
+                            link, title, description, published, source, region,
+                            relevance_score, category, reasoning, summary,
+                            collected_at, text, kept_only
+                        )
+                        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, 1
+                        WHERE NOT EXISTS (
+                            SELECT 1 FROM collected_articles WHERE link = ?
+                        ) AND NOT EXISTS (
+                            SELECT 1 FROM delivered_articles WHERE link = ?
+                        )
+                        """,
+                        (
+                            a.link,
+                            a.title,
+                            a.description,
+                            a.published,
+                            a.source,
+                            a.region,
+                            a.relevance_score,
+                            a.category,
+                            a.reasoning,
+                            when,
+                            a.text,
+                            a.link,
+                            a.link,
+                        ),
+                    )
+        except sqlite3.Error as exc:
+            raise StoreError(
+                f"Could not keep articles for the knowledge base in {self._path}: {exc}"
+            ) from exc
 
     def collected_since(self, start: datetime) -> list[NewsArticle]:
         rows = (
@@ -434,9 +498,11 @@ class SQLiteArticleStore(ArticleStore):
                 """
             SELECT * FROM collected_articles AS c
             WHERE c.collected_at > ?
+              AND c.kept_only = 0
               AND c.link NOT IN (SELECT link FROM delivered_articles)
               AND c.id = (
-                  SELECT MIN(e.id) FROM collected_articles AS e WHERE e.link = c.link
+                  SELECT MIN(e.id) FROM collected_articles AS e
+                  WHERE e.link = c.link AND e.kept_only = 0
               )
             ORDER BY c.relevance_score DESC, c.collected_at, c.link
             """,
@@ -452,7 +518,7 @@ class SQLiteArticleStore(ArticleStore):
             .execute(
                 """
             SELECT * FROM collected_articles
-            WHERE collected_at >= ? AND collected_at < ?
+            WHERE collected_at >= ? AND collected_at < ? AND kept_only = 0
             ORDER BY relevance_score DESC, collected_at DESC
             """,
                 (_utc(start), _utc(end)),
@@ -568,11 +634,10 @@ class SQLiteArticleStore(ArticleStore):
                 f"Could not record an empty delivery in {self._path}: {exc}"
             ) from exc
 
-    def kb_pending(self, limit: int) -> list[KBPending]:
-        rows = (
-            self._require_connection()
-            .execute(
-                """
+    def kb_pending(self, limit: int, scope: str = "delivered") -> list[KBPending]:
+        connection = self._require_connection()
+        delivered = connection.execute(
+            """
             SELECT d.* FROM delivered_articles AS d
             WHERE d.link != ''
               AND d.link NOT IN (SELECT link FROM kb_extracted)
@@ -582,27 +647,73 @@ class SQLiteArticleStore(ArticleStore):
             ORDER BY d.delivered_at, d.id
             LIMIT ?
             """,
-                (limit,),
-            )
-            .fetchall()
-        )
-        return [
+            (limit,),
+        ).fetchall()
+        pending = [
             KBPending(article=_article(row), delivered_at=row["delivered_at"])
-            for row in rows
+            for row in delivered
         ]
+        if scope != "kept":
+            return pending
+        # Collected and kept articles never delivered (ADR-0031): the earliest
+        # copy of each link, merged with the delivered ones by time.
+        kept = connection.execute(
+            """
+            SELECT c.* FROM collected_articles AS c
+            WHERE c.link != ''
+              AND c.link NOT IN (SELECT link FROM kb_extracted)
+              AND c.link NOT IN (SELECT link FROM delivered_articles)
+              AND c.id = (
+                  SELECT MIN(e.id) FROM collected_articles AS e WHERE e.link = c.link
+              )
+            ORDER BY c.collected_at, c.id
+            LIMIT ?
+            """,
+            (limit,),
+        ).fetchall()
+        pending += [
+            KBPending(
+                article=_article(row),
+                delivered_at=row["collected_at"],
+                delivered=False,
+            )
+            for row in kept
+        ]
+        pending.sort(key=lambda p: datetime.fromisoformat(p.delivered_at))
+        return pending[:limit]
 
-    def kb_pending_count(self) -> int:
-        row = (
-            self._require_connection()
-            .execute(
-                """
+    def kb_pending_count(self, scope: str = "delivered") -> int:
+        connection = self._require_connection()
+        query = """
             SELECT COUNT(DISTINCT link) FROM delivered_articles
             WHERE link != '' AND link NOT IN (SELECT link FROM kb_extracted)
             """
+        if scope == "kept":
+            query = """
+            SELECT COUNT(*) FROM (
+                SELECT link FROM delivered_articles
+                UNION
+                SELECT link FROM collected_articles
             )
-            .fetchone()
-        )
-        return int(row[0])
+            WHERE link != '' AND link NOT IN (SELECT link FROM kb_extracted)
+            """
+        return int(connection.execute(query).fetchone()[0])
+
+    def kb_sync_delivered(self) -> int:
+        try:
+            with self._require_connection() as connection:
+                cursor = connection.execute(
+                    """
+                    UPDATE kb_citations SET delivered = 1
+                    WHERE delivered = 0
+                      AND link IN (SELECT link FROM delivered_articles)
+                    """
+                )
+        except sqlite3.Error as exc:
+            raise StoreError(
+                f"Could not update the knowledge base in {self._path}: {exc}"
+            ) from exc
+        return cursor.rowcount
 
     def kb_record_build(
         self,
@@ -623,12 +734,21 @@ class SQLiteArticleStore(ArticleStore):
                 connection.executemany(
                     """
                     INSERT INTO kb_citations
-                        (link, title, source, published, delivered_at)
-                    VALUES (?, ?, ?, ?, ?)
+                        (link, title, source, published, delivered_at, region,
+                         delivered)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT (link) DO NOTHING
                     """,
                     [
-                        (c.link, c.title, c.source, c.published, c.delivered_at)
+                        (
+                            c.link,
+                            c.title,
+                            c.source,
+                            c.published,
+                            c.delivered_at,
+                            c.region or "",
+                            1 if c.delivered else 0,
+                        )
                         for c in citations
                     ],
                 )
@@ -662,6 +782,8 @@ class SQLiteArticleStore(ArticleStore):
                 published=row["published"],
                 delivered_at=row["delivered_at"],
                 build_id=row["build_id"],
+                region=row["region"],
+                delivered=bool(row["delivered"]),
             )
             for row in connection.execute(
                 """
@@ -694,21 +816,37 @@ class SQLiteArticleStore(ArticleStore):
     ) -> dict[str, tuple[str | None, str | None]]:
         # The links travel as one JSON parameter, so any number fits in a
         # single query with nothing interpolated into the SQL.
-        rows = (
-            self._require_connection()
-            .execute(
-                """
+        wanted = json.dumps(sorted(set(links)))
+        connection = self._require_connection()
+        rows = connection.execute(
+            """
             SELECT d.link, d.summary, d.reasoning FROM delivered_articles AS d
             WHERE d.link IN (SELECT value FROM json_each(?))
               AND d.id = (
                   SELECT MAX(e.id) FROM delivered_articles AS e WHERE e.link = d.link
               )
             """,
-                (json.dumps(sorted(set(links))),),
-            )
-            .fetchall()
-        )
-        return {row["link"]: (row["summary"], row["reasoning"]) for row in rows}
+            (wanted,),
+        ).fetchall()
+        texts = {row["link"]: (row["summary"], row["reasoning"]) for row in rows}
+        # Collected or kept, never delivered (ADR-0031): a kept article has no
+        # summary, so its feed snippet stands in.
+        rows = connection.execute(
+            """
+            SELECT c.link, COALESCE(NULLIF(c.summary, ''), NULLIF(c.description, ''))
+                       AS summary,
+                   c.reasoning
+            FROM collected_articles AS c
+            WHERE c.link IN (SELECT value FROM json_each(?))
+              AND c.id = (
+                  SELECT MAX(e.id) FROM collected_articles AS e WHERE e.link = c.link
+              )
+            """,
+            (wanted,),
+        ).fetchall()
+        for row in rows:
+            texts.setdefault(row["link"], (row["summary"], row["reasoning"]))
+        return texts
 
     def close(self) -> None:
         if self._connection is not None:
@@ -724,6 +862,27 @@ def _add_missing_columns(connection: sqlite3.Connection) -> None:
             if name not in existing:
                 # Names come from the fixed table above, never from input.
                 connection.execute(f"ALTER TABLE {table} ADD COLUMN {name} {kind}")  # nosec B608
+
+
+def _widen_mention_kinds(connection: sqlite3.Connection) -> None:
+    """Rebuild a ``kb_mentions`` whose ``CHECK`` predates topics and places.
+
+    SQLite cannot alter a constraint, so the table is copied into one with the
+    current definition, inside the caller's transaction (ADR-0031).
+    """
+    row = connection.execute(
+        "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'kb_mentions'"
+    ).fetchone()
+    if row is None or "'topic'" in row[0]:
+        return
+    connection.execute("ALTER TABLE kb_mentions RENAME TO kb_mentions_v6")
+    definition = _SCHEMA[_SCHEMA.index("CREATE TABLE IF NOT EXISTS kb_mentions") :]
+    connection.execute(definition[: definition.index(";")])
+    connection.execute(
+        "INSERT INTO kb_mentions (link, kind, name, statement, build_id) "
+        "SELECT link, kind, name, statement, build_id FROM kb_mentions_v6"
+    )
+    connection.execute("DROP TABLE kb_mentions_v6")
 
 
 def read_last_delivery(path: str) -> datetime | None:

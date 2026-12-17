@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.103 |
+| **Spec Version** | 1.104 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-14 |
+| **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -140,6 +140,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.101 | AMEND-2026-12-12-05 | 2026-12-12 | Vedoma | CHANGE-0016, fourth slice: the papers bound and each catalog's limits | TASK-094 |
 | 1.102 | AMEND-2026-12-12-06 | 2026-12-12 | Vedoma | CHANGE-0016 delivered: research papers as a source; spec audited; M11 met in code | TASK-091 … TASK-096 |
 | 1.103 | AMEND-2026-12-14-01 | 2026-12-14 | Vedoma | api-contracts §5: the package version is 0.7.0 | — |
+| 1.104 | AMEND-2026-12-17-01 | 2026-12-17 | Vedoma | CHANGE-0017, first slice: store schema 7 — kept articles, topics and places | TASK-097 |
+
+### AMEND-2026-12-17-01
+
+- **Version bump:** 1.103 → 1.104
+- **Change:** CHANGE-0017, first slice (ADR-0031, What is stored). Store schema version 7:
+  `kb_mentions` accepts topics and places (rebuilt in place), citations keep `region` and
+  `delivered`, and collected articles gain `kept_only` for articles kept for the knowledge
+  base only. `ArticleStore` gains `record_kept` and `kb_sync_delivered`, and `kb_pending`
+  and `kb_pending_count` take a `scope`. §4.3; data-model §1; api-contracts §3.5.
+- **Affected tasks:** TASK-097
 
 ### AMEND-2026-12-14-01
 

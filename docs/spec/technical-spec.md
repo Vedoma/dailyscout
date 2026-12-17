@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.103 | **Status:** Draft | **Last Updated:** 2026-12-14
+**Version:** 1.104 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1126,10 +1126,12 @@ run logs an error naming the store and warning that those articles may be delive
 and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16 -->
-A schema version is recorded from the first release. The current version is **6**: opening
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16, AMEND-2026-12-17-01 -->
+A schema version is recorded from the first release. The current version is **7**: opening
 an older file migrates it in place by adding the tables of every later version, the
-`text` column to delivered and collected articles, and the ledger's `kind` and `unit`, leaving every existing value untouched,
+`text` column to delivered and collected articles, the ledger's `kind` and `unit`, the
+citations' `region` and `delivered` and the collected articles' `kept_only`, and by
+rebuilding `kb_mentions` so that it accepts topics and places, leaving every existing value untouched,
 and, from version 2 or earlier, filling the delivery log from the runs already recorded. A
 file written by a newer version is refused rather than misread.
 
@@ -1154,7 +1156,17 @@ The store also holds what the knowledge base is built from (ADR-0023): the minim
 of every article sent for extraction, the organisations and themes extracted from it, which
 articles were sent, and the builds that sent them. **Pruning never deletes these rows**, so a
 cited article's title, link, source and dates outlive its delivered history (`@AC-kb-4`).
-`ArticleStore` exposes them through four non-abstract `kb_*` methods (api-contracts §3.5).
+`ArticleStore` exposes them through non-abstract `kb_*` methods (api-contracts §3.5).
+<!-- AMENDED: AMEND-2026-12-17-01 --> Since version 7 (ADR-0031) a mention is an organisation, a theme, a
+**topic** or a **place**, and a citation keeps its source's `region` and whether the article
+was **delivered** or only kept.
+
+<!-- AMENDED: AMEND-2026-12-17-01 -->
+**Kept articles** (ADR-0031) are relevant articles a daily run left out of its digest, kept
+for the knowledge base only, with `kb_scope: "kept"` (§2.8). They are collected articles
+with `kept_only` set and no summary; a link already kept, collected or delivered is not kept
+again. No delivery, period or report reads them, so none can reach a digest, and they are
+pruned by `retention_days` like the rest of the history (`@AC-kbinfo-3`, `@AC-kbinfo-9`).
 
 <!-- AMENDED: AMEND-2026-12-03-03 -->
 For scheduled delivery (ADR-0025) the store also keeps **collected articles**, with every
@@ -1375,6 +1387,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.104 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §4.3 — schema version 7: kept articles, topics and places, citations' region. |
 | 1.103 | 2026-12-14 | AMEND-2026-12-14-01: api-contracts §5 — version 0.7.0 (no technical-spec section changed). |
 | 1.102 | 2026-12-12 | AMEND-2026-12-12-06: CHANGE-0016 delivered — research papers as a source; spec audited (§1.1, §1.2, §2.3). |
 | 1.101 | 2026-12-12 | AMEND-2026-12-12-05: CHANGE-0016, fourth slice — the papers bound and each catalog's limits (§2.3). |

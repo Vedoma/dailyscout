@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.50 | **Status:** Draft | **Last Updated:** 2026-12-14
+**Version:** 1.51 | **Status:** Draft | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -456,9 +456,10 @@ def prune(self, older_than: datetime) -> int: ...
 @abstractmethod
 def close(self) -> None: ...
 
-# The knowledge base (ADR-0023); not abstract.
-def kb_pending(self, limit: int) -> list[KBPending]: ...
-def kb_pending_count(self) -> int: ...
+# The knowledge base (ADR-0023, ADR-0031); not abstract.
+def kb_pending(self, limit: int, scope: str = "delivered") -> list[KBPending]: ...
+def kb_pending_count(self, scope: str = "delivered") -> int: ...
+def kb_sync_delivered(self) -> int: ...
 def kb_record_build(self, finished_at: str, extracted: list[KBPending], mentions: list[KBMention]) -> int | None: ...
 def kb_snapshot(self) -> KBSnapshot: ...
 
@@ -473,6 +474,9 @@ def collected_since(self, start: datetime) -> list[NewsArticle]: ...
 def collected_between(self, start: datetime, end: datetime) -> list[NewsArticle]: ...
 def last_delivery_at(self) -> datetime | None: ...
 def record_empty_delivery(self, at: datetime | None = None) -> None: ...
+
+# Kept articles (ADR-0031); not abstract.
+def record_kept(self, articles: list[NewsArticle], at: datetime | None = None) -> None: ...
 
 # The usage ledger (ADR-0026); not abstract.
 def record_usage(self, command: str, usage: dict[str, ModelUsage], at: datetime | None = None) -> None: ...
@@ -500,6 +504,18 @@ one transaction, a build, a `KBCitation` and an extracted mark for every article
 or `None` having recorded nothing when `extracted` is empty. `kb_snapshot` returns every
 citation and mention, each with its `build_id`, and every build, in a fixed order. The
 dataclasses live in `dailyscout.store.base`.
+
+<!-- AMENDED: AMEND-2026-12-17-01 -->
+Since ADR-0031, `kb_pending(limit, scope="kept")` also returns collected and kept articles
+never delivered, merged with delivered ones by time, one per link, a delivered copy taking
+precedence; each `KBPending` has `delivered`, and each `KBCitation` `region` and
+`delivered`. `kb_pending_count` takes the same `scope`. `kb_sync_delivered` marks cited
+articles delivered once they have been, returning how many; by default it does nothing.
+`record_kept` keeps articles for the knowledge base only, skipping links already kept,
+collected or delivered; by default it raises `NotImplementedError` naming the store.
+`KBMention.kind` is one of `MENTION_KINDS`: `organisation`, `theme`, `topic`, `place`.
+`kb_article_texts` also returns, for an article collected or kept but never delivered, its
+summary or, without one, its feed snippet.
 
 <!-- AMENDED: AMEND-2026-12-01-02 -->
 `kb_article_texts` returns `{link: (summary, reason)}` from the latest delivery of each given
@@ -571,6 +587,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.51 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §3.5 — `record_kept`, `kb_sync_delivered`, `kb_pending` scope, topics and places. |
 | 1.50 | 2026-12-14 | AMEND-2026-12-14-01: §5 — the package version is 0.7.0. |
 | 1.49 | 2026-12-12 | AMEND-2026-12-12-04: (CHANGE-0016): §2 names the `papers` source. |
 | 1.48 | 2026-12-12 | AMEND-2026-12-12-03: (CHANGE-0016): §2 adds `papers`. |
