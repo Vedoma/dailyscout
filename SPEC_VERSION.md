@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.108 |
+| **Spec Version** | 1.109 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -145,6 +145,18 @@ change folds its delta into the spec and records the amendment here:
 | 1.106 | AMEND-2026-12-17-03 | 2026-12-17 | Vedoma | CHANGE-0017, third slice: `kb_scope` — daily runs keep, builds extract kept articles | TASK-098 |
 | 1.107 | AMEND-2026-12-17-04 | 2026-12-17 | Vedoma | CHANGE-0017, fourth slice: topic and area pages | TASK-100 |
 | 1.108 | AMEND-2026-12-17-05 | 2026-12-17 | Vedoma | CHANGE-0017, fifth slice: `kb trends` and the MCP `trends` tool | TASK-101 |
+| 1.109 | AMEND-2026-12-17-06 | 2026-12-17 | Vedoma | CHANGE-0017, sixth slice: planning the question | TASK-102 |
+
+### AMEND-2026-12-17-06
+
+- **Version bump:** 1.108 → 1.109
+- **Change:** CHANGE-0017, sixth slice (ADR-0032, 1. Planning the question). `kb_ask_plan`
+  (default `true`); `LLMAdapter.plan_question` and `QuestionPlan`, implemented by the four
+  built-in adapters with a forced `plan_search` call on `model_filter`; the plan is
+  validated field by field and its terms widen the query; a failure falls back to the
+  question's words. `@AC-ask-3` now holds with planning off. §2.2, §2.4, §2.8, §6;
+  api-contracts §1, §2, §3.2.
+- **Affected tasks:** TASK-102
 
 ### AMEND-2026-12-17-05
 
