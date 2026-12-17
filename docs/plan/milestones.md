@@ -409,7 +409,7 @@ the same. `feed_collections` reads the three shipped collections, each feed chec
 - [x] Planned selection and figures
 - [x] Sections and suggestions
 - [x] Feed collections, and three of them
-- [ ] Documentation
+- [x] Documentation
 
 **Why now:** the owner set this direction on 2026-12-17
 (`docs/product/brief-research-assistant.md`).

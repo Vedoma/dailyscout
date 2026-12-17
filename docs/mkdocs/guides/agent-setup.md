@@ -83,7 +83,11 @@ This writes a starter `config.json`. Edit it with the answers from step 2:
 - `profile`, with the fields described in
   [Reader profile](../reference/configuration.md#reader-profile);
 - `source`, and `feed_path` for their own feed file (see
-  [Sources](../reference/configuration.md#sources)).
+  [Sources](../reference/configuration.md#sources)); when they follow health AI, health
+  regulation or veterinary medicine, `feed_collections` with the matching
+  [collections](feed-collections.md);
+- when they want to ask about their field later, not only read digests, `kb_scope: "kept"`
+  and a schedule for `dailyscout kb build` (see [Research assistant](research-assistant.md)).
 
 For each newsletter, channel or blog they named, run `uv run dailyscout discover <address>`
 and add the entries it prints to a feed file, then set `feed_path` to it and keep `"rss"` in
