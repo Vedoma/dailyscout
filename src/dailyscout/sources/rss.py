@@ -171,10 +171,14 @@ def _fetch_articles(
 
                 for entry in feed.entries[:entries_per_feed]:
                     pub_date = None
-                    if hasattr(entry, "published_parsed") and entry.published_parsed:
-                        year, month, day, hour, minute, second = entry.published_parsed[
-                            :6
-                        ]
+                    # An item dated only by Atom <updated> or RSS 1.0 dc:date has
+                    # no publication time; its update time dates it instead, so
+                    # hours_back applies to it too.
+                    parsed = entry.get("published_parsed") or entry.get(
+                        "updated_parsed"
+                    )
+                    if parsed:
+                        year, month, day, hour, minute, second = parsed[:6]
                         pub_date = datetime(
                             year, month, day, hour, minute, second, tzinfo=timezone.utc
                         )
@@ -199,7 +203,9 @@ def _fetch_articles(
                             title=title,
                             link=link,
                             description=strip_html(raw_desc)[:500],
-                            published=entry.get("published", "Unknown"),
+                            published=entry.get("published")
+                            or entry.get("updated")
+                            or "Unknown",
                             source=feed_config["name"],
                             region=region,
                             text=_entry_text(entry, text_limit),

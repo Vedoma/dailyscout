@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.111 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.112 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -360,10 +360,13 @@ with the package.
 
 Per entry, in order:
 
-1. **Date filter** — if `published_parsed` is truthy, drop the entry when it is older than
-   `now(UTC) - hours_back`. **Entries without `published_parsed` are always kept**, so the
-   window is not enforced for them. feedparser normalises `published_parsed` to UTC, and the
-   code treats it as UTC.
+1. **Date filter** — <!-- AMENDED: AMEND-2026-12-17-09 --> the entry's date is `published_parsed`, or,
+   when it has none, `updated_parsed`: Atom feeds such as GOV.UK's and canada.ca's date
+   items only with `<updated>`, and RSS 1.0 feeds only with `dc:date`, which feedparser
+   reports as the update time. The entry is dropped when that date is older than
+   `now(UTC) - hours_back`. **Entries with neither are always kept**, so the window is not
+   enforced for them. feedparser normalises both to UTC, and the code treats them as UTC.
+   `published` takes the raw `published` string, else the raw `updated`, else `"Unknown"`.
 2. **URL dedup** — skip if `entry.link` was already seen. The default for a missing link is
    `""`, so the first link-less entry is kept and every later one is discarded as a duplicate.
 3. **Title dedup** — case-insensitive, whitespace-trimmed exact match. No punctuation
@@ -1507,6 +1510,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.112 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.3 — feed items dated by their update time when they have no publication time. |
 | 1.111 | 2026-12-17 | AMEND-2026-12-17-08: (CHANGE-0017): §2.4, §2.8 — sections and suggestions. |
 | 1.110 | 2026-12-17 | AMEND-2026-12-17-07: (CHANGE-0017): §2.2, §2.8, §6 — planned selection and figures. |
 | 1.109 | 2026-12-17 | AMEND-2026-12-17-06: (CHANGE-0017): §2.2, §2.8, §6 — planning the question. |

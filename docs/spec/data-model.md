@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.20 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.21 | **Status:** Draft | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -139,9 +139,10 @@ validators, no `__post_init__`.
 | `text` | `Optional[str]` | `None` | source, or article-text step | The article's own text, capped at `article_text_max_chars`: the feed entry's content when it carries one (ADR-0027), else the page's with `fetch_article_text` (ADR-0017); a paper's abstract (ADR-0030). Stored with the article (ADR-0027) |
 
 **Two distinct timestamps are conflated.** `published` retains the feed's raw string for
-display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple,
-which is never stored on the entity. An article kept because it had no `published_parsed`
-therefore carries no evidence of that in the model.
+display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple
+<!-- AMENDED: AMEND-2026-12-17-09 --> (or, without one, `updated_parsed`), which is never stored on the
+entity. An article kept because it had neither therefore carries no evidence of that in the
+model.
 
 ### 2.2 Lifecycle
 
@@ -268,6 +269,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.21 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.1 — the update time dates an item without a publication time. |
 | 1.20 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §1 — schema version 7. |
 | 1.19 | 2026-12-12 | AMEND-2026-12-12-06: (CHANGE-0016): §2.1 — papers' fields. |
 | 1.18 | 2026-12-04 | AMEND-2026-12-04-19: (CHANGE-0013): §2.1 — X articles' fields. |

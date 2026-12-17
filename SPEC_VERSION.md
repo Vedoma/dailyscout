@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.111 |
+| **Spec Version** | 1.112 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -148,6 +148,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.109 | AMEND-2026-12-17-06 | 2026-12-17 | Vedoma | CHANGE-0017, sixth slice: planning the question | TASK-102 |
 | 1.110 | AMEND-2026-12-17-07 | 2026-12-17 | Vedoma | CHANGE-0017, seventh slice: planned selection and figures | TASK-103 |
 | 1.111 | AMEND-2026-12-17-08 | 2026-12-17 | Vedoma | CHANGE-0017, eighth slice: sections and suggestions | TASK-104 |
+| 1.112 | AMEND-2026-12-17-09 | 2026-12-17 | Vedoma | CHANGE-0017, ninth slice: feed items dated by their update time | TASK-108 |
+
+### AMEND-2026-12-17-09
+
+- **Version bump:** 1.111 → 1.112
+- **Change:** CHANGE-0017, ninth slice (TASK-108, a fix found while checking the feed
+  collections). The RSS source dates an entry by `updated_parsed` when it has no
+  `published_parsed`, so `hours_back` applies to Atom feeds dated only by `<updated>` and
+  RSS 1.0 feeds dated only by `dc:date`; `published` falls back to the raw `updated`. Entries
+  with neither date are kept, as before. §2.3; data-model §2.1.
+- **Affected tasks:** TASK-108
 
 ### AMEND-2026-12-17-08
 
