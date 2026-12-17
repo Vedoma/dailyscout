@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.52 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.53 | **Status:** Draft | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -239,6 +239,7 @@ Unknown top-level keys warn rather than fail.
 | `kb_path` | string | *(a `knowledge-base` directory beside the store file)* | Where `kb build` writes the knowledge base (ADR-0023) |
 | `kb_min_mentions` | int | `3` | Distinct citing articles an organisation needs for a page; ≥ 1 (ADR-0023) |
 | `kb_max_articles_per_build` | int | `300` | Most articles one `kb build` sends to the model; ≥ 1 (ADR-0023) |
+| `kb_scope` | string | `"delivered"` | What the knowledge base learns from: `"delivered"` articles, or every relevant one a run scored, `"kept"` (ADR-0031) <!-- AMENDED: AMEND-2026-12-17-03 --> |
 | `kb_ask_max_articles` | int | `20` | Most articles one question to the knowledge base sends to the model; ≥ 1 (ADR-0024) |
 | `delivery_schedule` | string | `"daily"` | When a run delivers: `daily` (every run), `weekly` or `monthly` (ADR-0025) |
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday` (ADR-0025) |
@@ -591,6 +592,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.53 | 2026-12-17 | AMEND-2026-12-17-03: (CHANGE-0017): §2 adds `kb_scope`. |
 | 1.52 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §3.2 — `ArticleMentions.topics` and `places`. |
 | 1.51 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §3.5 — `record_kept`, `kb_sync_delivered`, `kb_pending` scope, topics and places. |
 | 1.50 | 2026-12-14 | AMEND-2026-12-14-01: §5 — the package version is 0.7.0. |
