@@ -59,7 +59,9 @@ nav:
       - Substack, YouTube, Blogs and X: guides/sources.md
       - Research Papers: guides/research-papers.md
       - Scheduled Runs: guides/scheduled-runs.md
+      - Feed Collections: guides/feed-collections.md
       - Knowledge Base: guides/knowledge-base.md
+      - Research Assistant: guides/research-assistant.md
       - Custom LLM Adapter: guides/custom-llm-adapter.md
       - Custom Delivery Adapter: guides/custom-delivery-adapter.md
       - Custom Source Adapter: guides/custom-source-adapter.md

@@ -2316,13 +2316,13 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | TASK-098, TASK-100, TASK-101, TASK-104, TASK-106 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** a reader should get from install to the owner's example questions by following one guide.
 
 **Acceptance Criteria:**
-- [ ] A research-assistant guide: a configuration for a field, building, asking, trends, the MCP server, what it costs and how to bound it, and what suggestions are and are not
-- [ ] The configuration and CLI references, the knowledge-base guides, the feed-collections list with the date each was checked, the README and the CHANGELOG are updated
+- [x] A research-assistant guide: a configuration for a field, building, asking, trends, the MCP server, what it costs and how to bound it, and what suggestions are and are not
+- [x] The configuration and CLI references, the knowledge-base guides, the feed-collections list with the date each was checked, the README and the CHANGELOG are updated
 
 **Do Not:** describe a suggestion as advice.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 91 |
+| Done | 92 |
 | Blocked | 0 |
