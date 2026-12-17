@@ -124,10 +124,10 @@ def _fingerprint(tmp_path: Path) -> dict[str, str]:
 
 
 class TestTools:
-    def test_three_read_only_tools_that_frame_results_as_data(self, config) -> None:
+    def test_four_read_only_tools_that_frame_results_as_data(self, config) -> None:
         tools = {t.name: t for t in _tools(config).tools}
 
-        assert set(tools) == {"search", "read_page", "ask"}
+        assert set(tools) == {"search", "read_page", "trends", "ask"}
         for tool in tools.values():
             assert serve.UNTRUSTED in tool.description
             assert tool.annotations.read_only_hint is True
