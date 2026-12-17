@@ -17,6 +17,7 @@ the CLI, the configuration schema and the adapter interfaces, as
 - **The knowledge base keeps what each article is about and where it happens.** `dailyscout kb build` now asks, for every article it extracts, for up to five topics (a technology, a treatment, a rule…) and up to five places (countries, the European Union or worldwide), each with one sentence of what the article says. Daily Scout, not the model, puts each place in one of seven world areas. Articles extracted before keep what they have and are not sent again
 
 ### Changed
+- **`dailyscout kb ask` understands the question before it searches.** One small call on `model_filter` first turns the question into search terms (synonyms, related terms, names of rules and bodies, in English and your question's language), so a question about *pet health* finds articles about *companion animals* or *canine vaccines*. If that call fails, the question's own words are used, as before. It costs one small call per question, even one the knowledge base cannot answer; set `"kb_ask_plan": false` to go back to word matching alone, where a question that matches nothing costs nothing. The MCP server's `ask` tool plans the same way
 - **The store moves to schema version 7,** migrated in place the first time any command opens it, keeping everything it holds. It makes room for what the knowledge base learns next: the topics and places of each article, the region of its source, and articles kept for the knowledge base without being delivered
 
 ## [0.7.0] - 2026-12-14 - Research papers as a source

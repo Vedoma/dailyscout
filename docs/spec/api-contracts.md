@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.54 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.55 | **Status:** Draft | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -176,7 +176,9 @@ build in which no new article could be extracted. Never invoked by `run`.
 Answers the question from the knowledge base (ADR-0024, technical-spec §2.8) and prints
 plain text to stdout: each sentence with its citation numbers, then `Sources:` listing each
 cited article's title, source, delivery date and `http(s)` link. Calls the model at most
-once, and not at all when no stored article shares a word with the question. Exits `0` when
+once to answer, <!-- AMENDED: AMEND-2026-12-17-06 --> after one small planning call when `kb_ask_plan`
+is on (the default); with it off, not at all when no stored article shares a word with the
+question. Exits `0` when
 it prints an answer, says the knowledge base holds nothing about the question, or says the
 articles do not answer it; exits `1` when no knowledge base has been built, the question is
 empty or too long, or the configuration, store, provider or call fails. Writes nothing.
@@ -261,6 +263,7 @@ Unknown top-level keys warn rather than fail.
 | `kb_max_articles_per_build` | int | `300` | Most articles one `kb build` sends to the model; ≥ 1 (ADR-0023) |
 | `kb_scope` | string | `"delivered"` | What the knowledge base learns from: `"delivered"` articles, or every relevant one a run scored, `"kept"` (ADR-0031) <!-- AMENDED: AMEND-2026-12-17-03 --> |
 | `kb_ask_max_articles` | int | `20` | Most articles one question to the knowledge base sends to the model; ≥ 1 (ADR-0024) |
+| `kb_ask_plan` | bool | `true` | Whether one small call plans the search before a question is answered (ADR-0032) <!-- AMENDED: AMEND-2026-12-17-06 --> |
 | `delivery_schedule` | string | `"daily"` | When a run delivers: `daily` (every run), `weekly` or `monthly` (ADR-0025) |
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday` (ADR-0025) |
 | `delivery_day` | int | `1` | The day of the month of a monthly delivery; 1–28 (ADR-0025) |
@@ -348,9 +351,20 @@ def extract_mentions(self, articles: list[NewsArticle],
 def answer_question(self, question: str, articles: list[NewsArticle],
                     config: dict[str, Any]) -> KBAnswer: ...
 
+# Not abstract (ADR-0032); raises NotImplementedError unless overridden.
+def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan: ...
+
 # Watching a video (ADR-0027); not abstract.
 def describe_video(self, url: str, config: dict[str, Any]) -> str | None: ...
 ```
+
+<!-- AMENDED: AMEND-2026-12-17-06 -->
+`plan_question` returns a validated `QuestionPlan(terms, areas, focus_area, since_days,
+wants_suggestions)` from `dailyscout.llm.base`: at most 24 search terms of at most 40
+characters, areas and a focus area from the seven of ADR-0031, `since_days` from 1 to 3650
+or `None`, and a boolean. It raises if the call fails or carries no plan, so asking can fall
+back to the question's own words. The default raises `NotImplementedError` naming the
+adapter; asking then searches without a plan. All four built-in adapters implement it.
 
 <!-- AMENDED: AMEND-2026-12-04-11 -->
 `describe_video` returns a plain-text account of the public video at `url`, capped at
@@ -612,6 +626,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.55 | 2026-12-17 | AMEND-2026-12-17-06: (CHANGE-0017): §1, §2, §3.2 — `kb_ask_plan` and `plan_question`. |
 | 1.54 | 2026-12-17 | AMEND-2026-12-17-05: (CHANGE-0017): §1 adds `kb trends` and the MCP `trends` tool. |
 | 1.53 | 2026-12-17 | AMEND-2026-12-17-03: (CHANGE-0017): §2 adds `kb_scope`. |
 | 1.52 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §3.2 — `ArticleMentions.topics` and `places`. |

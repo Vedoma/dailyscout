@@ -161,9 +161,9 @@ class TestRecording:
         from src.dailyscout.kb import ask as asking
 
         store = MagicMock()
-        with patch.object(asking, "search", return_value=[MagicMock()]), patch.object(
-            asking, "create_llm"
-        ) as create_llm:
+        with patch.object(asking, "load_documents", return_value=[]), patch.object(
+            asking, "_select", return_value=[MagicMock()]
+        ), patch.object(asking, "create_llm") as create_llm:
             llm = create_llm.return_value
             type(llm).answer_question = MagicMock()
             llm.usage.return_value = _usage(m=(1, 1, 1))

@@ -208,7 +208,9 @@ class TestAnswered:
 
 class TestNotAnswered:
     def test_nothing_matching_calls_no_model(self, built) -> None:
-        """@AC-ask-3."""
+        """@AC-ask-3, with question planning off (ADR-0032, @AC-research-10)."""
+        config = json.loads(built.config_path.read_text())
+        built.config_path.write_text(json.dumps({**config, "kb_ask_plan": False}))
         with patch("src.dailyscout.kb.ask.create_llm") as create_llm:
             result = CliRunner().invoke(
                 cli, ["kb", "ask", "quantum annealing", "--config", str(built.config_path)]

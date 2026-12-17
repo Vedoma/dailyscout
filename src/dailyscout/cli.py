@@ -415,9 +415,9 @@ def kb_build(config: str | None, verbose: bool) -> None:
 def kb_ask(question: str, config: str | None, verbose: bool) -> None:
     """Answer QUESTION from the knowledge base, citing its articles.
 
-    Selects the stored articles that match the question and asks the model
-    once, from those alone. Every sentence shown cites an article; a question
-    that matches nothing costs nothing.
+    Plans the search with one small call (unless kb_ask_plan is false),
+    selects the stored articles that match, and asks the model once, from
+    those alone. Every sentence shown cites an article.
     """
     from .kb.ask import main as ask_main
 

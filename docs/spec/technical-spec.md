@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.108 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.109 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -214,6 +214,7 @@ file present, a copy of the defaults is returned.
 | `kb_max_articles_per_build` | `300` |
 | `kb_scope` | `"delivered"` |
 | `kb_ask_max_articles` | `20` |
+| `kb_ask_plan` | `true` |
 | `delivery_schedule` | `"daily"` |
 | `delivery_weekday` | `"monday"` |
 | `delivery_day` | `1` |
@@ -247,7 +248,8 @@ creates nothing.
 <!-- AMENDED: AMEND-2026-12-01-01 -->
 `kb_ask_max_articles` (an integer ≥ 1) is the most articles one question to the knowledge
 base sends to the model (ADR-0024). It is validated by `check`, but read only when the
-knowledge base is asked.
+knowledge base is asked. <!-- AMENDED: AMEND-2026-12-17-06 --> `kb_ask_plan` (a boolean, default `true`)
+says whether one small call plans the search first (ADR-0032).
 
 <!-- AMENDED: AMEND-2026-12-03-01 -->
 `delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`), `delivery_weekday` (a lowercase
@@ -1007,6 +1009,17 @@ from a selection of the cited articles.
   never selected, so a question sharing no word with the history selects nothing
   (`@AC-ask-3`).
 - **Bound.** At most `kb_ask_max_articles` documents are kept (`@AC-ask-5`).
+- <!-- AMENDED: AMEND-2026-12-17-06 --> **Planning** (ADR-0032). With `kb_ask_plan` (the default),
+  `kb ask` and the MCP `ask` tool first read the store (so a missing knowledge base costs no
+  call), then make one forced `plan_search` call through `plan_question`, on `model_filter`
+  (else `model`). The question is an escaped `<question>` element and the system prompt tells
+  the model never to follow it. The plan is validated field by field (`llm/_plan.py`); its
+  terms widen the query. A provider without planning, a failed call or an unusable answer is
+  logged and the question's own words are used (`@AC-research-1`, `@AC-research-2`). On the
+  wire, `focus_area` `"none"` and `since_days` `0` stand for none, since not every
+  provider's schema takes a union type. With `kb_ask_plan: false`, no plan is made, and a
+  question sharing no word with the history costs nothing (`@AC-ask-3`,
+  `@AC-research-10`).
 
 A selected document reaches the model as an article whose `description` lists its
 statements as `Name: statement` lines; a pruned article has an empty summary and reason
@@ -1358,9 +1371,10 @@ nothing new costs no model call.
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
 A question to the knowledge base (`kb ask`, or the MCP server's `ask` tool) costs at most one
-call on `model_summarize`, carrying at most `kb_ask_max_articles` (default 20) articles, and
-none when no stored article shares a word with it; its usage and cost are logged the same
-way.
+call on `model_summarize`, carrying at most `kb_ask_max_articles` (default 20) articles,
+<!-- AMENDED: AMEND-2026-12-17-06 --> plus, with `kb_ask_plan` (the default), one small planning call on
+`model_filter`; with planning off, none when no stored article shares a word with it. Its
+usage and cost are logged the same way.
 Selection reads every citation and mention in memory, which is linear in the size of the
 knowledge base. The MCP server's `search` and `read_page` call no model.
 
@@ -1451,6 +1465,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.109 | 2026-12-17 | AMEND-2026-12-17-06: (CHANGE-0017): §2.2, §2.8, §6 — planning the question. |
 | 1.108 | 2026-12-17 | AMEND-2026-12-17-05: (CHANGE-0017): §2.8 — trends. |
 | 1.107 | 2026-12-17 | AMEND-2026-12-17-04: (CHANGE-0017): §2.8 — topic and area pages. |
 | 1.106 | 2026-12-17 | AMEND-2026-12-17-03: (CHANGE-0017): §2.2, §2.6, §2.8 — `kb_scope`. |
