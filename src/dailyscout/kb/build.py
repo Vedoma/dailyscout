@@ -39,7 +39,9 @@ from .render import render_for_config
 logger = logging.getLogger(__name__)
 
 MANIFEST = ".dailyscout-kb.json"
-MANIFEST_FORMAT = 1
+# 2 since ADR-0031 added topic and area pages; the file list is read the
+# same way, so a format-1 manifest is still honoured.
+MANIFEST_FORMAT = 2
 NOTES = "notes"
 
 
