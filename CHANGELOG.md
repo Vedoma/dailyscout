@@ -10,6 +10,9 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Added
+- **The knowledge base keeps what each article is about and where it happens.** `dailyscout kb build` now asks, for every article it extracts, for up to five topics (a technology, a treatment, a rule…) and up to five places (countries, the European Union or worldwide), each with one sentence of what the article says. Daily Scout, not the model, puts each place in one of seven world areas. Articles extracted before keep what they have and are not sent again
+
 ### Changed
 - **The store moves to schema version 7,** migrated in place the first time any command opens it, keeping everything it holds. It makes room for what the knowledge base learns next: the topics and places of each article, the region of its source, and articles kept for the knowledge base without being delivered
 
