@@ -77,7 +77,8 @@ path = "src/dailyscout/__init__.py"
 packages = ["src/dailyscout"]
 # feeds/default.json is package data and must ship in the wheel; without
 # it an installed dailyscout cannot fetch anything.
-artifacts = ["src/dailyscout/feeds/*.json"]
+# So must the feed collections (ADR-0033), one directory down.
+artifacts = ["src/dailyscout/feeds/*.json", "src/dailyscout/feeds/collections/*.json"]
 
 [tool.hatch.build.targets.sdist]
 # An allowlist, not the default "everything git does not ignore": hatch reads
