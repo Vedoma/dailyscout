@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.113 |
+| **Spec Version** | 1.114 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -150,6 +150,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.111 | AMEND-2026-12-17-08 | 2026-12-17 | Vedoma | CHANGE-0017, eighth slice: sections and suggestions | TASK-104 |
 | 1.112 | AMEND-2026-12-17-09 | 2026-12-17 | Vedoma | CHANGE-0017, ninth slice: feed items dated by their update time | TASK-108 |
 | 1.113 | AMEND-2026-12-17-10 | 2026-12-17 | Vedoma | CHANGE-0017, tenth slice: feed collections | TASK-105 |
+| 1.114 | AMEND-2026-12-17-11 | 2026-12-17 | Vedoma | CHANGE-0017, eleventh slice: the health-AI, health-regulation and veterinary collections | TASK-106 |
+
+### AMEND-2026-12-17-11
+
+- **Version bump:** 1.113 → 1.114
+- **Change:** CHANGE-0017, eleventh slice (ADR-0033, The collections shipped). The
+  `health-ai` (16 feeds), `health-regulation` (15) and `veterinary` (15) collections, each
+  feed fetched with feedparser's own User-Agent on 2026-12-17. §2.3.
+- **Affected tasks:** TASK-106
 
 ### AMEND-2026-12-17-10
 

@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.113 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.114 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -369,6 +369,13 @@ before (`@AC-feeds-2`). `check` refuses an empty list, an unknown or repeated na
 the collections that exist (`@AC-feeds-4`). `config.feed_collection_names()` lists them,
 `default` first. Every shipped collection is tested to have regions and, per feed, a name,
 a description and an `https` address (`@AC-feeds-5`).
+
+<!-- AMENDED: AMEND-2026-12-17-11 -->
+Three collections ship (ADR-0033), each feed fetched with feedparser's own User-Agent on
+2026-12-17 and found alive with links: `health-ai` (16 feeds: `EMEA` 4, `US/NORAM` 5, `APAC`
+4, `Global` 3), `health-regulation` (15: `EMEA` 6, `US/NORAM` 5, `APAC` 3, `Global` 1) and
+`veterinary` (15: `EMEA` 5, `US/NORAM` 4, `APAC` 3, `Global` 3). A feed that refused
+automated readers was left out, never worked around.
 
 Per entry, in order:
 
@@ -1522,6 +1529,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.114 | 2026-12-17 | AMEND-2026-12-17-11: (CHANGE-0017): §2.3 — three feed collections. |
 | 1.113 | 2026-12-17 | AMEND-2026-12-17-10: (CHANGE-0017): §2.2, §2.3 — feed collections. |
 | 1.112 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.3 — feed items dated by their update time when they have no publication time. |
 | 1.111 | 2026-12-17 | AMEND-2026-12-17-08: (CHANGE-0017): §2.4, §2.8 — sections and suggestions. |
