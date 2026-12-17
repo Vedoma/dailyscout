@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.57 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.58 | **Status:** Draft | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -253,6 +253,7 @@ Unknown top-level keys warn rather than fail.
 | `user_context` | object | *(absent)* | **Deprecated** — mapped onto `profile` with a warning |
 | `source` | string or list of strings | `"rss"` | Selects the source adapter: `rss` \| `hackernews` \| `x` \| `papers`; a list names several, each once (ADR-0015, ADR-0028, ADR-0030) |
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
+| `feed_collections` | list of strings | *(absent)* | Bundled feed collections to read: `default` and the collections the package ships, merged with `feed_path` when both are set (ADR-0033) <!-- AMENDED: AMEND-2026-12-17-10 --> |
 | `store` | string | `"sqlite"` | Selects the article store backend |
 | `store_path` | string | *(`$XDG_DATA_HOME/dailyscout/articles.db`, else `~/.local/share/dailyscout/articles.db`, on every platform)* | Article store location |
 | `retention_days` | int | `365` | History older than this is pruned (90 before ADR-0027) |
@@ -636,6 +637,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.58 | 2026-12-17 | AMEND-2026-12-17-10: (CHANGE-0017): §2 adds `feed_collections`. |
 | 1.57 | 2026-12-17 | AMEND-2026-12-17-08: (CHANGE-0017): §1, §3.2 — sections, suggestions, figures; `kb ask --format`. |
 | 1.56 | 2026-12-17 | AMEND-2026-12-17-07: (CHANGE-0017): §1, §2 — figures; `kb_ask_max_articles` defaults to 30. |
 | 1.55 | 2026-12-17 | AMEND-2026-12-17-06: (CHANGE-0017): §1, §2, §3.2 — `kb_ask_plan` and `plan_question`. |

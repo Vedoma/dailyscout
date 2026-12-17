@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.112 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.113 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -296,7 +296,7 @@ non-number is an error naming it. **No price is bundled, and no run fetches one*
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
 `model_filter` / `model_summarize` (fall back to `model`), `feed_path` (the bundled feed
-file), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
+file), `feed_collections` (none; ADR-0033), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
 `~/.local/share/dailyscout/articles.db`), `profile` (absent), the deprecated
 `user_context` (absent), and `kb_path` (beside the store file).
 
@@ -357,6 +357,18 @@ with the package.
 <!-- AMENDED: AMEND-2026-11-28-08 -->
 `feeds/default.json` maps region → feed descriptors: `APAC` (6), `EMEA` (8), `US/NORAM` (10)
 = 24 feeds. Each descriptor's `description` field is read by nothing.
+
+<!-- AMENDED: AMEND-2026-12-17-10 -->
+**Feed collections** (ADR-0033). `feed_collections` names bundled collections: `default`
+(the file above) and each `feeds/collections/<name>.json` in the package, in the same
+format, read through package resources. With `feed_collections`, the named collections are
+read, merged by region in the order given, and then the reader's `feed_path` file when it is
+set; a URL listed more than once is read once, under its first region (`@AC-feeds-1`,
+`@AC-feeds-3`). Without it, the source reads `feed_path` or the bundled default exactly as
+before (`@AC-feeds-2`). `check` refuses an empty list, an unknown or repeated name, naming
+the collections that exist (`@AC-feeds-4`). `config.feed_collection_names()` lists them,
+`default` first. Every shipped collection is tested to have regions and, per feed, a name,
+a description and an `https` address (`@AC-feeds-5`).
 
 Per entry, in order:
 
@@ -1510,6 +1522,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.113 | 2026-12-17 | AMEND-2026-12-17-10: (CHANGE-0017): §2.2, §2.3 — feed collections. |
 | 1.112 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.3 — feed items dated by their update time when they have no publication time. |
 | 1.111 | 2026-12-17 | AMEND-2026-12-17-08: (CHANGE-0017): §2.4, §2.8 — sections and suggestions. |
 | 1.110 | 2026-12-17 | AMEND-2026-12-17-07: (CHANGE-0017): §2.2, §2.8, §6 — planned selection and figures. |

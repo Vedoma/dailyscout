@@ -69,7 +69,7 @@ class RSSSource(SourceAdapter):
         # tests keep full control; otherwise the config key decides, and
         # failing that the feed file bundled with the package is used.
         feed_path = self._feed_path or config.get("feed_path")
-        sources = load_feed_sources(feed_path)
+        sources = load_feed_sources(feed_path, config.get("feed_collections"))
         return _fetch_articles(sources, hours_back, entries_per_feed, text_limit)
 
 

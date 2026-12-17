@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.112 |
+| **Spec Version** | 1.113 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -149,6 +149,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.110 | AMEND-2026-12-17-07 | 2026-12-17 | Vedoma | CHANGE-0017, seventh slice: planned selection and figures | TASK-103 |
 | 1.111 | AMEND-2026-12-17-08 | 2026-12-17 | Vedoma | CHANGE-0017, eighth slice: sections and suggestions | TASK-104 |
 | 1.112 | AMEND-2026-12-17-09 | 2026-12-17 | Vedoma | CHANGE-0017, ninth slice: feed items dated by their update time | TASK-108 |
+| 1.113 | AMEND-2026-12-17-10 | 2026-12-17 | Vedoma | CHANGE-0017, tenth slice: feed collections | TASK-105 |
+
+### AMEND-2026-12-17-10
+
+- **Version bump:** 1.112 → 1.113
+- **Change:** CHANGE-0017, tenth slice (ADR-0033, The setting). `feed_collections` reads
+  named bundled collections (`default` and `feeds/collections/<name>.json`), merged by
+  region in order with each URL once, together with `feed_path` when both are set; `check`
+  refuses an empty, unknown or repeated name; the collections ship as package data.
+  §2.2, §2.3; api-contracts §2.
+- **Affected tasks:** TASK-105
 
 ### AMEND-2026-12-17-09
 
