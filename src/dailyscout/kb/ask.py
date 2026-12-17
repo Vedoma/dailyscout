@@ -138,7 +138,7 @@ def _select(
 
 def _create_llm(config: dict[str, Any]) -> LLMAdapter:
     try:
-        llm = create_llm(config)
+        llm: LLMAdapter = create_llm(config)
     except (AdapterNotFoundError, MissingCredentialError, ImportError) as exc:
         raise AskError(str(exc)) from None
     if type(llm).answer_question is LLMAdapter.answer_question:
