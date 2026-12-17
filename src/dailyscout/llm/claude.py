@@ -350,7 +350,7 @@ class ClaudeAdapter(LLMAdapter):
         def request(system: str, prompt: str, m: str) -> Any:
             return self._client.messages.create(  # type: ignore[call-overload]
                 model=m,
-                max_tokens=2000,
+                max_tokens=4000,
                 system=system,
                 tools=[tool],
                 tool_choice={"type": "tool", "name": _answer.TOOL_NAME},

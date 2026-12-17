@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.110 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.111 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2248,14 +2248,14 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-103 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** an organised answer, and advice that says what it rests on.
 
 **Acceptance Criteria:**
-- [ ] The answer tool returns sections and suggestions within ADR-0032's bounds; any sentence or suggestion citing nothing from the call is dropped and logged, per `@AC-research-6`; `KBAnswer.sentences` still lists every sentence
-- [ ] `kb ask` prints sections, labelled suggestions, the figures line and sources with their area, "read" for a kept article; `--format markdown` prints the same, escaped
-- [ ] The MCP `ask` returns sections, suggestions and figures, per `@AC-research-9`
+- [x] The answer tool returns sections and suggestions within ADR-0032's bounds; any sentence or suggestion citing nothing from the call is dropped and logged, per `@AC-research-6`; `KBAnswer.sentences` still lists every sentence
+- [x] `kb ask` prints sections, labelled suggestions, the figures line and sources with their area, "read" for a kept article; `--format markdown` prints the same, escaped
+- [x] The MCP `ask` returns sections, suggestions and figures, per `@AC-research-9`
 
 **Do Not:** show a suggestion as anything but Daily Scout's inference.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 5 |
+| To Do | 4 |
 | In Progress | 0 |
-| Done | 87 |
+| Done | 88 |
 | Blocked | 0 |

@@ -64,17 +64,23 @@ class KBDocument:
     def to_article(self) -> NewsArticle:
         """The article as the model is given it.
 
-        The statements travel in ``description``; the summary and reason are
-        empty once the article's history has been pruned.
+        The statements (organisations, then topics and places) travel in
+        ``description`` and the areas in ``region``; the summary and reason
+        are empty once the article's history has been pruned.
         """
         citation = self.citation
+        lines = [f"{name}: {text}" for name, text in self.statements]
+        lines += [f"Topic {name}: {text}" for name, text in self.topics]
+        lines += [f"Place {name}: {text}" for name, text in self.places]
         return NewsArticle(
             title=citation.title,
             link=citation.link,
-            description="\n".join(f"{name}: {text}" for name, text in self.statements),
-            published=citation.published or "",
+            description="\n".join(lines),
+            # The day it was read when the feed gave no date, so the model can
+            # tell recent from old (ADR-0032).
+            published=citation.published or citation.delivered_at[:10],
             source=citation.source or "",
-            region="",
+            region=", ".join(self.areas),
             summary=self.summary or "",
             reasoning=self.reason or "",
         )

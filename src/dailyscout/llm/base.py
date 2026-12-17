@@ -83,6 +83,14 @@ class AnswerSentence:
     articles: tuple[int, ...]
 
 
+@dataclass(frozen=True)
+class AnswerSection:
+    """A part of an answer: an optional heading and its sentences (ADR-0032)."""
+
+    heading: str | None
+    sentences: tuple[AnswerSentence, ...]
+
+
 @dataclass
 class KBAnswer:
     """The validated answer to a question about the knowledge base (ADR-0024).
@@ -90,22 +98,41 @@ class KBAnswer:
     Attributes:
         articles: The articles the model was given, as they were passed in.
         answerable: Whether the model said the articles answer the question.
-        sentences: The sentences that survived validation, each citing at
-            least one of ``articles``.
+        sentences: Every sentence that survived validation, each citing at
+            least one of ``articles``, in order: all sections' sentences.
+        sections: The sentences grouped under headings (ADR-0032). Empty for
+            an adapter that returns sentences alone; :meth:`parts` then shows
+            them as one section without a heading.
+        suggestions: Daily Scout's inferences from the articles, each citing
+            the articles it builds on (ADR-0032).
     """
 
     articles: list[NewsArticle]
     answerable: bool = False
     sentences: list[AnswerSentence] = field(default_factory=list)
+    sections: list[AnswerSection] = field(default_factory=list)
+    suggestions: list[AnswerSentence] = field(default_factory=list)
 
     @property
     def answered(self) -> bool:
         """True when there is something to show: answerable, with a sentence."""
         return self.answerable and bool(self.sentences)
 
+    def parts(self) -> list[AnswerSection]:
+        """The sections, or every sentence as one section without a heading."""
+        if self.sections:
+            return list(self.sections)
+        return [AnswerSection(None, tuple(self.sentences))] if self.sentences else []
+
     def cited(self) -> list[int]:
-        """The article numbers cited anywhere, ascending."""
-        return sorted({n for sentence in self.sentences for n in sentence.articles})
+        """The article numbers cited anywhere, suggestions included, ascending."""
+        return sorted(
+            {
+                n
+                for sentence in self.sentences + self.suggestions
+                for n in sentence.articles
+            }
+        )
 
 
 @dataclass

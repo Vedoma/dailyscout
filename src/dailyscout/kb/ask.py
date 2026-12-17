@@ -20,7 +20,7 @@ from typing import Any
 import click
 
 from ..config import ConfigError, load_config
-from ..llm._answer import check_question
+from ..llm._answer import CONTEXT_KEY, check_question
 from ..llm.base import KBAnswer, LLMAdapter, QuestionPlan
 from ..plugins import (
     AdapterNotFoundError,
@@ -28,7 +28,7 @@ from ..plugins import (
     create_llm,
     create_store,
 )
-from ..safe_text import is_web_link
+from ..safe_text import is_web_link, markdown_link, markdown_text
 from ..store.base import ArticleStore, StoreError
 from .figures import Figures, describe, figures
 from .select import KBDocument, documents, select
@@ -80,14 +80,41 @@ class AskResult:
             for shown, number in enumerate(self.answer.cited(), 1)
         ]
 
+    def _shown(self) -> dict[int, int]:
+        if self.answer is None:
+            return {}
+        return {number: i for i, number in enumerate(self.answer.cited(), 1)}
+
     def renumbered(self) -> list[tuple[str, list[int]]]:
         """Each sentence with its citations as :meth:`sources` numbers them."""
         if self.answer is None:
             return []
-        shown = {number: i for i, number in enumerate(self.answer.cited(), 1)}
+        shown = self._shown()
         return [
             (sentence.text, [shown[n] for n in sentence.articles])
             for sentence in self.answer.sentences
+        ]
+
+    def sections(self) -> list[tuple[str | None, list[tuple[str, list[int]]]]]:
+        """Each section's heading and sentences, renumbered as :meth:`sources`."""
+        if self.answer is None:
+            return []
+        shown = self._shown()
+        return [
+            (
+                part.heading,
+                [(s.text, [shown[n] for n in s.articles]) for s in part.sentences],
+            )
+            for part in self.answer.parts()
+        ]
+
+    def suggestions(self) -> list[tuple[str, list[int]]]:
+        """Each suggestion with its citations, renumbered as :meth:`sources`."""
+        if self.answer is None:
+            return []
+        shown = self._shown()
+        return [
+            (s.text, [shown[n] for n in s.articles]) for s in self.answer.suggestions
         ]
 
 
@@ -214,9 +241,19 @@ def ask(
             return AskResult(question, [], plan=plan)
         if llm is None:
             llm = _create_llm(config)
+        # What asking knows, for the answer's prompt (ADR-0032): the figures
+        # counted by code, and whether and where to suggest.
+        context = {
+            "figures": describe(figures(selected, plan.areas if plan else None)),
+            "suggestions": bool(plan and plan.wants_suggestions),
+            "focus_area": plan.focus_area if plan else None,
+            "areas": list(plan.areas) if plan else [],
+        }
         try:
             answer = llm.answer_question(
-                question, [d.to_article() for d in selected], config
+                question,
+                [d.to_article() for d in selected],
+                {**config, CONTEXT_KEY: context},
             )
         except Exception as exc:  # noqa: BLE001 - reported as one line, exit 1
             raise AskError(f"Asking the model failed: {exc}") from None
@@ -240,31 +277,106 @@ def plain(text: str | None) -> str:
     return " ".join(visible.split())
 
 
+SUGGESTIONS_LABEL = (
+    "Suggestions (Daily Scout's inference from the cited articles, not statements "
+    "made by them):"
+)
+
+
+def _numbers(numbers: list[int]) -> str:
+    return "[" + ", ".join(str(n) for n in numbers) + "]"
+
+
+def _seen(citation: Any) -> str:
+    return "delivered" if citation.delivered else "read"
+
+
 def render_text(result: AskResult) -> str:
     """The result as plain text for a terminal."""
     if result.status == "nothing":
         return NOTHING + "\n"
     if result.status == "unanswered":
         return UNANSWERED.format(count=len(result.selected)) + "\n"
-    lines = [
-        f"{plain(text)} [{', '.join(str(n) for n in numbers)}]"
-        for text, numbers in result.renumbered()
-    ]
+    lines: list[str] = []
+    for heading, sentences in result.sections():
+        if lines:
+            lines.append("")
+        if heading:
+            lines.append(plain(heading))
+        lines += [f"{plain(text)} {_numbers(numbers)}" for text, numbers in sentences]
+    suggestions = result.suggestions()
+    if suggestions:
+        lines += ["", SUGGESTIONS_LABEL]
+        lines += [
+            f"- {plain(text)} {_numbers(numbers)}" for text, numbers in suggestions
+        ]
     lines += ["", describe(result.figures), "", "Sources:"]
     for shown, document in result.sources():
         citation = document.citation
         parts = [plain(citation.title) or plain(citation.link)]
         if citation.source:
             parts.append(plain(citation.source))
+        where = f" ({', '.join(document.areas)})" if document.areas else ""
         lines.append(
-            f"[{shown}] {' — '.join(parts)}, delivered {plain(citation.delivered_at[:10])}"
+            f"[{shown}] {' — '.join(parts)}, {_seen(citation)} "
+            f"{plain(citation.delivered_at[:10])}{where}"
         )
         if is_web_link(citation.link):
             lines.append(f"    {plain(citation.link)}")
     return "\n".join(lines) + "\n"
 
 
-def main(question: str, config_path: str | None = None, verbose: bool = False) -> int:
+def render_markdown(result: AskResult) -> str:
+    """The result as Markdown, escaped as the knowledge-base pages are (ADR-0023).
+
+    Text from articles and from the model cannot become a link, an image, HTML
+    or a heading; only ``http(s)`` article links are live.
+    """
+    if result.status == "nothing":
+        return NOTHING + "\n"
+    if result.status == "unanswered":
+        return UNANSWERED.format(count=len(result.selected)) + "\n"
+    lines = [f"# {markdown_text(plain(result.question))}"]
+    for heading, sentences in result.sections():
+        lines.append("")
+        if heading:
+            lines += [f"## {markdown_text(plain(heading))}", ""]
+        lines += [
+            f"- {markdown_text(plain(text))} {_numbers(numbers)}"
+            for text, numbers in sentences
+        ]
+    suggestions = result.suggestions()
+    if suggestions:
+        lines += ["", "## Suggestions", "", f"*{SUGGESTIONS_LABEL[:-1]}.*", ""]
+        lines += [
+            f"- {markdown_text(plain(text))} {_numbers(numbers)}"
+            for text, numbers in suggestions
+        ]
+    lines += ["", markdown_text(describe(result.figures)), "", "## Sources", ""]
+    for shown, document in result.sources():
+        citation = document.citation
+        title = markdown_text(plain(citation.title)) or markdown_text(
+            plain(citation.link)
+        )
+        if is_web_link(citation.link):
+            title = f"[{title}]({markdown_link(citation.link)})"
+        parts = [title]
+        if citation.source:
+            parts.append(markdown_text(plain(citation.source)))
+        where = f" ({', '.join(document.areas)})" if document.areas else ""
+        lines.append(
+            f"{shown}. {', '.join(parts)}, {_seen(citation)} "
+            f"{markdown_text(plain(citation.delivered_at[:10]))}{where}"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def main(
+    question: str,
+    config_path: str | None = None,
+    verbose: bool = False,
+    output: str = "text",
+) -> int:
     """Answer *question* from the knowledge base; return the exit code (0 or 1)."""
     logging.basicConfig(
         level=logging.DEBUG if verbose else logging.INFO,
@@ -298,5 +410,6 @@ def main(question: str, config_path: str | None = None, verbose: bool = False) -
     finally:
         store.close()
 
-    click.echo(render_text(result), nl=False)
+    render = render_markdown if output == "markdown" else render_text
+    click.echo(render(result), nl=False)
     return 0

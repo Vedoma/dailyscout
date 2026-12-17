@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.56 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.57 | **Status:** Draft | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -169,6 +169,7 @@ build in which no new article could be extracted. Never invoked by `run`.
 | Argument / option | Type | Default | Behaviour |
 |---|---|---|---|
 | `QUESTION` | string | — | The question; at most 500 characters |
+| `--format` | `text` or `markdown` | `text` | Plain text, or Markdown escaped as the knowledge-base pages are (ADR-0032) <!-- AMENDED: AMEND-2026-12-17-08 --> |
 | `--config` | path string | `None` | Config file to load, resolved as for `run` |
 | `--verbose` | flag | `false` | Root log level `DEBUG` |
 
@@ -218,10 +219,10 @@ client disconnects. Logs go to stderr. Its tools are a public contract:
 
 | Tool | Arguments | Result |
 |---|---|---|
-| `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "statements": [{"organisation", "statement"}], "themes", "summary", "reason"}]}` |
+| `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "was_delivered", "statements": [{"organisation", "statement"}], "themes", "topics": [{"topic", "statement"}], "places": [{"place", "statement"}], "areas", "summary", "reason"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 | `read_page` | `path: str` | `{"path", "markdown"}` |
 | `trends` | `since_days: int` (1–3650, default 90), `about: str \| null`, `area: str \| null`, `limit: int` (1–100, default 15) | `{"since_days", "about", "area", "articles_counted", "topics": [{"name", "recent", "earlier", "rise", "latest": [{"title", "link", "source", "date", "delivered"}]}], "organisations": [...]}` <!-- AMENDED: AMEND-2026-12-17-05 --> |
-| `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sources": [{"number", "title", "link", "source", "delivered"}]}` |
+| `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sections": [{"heading", "sentences": [{"text", "sources"}]}], "suggestions": [{"text", "sources"}], "figures": {"articles", "earliest", "latest", "by_area": [{"area", "articles"}], "no_area", "missing_areas", "topics": [{"topic", "articles"}], "text"} \| null, "sources": [{"number", "title", "link", "source", "delivered", "was_delivered", "areas"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 
 `link` is `null` unless it is `http(s)`; `source`, `summary` and `reason` may be `null`;
 `message` is `null` when answered. A problem is a tool error carrying one line. No tool
@@ -396,6 +397,14 @@ characters and citing at least one article number of the call, at most 12. `answ
 true when `answerable` and a sentence survived. A provider failure raises. The default
 raises `NotImplementedError` naming the adapter; all four built-in adapters implement it.
 `KBAnswer` and `AnswerSentence` live in `dailyscout.llm.base`.
+<!-- AMENDED: AMEND-2026-12-17-08 --> Since ADR-0032, `KBAnswer` also has `sections`, a list of
+`AnswerSection(heading, sentences)` (at most 6, with at most 24 sentences in all, which
+`sentences` lists in order), and `suggestions`, at most 5 `AnswerSentence`s; both default to
+empty, and `parts()` shows an answer with sentences alone as one section without a heading.
+`cited()` includes the suggestions' citations. `config` may carry `kb_answer_context`, set
+by asking: `figures` (text counted by code), `suggestions` (bool), `focus_area` and `areas`;
+the built-in adapters pass `config` to `llm/_answer.py`, which reads it, and an adapter that
+ignores it answers without suggestions.
 
 <!-- AMENDED: AMEND-2026-11-29-05 -->
 `usage()` returns the calls and tokens the adapter recorded, per model, or `None` when it
@@ -627,6 +636,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.57 | 2026-12-17 | AMEND-2026-12-17-08: (CHANGE-0017): §1, §3.2 — sections, suggestions, figures; `kb ask --format`. |
 | 1.56 | 2026-12-17 | AMEND-2026-12-17-07: (CHANGE-0017): §1, §2 — figures; `kb_ask_max_articles` defaults to 30. |
 | 1.55 | 2026-12-17 | AMEND-2026-12-17-06: (CHANGE-0017): §1, §2, §3.2 — `kb_ask_plan` and `plan_question`. |
 | 1.54 | 2026-12-17 | AMEND-2026-12-17-05: (CHANGE-0017): §1 adds `kb trends` and the MCP `trends` tool. |
