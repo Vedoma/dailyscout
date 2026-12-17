@@ -150,6 +150,7 @@ class TestTools:
         assert set(first) == {
             "number", "title", "link", "source", "delivered",
             "statements", "themes", "summary", "reason",
+            "topics", "places", "areas", "was_delivered",
         }
         assert first["statements"][0]["organisation"] == "Acme"
         assert first["themes"] == ["payments"]
