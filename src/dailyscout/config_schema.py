@@ -111,6 +111,8 @@ SCHEMA: dict[str, Field] = {
     "kb_scope": Field((str,), choices=KB_SCOPES),
     # Asking the knowledge base (ADR-0024); read only by `kb ask` and `kb serve`.
     "kb_ask_max_articles": Field((int,), minimum=1),
+    # One small call plans the search before asking (ADR-0032).
+    "kb_ask_plan": Field((bool,)),
     # Scheduled delivery (ADR-0025). Read by `run`; inert while daily.
     "delivery_schedule": Field((str,), choices=SCHEDULES),
     "delivery_weekday": Field((str,), choices=WEEKDAYS),

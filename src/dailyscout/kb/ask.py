@@ -20,7 +20,7 @@ import click
 
 from ..config import ConfigError, load_config
 from ..llm._answer import check_question
-from ..llm.base import KBAnswer, LLMAdapter
+from ..llm.base import KBAnswer, LLMAdapter, QuestionPlan
 from ..plugins import (
     AdapterNotFoundError,
     MissingCredentialError,
@@ -54,6 +54,8 @@ class AskResult:
     question: str
     selected: list[KBDocument]
     answer: KBAnswer | None = None
+    #: the validated plan, when one was made (ADR-0032)
+    plan: QuestionPlan | None = None
 
     @property
     def status(self) -> str:
@@ -97,14 +99,18 @@ def search(
     config: dict[str, Any],
     query: str,
     limit: int | None = None,
+    plan: QuestionPlan | None = None,
 ) -> list[KBDocument]:
     """The articles *query* selects, best first; no model is called.
 
-    At most ``kb_ask_max_articles``, or *limit* when that is smaller.
+    At most ``kb_ask_max_articles``, or *limit* when that is smaller. With a
+    *plan* (ADR-0032), its search terms widen the query.
     """
-    bound: int = config.get("kb_ask_max_articles", 20)
-    if limit is not None:
-        bound = max(1, min(limit, bound))
+    return _select(load_documents(store), config, query, limit, plan)
+
+
+def load_documents(store: ArticleStore) -> list[KBDocument]:
+    """Every stored document; :class:`AskError` when nothing has been built."""
     try:
         snapshot = store.kb_snapshot()
     except NotImplementedError as exc:
@@ -112,7 +118,57 @@ def search(
     if not snapshot.citations:
         raise AskError(NO_KNOWLEDGE_BASE)
     texts = store.kb_article_texts([c.link for c in snapshot.citations])
-    return select(documents(snapshot, texts), query, bound)
+    return documents(snapshot, texts)
+
+
+def _select(
+    docs: list[KBDocument],
+    config: dict[str, Any],
+    query: str,
+    limit: int | None = None,
+    plan: QuestionPlan | None = None,
+) -> list[KBDocument]:
+    bound: int = config.get("kb_ask_max_articles", 20)
+    if limit is not None:
+        bound = max(1, min(limit, bound))
+    if plan is not None and plan.terms:
+        query = " ".join([query, *plan.terms])
+    return select(docs, query, bound)
+
+
+def _create_llm(config: dict[str, Any]) -> LLMAdapter:
+    try:
+        llm = create_llm(config)
+    except (AdapterNotFoundError, MissingCredentialError, ImportError) as exc:
+        raise AskError(str(exc)) from None
+    if type(llm).answer_question is LLMAdapter.answer_question:
+        raise AskError(
+            f"{type(llm).__name__} does not support asking the knowledge base."
+        )
+    return llm
+
+
+def _plan(
+    llm: LLMAdapter, question: str, config: dict[str, Any]
+) -> QuestionPlan | None:
+    """The validated plan, or ``None``: asking goes on by the question's words.
+
+    A provider without planning, a failed call or an unusable answer is logged,
+    never fatal (``@AC-research-2``).
+    """
+    if getattr(type(llm), "plan_question", None) in (None, LLMAdapter.plan_question):
+        logger.info(
+            "%s does not plan questions; searching by the question's words.",
+            type(llm).__name__,
+        )
+        return None
+    try:
+        return llm.plan_question(question, config)
+    except Exception as exc:  # noqa: BLE001 - any failure falls back, logged
+        logger.warning(
+            "Planning the question failed (%s); searching by its own words.", exc
+        )
+        return None
 
 
 def ask(
@@ -134,30 +190,35 @@ def ask(
         question = check_question(question)
     except ValueError as exc:
         raise AskError(str(exc)) from None
-    selected = search(store, config, question)
-    if not selected:
-        return AskResult(question, [])
-
-    try:
-        llm = create_llm(config)
-    except (AdapterNotFoundError, MissingCredentialError, ImportError) as exc:
-        raise AskError(str(exc)) from None
-    if type(llm).answer_question is LLMAdapter.answer_question:
-        raise AskError(
-            f"{type(llm).__name__} does not support asking the knowledge base."
-        )
 
     from ..pipeline import _log_usage
 
+    # With planning on (the default), one small call turns the question into
+    # search terms first (ADR-0032); off, a question that matches nothing
+    # costs nothing (@AC-research-10).
+    # Read first, so a missing knowledge base costs no call.
+    docs = load_documents(store)
+    llm: LLMAdapter | None = None
+    plan: QuestionPlan | None = None
     try:
-        answer = llm.answer_question(
-            question, [d.to_article() for d in selected], config
-        )
-    except Exception as exc:  # noqa: BLE001 - reported as one line, exit 1
-        raise AskError(f"Asking the model failed: {exc}") from None
+        if config.get("kb_ask_plan", True):
+            llm = _create_llm(config)
+            plan = _plan(llm, question, config)
+        selected = _select(docs, config, question, plan=plan)
+        if not selected:
+            return AskResult(question, [], plan=plan)
+        if llm is None:
+            llm = _create_llm(config)
+        try:
+            answer = llm.answer_question(
+                question, [d.to_article() for d in selected], config
+            )
+        except Exception as exc:  # noqa: BLE001 - reported as one line, exit 1
+            raise AskError(f"Asking the model failed: {exc}") from None
     finally:
-        _log_usage(llm, config, store if keep_usage else None, "kb ask")
-    return AskResult(question, selected, answer)
+        if llm is not None:
+            _log_usage(llm, config, store if keep_usage else None, "kb ask")
+    return AskResult(question, selected, answer, plan=plan)
 
 
 def plain(text: str | None) -> str:
