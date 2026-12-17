@@ -22,6 +22,9 @@ the CLI, the configuration schema and the adapter interfaces, as
 - **`dailyscout kb ask` understands the question before it searches.** One small call on `model_filter` first turns the question into search terms (synonyms, related terms, names of rules and bodies, in English and your question's language), so a question about *pet health* finds articles about *companion animals* or *canine vaccines*. If that call fails, the question's own words are used, as before. It costs one small call per question, even one the knowledge base cannot answer; set `"kb_ask_plan": false` to go back to word matching alone, where a question that matches nothing costs nothing. The MCP server's `ask` tool plans the same way
 - **The store moves to schema version 7,** migrated in place the first time any command opens it, keeping everything it holds. It makes room for what the knowledge base learns next: the topics and places of each article, the region of its source, and articles kept for the knowledge base without being delivered
 
+### Fixed
+- **Feeds dated only by their update time now keep to `hours_back`.** Atom feeds such as GOV.UK's and canada.ca's date their items only with `<updated>`, and RSS 1.0 feeds (Nature, PMDA) only with `dc:date`. Daily Scout treated those items as undated, so it ignored `hours_back` for them and sent every undelivered one back for scoring on every run, at a cost. They are now dated by their update time
+
 ## [0.7.0] - 2026-12-14 - Research papers as a source
 
 ### Added

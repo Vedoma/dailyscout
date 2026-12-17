@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.111 | **Last Updated:** 2026-12-17
+**Spec Version:** 1.112 | **Last Updated:** 2026-12-17
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2338,13 +2338,13 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** GOV.UK and canada.ca Atom feeds date items only with `<updated>`, and RSS 1.0 feeds only with `dc:date`; feedparser gives them no publication time, so the RSS source treats them as undated, ignores `hours_back` and sends them for scoring on every run. Found while checking the TASK-106 collections (2026-12-17).
 
 **Acceptance Criteria:**
-- [ ] An item with no publication time is dated by its update time, and the `hours_back` window applies to it; an item with neither stays undated, as before
-- [ ] A test with an Atom item dated only by `<updated>` and an RSS 1.0 item dated only by `dc:date`; the spec and CHANGELOG say so
+- [x] An item with no publication time is dated by its update time, and the `hours_back` window applies to it; an item with neither stays undated, as before
+- [x] A test with an Atom item dated only by `<updated>` and an RSS 1.0 item dated only by `dc:date`; the spec and CHANGELOG say so
 
 **Do Not:** prefer the update time over a publication time the item carries.
 
@@ -2451,7 +2451,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 88 |
+| Done | 89 |
 | Blocked | 0 |
