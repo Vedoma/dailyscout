@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.105 |
+| **Spec Version** | 1.106 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -142,6 +142,18 @@ change folds its delta into the spec and records the amendment here:
 | 1.103 | AMEND-2026-12-14-01 | 2026-12-14 | Vedoma | api-contracts §5: the package version is 0.7.0 | — |
 | 1.104 | AMEND-2026-12-17-01 | 2026-12-17 | Vedoma | CHANGE-0017, first slice: store schema 7 — kept articles, topics and places | TASK-097 |
 | 1.105 | AMEND-2026-12-17-02 | 2026-12-17 | Vedoma | CHANGE-0017, second slice: topics, places and areas | TASK-099 |
+| 1.106 | AMEND-2026-12-17-03 | 2026-12-17 | Vedoma | CHANGE-0017, third slice: `kb_scope` — daily runs keep, builds extract kept articles | TASK-098 |
+
+### AMEND-2026-12-17-03
+
+- **Version bump:** 1.105 → 1.106
+- **Change:** CHANGE-0017, third slice (ADR-0031, Which articles reach the knowledge base).
+  `kb_scope`, `"delivered"` (default) or `"kept"`: with `"kept"`, a daily run asks the filter
+  for `top_n_stories + collect_max_per_run`, delivers the same digest, and keeps the rest
+  with `record_kept` after recording it; a store that cannot keep is refused before
+  fetching. `kb build` syncs delivered citations and, with `"kept"`, extracts collected and
+  kept articles too. §2.2, §2.6, §2.8; api-contracts §2.
+- **Affected tasks:** TASK-098
 
 ### AMEND-2026-12-17-02
 

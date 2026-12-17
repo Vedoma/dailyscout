@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.105 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.106 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -212,6 +212,7 @@ file present, a copy of the defaults is returned.
 | `article_text_max_chars` | `4000` |
 | `kb_min_mentions` | `3` |
 | `kb_max_articles_per_build` | `300` |
+| `kb_scope` | `"delivered"` |
 | `kb_ask_max_articles` | `20` |
 | `delivery_schedule` | `"daily"` |
 | `delivery_weekday` | `"monday"` |
@@ -237,7 +238,9 @@ the extra and exits 1 before any source is built.
 <!-- AMENDED: AMEND-2026-11-30-01 -->
 `kb_min_mentions` and `kb_max_articles_per_build` (integers ≥ 1) and `kb_path` (a non-empty
 string) configure the knowledge base (ADR-0023). They are validated by `check` like any other
-key, but read only by `dailyscout kb build`. An unset `kb_path` resolves, through
+key, but read only by `dailyscout kb build`. <!-- AMENDED: AMEND-2026-12-17-03 --> `kb_scope`,
+`"delivered"` (the default) or `"kept"`, says what the knowledge base learns from
+(ADR-0031); `run` and `kb build` read it (§2.6, §2.8). An unset `kb_path` resolves, through
 `kb.resolve_kb_path`, to a `knowledge-base` directory beside the store file; resolving it
 creates nothing.
 
@@ -792,6 +795,17 @@ configuration error (§2.2).
 stdout, and returns before summarisation. It still opens the store and skips articles already
 delivered, but records nothing.
 
+<!-- AMENDED: AMEND-2026-12-17-03 -->
+**With `kb_scope: "kept"`** on a daily schedule (ADR-0031), a store whose `record_kept` is
+the default is refused before fetching, naming the store. The filter is asked for
+`top_n_stories + collect_max_per_run` articles; the adapters sort by score before cutting,
+so the first `top_n_stories` are the digest exactly as without it, and the rest are **kept**.
+Kept articles are not summarised, given article text or delivered. After the digest is
+delivered and recorded, they are recorded with `record_kept`; a failure to keep them is a
+warning and the run still succeeds (`@AC-kbinfo-1`). A dry run prints how many would be
+kept. On a weekly or monthly schedule nothing more is recorded: collected articles already
+qualify.
+
 <!-- AMENDED: AMEND-2026-12-03-02 -->
 <!-- AMENDED: AMEND-2026-12-03-05 -->
 **With `delivery_schedule` absent or `daily`**, `run` is the sequence above, unchanged in
@@ -935,11 +949,16 @@ give the same bytes (`@AC-kb-3`). With no citations it returns nothing.
 **The build** (`kb/build.py`, `dailyscout kb build`) resolves the configuration as `run`
 does, opens the store, then:
 
+0. <!-- AMENDED: AMEND-2026-12-17-03 --> **Sync.** Citations of kept articles a later run delivered are
+   marked delivered (`kb_sync_delivered`).
 1. **Nothing to build from.** With no article pending and nothing cited, it logs that there
    is nothing to build from yet, writes nothing and exits `0` (`@AC-kb-11`). No LLM adapter
    is constructed.
 2. **Extract**, only when articles are pending. The LLM adapter is constructed, and up to
    `kb_max_articles_per_build` pending articles, oldest delivery first, go to
+   <!-- AMENDED: AMEND-2026-12-17-03 --> (with `kb_scope: "kept"`, collected and kept articles too,
+   merged by time, `@AC-kbinfo-1`, `@AC-kbinfo-2`; `kb_pending` is given the scope only
+   then, so an older third-party store keeps working without it)
    `extract_mentions` (§2.4); how many are left for later builds is logged. Model usage is
    logged as for a run (§6). The articles answered are recorded as one build, stamped with
    the current time, with their mentions; those in a failed batch are not, so a later build
@@ -1407,6 +1426,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.106 | 2026-12-17 | AMEND-2026-12-17-03: (CHANGE-0017): §2.2, §2.6, §2.8 — `kb_scope`. |
 | 1.105 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §2.4, §2.8 — topics and places in extraction; areas by code. |
 | 1.104 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §4.3 — schema version 7: kept articles, topics and places, citations' region. |
 | 1.103 | 2026-12-14 | AMEND-2026-12-14-01: api-contracts §5 — version 0.7.0 (no technical-spec section changed). |
