@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.110 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.111 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -704,6 +704,25 @@ at most 400 characters that keeps at least one citation, or it is dropped and lo
 WARNING; at most 12 are kept; `answerable` counts only when it is `true`. A failed call, or a
 response without the tool call, raises. Usage is recorded as for scoring.
 
+<!-- AMENDED: AMEND-2026-12-17-08 -->
+**Sections and suggestions** (ADR-0032 §4). The tool answer is now `answerable`, at most 6
+`sections` (each a `heading` of at most 80 characters and its `sentences`) with at most 24
+sentences in all, and at most 5 `suggestions` (each a `text` of at most 400 characters with
+its `articles`). Each article element carries `<statements>` (organisation lines, then
+`Topic name:` and `Place name:` lines), `<areas>`, and `<published>`, which is the day it was
+read when the feed gave no date; the figures counted by code follow the articles as an
+escaped `<figures>` element. The system prompt asks for sections, one per area when the
+question compares areas, says when coverage is thin, may rely on the figures but not
+contradict them, and asks for suggestions only when the context asking passes says the
+question wants them (`config["kb_answer_context"]`: `figures`, `suggestions`,
+`focus_area`, `areas`), each built on cited articles, including what they say about rules
+in the focus area, never presented as legal, medical or veterinary advice; otherwise it
+asks for none. Every sentence and suggestion is validated as above, and one left with no
+citation of the call is dropped and logged (`@AC-research-6`); a heading that is not one
+line within its bound is dropped and its section kept; a section left with no sentence is
+dropped. An answer in the earlier `sentences` shape is read as one section without a
+heading. The Claude adapter allows 4000 output tokens for it.
+
 <!-- AMENDED: AMEND-2026-12-04-11 -->
 **`describe_video`** (ADR-0027) — only the Gemini adapter implements it; the default raises
 `NotImplementedError` naming the adapter. One call to `youtube_video_model` whose content is
@@ -1054,7 +1073,14 @@ an empty question or one over 500 characters, opens the store, then:
 4. **Print** to stdout. An answer prints each sentence followed by its citation numbers in
    brackets, renumbered from 1 in selection order, then `Sources:` and, per cited article,
    `[n] title — source, delivered YYYY-MM-DD` and, for an `http(s)` link only, the link on
-   the next line (`@AC-ask-1`). When the model marks the question unanswerable, or no
+   the next line (`@AC-ask-1`). <!-- AMENDED: AMEND-2026-12-17-08 --> Since ADR-0032 each section's
+   heading precedes its sentences and sections are separated by a blank line; suggestions
+   follow under `Suggestions (Daily Scout's inference from the cited articles, not
+   statements made by them):`, each with its citation numbers (`@AC-research-6`); then the
+   figures line (above); each source reads `delivered` or, for a kept article, `read`, with
+   its areas in brackets. `--format markdown` prints the same as Markdown: the question as
+   a heading, `##` per section and for Suggestions, every text escaped as the pages are
+   (ADR-0023), only `http(s)` links live. When the model marks the question unanswerable, or no
    sentence survives validation, it prints that the knowledge base does not answer the
    question and how many articles matched, and exits `0` (`@AC-ask-4`). Every printed
    field from the store or the model is put on one line and has its control characters
@@ -1076,9 +1102,9 @@ non-destructive, each described as returning third-party text to be treated as d
 
 | Tool | Arguments | Returns | Model |
 |---|---|---|---|
-| `search` | `query`, `limit` (optional; capped at `kb_ask_max_articles`) | `articles`: the selection above, each with `number`, `title`, `link`, `source`, `delivered`, `statements` (`organisation`, `statement`), `themes`, `summary`, `reason` | none |
+| `search` | `query`, `limit` (optional; capped at `kb_ask_max_articles`) | `articles`: the selection above, each with `number`, `title`, `link`, `source`, `delivered`, `statements` (`organisation`, `statement`), `themes`, <!-- AMENDED: AMEND-2026-12-17-08 --> `topics` (`topic`, `statement`), `places` (`place`, `statement`), `areas`, `was_delivered`, `summary`, `reason` | none |
 | `read_page` | `path` | `path` and `markdown`: the page exactly as `kb build` writes it | none |
-| `ask` | `question` | `status` (`answered`, `nothing` or `unanswered`), `message`, `sentences` (`text`, `sources`) and `sources` (`number`, `title`, `link`, `source`, `delivered`), numbered as `kb ask` prints them | one call at most |
+| `ask` | `question` | `status` (`answered`, `nothing` or `unanswered`), `message`, `sentences` (`text`, `sources`), <!-- AMENDED: AMEND-2026-12-17-08 --> `sections` (`heading`, `sentences`), `suggestions` (`text`, `sources`), `figures` (`articles`, `earliest`, `latest`, `by_area`, `no_area`, `missing_areas`, `topics`, `text`; `null` unless answered) and `sources` (`number`, `title`, `link`, `source`, `delivered`, `was_delivered`, `areas`), numbered as `kb ask` prints them | a planning call and one answer at most |
 | `trends` | `since_days`, `about`, `area`, `limit` | what `kb trends` prints, as data (below) <!-- AMENDED: AMEND-2026-12-17-05 --> | none |
 
 They return what selection, `kb build` and `kb ask` produce for the same request
@@ -1481,6 +1507,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.111 | 2026-12-17 | AMEND-2026-12-17-08: (CHANGE-0017): §2.4, §2.8 — sections and suggestions. |
 | 1.110 | 2026-12-17 | AMEND-2026-12-17-07: (CHANGE-0017): §2.2, §2.8, §6 — planned selection and figures. |
 | 1.109 | 2026-12-17 | AMEND-2026-12-17-06: (CHANGE-0017): §2.2, §2.8, §6 — planning the question. |
 | 1.108 | 2026-12-17 | AMEND-2026-12-17-05: (CHANGE-0017): §2.8 — trends. |

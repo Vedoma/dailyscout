@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.110 |
+| **Spec Version** | 1.111 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -147,6 +147,20 @@ change folds its delta into the spec and records the amendment here:
 | 1.108 | AMEND-2026-12-17-05 | 2026-12-17 | Vedoma | CHANGE-0017, fifth slice: `kb trends` and the MCP `trends` tool | TASK-101 |
 | 1.109 | AMEND-2026-12-17-06 | 2026-12-17 | Vedoma | CHANGE-0017, sixth slice: planning the question | TASK-102 |
 | 1.110 | AMEND-2026-12-17-07 | 2026-12-17 | Vedoma | CHANGE-0017, seventh slice: planned selection and figures | TASK-103 |
+| 1.111 | AMEND-2026-12-17-08 | 2026-12-17 | Vedoma | CHANGE-0017, eighth slice: sections and suggestions | TASK-104 |
+
+### AMEND-2026-12-17-08
+
+- **Version bump:** 1.110 → 1.111
+- **Change:** CHANGE-0017, eighth slice (ADR-0032, 4. The answer; 5. What is shown; 7. The
+  MCP server). Answers come in at most 6 sections with headings (24 sentences in all) and at
+  most 5 suggestions, each citing the call's articles or dropped; asking passes the figures
+  and whether and where to suggest in `kb_answer_context`; articles carry topics, places,
+  areas and a date. `kb ask` prints headings, labelled suggestions, the figures and sources
+  with areas and `read` for kept articles; `--format markdown`. The MCP `ask` returns
+  sections, suggestions and figures, and `search` topics, places and areas. §2.4, §2.8;
+  api-contracts §1, §3.2.
+- **Affected tasks:** TASK-104
 
 ### AMEND-2026-12-17-07
 
