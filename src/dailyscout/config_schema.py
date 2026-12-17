@@ -51,6 +51,9 @@ class Field:
 #: The values of ``delivery_schedule`` (ADR-0025).
 SCHEDULES = ("daily", "weekly", "monthly")
 
+#: The values of ``kb_scope`` (ADR-0031).
+KB_SCOPES = ("delivered", "kept")
+
 #: The values of ``delivery_weekday``, Monday first as in :mod:`datetime`.
 WEEKDAYS = (
     "monday",
@@ -103,6 +106,9 @@ SCHEMA: dict[str, Field] = {
     ),
     "kb_min_mentions": Field((int,), minimum=1),
     "kb_max_articles_per_build": Field((int,), minimum=1),
+    # What the knowledge base learns from (ADR-0031): the digest, or every
+    # relevant article a run scored.
+    "kb_scope": Field((str,), choices=KB_SCOPES),
     # Asking the knowledge base (ADR-0024); read only by `kb ask` and `kb serve`.
     "kb_ask_max_articles": Field((int,), minimum=1),
     # Scheduled delivery (ADR-0025). Read by `run`; inert while daily.
