@@ -18,7 +18,7 @@ from typing import Any
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
-from . import _answer, _extract
+from . import _answer, _extract, _plan
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -28,7 +28,7 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
-from .base import ArticleMentions, KBAnswer, LLMAdapter
+from .base import ArticleMentions, KBAnswer, LLMAdapter, QuestionPlan
 
 logger = logging.getLogger(__name__)
 
@@ -318,6 +318,48 @@ class OpenAIAdapter(LLMAdapter):
 
         return _extract.extract_in_batches(
             articles, config, model, request, parse, self._record_response_usage
+        )
+
+    def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:
+        """Plan the knowledge-base search with one small forced call (ADR-0032)."""
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
+        tool = {
+            "type": "function",
+            "function": {
+                "name": _plan.TOOL_NAME,
+                "description": _plan.TOOL_DESCRIPTION,
+                "parameters": _plan.tool_parameters(),
+            },
+        }
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._client.chat.completions.create(  # type: ignore[call-overload]
+                model=m,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+                tools=[tool],
+                tool_choice={
+                    "type": "function",
+                    "function": {"name": _plan.TOOL_NAME},
+                },
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            calls = response.choices[0].message.tool_calls
+            if not calls:
+                return None
+            arguments = json.loads(calls[0].function.arguments)
+            return arguments if isinstance(arguments, dict) else None
+
+        return _plan.plan_with(
+            question,
+            config,
+            model,
+            request,
+            parse,
+            self._record_response_usage,
         )
 
     def answer_question(
