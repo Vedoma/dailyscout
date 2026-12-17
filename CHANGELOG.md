@@ -10,6 +10,9 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Changed
+- **The store moves to schema version 7,** migrated in place the first time any command opens it, keeping everything it holds. It makes room for what the knowledge base learns next: the topics and places of each article, the region of its source, and articles kept for the knowledge base without being delivered
+
 ## [0.7.0] - 2026-12-14 - Research papers as a source
 
 ### Added

@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.103 | **Last Updated:** 2026-12-14
+**Spec Version:** 1.104 | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -400,7 +400,7 @@ the same. `feed_collections` reads the three shipped collections, each feed chec
 
 ### Deliverables
 
-- [ ] Schema 7: kept articles, topics and places
+- [x] Schema 7: kept articles, topics and places
 - [ ] `kb_scope`
 - [ ] Topics, places and areas in extraction
 - [ ] Topic and area pages
