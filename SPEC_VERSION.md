@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.107 |
+| **Spec Version** | 1.108 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-17 |
 | **Spec Owner** | Vedoma |
@@ -144,6 +144,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.105 | AMEND-2026-12-17-02 | 2026-12-17 | Vedoma | CHANGE-0017, second slice: topics, places and areas | TASK-099 |
 | 1.106 | AMEND-2026-12-17-03 | 2026-12-17 | Vedoma | CHANGE-0017, third slice: `kb_scope` — daily runs keep, builds extract kept articles | TASK-098 |
 | 1.107 | AMEND-2026-12-17-04 | 2026-12-17 | Vedoma | CHANGE-0017, fourth slice: topic and area pages | TASK-100 |
+| 1.108 | AMEND-2026-12-17-05 | 2026-12-17 | Vedoma | CHANGE-0017, fifth slice: `kb trends` and the MCP `trends` tool | TASK-101 |
+
+### AMEND-2026-12-17-05
+
+- **Version bump:** 1.107 → 1.108
+- **Change:** CHANGE-0017, fifth slice (ADR-0032, 6. Trends; 7. The MCP server, `trends`).
+  `dailyscout kb trends [--since] [--about] [--area] [--limit]` and the MCP `trends` tool
+  rank topics and organisations by the rise in the articles naming them between the last
+  window and the one before, with no model; search documents carry topics, places and
+  areas. §2.8; api-contracts §1.
+- **Affected tasks:** TASK-101
 
 ### AMEND-2026-12-17-04
 

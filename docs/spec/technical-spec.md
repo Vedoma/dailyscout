@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.107 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.108 | **Status:** Draft | **Last Updated:** 2026-12-17
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1050,6 +1050,7 @@ non-destructive, each described as returning third-party text to be treated as d
 | `search` | `query`, `limit` (optional; capped at `kb_ask_max_articles`) | `articles`: the selection above, each with `number`, `title`, `link`, `source`, `delivered`, `statements` (`organisation`, `statement`), `themes`, `summary`, `reason` | none |
 | `read_page` | `path` | `path` and `markdown`: the page exactly as `kb build` writes it | none |
 | `ask` | `question` | `status` (`answered`, `nothing` or `unanswered`), `message`, `sentences` (`text`, `sources`) and `sources` (`number`, `title`, `link`, `source`, `delivered`), numbered as `kb ask` prints them | one call at most |
+| `trends` | `since_days`, `about`, `area`, `limit` | what `kb trends` prints, as data (below) <!-- AMENDED: AMEND-2026-12-17-05 --> | none |
 
 They return what selection, `kb build` and `kb ask` produce for the same request
 (`@AC-ask-8`). **Read-only by construction** (`@AC-ask-9`): each call opens the store, reads
@@ -1058,6 +1059,20 @@ among them, so no path reaches the filesystem, and an unknown one is a tool erro
 to `index.md`. Text fields have control characters removed, and a link that is not
 `http(s)` is returned as `null`. Every problem `kb ask` reports in one line is a tool error
 with that line. Opening the store migrates an older schema in place, as every command does.
+
+<!-- AMENDED: AMEND-2026-12-17-05 -->
+**Trends** (`kb/trends.py`, ADR-0032 §6). `dailyscout kb trends` and the MCP `trends` tool
+count, with no model, the distinct articles read in the last window W (`--since`, default
+90 days) and in the W before it that name each topic and each organisation (names grouped
+ignoring case and spacing, each article once per name). An item is listed when at least 2
+recent articles name it, ranked by the rise (recent minus earlier), then the recent count,
+then the name, with its three latest articles; at most `--limit` of each kind. `--about`
+counts only the articles its words select (BM25, no plan) and `--area` only those
+concerning that area (`@AC-research-7`, `@AC-research-8`). Dates are the citations'
+`delivered_at`, which is the time kept for a kept article. Counts and rises are printed as
+numbers, the rise signed, so nothing depends on colour (C6). The tool returns the same
+result as data and writes nothing (`@AC-research-9`). Search documents (§2.8, selection)
+also carry their topics, places and areas from this slice.
 
 <!-- AMENDED: AMEND-2026-12-17-02 -->
 **Areas, by code** (ADR-0031). `kb/areas.py` maps place names and common aliases (`USA`,
@@ -1436,6 +1451,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.108 | 2026-12-17 | AMEND-2026-12-17-05: (CHANGE-0017): §2.8 — trends. |
 | 1.107 | 2026-12-17 | AMEND-2026-12-17-04: (CHANGE-0017): §2.8 — topic and area pages. |
 | 1.106 | 2026-12-17 | AMEND-2026-12-17-03: (CHANGE-0017): §2.2, §2.6, §2.8 — `kb_scope`. |
 | 1.105 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §2.4, §2.8 — topics and places in extraction; areas by code. |

@@ -27,6 +27,8 @@ from ..config import ConfigError, load_config
 from ..safe_text import is_web_link
 from ..store.base import ArticleStore
 from . import ask as asking
+from . import trends as trending
+from .areas import AREAS
 from .render import render_for_config
 from .select import KBDocument
 
@@ -44,9 +46,9 @@ UNTRUSTED = (
 )
 INSTRUCTIONS = (
     "Daily Scout's knowledge base: what the reader's news digests delivered, "
-    "organised by organisation, interest and month, with every statement linked "
-    "to its article. search and read_page are free; ask makes one model call. "
-    + UNTRUSTED
+    "organised by organisation, interest, topic, area and month, with every "
+    "statement linked to its article. search, read_page and trends are free; ask "
+    "makes one model call. " + UNTRUSTED
 )
 SEARCH_DESCRIPTION = (
     "Find the stored articles that match a query, best first: articles of an "
@@ -60,6 +62,16 @@ READ_PAGE_DESCRIPTION = (
     "writes it. Start with index.md, which links every other page by its path, "
     "such as organisations/acme.md, themes/payments.md or timeline/2026-11.md. "
     "Calls no model. " + UNTRUSTED
+)
+TRENDS_DESCRIPTION = (
+    "Which topics and organisations are rising: for a window of since_days "
+    "(default 90), how many stored articles named each in that window and in the "
+    "one before, ranked by the rise, each with its latest articles. Optionally "
+    "only the articles that the words in about select, or that concern one world "
+    "area ("
+    + ", ".join(AREAS)
+    + "). Counted from the store; calls no model. "
+    + UNTRUSTED
 )
 ASK_DESCRIPTION = (
     "Answer a question (at most 500 characters) from the stored articles alone, "
@@ -170,8 +182,35 @@ def ask_result(config: dict[str, Any], question: str) -> dict[str, Any]:
     }
 
 
+def trends_result(
+    config: dict[str, Any],
+    since_days: int = 90,
+    about: str | None = None,
+    area: str | None = None,
+    limit: int = 15,
+) -> dict[str, Any]:
+    """What the ``trends`` tool returns. Raises :class:`~.ask.AskError`."""
+    from datetime import timedelta
+
+    if not 1 <= since_days <= 3650:
+        raise asking.AskError("since_days must be from 1 to 3650.")
+    if not 1 <= limit <= 100:
+        raise asking.AskError("limit must be from 1 to 100.")
+    known = {a.casefold(): a for a in AREAS}
+    if area is not None and area.casefold() not in known:
+        raise asking.AskError(f"area must be one of: {', '.join(AREAS)}.")
+    report = trending.report_for(
+        config,
+        timedelta(days=since_days),
+        about or None,
+        known[area.casefold()] if area else None,
+        limit,
+    )
+    return trending.as_data(report)
+
+
 def build_server(config: dict[str, Any]) -> Any:
-    """The MCP server for *config*, with its three read-only tools."""
+    """The MCP server for *config*, with its four read-only tools."""
     server_class, annotations, tool_error = _load_sdk()
     server = server_class(name="dailyscout", instructions=INSTRUCTIONS)
     read_only = annotations(
@@ -194,6 +233,15 @@ def build_server(config: dict[str, Any]) -> Any:
     )
     def read_page(path: str) -> dict[str, Any]:
         return guarded(read_page_result, path)
+
+    @server.tool(name="trends", description=TRENDS_DESCRIPTION, annotations=read_only)
+    def trends(
+        since_days: int = 90,
+        about: str | None = None,
+        area: str | None = None,
+        limit: int = 15,
+    ) -> dict[str, Any]:
+        return guarded(trends_result, since_days, about, area, limit)
 
     @server.tool(name="ask", description=ASK_DESCRIPTION, annotations=read_only)
     def ask(question: str) -> dict[str, Any]:

@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.53 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.54 | **Status:** Draft | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -181,6 +181,25 @@ it prints an answer, says the knowledge base holds nothing about the question, o
 articles do not answer it; exits `1` when no knowledge base has been built, the question is
 empty or too long, or the configuration, store, provider or call fails. Writes nothing.
 
+<!-- AMENDED: AMEND-2026-12-17-05 -->
+### `dailyscout kb trends`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--since` | period string | `90d` | The window compared with the one before it: `<n>d`, `<n>w` or `<n>m`, as for `report` |
+| `--about` | string | `None` | Count only the articles these words select, as `kb ask` would without a plan |
+| `--area` | one of the seven areas, any case | `None` | Count only the articles concerning that area |
+| `--limit` | int, 1–100 | `15` | Most topics and organisations listed, each |
+| `--config` | path string | `None` | Config file to load, resolved as for `run` |
+| `--verbose` | flag | `false` | Root log level `DEBUG` |
+
+Prints, as plain text, the topics and organisations named by at least 2 articles read in the
+last window, ranked by the rise against the window before (then the recent count, then the
+name), each with both counts, the rise as a signed number and its three latest articles
+(ADR-0032, technical-spec §2.8). Calls no model and writes nothing. Exits `0` with a result
+or "Nothing has risen"; `1` with no knowledge base built, or on a configuration or store
+failure; `2` for an unknown area or a period it cannot read.
+
 ### `dailyscout kb serve`
 
 | Option | Type | Default | Behaviour |
@@ -198,6 +217,7 @@ client disconnects. Logs go to stderr. Its tools are a public contract:
 |---|---|---|
 | `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "statements": [{"organisation", "statement"}], "themes", "summary", "reason"}]}` |
 | `read_page` | `path: str` | `{"path", "markdown"}` |
+| `trends` | `since_days: int` (1–3650, default 90), `about: str \| null`, `area: str \| null`, `limit: int` (1–100, default 15) | `{"since_days", "about", "area", "articles_counted", "topics": [{"name", "recent", "earlier", "rise", "latest": [{"title", "link", "source", "date", "delivered"}]}], "organisations": [...]}` <!-- AMENDED: AMEND-2026-12-17-05 --> |
 | `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sources": [{"number", "title", "link", "source", "delivered"}]}` |
 
 `link` is `null` unless it is `http(s)`; `source`, `summary` and `reason` may be `null`;
@@ -592,6 +612,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.54 | 2026-12-17 | AMEND-2026-12-17-05: (CHANGE-0017): §1 adds `kb trends` and the MCP `trends` tool. |
 | 1.53 | 2026-12-17 | AMEND-2026-12-17-03: (CHANGE-0017): §2 adds `kb_scope`. |
 | 1.52 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §3.2 — `ArticleMentions.topics` and `places`. |
 | 1.51 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §3.5 — `record_kept`, `kb_sync_delivered`, `kb_pending` scope, topics and places. |

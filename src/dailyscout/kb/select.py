@@ -22,6 +22,7 @@ from dataclasses import dataclass, field
 
 from ..models import NewsArticle
 from ..store.base import KBCitation, KBSnapshot
+from .areas import areas_of
 
 K1 = 1.2
 B = 0.75
@@ -35,14 +36,22 @@ class KBDocument:
     #: (organisation name, statement), in stored order
     statements: list[tuple[str, str]] = field(default_factory=list)
     themes: list[str] = field(default_factory=list)
+    #: (topic, statement) and (place, statement), in stored order (ADR-0031)
+    topics: list[tuple[str, str]] = field(default_factory=list)
+    places: list[tuple[str, str]] = field(default_factory=list)
     #: while the article's history is retained (``kb_article_texts``)
     summary: str | None = None
     reason: str | None = None
 
+    @property
+    def areas(self) -> list[str]:
+        """The world areas of the article's places, in area order (ADR-0031)."""
+        return areas_of([name for name, _ in self.places])
+
     def text(self) -> str:
         """Everything retrieval may match, as one string."""
         parts = [self.citation.title, self.citation.source or ""]
-        for name, statement in self.statements:
+        for name, statement in self.statements + self.topics + self.places:
             parts += [name, statement]
         parts += self.themes
         parts += [self.summary or "", self.reason or ""]
@@ -90,6 +99,10 @@ def documents(
             document.statements.append((mention.name, mention.statement))
         elif mention.kind == "theme" and mention.name not in document.themes:
             document.themes.append(mention.name)
+        elif mention.kind == "topic":
+            document.topics.append((mention.name, mention.statement))
+        elif mention.kind == "place":
+            document.places.append((mention.name, mention.statement))
     return list(by_link.values())
 
 

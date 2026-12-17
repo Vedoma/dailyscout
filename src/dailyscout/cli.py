@@ -14,6 +14,7 @@ from typing import Any
 import click
 
 from .config import _DEFAULT_CONFIG
+from .kb.areas import AREAS
 from .pipeline import main as pipeline_main
 
 
@@ -426,13 +427,69 @@ def kb_ask(question: str, config: str | None, verbose: bool) -> None:
     )
 
 
+@kb.command(name="trends")
+@click.option(
+    "--since",
+    default="90d",
+    help="The window to compare with the one before: 30d, 12w, 6m. Default 90d.",
+)
+@click.option(
+    "--about", default=None, help="Count only the articles these words select."
+)
+@click.option(
+    "--area",
+    default=None,
+    type=click.Choice(AREAS, case_sensitive=False),
+    help="Count only the articles concerning this world area.",
+)
+@click.option(
+    "--limit",
+    default=15,
+    type=click.IntRange(1, 100),
+    help="Most topics and organisations to list, each. Default 15.",
+)
+@click.option("--config", default=None, help="Path to config file.")
+@click.option("--verbose", is_flag=True, help="Set log level to DEBUG.")
+def kb_trends(
+    since: str,
+    about: str | None,
+    area: str | None,
+    limit: int,
+    config: str | None,
+    verbose: bool,
+) -> None:
+    """Show which topics and organisations are rising in the knowledge base.
+
+    Counts the articles naming each in the last window and in the one before,
+    and lists what rose most, with its latest articles. Calls no model.
+    """
+    from .kb.trends import main as trends_main
+    from .report.build import InvalidPeriodError, parse_period
+
+    try:
+        window = parse_period(since)
+    except InvalidPeriodError as exc:
+        raise click.BadParameter(str(exc), param_hint="--since") from None
+    config_path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
+    raise SystemExit(
+        trends_main(
+            since=window,
+            about=about,
+            area=area,
+            limit=limit,
+            config_path=config_path,
+            verbose=verbose,
+        )
+    )
+
+
 @kb.command(name="serve")
 @click.option("--config", default=None, help="Path to config file.")
 @click.option("--verbose", is_flag=True, help="Set log level to DEBUG.")
 def kb_serve(config: str | None, verbose: bool) -> None:
     """Serve the knowledge base to MCP clients over stdio, read-only.
 
-    Offers search and read_page, which call no model, and ask. Needs the
+    Offers search, read_page and trends, which call no model, and ask. Needs the
     optional MCP SDK: pip install "dailyscout[mcp]".
     """
     from .kb.serve import main as serve_main
