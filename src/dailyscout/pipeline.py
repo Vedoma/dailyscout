@@ -114,6 +114,20 @@ def main(
     # A weekly or monthly schedule keeps articles between runs; a store that
     # cannot would silently deliver nothing, so it is refused before fetching
     # (ADR-0025, @AC-schedule-10).
+    # Keeping articles for the knowledge base needs a store that can keep them
+    # (ADR-0031); refused before fetching, as a schedule is.
+    if (
+        config.get("kb_scope") == "kept"
+        and not is_scheduled(config)
+        and type(store).record_kept is ArticleStore.record_kept
+    ):
+        logger.error(
+            "%s cannot keep articles for the knowledge base, which kb_scope "
+            '"kept" needs. Use the sqlite store, or set kb_scope to "delivered".',
+            type(store).__name__,
+        )
+        return 1
+
     if is_scheduled(config) and not store.supports_collection():
         logger.error(
             "%s cannot keep collected articles, which a %s delivery_schedule "
@@ -156,17 +170,36 @@ def _run(
         logger.warning("No new articles since the last run. Exiting.")
         return 1
 
+    # With kb_scope "kept" the cut is wider, and the relevant articles past
+    # the digest are kept for the knowledge base (ADR-0031). The adapters sort
+    # by score before cutting, so the digest is the same articles either way.
+    top_n: int = config.get("top_n_stories", 10)
+    keeping = config.get("kb_scope") == "kept"
+    scoring = config
+    if keeping:
+        scoring = {
+            **config,
+            "top_n_stories": top_n + config.get("collect_max_per_run", 30),
+        }
+    kept: list[NewsArticle] = []
+
     # Usage is logged once the model work is over, however it ends (ADR-0020).
     try:
-        filtered = llm.filter_and_categorize(articles, config)
+        filtered = llm.filter_and_categorize(articles, scoring)
         if not filtered:
             logger.warning("No relevant articles after filtering. Exiting.")
             return 1
+        if keeping:
+            filtered, kept = filtered[:top_n], filtered[top_n:]
 
         if dry_run:
             print(f"[dry-run] {len(filtered)} articles passed filtering:")
             for article in filtered:
                 print(f"  [{article.category}] {article.title}")
+            if keeping:
+                print(
+                    f"[dry-run] {len(kept)} more would be kept for the knowledge base."
+                )
             return 0
 
         # Past this point dry_run is False, so delivery was assigned above.
@@ -204,6 +237,17 @@ def _run(
             len(summarized),
         )
         return 1
+    if kept:
+        # After the digest is recorded, so a kept article can never be taken
+        # for a delivered one. A failure costs the knowledge base, not the
+        # digest, which is already out.
+        try:
+            store.record_kept(kept)
+            logger.info(
+                "Kept %d more relevant article(s) for the knowledge base", len(kept)
+            )
+        except StoreError as exc:
+            logger.warning("%s", exc)
     _prune(store, config)
     store.close()
 
