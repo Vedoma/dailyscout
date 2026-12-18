@@ -10,38 +10,63 @@ Get Daily Scout running in under five minutes.
 ## Prerequisites
 
 - **Python 3.11+** (check with `python --version`)
-- **[uv](https://docs.astral.sh/uv/)** — fast Python package manager
+- **[uv](https://docs.astral.sh/uv/)** (recommended) or pip
 
 ## Install
 
-Clone the repository and sync dependencies:
+=== "uv"
+
+    ```bash
+    uv tool install dailyscout
+    ```
+
+    `uv tool` puts the `dailyscout` command on your path, in an environment of its own.
+
+=== "pip"
+
+    ```bash
+    pip install dailyscout
+    ```
+
+    Use a virtual environment, or `pipx install dailyscout`.
+
+=== "From source"
+
+    ```bash
+    git clone https://github.com/Vedoma/dailyscout.git
+    cd dailyscout
+    uv sync
+    ```
+
+    In a checkout, prefix each command on this page with `uv run`, for example
+    `dailyscout init`.
+
+=== "Docker"
+
+    See [Docker deployment](../guides/docker-deployment.md). The image is published to
+    `ghcr.io/vedoma/dailyscout` with every release.
+
+Only the Anthropic (Claude) adapter is installed by default. Name the extras you need when
+you install:
 
 ```bash
-git clone https://github.com/Vedoma/dailyscout.git
-cd dailyscout
-uv sync
+uv tool install "dailyscout[openai]"     # OpenAI GPT models
+uv tool install "dailyscout[gemini]"     # Google Gemini models
+uv tool install "dailyscout[litellm]"    # LiteLLM: Ollama, Groq and 100+ providers
 ```
 
-By default only the Anthropic (Claude) adapter is installed. Add optional extras for other
-LLM providers:
-
-```bash
-uv sync --extra openai    # OpenAI GPT models
-uv sync --extra gemini    # Google Gemini models
-uv sync --extra litellm   # LiteLLM (Ollama, Groq, and 100+ providers)
-```
-
-To have summaries written from each article's own text rather than its feed teaser, add
-`uv sync --extra fulltext` and see [Article text](../reference/configuration.md#article-text).
-To query your [knowledge base](../guides/knowledge-base.md) from another agent or editor
-over MCP, add `uv sync --extra mcp`.
+With pip, the same works: `pip install "dailyscout[gemini]"`. To have summaries written
+from each article's own text rather than its feed teaser, add the `fulltext` extra; see
+[Article text](../reference/configuration.md#article-text). To query your
+[knowledge base](../guides/knowledge-base.md) from another agent or editor over MCP, add
+`mcp`. Several extras combine: `"dailyscout[openai,mcp]"`.
 
 ## Scaffold your config
 
 Run the built-in `init` command to create a starter `config.json` in the current directory:
 
 ```bash
-uv run dailyscout init
+dailyscout init
 ```
 
 This creates a `config.json` with built-in defaults. Open it and set at least the three
@@ -76,7 +101,7 @@ A dry run fetches and filters articles but skips delivery — ideal for verifyin
 without posting anything to Slack or Teams:
 
 ```bash
-uv run dailyscout run --dry-run --verbose
+dailyscout run --dry-run --verbose
 ```
 
 What happens at each stage:
@@ -95,7 +120,7 @@ What happens at each stage:
 Once you are satisfied with the results, run without `--dry-run` to deliver:
 
 ```bash
-uv run dailyscout run --verbose
+dailyscout run --verbose
 ```
 
 A full run adds `INFO Generating summaries with Claude…`, the delivery lines (for Slack,
@@ -103,8 +128,8 @@ A full run adds `INFO Generating summaries with Claude…`, the delivery lines (
 usage lines then cover both models — the scoring model's calls and the one summarising
 call — which is what a scheduled run costs. Set your provider's
 [prices](../reference/configuration.md#cost) and each run also states what it cost, and
-`uv run dailyscout cost` totals any past period. The articles it delivered are remembered,
-so the next run will not send them again; `uv run dailyscout report` shows what was
+`dailyscout cost` totals any past period. The articles it delivered are remembered,
+so the next run will not send them again; `dailyscout report` shows what was
 delivered and why.
 
 ## Troubleshooting
@@ -116,7 +141,7 @@ delivered and why.
 | `No new articles since the last run. Exiting.` | Everything fetched was already delivered in an earlier run | Expected on frequent runs; widen `hours_back` or wait for new articles |
 | `No relevant articles after filtering.` | `min_relevance_score` is too high, or the reader `profile` is too narrow | Lower `min_relevance_score` (default: 5) or broaden `profile.interests` |
 | `429 / rate limit error` | Free-tier API rate limit hit | Increase `batch_sleep_seconds` (e.g. `2.0` for Groq) |
-| `openai package is required for OpenAIAdapter. Install it with: …` | Optional extra not installed | `uv sync --extra openai` (or `gemini` / `litellm` / `fulltext` / `mcp`) |
+| `openai package is required for OpenAIAdapter. Install it with: …` | Optional extra not installed | Install with the extra: `uv tool install "dailyscout[openai]"` (or `gemini` / `litellm` / `fulltext` / `mcp`); in a checkout, `uv sync --extra openai` |
 | `SLACK_WEBHOOK_URL not set` | Webhook env var missing | `export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."` |
 
 !!! warning "Free-tier rate limits"
@@ -125,6 +150,8 @@ delivered and why.
 
 ## Next steps
 
+- [How it works](../concepts/how-it-works.md): each step of a run, the knowledge base and
+  research answers, with diagrams
 - [Configuration reference](../reference/configuration.md) — all config keys, LLM and delivery
   provider examples
 - [CLI reference](../reference/cli.md) — full flag documentation and cron/CI usage
@@ -134,4 +161,6 @@ delivered and why.
   weekly or monthly
 - [Knowledge base](../guides/knowledge-base.md) — turn what was delivered into linked pages
   you can ask questions of
+- [Research assistant](../guides/research-assistant.md) — follow a field, and ask about
+  trends and regions
 - [Custom LLM adapter](../guides/custom-llm-adapter.md) — plug in your own model provider
