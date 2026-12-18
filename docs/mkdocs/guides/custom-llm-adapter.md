@@ -4,6 +4,11 @@ This guide walks through building a custom LLM adapter so you can plug any langu
 
 ## Overview
 
+<figure class="ds-figure" markdown="span">
+  [![The pipeline names no adapter: it asks four registries, for sources, language models, delivery and stores, by the names in your configuration; your package adds a name through an entry point](../assets/diagrams/adapters.svg#only-light)](../assets/diagrams/adapters.svg)
+  [![The pipeline names no adapter: it asks four registries, for sources, language models, delivery and stores, by the names in your configuration; your package adds a name through an entry point](../assets/diagrams/adapters-dark.svg#only-dark)](../assets/diagrams/adapters-dark.svg)
+</figure>
+
 Daily Scout uses a two-step LLM pipeline: **filter & categorize** (score articles for relevance) followed by **generate summaries** (write concise summaries for each article that passed). Both steps are delegated to an `LLMAdapter` instance constructed by the pipeline.
 
 The built-in adapters (`claude`, `openai`, `gemini`, `litellm`) all follow the same pattern. Adding a provider means:
