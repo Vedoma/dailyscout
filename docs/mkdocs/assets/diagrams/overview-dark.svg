@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="652" viewBox="0 0 960 652" role="img" aria-labelledby="title desc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">How Daily Scout works</title>
+<desc id="desc">Six kinds of source feed one daily run, which fetches, scores each article for your reader, summarises the best and delivers them. Everything delivered or kept is remembered, so nothing repeats, and becomes a knowledge base you can ask. The digest goes to Slack, Teams, Google Chat or email, daily, weekly or monthly.</desc>
+<defs><filter id="shadow" x="-8%" y="-8%" width="116%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#000000" flood-opacity="0.35"/></filter><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="0"><stop offset="0" stop-color="#A48BFF"/><stop offset="0.55" stop-color="#62A9F5"/><stop offset="1" stop-color="#32D3E5"/></linearGradient><marker id="ah757D9B" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#757D9B"/></marker><marker id="ahA48BFF" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#A48BFF"/></marker><marker id="ah32D3E5" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#32D3E5"/></marker><marker id="ahF4B544" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#F4B544"/></marker></defs>
+<rect x="16" y="16" width="928" height="140" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="36" y="46" font-size="11" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1.2">SOURCES</text>
+<rect x="32" y="54" width="139.3" height="84" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="44" y="66" width="26" height="26" rx="7.8" fill="#36355D"/>
+<g transform="translate(49.72 71.72) scale(0.606667)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="1.6" fill="#A48BFF" stroke="none"/><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/></g>
+<text x="44" y="111" font-size="14" font-weight="600" fill="#ECEEFB" text-anchor="start">RSS feeds</text>
+<text x="44" y="128" font-size="12" font-weight="400" fill="#A6ADC9" text-anchor="start">bundled &amp; yours</text>
+<rect x="183.3" y="54" width="139.3" height="84" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="195.3" y="66" width="26" height="26" rx="7.8" fill="#36355D"/>
+<g transform="translate(201.02 71.72) scale(0.606667)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></g>
+<text x="195.3" y="111" font-size="14" font-weight="600" fill="#ECEEFB" text-anchor="start">Newsletters</text>
+<text x="195.3" y="128" font-size="12" font-weight="400" fill="#A6ADC9" text-anchor="start">Substack, blogs</text>
+<rect x="334.6" y="54" width="139.3" height="84" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="346.6" y="66" width="26" height="26" rx="7.8" fill="#36355D"/>
+<g transform="translate(352.32 71.72) scale(0.606667)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.2 9.3v5.4l4.6-2.7z" fill="#A48BFF"/></g>
+<text x="346.6" y="111" font-size="14" font-weight="600" fill="#ECEEFB" text-anchor="start">YouTube</text>
+<text x="346.6" y="128" font-size="12" font-weight="400" fill="#A6ADC9" text-anchor="start">channels</text>
+<rect x="485.9" y="54" width="139.3" height="84" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="497.9" y="66" width="26" height="26" rx="7.8" fill="#293B5B"/>
+<g transform="translate(503.62 71.72) scale(0.606667)" fill="none" stroke="#62A9F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/></g>
+<text x="497.9" y="111" font-size="14" font-weight="600" fill="#ECEEFB" text-anchor="start">Hacker News</text>
+<text x="497.9" y="128" font-size="12" font-weight="400" fill="#A6ADC9" text-anchor="start">top stories</text>
+<rect x="637.2" y="54" width="139.3" height="84" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="649.2" y="66" width="26" height="26" rx="7.8" fill="#293B5B"/>
+<g transform="translate(654.92 71.72) scale(0.606667)" fill="none" stroke="#62A9F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-5 4v-4H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/><path d="M8 9h8M8 12.5h5"/></g>
+<text x="649.2" y="111" font-size="14" font-weight="600" fill="#ECEEFB" text-anchor="start">X</text>
+<text x="649.2" y="128" font-size="12" font-weight="400" fill="#A6ADC9" text-anchor="start">official API</text>
+<rect x="788.5" y="54" width="139.3" height="84" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="800.5" y="66" width="26" height="26" rx="7.8" fill="#293B5B"/>
+<g transform="translate(806.22 71.72) scale(0.606667)" fill="none" stroke="#62A9F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9.5 13h6M9.5 17h6"/></g>
+<text x="800.5" y="111" font-size="14" font-weight="600" fill="#ECEEFB" text-anchor="start">Papers</text>
+<text x="800.5" y="128" font-size="12" font-weight="400" fill="#A6ADC9" text-anchor="start">arXiv, bioRxiv…</text>
+<rect x="16" y="180" width="928" height="196" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="924" y="210" font-size="11" font-weight="700" fill="#757D9B" text-anchor="end" letter-spacing="1.2">EVERY RUN · ONCE A DAY</text>
+<path d="M101.65 138 V168" fill="none" stroke="#757D9B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M252.95 138 V168" fill="none" stroke="#757D9B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M404.25 138 V168" fill="none" stroke="#757D9B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M555.55 138 V168" fill="none" stroke="#757D9B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M706.85 138 V168" fill="none" stroke="#757D9B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M858.15 138 V168" fill="none" stroke="#757D9B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M101.65 168 H858.15" fill="none" stroke="#757D9B" stroke-width="1.5" stroke-linecap="round"/>
+<path d="M135 168 V216" fill="none" stroke="#A48BFF" stroke-width="2" stroke-linecap="round" marker-end="url(#ahA48BFF)"/>
+<rect x="32" y="220" width="206" height="136" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="48" y="236" width="38" height="38" rx="11.4" fill="#36355D"/>
+<g transform="translate(56.36 244.36) scale(0.886667)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></g>
+<text x="98" y="253" font-size="10.5" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1">STEP 1</text>
+<text x="98" y="271" font-size="16" font-weight="650" fill="#ECEEFB" text-anchor="start">Fetch</text>
+<text x="48" y="304" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Reads every source</text>
+<text x="48" y="322" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">within your time window,</text>
+<text x="48" y="340" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">duplicates removed</text>
+<path d="M241 290 H257" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah32D3E5)"/>
+<rect x="262" y="220" width="206" height="136" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="278" y="236" width="38" height="38" rx="11.4" fill="#36355D"/>
+<g transform="translate(286.36 244.36) scale(0.886667)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="#A48BFF" stroke="none"/></g>
+<text x="328" y="253" font-size="10.5" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1">STEP 2</text>
+<text x="328" y="271" font-size="16" font-weight="650" fill="#ECEEFB" text-anchor="start">Score</text>
+<text x="278" y="304" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Your model judges each</text>
+<text x="278" y="322" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">article for your reader,</text>
+<text x="278" y="340" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">0 to 10</text>
+<path d="M471 290 H487" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah32D3E5)"/>
+<rect x="492" y="220" width="206" height="136" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="508" y="236" width="38" height="38" rx="11.4" fill="#293B5B"/>
+<g transform="translate(516.36 244.36) scale(0.886667)" fill="none" stroke="#62A9F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19.5 8.5a2.1 2.1 0 0 0-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></g>
+<text x="558" y="253" font-size="10.5" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1">STEP 3</text>
+<text x="558" y="271" font-size="16" font-weight="650" fill="#ECEEFB" text-anchor="start">Summarise</text>
+<text x="508" y="304" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">2–3 sentences for the</text>
+<text x="508" y="322" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">best, from the article's</text>
+<text x="508" y="340" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">own text</text>
+<path d="M701 290 H717" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah32D3E5)"/>
+<rect x="722" y="220" width="206" height="136" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="738" y="236" width="38" height="38" rx="11.4" fill="#204458"/>
+<g transform="translate(746.36 244.36) scale(0.886667)" fill="none" stroke="#32D3E5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="m21 3-6.5 18-4.5-7-7-4.5z"/></g>
+<text x="788" y="253" font-size="10.5" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1">STEP 4</text>
+<text x="788" y="271" font-size="16" font-weight="650" fill="#ECEEFB" text-anchor="start">Deliver</text>
+<text x="738" y="304" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">The top stories, each</text>
+<text x="738" y="322" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">linked to its source,</text>
+<text x="738" y="340" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">never sent twice</text>
+<rect x="16" y="396" width="452" height="240" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="448" y="426" font-size="11" font-weight="700" fill="#757D9B" text-anchor="end" letter-spacing="1.2">REMEMBERS AND LEARNS</text>
+<path d="M365 358 V378 Q365 386 357 386 H126 Q118 386 118 394 V430" fill="none" stroke="#F4B544" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ahF4B544)"/>
+<text x="375" y="392" font-size="11.5" font-weight="500" fill="#A6ADC9" text-anchor="start">delivered and kept</text>
+<rect x="36" y="434" width="164" height="182" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="52" y="450" width="38" height="38" rx="11.4" fill="#463E38"/>
+<g transform="translate(60.36 458.36) scale(0.886667)" fill="none" stroke="#F4B544" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g>
+<text x="52" y="514" font-size="16" font-weight="650" fill="#ECEEFB" text-anchor="start">History</text>
+<text x="52" y="540" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Nothing repeats</text>
+<text x="52" y="558" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Text kept a year</text>
+<text x="52" y="576" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Reports and cost</text>
+<rect x="52" y="584" width="138.86" height="22.5" rx="11.25" fill="#141829" stroke="#2F3756" stroke-width="1"/>
+<text x="121.43" y="599.03" font-size="10.5" font-weight="500" fill="#A6ADC9" text-anchor="middle">SQLite, on your machine</text>
+<path d="M206 525 H242" fill="none" stroke="#F4B544" stroke-width="2" stroke-linecap="round" marker-end="url(#ahF4B544)"/>
+<rect x="248" y="434" width="200" height="182" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="264" y="450" width="38" height="38" rx="11.4" fill="#234449"/>
+<g transform="translate(272.36 458.36) scale(0.886667)" fill="none" stroke="#43D29B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v15H6a2 2 0 0 0-2 2 2 2 0 0 0 2 2h14"/><path d="M8.5 7.5h7"/></g>
+<text x="312" y="466" font-size="15" font-weight="650" fill="#ECEEFB" text-anchor="start">Knowledge base</text>
+<text x="312" y="484" font-size="11.5" font-weight="500" fill="#757D9B" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">kb build</text>
+<rect x="264" y="500" width="86.24" height="23.5" rx="11.75" fill="#234449"/>
+<text x="307.12" y="515.89" font-size="11.5" font-weight="500" fill="#43D29B" text-anchor="middle">linked pages</text>
+<rect x="264" y="528" width="58.64" height="23.5" rx="11.75" fill="#234449"/>
+<text x="293.32" y="543.89" font-size="11.5" font-weight="500" fill="#43D29B" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">kb ask</text>
+<rect x="264" y="556" width="76.4144" height="23.5" rx="11.75" fill="#234449"/>
+<text x="302.207" y="571.89" font-size="11.5" font-weight="500" fill="#43D29B" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">kb trends</text>
+<rect x="264" y="584" width="101.42" height="23.5" rx="11.75" fill="#234449"/>
+<text x="314.71" y="599.89" font-size="11.5" font-weight="500" fill="#43D29B" text-anchor="middle">MCP for agents</text>
+<rect x="492" y="396" width="452" height="240" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="512" y="426" font-size="11" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1.2">REPORTS BACK</text>
+<path d="M825 358 V430" fill="none" stroke="#32D3E5" stroke-width="2" stroke-linecap="round" marker-end="url(#ah32D3E5)"/>
+<rect x="512" y="434" width="412" height="130" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<text x="530" y="456" font-size="10.5" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1">YOUR DIGEST · 8 STORIES</text>
+<rect x="530" y="470" width="3" height="30" rx="1.5" fill="#32D3E5"/>
+<text x="542" y="482" font-size="13" font-weight="600" fill="#ECEEFB" text-anchor="start">New guidance on AI in clinical software</text>
+<text x="542" y="499" font-size="12" font-weight="400" fill="#A6ADC9" text-anchor="start">What it asks of makers, and by when.</text>
+<rect x="853.98" y="470" width="54.02" height="22.5" rx="11.25" fill="#204458"/>
+<text x="880.99" y="485.03" font-size="10.5" font-weight="500" fill="#32D3E5" text-anchor="middle">source</text>
+<rect x="530" y="510" width="3" height="30" rx="1.5" fill="#32D3E5"/>
+<text x="542" y="522" font-size="13" font-weight="600" fill="#ECEEFB" text-anchor="start">Remote check-ups for pets gain ground</text>
+<text x="542" y="539" font-size="12" font-weight="400" fill="#A6ADC9" text-anchor="start">Three clinic groups report wider use.</text>
+<rect x="853.98" y="510" width="54.02" height="22.5" rx="11.25" fill="#204458"/>
+<text x="880.99" y="525.03" font-size="10.5" font-weight="500" fill="#32D3E5" text-anchor="middle">source</text>
+<rect x="512" y="578" width="49.44" height="23.5" rx="11.75" fill="#141829" stroke="#2F3756" stroke-width="1"/>
+<text x="536.72" y="593.89" font-size="11.5" font-weight="500" fill="#A6ADC9" text-anchor="middle">Slack</text>
+<rect x="569.44" y="578" width="55.42" height="23.5" rx="11.75" fill="#141829" stroke="#2F3756" stroke-width="1"/>
+<text x="597.15" y="593.89" font-size="11.5" font-weight="500" fill="#A6ADC9" text-anchor="middle">Teams</text>
+<rect x="632.86" y="578" width="82.33" height="23.5" rx="11.75" fill="#141829" stroke="#2F3756" stroke-width="1"/>
+<text x="674.025" y="593.89" font-size="11.5" font-weight="500" fill="#A6ADC9" text-anchor="middle">Google Chat</text>
+<rect x="723.19" y="578" width="49.9" height="23.5" rx="11.75" fill="#141829" stroke="#2F3756" stroke-width="1"/>
+<text x="748.14" y="593.89" font-size="11.5" font-weight="500" fill="#A6ADC9" text-anchor="middle">Email</text>
+<text x="924" y="595" font-size="12" font-weight="500" fill="#A6ADC9" text-anchor="end">daily · weekly · monthly</text>
+</svg>
