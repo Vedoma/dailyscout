@@ -60,7 +60,7 @@ The container expects two things:
 
 Copy `config.example.json` from the repository, edit it, and mount it
 into the container. See the
-[configuration reference](../reference/) for all available options.
+[configuration reference](../reference/configuration.md) for all available options.
 
 ### Environment Variables
 

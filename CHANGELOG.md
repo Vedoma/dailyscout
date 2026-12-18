@@ -10,6 +10,10 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Changed
+
+- **Documentation with diagrams.** The docs site has a new home page and a *How it works* page that follows an article from your sources to your digest and your knowledge base. Six diagrams explain the daily run, delivery schedules, the knowledge base, research answers, untrusted content and adapters, each in a light and a dark version, and appear in the guides they explain. The site uses the project's colours, and the Quickstart installs from PyPI first (`uv tool install dailyscout`). The diagrams are drawn from code in `docs/diagrams/`, which says how to redraw them
+
 ## [0.8.0] - 2026-12-18 - A research assistant
 
 ### Added

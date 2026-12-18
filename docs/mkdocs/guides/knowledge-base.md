@@ -38,6 +38,11 @@ A build has two steps:
 
 With nothing delivered yet, the build says so and writes nothing.
 
+<figure class="ds-figure" markdown="span">
+  [![kb build reads delivered and kept articles; your model extracts organisations, themes, topics and places once; code puts places into seven areas; the result is linked pages, every statement citing its source](../assets/diagrams/knowledge-base.svg#only-light)](../assets/diagrams/knowledge-base.svg)
+  [![kb build reads delivered and kept articles; your model extracts organisations, themes, topics and places once; code puts places into seven areas; the result is linked pages, every statement citing its source](../assets/diagrams/knowledge-base-dark.svg#only-dark)](../assets/diagrams/knowledge-base-dark.svg)
+</figure>
+
 ### Learning from more than the digest
 
 A digest holds your best few stories of the day; a run judges many more relevant. Set

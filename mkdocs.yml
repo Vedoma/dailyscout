@@ -11,25 +11,35 @@ theme:
   custom_dir: docs/mkdocs/overrides
   logo: assets/images/icon.svg
   favicon: assets/images/favicon.png
+  font:
+    text: Inter
+    code: JetBrains Mono
   palette:
-    - scheme: default
-      primary: indigo
-      accent: indigo
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-7
+        icon: material/weather-night
         name: Switch to dark mode
-    - scheme: slate
-      primary: indigo
-      accent: indigo
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
       toggle:
-        icon: material/brightness-4
+        icon: material/weather-sunny
         name: Switch to light mode
+  icon:
+    repo: material/github
   features:
     - content.code.copy
+    - content.tabs.link
+    - navigation.footer
     - navigation.sections
     - navigation.expand
     - navigation.top
     - search.highlight
+    - search.suggest
     - toc.follow
 
 markdown_extensions:
@@ -44,6 +54,10 @@ markdown_extensions:
   - toc:
       permalink: true
   - attr_list
+  - md_in_html
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
 
 extra_css:
   - assets/stylesheets/extra.css
@@ -52,6 +66,7 @@ nav:
   - Home: index.md
   - Getting Started:
       - Quickstart: getting-started/quickstart.md
+      - How It Works: concepts/how-it-works.md
       - Configuration: reference/configuration.md
       - CLI Reference: reference/cli.md
   - Guides:
@@ -59,6 +74,7 @@ nav:
       - Substack, YouTube, Blogs and X: guides/sources.md
       - Research Papers: guides/research-papers.md
       - Scheduled Runs: guides/scheduled-runs.md
+      - Docker Deployment: guides/docker-deployment.md
       - Feed Collections: guides/feed-collections.md
       - Knowledge Base: guides/knowledge-base.md
       - Research Assistant: guides/research-assistant.md
