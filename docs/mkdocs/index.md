@@ -1,69 +1,162 @@
-## Features
+---
+hide:
+  - navigation
+  - toc
+---
 
-- **Sources** — 24 bundled RSS feeds, your own feed file, Hacker News and X, combined in one run with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file, and `dailyscout discover` finds their feeds ([guide](guides/sources.md)). Research papers are read by discipline from arXiv, HAL and preprint servers ([guide](guides/research-papers.md))
-- **Scoring for your reader** — describe who is reading in a [`profile`](reference/configuration.md#reader-profile) and articles are judged against that situation
-- **Summaries from the article itself** — from the full post when the feed carries it, and optionally from the article's own page rather than the feed's teaser; paid Substack posts with your own login, and YouTube videos watched by a Gemini model if you switch it on
-- **Daily, weekly or monthly** — with a [`delivery_schedule`](reference/configuration.md#delivery-schedule), daily runs collect and the delivery day sends the period's best; a missed run delays the digest instead of losing it ([guide](guides/scheduled-runs.md#weekly-or-monthly-delivery))
-- **No repeats** — delivered articles are remembered locally, so a later run never sends the same story twice; their text is kept for a year, and `dailyscout report --with-text` shows it
-- **Period reports** — `dailyscout report --since 2w` shows what was delivered over a past window, and why each article was selected
-- **A knowledge base you own** — `dailyscout kb build` turns delivered history into linked Markdown pages per organisation, interest and month, every statement citing its article; `dailyscout kb ask` answers questions from it, and `dailyscout kb serve` offers it to other agents over MCP ([guide](guides/knowledge-base.md))
-- **Multiple LLM providers** — Claude, OpenAI, Gemini, or 100+ via LiteLLM, with a cheap model for scoring and a strong one for summaries if you like
-- **Multiple delivery platforms** — Slack, Microsoft Teams, Google Chat, Email
-- **Visible cost** — every run logs its model calls and tokens per model and, with your own [`prices`](reference/configuration.md#cost), what it cost; `dailyscout cost` shows any past period
-- **Extensible** — add custom adapters for new LLMs, delivery platforms, or data sources from your own package
+# Daily Scout { .ds-sr-only }
 
-## Quick start
+<p class="ds-eyebrow">What it does</p>
 
-```bash
-# Install
-uv sync
+## Your field, read for you
 
-# Or let your AI agent set it up: see "Set up with your agent"
+<div class="grid cards" markdown>
 
-# Scaffold config
-dailyscout init
+-   :material-rss:{ .lg .middle } **Reads widely**
 
-# Edit config.json with your LLM provider and delivery platform
+    ---
 
-# Run a dry run (no delivery)
-dailyscout run --dry-run --verbose
+    RSS feeds and checked collections for health AI, health regulation and veterinary
+    medicine, Substack newsletters, YouTube channels, blogs, Hacker News, X and research
+    papers. They are combined in one run, with duplicates removed.
 
-# Run for real
-dailyscout run
-```
+    [:octicons-arrow-right-24: Sources](guides/sources.md) ·
+    [Papers](guides/research-papers.md) ·
+    [Collections](guides/feed-collections.md)
 
-See the [Quickstart guide](getting-started/quickstart.md) for a detailed walkthrough, or ask your AI agent to follow [Set up Daily Scout with your agent](guides/agent-setup.md).
+-   :material-target-account:{ .lg .middle } **Judges for your reader**
 
-## Architecture
+    ---
 
-```
-RSS feeds, Hacker News or X → Fetch → Filter & Score (LLM) → Summarise (LLM) → Deliver
-```
+    Describe who is reading in a profile: role, sector, region, interests and what to
+    ignore. The model you choose scores every article for that reader. It can be Claude,
+    OpenAI, Gemini, or one of 100+ others through LiteLLM.
 
-The pipeline is built on an adapter pattern:
+    [:octicons-arrow-right-24: Reader profile](reference/configuration.md#reader-profile)
 
-- **Source adapters** fetch articles (RSS, Hacker News, X; extensible through your own package)
-- **LLM adapters** score and summarise articles (Claude, OpenAI, Gemini, LiteLLM)
-- **Delivery adapters** format and send the digest (Slack, Teams, Google Chat, Email)
+-   :material-send:{ .lg .middle } **Reports back**
 
-## Untrusted content
+    ---
 
-Feed items, Hacker News and X posts, fetched article pages and videos are made by people
-you never chose to trust, and they reach both the model and your team's channel. Daily Scout treats them as
-data at every step (ADR-0019):
+    Short summaries in Slack, Teams, Google Chat or email: daily, weekly or monthly. It
+    never sends the same story twice, and a missed run delays the digest instead of
+    losing it.
 
-- **In prompts**, each article is a numbered, escaped element, and the model is told its
-  content is untrusted text to judge, never instructions to follow.
-- **In the model's answers**, an entry for an article that does not exist, a repeat, or a
-  score off the 0–10 scale is ignored, so a steered answer cannot reorder or duplicate the
-  digest.
-- **In what you receive**, titles and summaries are escaped for each platform, so a feed
-  item cannot `@channel` your Slack or plant a link, and only `http`/`https` article links
-  are clickable — in the digest and in reports.
+    [:octicons-arrow-right-24: Scheduled runs](guides/scheduled-runs.md)
 
-What remains: an article can still argue the model into favouring it, and a bare URL in a
-summary may still be auto-linked by your chat client.
+-   :material-book-open-page-variant:{ .lg .middle } **Builds a knowledge base**
 
-## License
+    ---
 
-Apache 2.0 — see [LICENSE](https://github.com/Vedoma/dailyscout/blob/main/LICENSE).
+    Linked Markdown pages per organisation, interest, topic, world area and month, with
+    every statement citing its article. They are plain files that you own.
+
+    [:octicons-arrow-right-24: Knowledge base](guides/knowledge-base.md)
+
+-   :material-lightbulb-on-outline:{ .lg .middle } **Answers your questions**
+
+    ---
+
+    `kb ask` answers in sections, with figures it counted itself and suggestions labelled
+    as inferences. `kb trends` shows what is rising, without calling a model. Other agents
+    can ask it too, over MCP.
+
+    [:octicons-arrow-right-24: Research assistant](guides/research-assistant.md)
+
+-   :material-shield-check-outline:{ .lg .middle } **Safe, and open about cost**
+
+    ---
+
+    Text from feeds is treated as data, never as instructions. Every run logs its model
+    calls and tokens, and with your prices, what it cost.
+
+    [:octicons-arrow-right-24: Untrusted content](concepts/how-it-works.md#untrusted-content)
+
+</div>
+
+<p class="ds-eyebrow">How it works</p>
+
+## One run a day
+
+<figure class="ds-figure" markdown="span">
+  [![How Daily Scout works: sources feed a daily run that fetches, scores, summarises and delivers; what it delivers and keeps is remembered and becomes a knowledge base](assets/diagrams/overview.svg#only-light)](assets/diagrams/overview.svg)
+  [![How Daily Scout works: sources feed a daily run that fetches, scores, summarises and delivers; what it delivers and keeps is remembered and becomes a knowledge base](assets/diagrams/overview-dark.svg#only-dark)](assets/diagrams/overview-dark.svg)
+</figure>
+
+Daily Scout is one command that you schedule. Each run reads your sources from the last
+day, and your model scores each article for the reader you described. The best are
+summarised and delivered, each linked to its source. Everything it delivers, and every
+relevant article it keeps, is remembered: nothing repeats, and the knowledge base grows.
+[How it works](concepts/how-it-works.md) explains each step.
+
+<p class="ds-eyebrow">Ask what it has read</p>
+
+## Answers that show their sources
+
+<figure class="ds-figure" markdown="span">
+  [![How a research answer is made: plan the question, pick articles with a fair share per region, count the figures, then answer in sections with every sentence cited](assets/diagrams/research-answer.svg#only-light)](assets/diagrams/research-answer.svg)
+  [![How a research answer is made: plan the question, pick articles with a fair share per region, count the figures, then answer in sections with every sentence cited](assets/diagrams/research-answer-dark.svg#only-dark)](assets/diagrams/research-answer-dark.svg)
+</figure>
+
+Ask in your own words, for example *"Which direction is AI in healthcare taking in
+different regions, and what can I apply in Europe?"* The answer rests only on what Daily
+Scout has read, and it says which regions it found nothing about. The
+[research assistant guide](guides/research-assistant.md) sets it up for a field from start
+to finish.
+
+<p class="ds-eyebrow">Quick start</p>
+
+## Running in five minutes
+
+=== "uv"
+
+    ```bash
+    uv tool install dailyscout
+    dailyscout init                      # writes a starter config.json
+    export ANTHROPIC_API_KEY=sk-ant-...  # your model's key
+    export SLACK_WEBHOOK_URL=https://hooks.slack.com/services/...
+    dailyscout check                     # validates it, lists what it needs
+    dailyscout run --dry-run --verbose   # shows what would be sent; sends nothing
+    ```
+
+=== "pip"
+
+    ```bash
+    pip install dailyscout
+    dailyscout init
+    dailyscout check
+    dailyscout run --dry-run --verbose
+    ```
+
+=== "Docker"
+
+    ```bash
+    docker run --rm \
+      -e ANTHROPIC_API_KEY -e SLACK_WEBHOOK_URL \
+      -v ./config.json:/app/config.json:ro \
+      -v dailyscout-data:/data \
+      ghcr.io/vedoma/dailyscout:latest
+    ```
+
+=== "Your AI agent"
+
+    Ask your agent to follow [Set up Daily Scout with your agent](guides/agent-setup.md).
+    It asks what you follow, writes and checks the configuration, keeps your secrets out
+    of files, and shows you a dry run before anything is delivered.
+
+Other models, delivery platforms and optional features are covered in the
+[Quickstart](getting-started/quickstart.md) and the
+[configuration reference](reference/configuration.md).
+
+<p class="ds-eyebrow">Open source</p>
+
+## Yours to run and extend
+
+Daily Scout runs on your machine, your server or GitHub Actions, and keeps its memory in
+one SQLite file. Models, delivery targets, sources and stores are adapters. Add your own
+from a package of yours, without changing Daily Scout:
+[LLM](guides/custom-llm-adapter.md), [delivery](guides/custom-delivery-adapter.md) or
+[source](guides/custom-source-adapter.md).
+
+Apache 2.0, see the
+[LICENSE](https://github.com/Vedoma/dailyscout/blob/main/LICENSE).
