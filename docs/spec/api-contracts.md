@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.58 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.59 | **Status:** Draft | **Last Updated:** 2026-12-18
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -609,6 +609,7 @@ in the message.
 
 ## 5. Compatibility Notes
 
+<!-- AMENDED: AMEND-2026-12-18-02 -->
 <!-- AMENDED: AMEND-2026-12-09-01 -->
 <!-- AMENDED: AMEND-2026-12-06-01 -->
 <!-- AMENDED: AMEND-2026-12-01-07 -->
@@ -630,13 +631,14 @@ group names; the MCP server's tool names, arguments and result fields (§1). Not
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
-`dailyscout.__version__`, currently `0.7.0`; 0.5.0 was the first release under this rule.
+`dailyscout.__version__`, currently `0.8.0`; 0.5.0 was the first release under this rule.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.59 | 2026-12-18 | AMEND-2026-12-18-02: §5 — the package version is 0.8.0. |
 | 1.58 | 2026-12-17 | AMEND-2026-12-17-10: (CHANGE-0017): §2 adds `feed_collections`. |
 | 1.57 | 2026-12-17 | AMEND-2026-12-17-08: (CHANGE-0017): §1, §3.2 — sections, suggestions, figures; `kb ask --format`. |
 | 1.56 | 2026-12-17 | AMEND-2026-12-17-07: (CHANGE-0017): §1, §2 — figures; `kb_ask_max_articles` defaults to 30. |

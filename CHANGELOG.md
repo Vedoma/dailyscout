@@ -10,6 +10,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-18 - A research assistant
+
 ### Added
 - **Checked feeds for health AI, health regulation and veterinary medicine.** Name bundled collections in `feed_collections` instead of finding and checking every feed yourself: `"feed_collections": ["health-ai", "health-regulation", "veterinary"]`. `health-ai` follows AI and digital health in Europe, North America and Asia-Pacific (16 feeds), `health-regulation` the EMA, the European Commission, the EDPS and EDPB, the MHRA, the FDA, Health Canada, Japan's PMDA and others (15), and `veterinary` journals, trade press and animal-health agencies (15). Every feed was checked on 2026-12-17. `default` names today's bundled feeds, so `["default", "veterinary"]` adds a field to them, and your own `feed_path` file is read as well when you set both. `dailyscout check` refuses a collection it does not ship, listing those it does
 - **Organised answers, with suggestions that say what they rest on.** `dailyscout kb ask` now answers in sections, one per region when your question compares regions, in up to 24 sentences. When the question asks what you could do (*which of these can I apply in Europe?*), it ends with up to five suggestions, labelled as Daily Scout's inference from the cited articles, each listing the articles it builds on, including what they say about the rules where you want to apply them; one that cites nothing is never shown. Sources show their region and whether they were delivered or only read. `--format markdown` prints the answer as Markdown to keep. The MCP server's `ask` returns the sections, suggestions and figures, and `search` each article's topics, places and areas
@@ -19,8 +21,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 - **The knowledge base keeps what each article is about and where it happens.** `dailyscout kb build` now asks, for every article it extracts, for up to five topics (a technology, a treatment, a rule…) and up to five places (countries, the European Union or worldwide), each with one sentence of what the article says. Daily Scout, not the model, puts each place in one of seven world areas. Articles extracted before keep what they have and are not sent again
 
 ### Changed
-- **Answers draw on the right period and every region you ask about, and say what they rest on.** When your question implies recency (*current*, *lately*), recent articles come first; when it compares regions, each region gets its share of the articles, so the busiest one cannot crowd out the rest. Each answer ends with figures Daily Scout counted itself, such as *Based on 24 articles read 2026-09-14 to 2026-12-16: Europe 9, North America 11. No articles concern Latin America and the Caribbean.* `kb_ask_max_articles` now defaults to 30 (was 20)
-- **`dailyscout kb ask` understands the question before it searches.** One small call on `model_filter` first turns the question into search terms (synonyms, related terms, names of rules and bodies, in English and your question's language), so a question about *pet health* finds articles about *companion animals* or *canine vaccines*. If that call fails, the question's own words are used, as before. It costs one small call per question, even one the knowledge base cannot answer; set `"kb_ask_plan": false` to go back to word matching alone, where a question that matches nothing costs nothing. The MCP server's `ask` tool plans the same way
+- **BREAKING: `kb_ask_max_articles` now defaults to 30 (was 20).** Answers draw on the right period and every region you ask about, and say what they rest on. When your question implies recency (*current*, *lately*), recent articles come first; when it compares regions, each region gets its share of the articles, so the busiest one cannot crowd out the rest. Each answer ends with figures Daily Scout counted itself, such as *Based on 24 articles read 2026-09-14 to 2026-12-16: Europe 9, North America 11. No articles concern Latin America and the Caribbean.* A question can now send up to 30 articles to your summarising model where it sent 20, so it costs more per answer. To keep the old bound, set `"kb_ask_max_articles": 20`
+- **BREAKING: `dailyscout kb ask` makes a planning call first, even for a question nothing matches.** It understands the question before it searches. One small call on `model_filter` first turns the question into search terms (synonyms, related terms, names of rules and bodies, in English and your question's language), so a question about *pet health* finds articles about *companion animals* or *canine vaccines*. If that call fails, the question's own words are used, as before. It costs one small call per question, even one the knowledge base cannot answer. To keep the old behaviour, set `"kb_ask_plan": false`: word matching alone, where a question that matches nothing costs nothing. The MCP server's `ask` tool plans the same way
 - **The store moves to schema version 7,** migrated in place the first time any command opens it, keeping everything it holds. It makes room for what the knowledge base learns next: the topics and places of each article, the region of its source, and articles kept for the knowledge base without being delivered
 
 ### Fixed
@@ -272,7 +274,8 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ---
 
-[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/Vedoma/dailyscout/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Vedoma/dailyscout/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Vedoma/dailyscout/compare/v0.6.2...v0.7.0
 [0.6.2]: https://github.com/Vedoma/dailyscout/compare/v0.6.1...v0.6.2
 [0.6.1]: https://github.com/Vedoma/dailyscout/compare/v0.6.0...v0.6.1

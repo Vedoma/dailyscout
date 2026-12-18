@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.115 |
+| **Spec Version** | 1.116 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-18 |
 | **Spec Owner** | Vedoma |
@@ -152,6 +152,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.113 | AMEND-2026-12-17-10 | 2026-12-17 | Vedoma | CHANGE-0017, tenth slice: feed collections | TASK-105 |
 | 1.114 | AMEND-2026-12-17-11 | 2026-12-17 | Vedoma | CHANGE-0017, eleventh slice: the health-AI, health-regulation and veterinary collections | TASK-106 |
 | 1.115 | AMEND-2026-12-18-01 | 2026-12-18 | Vedoma | CHANGE-0017 delivered: a research assistant; spec audited; M12 met in code | TASK-097 … TASK-109 |
+| 1.116 | AMEND-2026-12-18-02 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.0 | — |
+
+### AMEND-2026-12-18-02
+
+- **Version bump:** 1.115 → 1.116
+- **Change:** api-contracts §5 names the current package version; it is now `0.8.0`, a minor
+  release under ADR-0018: the research assistant (CHANGE-0017) adds configuration keys, a
+  command, MCP tools and fields, and changes two covered defaults (`kb_ask_max_articles` 20
+  → 30; `kb ask` plans by default), each a `**BREAKING:**` entry in `CHANGELOG.md` saying how
+  to keep the old behaviour.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-18-01
 
