@@ -1,0 +1,1334 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A self-hosted scout for the field you follow: it reads your sources, remembers what it read, and cites every claim.">
+      
+      
+      
+        <link rel="canonical" href="https://vedoma.github.io/dailyscout/adr/0031-knowledge-base-coverage/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>ADR-0031: Knowledge-Base Coverage and Key Information — Kept Articles, Topics and Places - DailyScout</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adr-0031-knowledge-base-coverage-and-key-information-kept-articles-topics-and-places" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DailyScout" class="md-header__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DailyScout
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-0031: Knowledge-Base Coverage and Key Information — Kept Articles, Topics and Places
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+  
+
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DailyScout" class="md-nav__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/icon.svg" alt="logo">
+
+    </a>
+    DailyScout
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agent-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up with Your Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Substack, YouTube, Blogs and X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/research-papers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Papers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/scheduled-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/feed-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feed Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/knowledge-base/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/research-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-llm-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom LLM Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-delivery-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Delivery Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-source-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Source Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision Records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#status-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status history
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision Drivers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#considered-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Considered Options
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Decision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#which-articles-reach-the-knowledge-base-kb_scope" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Which articles reach the knowledge base: kb_scope
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-kept-about-each-article-topics-and-places" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is kept about each article: topics and places
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#areas-by-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Areas, by code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-stored" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is stored
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#what-is-rendered" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is rendered
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consequences
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Consequences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#positive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Positive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#negative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Negative
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#neutral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Neutral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adr-0031-knowledge-base-coverage-and-key-information-kept-articles-topics-and-places">ADR-0031: Knowledge-Base Coverage and Key Information — Kept Articles, Topics and Places<a class="headerlink" href="#adr-0031-knowledge-base-coverage-and-key-information-kept-articles-topics-and-places" title="Permanent link">&para;</a></h1>
+<h2 id="status-history">Status history<a class="headerlink" href="#status-history" title="Permanent link">&para;</a></h2>
+<ul>
+<li>2026-12-17 - proposed (#530)</li>
+<li>2026-12-17 - accepted under the owner's delegation of 2026-12-17 ("Don't wait on me with
+  anything. I know that your judgment will be good. Let's deliver this."), recorded in
+  <code>docs/product/brief-research-assistant.md</code> (#530)</li>
+</ul>
+<h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
+<p>The brief <code>docs/product/brief-research-assistant.md</code> asks the knowledge base to answer
+questions about trends and regions in a field. ADR-0023 built it to remember the digest:</p>
+<ul>
+<li><strong>It learns from delivered articles only.</strong> A daily run scores every new article, keeps
+  those scoring at least <code>min_relevance_score</code> outside <code>Skip</code>, and delivers the best
+  <code>top_n_stories</code>. The others are scored, paid for and forgotten. With a digest of 6–10
+  stories a day, a field's knowledge base grows by a sample of what was judged relevant.</li>
+<li><strong>It keeps organisations and the profile's interests.</strong> Neither says what an article is
+  about (a treatment, a technology, a rule) or where it happens. "What is gaining
+  popularity" needs the first, counted over time; "in different regions" needs the second.</li>
+</ul>
+<p>The scenarios in <code>docs/spec/behavior/knowledge-base-coverage.feature</code> (<code>@AC-kbinfo-1</code> …
+<code>@AC-kbinfo-9</code>) were written first.</p>
+<h2 id="decision-drivers">Decision Drivers<a class="headerlink" href="#decision-drivers" title="Permanent link">&para;</a></h2>
+<ul>
+<li>A reader who does not opt in sees no change in a run, a digest, a cost or a store.</li>
+<li>What is extra must stay bounded per run and per build, at a cost the reader controls.</li>
+<li>Each article still reaches the extraction model once (ADR-0023).</li>
+<li>A kept article must never be delivered, in any schedule.</li>
+<li>Areas are computed by code, so the same place is always in the same area.</li>
+<li>Hostile text cannot become markup or links (ADR-0019).</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="headerlink" href="#considered-options" title="Permanent link">&para;</a></h2>
+<ol>
+<li><em>Summarise and deliver more articles.</em> That makes digests longer, which readers did not
+   ask for, and summaries cost a call per batch. <em>Rejected.</em></li>
+<li><em>Keep the relevant articles a digest leaves out, unsummarised, and extract from them.</em>
+   The scoring is already paid for; the extra cost is extraction, bounded by
+   <code>kb_max_articles_per_build</code>. <em>Chosen.</em></li>
+<li><em>Let the model name each article's world area.</em> Areas would drift between builds and
+   models, and borders are not the model's to draw. <em>Rejected:</em> the model names places, and
+   code maps places to areas.</li>
+<li><em>Free-form "facts" per article.</em> They would duplicate the statements already stored with
+   each organisation, topic and place. <em>Rejected.</em></li>
+</ol>
+<h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
+<h3 id="which-articles-reach-the-knowledge-base-kb_scope">Which articles reach the knowledge base: <code>kb_scope</code><a class="headerlink" href="#which-articles-reach-the-knowledge-base-kb_scope" title="Permanent link">&para;</a></h3>
+<p>A new setting, <code>kb_scope</code>, takes <code>"delivered"</code> (default) or <code>"kept"</code>.</p>
+<ul>
+<li><strong><code>delivered</code></strong> keeps today's behaviour exactly (<code>@AC-kbinfo-2</code>).</li>
+<li><strong><code>kept</code></strong>, on a daily schedule: the run scores as before, takes its digest from the top
+  <code>top_n_stories</code> exactly as before, and <strong>keeps</strong> the next relevant articles, up to
+  <code>collect_max_per_run</code> (default 30). They are recorded after the digest is delivered and
+  recorded. They are not summarised, so they cost nothing beyond the scoring already done
+  (<code>@AC-kbinfo-1</code>). The adapters' order of relevant articles is by score, so the digest is
+  the same articles as with <code>delivered</code>. A kept article is still scored again by a later
+  run whose window includes it, as today, so it can still make a later digest. An article
+  already kept or delivered is not kept twice.</li>
+<li><strong><code>kept</code></strong>, on a weekly or monthly schedule: every run already collects its relevant
+  articles, summarised (ADR-0025). The knowledge base learns from those collected articles
+  as well as the delivered ones, and nothing more is recorded.</li>
+</ul>
+<p>Kept articles are stored in <code>collected_articles</code> with a new column <code>kept_only</code> set to 1.
+<code>collected_since</code>, which a scheduled delivery takes from, skips them, and so does every
+report. So no digest, daily or scheduled, can carry one, including after the reader changes
+schedule (<code>@AC-kbinfo-3</code>). They are pruned with the rest of the history after
+<code>retention_days</code> (<code>@AC-kbinfo-9</code>).</p>
+<p><code>kb build</code> with <code>kb_scope: "kept"</code> takes pending articles from delivered and collected
+articles alike, oldest first, once per link, within <code>kb_max_articles_per_build</code>. An
+unsummarised article is presented to the model with its feed snippet in place of a summary.
+With <code>delivered</code>, only delivered articles are pending, as before. A kept article that a
+later run delivers is marked delivered in the knowledge base by the next build.</p>
+<h3 id="what-is-kept-about-each-article-topics-and-places">What is kept about each article: topics and places<a class="headerlink" href="#what-is-kept-about-each-article-topics-and-places" title="Permanent link">&para;</a></h3>
+<p>The extraction answer per article (ADR-0023) gains two lists:</p>
+<ul>
+<li><strong><code>topics</code></strong>: at most 5 things the article is about (a technology, a treatment, a
+  product category, a practice, a rule or policy), each a short noun phrase in English of
+  at most 60 characters, with a one-sentence <code>statement</code> of at most 300 characters of what
+  the article says about it.</li>
+<li><strong><code>places</code></strong>: at most 5 places the article concerns, each a country's usual English short
+  name, <code>European Union</code>, or <code>Worldwide</code>, of at most 60 characters, with a one-sentence
+  <code>statement</code> of at most 300 characters of what happens there.</li>
+</ul>
+<p>They are validated as organisations are (ADR-0019): text within its bound, once per name
+ignoring case, at most 5 of each; anything else is ignored and logged, and the rest of the
+answer counts (<code>@AC-kbinfo-6</code>). They are stored as <code>kb_mentions</code> of kind <code>topic</code> and <code>place</code>
+(<code>@AC-kbinfo-4</code>). Articles extracted before this decision keep what they have and are not
+sent again (<code>@AC-kbinfo-8</code>).</p>
+<h3 id="areas-by-code">Areas, by code<a class="headerlink" href="#areas-by-code" title="Permanent link">&para;</a></h3>
+<p><code>kb/areas.py</code> ships a table from place names (and common aliases such as <code>USA</code>, <code>UK</code>, <code>EU</code>,
+<code>South Korea</code>) to one of seven areas:</p>
+<p><code>Europe</code>, <code>North America</code>, <code>Latin America and the Caribbean</code>, <code>Asia-Pacific</code>,
+<code>Middle East and North Africa</code>, <code>Sub-Saharan Africa</code>, <code>Worldwide</code>.</p>
+<p>Names match ignoring case and surrounding whitespace. A place the table does not know is
+kept under its own name and belongs to no area (<code>@AC-kbinfo-5</code>). An article's areas are the
+areas of its places.</p>
+<h3 id="what-is-stored">What is stored<a class="headerlink" href="#what-is-stored" title="Permanent link">&para;</a></h3>
+<p>Schema version 7, migrated in place:</p>
+<table>
+<thead>
+<tr>
+<th>Change</th>
+<th>Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>kb_mentions.kind</code> accepts <code>topic</code> and <code>place</code> (the table is rebuilt, its rows copied)</td>
+<td>SQLite cannot alter a <code>CHECK</code> constraint</td>
+</tr>
+<tr>
+<td><code>kb_citations</code> gains <code>region</code> (the source's region key) and <code>delivered</code> (1, or 0 for a kept article)</td>
+<td>An answer says "delivered" only of what was delivered</td>
+</tr>
+<tr>
+<td><code>collected_articles</code> gains <code>kept_only</code> (default 0)</td>
+<td>Keeps kept articles out of every digest and report</td>
+</tr>
+</tbody>
+</table>
+<p><code>ArticleStore</code> gains <code>record_kept(articles, at)</code>, non-abstract, raising
+<code>NotImplementedError</code> by default. A store without it makes <code>kb_scope: "kept"</code> fail the run's
+start-up check with a message naming the store, as <code>delivery_schedule</code> does (ADR-0025).</p>
+<h3 id="what-is-rendered">What is rendered<a class="headerlink" href="#what-is-rendered" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong><code>topics/&lt;slug&gt;.md</code></strong> for each topic named by at least <code>kb_min_mentions</code> distinct
+  articles: its articles newest first, each with what it says about the topic. Topic names
+  are grouped ignoring case and spacing; the page takes the most frequent spelling.</li>
+<li><strong><code>areas/&lt;slug&gt;.md</code></strong> for each area with at least one article: its places with their
+  article counts, then its articles newest first, each with what it says happens there.</li>
+<li><strong><code>index.md</code></strong> gains Topics and Areas sections, with counts (<code>@AC-kbinfo-7</code>).</li>
+<li>The manifest's format version is raised; files it owns from the earlier format are kept
+  or rewritten as before, and <code>notes/</code> is never touched.</li>
+</ul>
+<h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
+<h3 id="positive">Positive<a class="headerlink" href="#positive" title="Permanent link">&para;</a></h3>
+<ul>
+<li>With one setting, the knowledge base learns from every relevant article a run scored,
+  for the price of extraction alone.</li>
+<li>Topics make trends countable and areas make regions comparable, both without a model at
+  question time (ADR-0032).</li>
+<li>A reader who does not opt in sees no change.</li>
+</ul>
+<h3 id="negative">Negative<a class="headerlink" href="#negative" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Extraction costs more.</strong> A kept article costs one extraction, about the same tokens as a
+  delivered one, and each answer is longer by its topics and places. <code>collect_max_per_run</code>
+  and <code>kb_max_articles_per_build</code> bound it.</li>
+<li><strong>Unsummarised articles are thinner.</strong> Extraction from a feed snippet and the scoring
+  reason says less than from a summary.</li>
+<li><strong>Topics are the model's words.</strong> "Telemedicine" and "telehealth" are two topics; the
+  page threshold and the counting in ADR-0032 work on names, not meanings.</li>
+<li><strong>The area table needs upkeep</strong> when names change.</li>
+</ul>
+<h3 id="neutral">Neutral<a class="headerlink" href="#neutral" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Kept articles are visible to <code>kb ask</code> and <code>kb trends</code> but never to <code>report</code>, which reports
+  what was delivered.</li>
+</ul>
+<h2 id="compliance">Compliance<a class="headerlink" href="#compliance" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] api-contracts §2: <code>kb_scope</code>; the store interface gains <code>record_kept</code>.</li>
+<li>[ ] data-model: schema version 7.</li>
+<li>[ ] technical-spec: the knowledge-base section gains kept articles, topics, places, areas
+  and their pages.</li>
+<li>[ ] Enforcement mechanism:</li>
+<li>a test for each <code>@AC-kbinfo-</code> scenario;</li>
+<li>a test that the digest is the same articles with <code>kept</code> as with <code>delivered</code>;</li>
+<li>a migration test from a schema-6 store with extractions;</li>
+<li>a test that every area in the table is one of the seven.</li>
+<li>[ ] <code>docs/adr/README.md</code> registry row added</li>
+</ul>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Brief: <code>docs/product/brief-research-assistant.md</code></li>
+<li>Acceptance scenarios: <code>docs/spec/behavior/knowledge-base-coverage.feature</code></li>
+<li><a href="../0019-untrusted-source-content/">ADR-0019</a>: untrusted content</li>
+<li><a href="../0023-knowledge-base-format/">ADR-0023</a>: the knowledge base, which this extends</li>
+<li><a href="../0025-scheduled-delivery/">ADR-0025</a>: collection and scheduled delivery</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

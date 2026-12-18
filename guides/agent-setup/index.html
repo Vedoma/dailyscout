@@ -785,6 +785,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../feed-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feed Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../knowledge-base/" class="md-nav__link">
         
   
@@ -793,6 +821,34 @@
     
   
     Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../research-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Assistant
   
 
     
@@ -1257,7 +1313,11 @@ edit a draft more easily than they fill in a blank form.</p>
 <li><code>profile</code>, with the fields described in
   <a href="../../reference/configuration/#reader-profile">Reader profile</a>;</li>
 <li><code>source</code>, and <code>feed_path</code> for their own feed file (see
-  <a href="../../reference/configuration/#sources">Sources</a>).</li>
+  <a href="../../reference/configuration/#sources">Sources</a>); when they follow health AI, health
+  regulation or veterinary medicine, <code>feed_collections</code> with the matching
+  <a href="../feed-collections/">collections</a>;</li>
+<li>when they want to ask about their field later, not only read digests, <code>kb_scope: "kept"</code>
+  and a schedule for <code>dailyscout kb build</code> (see <a href="../research-assistant/">Research assistant</a>).</li>
 </ul>
 <p>For each newsletter, channel or blog they named, run <code>uv run dailyscout discover &lt;address&gt;</code>
 and add the entries it prints to a feed file, then set <code>feed_path</code> to it and keep <code>"rss"</code> in

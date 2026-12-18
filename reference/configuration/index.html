@@ -813,6 +813,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/feed-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feed Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/knowledge-base/" class="md-nav__link">
         
   
@@ -821,6 +849,34 @@
     
   
     Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/research-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Assistant
   
 
     
@@ -1351,6 +1407,12 @@ the <code>DAILYSCOUT_CONFIG</code> environment variable.</p>
 <td>Path to a custom feed file. Defaults to the feeds bundled with the package. <code>rss</code> only.</td>
 </tr>
 <tr>
+<td><code>feed_collections</code></td>
+<td>list of strings</td>
+<td><em>(unset)</em></td>
+<td>Bundled feed collections to read: <code>default</code>, <code>health-ai</code>, <code>health-regulation</code>, <code>veterinary</code>. With <code>feed_path</code> too, both are read. <code>rss</code> only. See <a href="../../guides/feed-collections/">Feed collections</a>.</td>
+</tr>
+<tr>
 <td><code>hn_min_points</code></td>
 <td>integer</td>
 <td><code>100</code></td>
@@ -1402,7 +1464,13 @@ the <code>DAILYSCOUT_CONFIG</code> environment variable.</p>
 <td><code>kb_min_mentions</code></td>
 <td>integer</td>
 <td><code>3</code></td>
-<td>Delivered articles an organisation needs before it gets a knowledge-base page; a <code>profile.watch</code> entry needs one. At least 1.</td>
+<td>Articles an organisation or a topic needs before it gets a knowledge-base page; a <code>profile.watch</code> entry needs one. At least 1.</td>
+</tr>
+<tr>
+<td><code>kb_scope</code></td>
+<td>string</td>
+<td><code>"delivered"</code></td>
+<td>What the knowledge base learns from: <code>delivered</code> articles, or <code>kept</code>, every relevant article a run scored, up to <code>collect_max_per_run</code> beyond the digest, kept unsummarised and never delivered. See <a href="../../guides/knowledge-base/#learning-from-more-than-the-digest">Knowledge base</a>.</td>
 </tr>
 <tr>
 <td><code>kb_max_articles_per_build</code></td>
@@ -1413,8 +1481,14 @@ the <code>DAILYSCOUT_CONFIG</code> environment variable.</p>
 <tr>
 <td><code>kb_ask_max_articles</code></td>
 <td>integer</td>
-<td><code>20</code></td>
-<td>Most stored articles one question sends to the model, from <code>kb ask</code> or the MCP server's <code>ask</code> tool. At least 1.</td>
+<td><code>30</code></td>
+<td>Most stored articles one question sends to the model, from <code>kb ask</code> or the MCP server's <code>ask</code> tool. At least 1. Was 20 before answers covered several regions.</td>
+</tr>
+<tr>
+<td><code>kb_ask_plan</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>One small call to the scoring model plans the search before a question is answered: search terms, regions and how recent. <code>false</code> picks by the question's words alone.</td>
 </tr>
 <tr>
 <td><code>delivery_schedule</code></td>
@@ -1438,7 +1512,7 @@ the <code>DAILYSCOUT_CONFIG</code> environment variable.</p>
 <td><code>collect_max_per_run</code></td>
 <td>integer</td>
 <td><code>30</code></td>
-<td>With a weekly or monthly schedule, the most relevant articles one run keeps. At least 1.</td>
+<td>With a weekly or monthly schedule, the most relevant articles one run keeps; with <code>kb_scope: "kept"</code> on a daily schedule, the most it keeps beyond the digest. At least 1.</td>
 </tr>
 <tr>
 <td><code>youtube_video_analysis</code></td>

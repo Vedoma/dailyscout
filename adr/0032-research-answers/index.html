@@ -1,0 +1,1422 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A self-hosted scout for the field you follow: it reads your sources, remembers what it read, and cites every claim.">
+      
+      
+      
+        <link rel="canonical" href="https://vedoma.github.io/dailyscout/adr/0032-research-answers/">
+      
+      
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>ADR-0032: Research Answers — a Planned Search, Figures by Code, Sections and Suggestions, and kb trends - DailyScout</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#adr-0032-research-answers-a-planned-search-figures-by-code-sections-and-suggestions-and-kb-trends" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DailyScout" class="md-header__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DailyScout
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              ADR-0032: Research Answers — a Planned Search, Figures by Code, Sections and Suggestions, and kb trends
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+  
+
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DailyScout" class="md-nav__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/icon.svg" alt="logo">
+
+    </a>
+    DailyScout
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/agent-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up with Your Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Substack, YouTube, Blogs and X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/research-papers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Papers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/scheduled-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/feed-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feed Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/knowledge-base/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/research-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-llm-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom LLM Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-delivery-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Delivery Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/custom-source-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Source Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision Records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#status-history" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Status history
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#context" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Context
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision-drivers" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision Drivers
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#considered-options" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Considered Options
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#decision" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Decision
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Decision">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#1-planning-the-question" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        1. Planning the question
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#2-selecting-the-articles" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        2. Selecting the articles
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#3-figures-counted-by-code" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        3. Figures, counted by code
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#4-the-answer-sections-and-suggestions" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        4. The answer: sections and suggestions
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#5-what-is-shown" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        5. What is shown
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#6-trends-dailyscout-kb-trends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        6. Trends: dailyscout kb trends
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#7-the-mcp-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        7. The MCP server
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#consequences" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Consequences
+      
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Consequences">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#positive" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Positive
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#negative" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Negative
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#neutral" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Neutral
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#compliance" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Compliance
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#references" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        References
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="adr-0032-research-answers-a-planned-search-figures-by-code-sections-and-suggestions-and-kb-trends">ADR-0032: Research Answers — a Planned Search, Figures by Code, Sections and Suggestions, and <code>kb trends</code><a class="headerlink" href="#adr-0032-research-answers-a-planned-search-figures-by-code-sections-and-suggestions-and-kb-trends" title="Permanent link">&para;</a></h1>
+<h2 id="status-history">Status history<a class="headerlink" href="#status-history" title="Permanent link">&para;</a></h2>
+<ul>
+<li>2026-12-17 - proposed (#532)</li>
+<li>2026-12-17 - accepted under the owner's delegation of 2026-12-17 ("Don't wait on me with
+  anything. I know that your judgment will be good. Let's deliver this."), recorded in
+  <code>docs/product/brief-research-assistant.md</code> (#532)</li>
+</ul>
+<h2 id="context">Context<a class="headerlink" href="#context" title="Permanent link">&para;</a></h2>
+<p>ADR-0024 answers a question from the knowledge base in one call: BM25 over the question's
+own words selects at most 20 articles, and the model writes at most 12 sentences, each
+citing them. The owner's questions (brief, 2026-12-17) need more:</p>
+<ul>
+<li><em>"What is gaining popularity in pet health care"</em> uses words the articles may not:
+  companion animals, canine, feline, veterinary practice.</li>
+<li><em>"Gaining popularity"</em> is a comparison over time, which BM25 cannot make and a model
+  should not guess from 20 articles.</li>
+<li><em>"In different regions … which can I apply in Europe, given the regulatory landscape"</em>
+  needs articles from each region, an answer organised by them, the regulation that
+  applies, and a place for advice.</li>
+</ul>
+<p>ADR-0031 adds what this needs from the store: topics, places and world areas per article.
+The scenarios in <code>docs/spec/behavior/research-answers.feature</code> (<code>@AC-research-1</code> …
+<code>@AC-research-10</code>) were written first. Those of <code>knowledge-base-asking.feature</code> still hold.</p>
+<h2 id="decision-drivers">Decision Drivers<a class="headerlink" href="#decision-drivers" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Every sentence and every suggestion shown cites articles the model was given (C12,
+  ADR-0024).</li>
+<li>Figures (counts, periods, areas) are counted by code and shown as such; the model may
+  use them but cannot change them.</li>
+<li>Retrieval stays in code and deterministic for a given store, question and plan, so <code>kb ask</code>
+  and the MCP server agree (ADR-0024).</li>
+<li>Text from articles and from the question is untrusted (ADR-0019); the question may come
+  from another program over MCP.</li>
+<li>No new dependency and no second provider.</li>
+</ul>
+<h2 id="considered-options">Considered Options<a class="headerlink" href="#considered-options" title="Permanent link">&para;</a></h2>
+<ol>
+<li><em>Embeddings.</em> Better recall, but Claude has no embedding endpoint, so every reader would
+   need a second provider or a local model, and the store a vector index. <em>Rejected</em> (brief,
+   out of scope).</li>
+<li><em>Let the model search: a tool loop over <code>search</code>.</em> Several calls per question, an
+   unbounded cost, and a selection no one can reproduce. <em>Rejected.</em></li>
+<li><em>One small planning call, then retrieval in code.</em> The model turns the question into
+   search terms, areas and a time frame; code does the rest. <em>Chosen.</em></li>
+<li><em>Ask the model for trends.</em> A model given 30 articles cannot count a year of them.
+   <em>Rejected:</em> trends are counted by code, <code>kb trends</code>, with no model.</li>
+</ol>
+<h2 id="decision">Decision<a class="headerlink" href="#decision" title="Permanent link">&para;</a></h2>
+<h3 id="1-planning-the-question">1. Planning the question<a class="headerlink" href="#1-planning-the-question" title="Permanent link">&para;</a></h3>
+<p>A new setting, <code>kb_ask_plan</code>, defaults to <code>true</code>. With it, <code>kb ask</code> first makes one call,
+with <code>model_filter</code> (else <code>model</code>), through a new non-abstract adapter method:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="k">def</span><span class="w"> </span><span class="nf">plan_question</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">question</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">QuestionPlan</span>
+</code></pre></div>
+<p>It raises <code>NotImplementedError</code> by default; asking then goes on without a plan, and says so
+at <code>INFO</code>. The four built-in adapters implement it with a forced tool call, <code>plan_search</code>,
+whose answer is:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Bound</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>terms</code></td>
+<td>at most 24 strings of at most 40 characters</td>
+<td>Words and short phrases an article answering the question would use: synonyms, narrower and broader terms, names of rules and bodies, in English and in the question's language</td>
+</tr>
+<tr>
+<td><code>areas</code></td>
+<td>a subset of ADR-0031's seven areas</td>
+<td>The areas the question asks about or compares</td>
+</tr>
+<tr>
+<td><code>focus_area</code></td>
+<td>one of the seven, or null</td>
+<td>The area the reader wants to apply what they learn to</td>
+</tr>
+<tr>
+<td><code>since_days</code></td>
+<td>an integer from 1 to 3650, or null</td>
+<td>How recent the articles should be: e.g. 365 for "current", null when the question sets no time</td>
+</tr>
+<tr>
+<td><code>wants_suggestions</code></td>
+<td>boolean</td>
+<td>Whether the question asks what to do, apply or consider</td>
+</tr>
+</tbody>
+</table>
+<p>The question is framed as an escaped <code>&lt;question&gt;</code> element (ADR-0024). Each field is
+validated: a term outside its bound, an unknown area or an out-of-range number is dropped and
+logged. The plan can only steer which stored articles are selected; it cannot add one. A
+failed call or an unusable answer is logged, and asking goes on with the question's own
+words, as ADR-0024 (<code>@AC-research-2</code>). The call's usage is recorded as <code>kb ask</code> (ADR-0020,
+ADR-0026).</p>
+<p>With <code>kb_ask_plan: false</code>, no plan is made, and a question that shares no word with the
+store still costs nothing (<code>@AC-research-10</code>).</p>
+<h3 id="2-selecting-the-articles">2. Selecting the articles<a class="headerlink" href="#2-selecting-the-articles" title="Permanent link">&para;</a></h3>
+<p>Selection stays pure and deterministic (<code>kb/select.py</code>), given the documents, the question
+and the plan:</p>
+<ul>
+<li><strong>Documents</strong> gain each article's topics and places with their statements, its areas,
+  and, for a kept article (ADR-0031), its feed snippet while retained.</li>
+<li><strong>Terms.</strong> BM25 scores the question's tokens at weight 1 and the plan's other tokens at
+  weight ½, so the question's own words still count most (<code>@AC-research-1</code>).</li>
+<li><strong>Organisations</strong> named in the question still come first (ADR-0024).</li>
+<li><strong>Recency.</strong> With <code>since_days</code>, articles seen within that many days come before older
+  ones; within each group, score decides (<code>@AC-research-3</code>).</li>
+<li><strong>Balance.</strong> When the plan names two or more areas, or a focus area and another, each of
+  those areas is given an equal share of the slots, filled by score from the articles
+  concerning it. Slots an area cannot fill go to the best remaining articles
+  (<code>@AC-research-4</code>).</li>
+<li><strong>Bound.</strong> <code>kb_ask_max_articles</code> now defaults to 30, since an answer may cover several
+  areas.</li>
+</ul>
+<p><code>search</code>, over MCP and in code, applies the same plan when one is given, and the question's
+words otherwise.</p>
+<h3 id="3-figures-counted-by-code">3. Figures, counted by code<a class="headerlink" href="#3-figures-counted-by-code" title="Permanent link">&para;</a></h3>
+<p>From the selected articles, code computes:</p>
+<ul>
+<li>how many there are, and the earliest and latest date they were read;</li>
+<li>how many concern each area, and which areas the plan named have none;</li>
+<li>the topics named most often among them, with counts.</li>
+</ul>
+<p>These are given to the model in a <code>&lt;figures&gt;</code> element, after the articles, with the topic
+names escaped. They are shown to the reader as one line before the sources
+(<code>@AC-research-5</code>).</p>
+<h3 id="4-the-answer-sections-and-suggestions">4. The answer: sections and suggestions<a class="headerlink" href="#4-the-answer-sections-and-suggestions" title="Permanent link">&para;</a></h3>
+<p><code>answer_question</code> keeps its signature. Its tool answer becomes:</p>
+<ul>
+<li><code>answerable</code>: a boolean;</li>
+<li><code>sections</code>: at most 6, each with a <code>heading</code> of at most 80 characters and <code>sentences</code>
+  (each <code>text</code> of at most 400 characters with its <code>articles</code>); at most 24 sentences in all;</li>
+<li><code>suggestions</code>: at most 5, each a <code>text</code> of at most 400 characters with its <code>articles</code>.</li>
+</ul>
+<p>The prompt tells the model to:</p>
+<ul>
+<li>organise the findings in sections, by area when the question compares areas;</li>
+<li>use only the articles for findings;</li>
+<li>write suggestions only when the plan's <code>wants_suggestions</code> is true, or the question asks
+  for them;</li>
+<li>build each suggestion on cited articles, including what they say about rules in the focus
+  area;</li>
+<li>never present a suggestion as legal, medical or veterinary advice.</li>
+</ul>
+<p>Validation is ADR-0024's, applied to every sentence and every suggestion: citations must
+come from this call, and a sentence or suggestion left with none is dropped and logged
+(<code>@AC-research-6</code>). A heading must be one line of text within its bound, or the section is
+shown without one. A section left with no sentence is dropped. <code>KBAnswer</code> gains <code>sections</code>
+and <code>suggestions</code>, and keeps <code>sentences</code> as all sections' sentences in order, so code
+written for ADR-0024 keeps working. An adapter whose answer has only <code>sentences</code> is shown
+as one section without a heading.</p>
+<h3 id="5-what-is-shown">5. What is shown<a class="headerlink" href="#5-what-is-shown" title="Permanent link">&para;</a></h3>
+<p><code>kb ask</code> prints plain text, with control characters removed as before:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>&lt;heading&gt;
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>&lt;sentence&gt; [1, 2]
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>...
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>
+<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a>Suggestions (Daily Scout's inference from the cited articles, not statements made by them):
+<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a>- &lt;suggestion&gt; [3, 5]
+<a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a>
+<a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a>Based on 24 articles read 2026-09-14 to 2026-12-16: Europe 9, North America 11,
+<a id="__codelineno-1-9" name="__codelineno-1-9" href="#__codelineno-1-9"></a>Asia-Pacific 4. No articles concern Latin America and the Caribbean.
+<a id="__codelineno-1-10" name="__codelineno-1-10" href="#__codelineno-1-10"></a>
+<a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a>Sources:
+<a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a>[1] &lt;title&gt; — &lt;source&gt;, delivered 2026-12-10 (Europe)
+<a id="__codelineno-1-13" name="__codelineno-1-13" href="#__codelineno-1-13"></a>    &lt;link&gt;
+</code></pre></div>
+<p>A kept article is listed as "read" rather than "delivered". <code>kb ask --format markdown</code>
+prints the same as Markdown, escaped as ADR-0023's pages are, for a reader who keeps the
+answer; the default is <code>text</code>.</p>
+<h3 id="6-trends-dailyscout-kb-trends">6. Trends: <code>dailyscout kb trends</code><a class="headerlink" href="#6-trends-dailyscout-kb-trends" title="Permanent link">&para;</a></h3>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>dailyscout kb trends [--since 90d] [--about TEXT] [--area AREA] [--limit 15] [--config PATH]
+</code></pre></div>
+<p>No model is called (<code>@AC-research-7</code>). For a window W (<code>--since</code>, default 90 days), code
+counts, per topic and per organisation, the distinct articles read in the last W and in the
+W before. A topic or organisation is listed when at least 2 articles in the last W name it.
+They are ranked by the rise (recent minus earlier), then by the recent count, then by name.
+Each line shows both counts and the rise as a signed number, so nothing depends on colour or
+arrows (C6). It is followed by its three most recent articles, with source, date and link.</p>
+<ul>
+<li><code>--about TEXT</code> counts only the articles that TEXT's words select, with no plan.</li>
+<li><code>--area AREA</code> counts only the articles concerning that area (<code>@AC-research-8</code>).</li>
+</ul>
+<p>Exit 0 with a result, or with "nothing has risen" when nothing is listed; 1 with no
+knowledge base built, or on a configuration or store failure.</p>
+<h3 id="7-the-mcp-server">7. The MCP server<a class="headerlink" href="#7-the-mcp-server" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>ask</code> returns the sections, suggestions, figures and cited articles, plus the flattened
+  <code>sentences</code> as before.</li>
+<li><code>search</code> accepts the same arguments and returns each article's topics, places and areas.</li>
+<li>A new tool, <code>trends</code>, takes <code>since_days</code>, <code>about</code>, <code>area</code> and <code>limit</code>, and returns what
+  <code>kb trends</code> prints, as data (<code>@AC-research-9</code>).</li>
+</ul>
+<p>Every tool stays read-only by construction (ADR-0024), and its description states that
+results contain third-party text.</p>
+<h2 id="consequences">Consequences<a class="headerlink" href="#consequences" title="Permanent link">&para;</a></h2>
+<h3 id="positive">Positive<a class="headerlink" href="#positive" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Questions that use other words than the articles still find them, for one small call.</li>
+<li>Answers are organised, state what they rest on in figures no model wrote, and may advise,
+  with every piece of advice traceable to its sources.</li>
+<li>"What is rising" is answered by counting, for free, from the whole store.</li>
+</ul>
+<h3 id="negative">Negative<a class="headerlink" href="#negative" title="Permanent link">&para;</a></h3>
+<ul>
+<li><strong>Every question now costs a planning call by default,</strong> even one the store cannot
+  answer. It is small (<code>model_filter</code>, a short prompt and answer), and <code>kb_ask_plan: false</code>
+  removes it.</li>
+<li><strong>Answers are longer and cost more:</strong> up to 30 articles and 24 sentences instead of 20
+  and 12.</li>
+<li><strong>Suggestions are only as good as the articles behind them.</strong> The label says so; the
+  citations let the reader check.</li>
+<li><strong>Trends count names.</strong> Synonymous topics are counted apart (ADR-0031).</li>
+</ul>
+<h3 id="neutral">Neutral<a class="headerlink" href="#neutral" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A store built before ADR-0031 has no topics or places: planning and sections still help,
+  areas and trends grow as new articles are extracted.</li>
+</ul>
+<h2 id="compliance">Compliance<a class="headerlink" href="#compliance" title="Permanent link">&para;</a></h2>
+<ul>
+<li>[ ] api-contracts §2: <code>kb_ask_plan</code>, the new <code>kb_ask_max_articles</code> default; §4: <code>kb ask
+  --format</code>, <code>kb trends</code>; the adapter interface gains <code>plan_question</code>; the MCP tools.</li>
+<li>[ ] technical-spec: the asking section.</li>
+<li>[ ] Enforcement mechanism:</li>
+<li>a test for each <code>@AC-research-</code> scenario, offline;</li>
+<li>a test that a suggestion or sentence citing nothing is never rendered;</li>
+<li>a test that the figures do not depend on the model's answer;</li>
+<li>a test that <code>search</code> and <code>ask</code> select the same articles for the same plan;</li>
+<li>a test that the trend ranking is deterministic.</li>
+<li>[ ] <code>docs/adr/README.md</code> registry row added</li>
+</ul>
+<h2 id="references">References<a class="headerlink" href="#references" title="Permanent link">&para;</a></h2>
+<ul>
+<li>Brief: <code>docs/product/brief-research-assistant.md</code></li>
+<li>Acceptance scenarios: <code>docs/spec/behavior/research-answers.feature</code></li>
+<li><a href="../0019-untrusted-source-content/">ADR-0019</a>: untrusted content</li>
+<li><a href="../0024-asking-the-knowledge-base/">ADR-0024</a>: asking, which this extends</li>
+<li><a href="../0031-knowledge-base-coverage/">ADR-0031</a>: topics, places and areas</li>
+</ul>
+
+
+
+
+
+
+
+  
+  
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

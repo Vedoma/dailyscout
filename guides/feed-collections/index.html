@@ -1,0 +1,1461 @@
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+        <meta name="description" content="A self-hosted scout for the field you follow: it reads your sources, remembers what it read, and cites every claim.">
+      
+      
+      
+        <link rel="canonical" href="https://vedoma.github.io/dailyscout/guides/feed-collections/">
+      
+      
+        <link rel="prev" href="../scheduled-runs/">
+      
+      
+        <link rel="next" href="../knowledge-base/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../assets/images/favicon.png">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+    
+    
+      
+        <title>Feed Collections - DailyScout</title>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/main.57a0d79d.min.css">
+      
+        
+        <link rel="stylesheet" href="../../assets/stylesheets/palette.fb2fffe2.min.css">
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+      
+    
+    
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
+    
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer"></label>
+    <div data-md-component="skip">
+      
+        
+        <a href="#feed-collections" class="md-skip">
+          Skip to content
+        </a>
+      
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../.." title="DailyScout" class="md-header__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/icon.svg" alt="logo">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M3 6h18v2H3zm0 5h18v2H3zm0 5h18v2H3z"/></svg>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            DailyScout
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Feed Collections
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog">
+  <label class="md-search__overlay" for="__search"></label>
+  <div class="md-search__inner" role="search">
+    <form class="md-search__form" name="search">
+      <input type="text" class="md-search__input" name="query" aria-label="Search" placeholder="Search" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" data-md-component="search-query" required>
+      <label class="md-search__icon md-icon" for="__search">
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9.5 3A6.5 6.5 0 0 1 16 9.5c0 1.61-.59 3.09-1.56 4.23l.27.27h.79l5 5-1.5 1.5-5-5v-.79l-.27-.27A6.52 6.52 0 0 1 9.5 16 6.5 6.5 0 0 1 3 9.5 6.5 6.5 0 0 1 9.5 3m0 2C7 5 5 7 5 9.5S7 14 9.5 14 14 12 14 9.5 12 5 9.5 5"/></svg>
+        
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
+      </label>
+      <nav class="md-search__options" aria-label="Search">
+        
+        <button type="reset" class="md-search__icon md-icon" title="Clear" aria-label="Clear" tabindex="-1">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+        </button>
+      </nav>
+      
+    </form>
+    <div class="md-search__output">
+      <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
+        <div class="md-search-result" data-md-component="search-result">
+          <div class="md-search-result__meta">
+            Initializing search
+          </div>
+          <ol class="md-search-result__list" role="presentation"></ol>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+      
+    
+    
+      <div class="md-header__source">
+        <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+      </div>
+    
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+  
+
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../.." title="DailyScout" class="md-nav__button md-logo" aria-label="DailyScout" data-md-component="logo">
+      
+  <img src="../../assets/images/icon.svg" alt="logo">
+
+    </a>
+    DailyScout
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    Vedoma/dailyscout
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Home
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Getting Started
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_2">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Getting Started
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../getting-started/quickstart/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/configuration/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Configuration
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../reference/cli/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    CLI Reference
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Guides
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Guides
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../agent-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Set Up with Your Agent
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../sources/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Substack, YouTube, Blogs and X
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../research-papers/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Papers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../scheduled-runs/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feed Collections
+  
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="./" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feed Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#health-ai-health-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health AI: health-ai
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#health-regulation-health-regulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health regulation: health-regulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#veterinary-medicine-veterinary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Veterinary medicine: veterinary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#left-out-and-why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Left out, and why
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../knowledge-base/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Knowledge Base
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../research-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom-llm-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom LLM Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom-delivery-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Delivery Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../custom-source-adapter/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Custom Source Adapter
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+          
+        
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Architecture
+  
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            
+  
+    Architecture
+  
+
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../adr/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Decision Records
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+<nav class="md-nav md-nav--secondary" aria-label="Table of contents">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#health-ai-health-ai" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health AI: health-ai
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#health-regulation-health-regulation" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Health regulation: health-regulation
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#veterinary-medicine-veterinary" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Veterinary medicine: veterinary
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#left-out-and-why" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Left out, and why
+      
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                
+                  
+
+
+  
+  
+
+
+<h1 id="feed-collections">Feed collections<a class="headerlink" href="#feed-collections" title="Permanent link">&para;</a></h1>
+<p>Daily Scout ships checked feed collections for fields beyond tech and business. Name
+them in
+<code>feed_collections</code>, alone, with the bundled default feeds, or with your own <code>feed_path</code>
+file:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span><span class="w"> </span><span class="nt">"feed_collections"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"default"</span><span class="p">,</span><span class="w"> </span><span class="s2">"health-ai"</span><span class="p">,</span><span class="w"> </span><span class="s2">"veterinary"</span><span class="p">]</span><span class="w"> </span><span class="p">}</span>
+</code></pre></div>
+<ul>
+<li><code>default</code> is the 24 tech and business feeds Daily Scout reads when you set nothing.</li>
+<li>Collections are read in the order given, region by region; a feed in two of them is read
+  once.</li>
+<li><code>dailyscout check</code> refuses a collection Daily Scout does not ship, and lists those it does.</li>
+<li>Scoring against your <a href="../../reference/configuration/">profile</a> still decides what reaches
+  your digest and your knowledge base; a collection only decides what is read.</li>
+</ul>
+<p><strong>Checked on 2026-12-17.</strong> Every feed below was fetched that day with feedparser's own
+User-Agent, the way Daily Scout fetches it, and returned items from the previous two
+weeks,
+with links. A feed that refused automated readers was left out, never worked around.
+Publishers move and close feeds: a feed that stops answering is logged and skipped, and
+a
+later release replaces it.</p>
+<h2 id="health-ai-health-ai">Health AI: <code>health-ai</code><a class="headerlink" href="#health-ai-health-ai" title="Permanent link">&para;</a></h2>
+<p>AI and digital health in healthcare: trade press with regional coverage, and open-access
+research. 16 feeds.</p>
+<table>
+<thead>
+<tr>
+<th>Feed</th>
+<th>Region</th>
+<th>Items carry</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://htworld.co.uk/feed/">Health Tech World</a> — UK and European health technology news</td>
+<td>EMEA</td>
+<td>Title and a summary (about 390 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://healthtechdigital.com/feed/">Healthtech Digital</a> — UK digital health technology news</td>
+<td>EMEA</td>
+<td>Title and a summary (about 300 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.icthealth.org/rss/news.xml">ICT&amp;health</a> — European digital health news (international edition)</td>
+<td>EMEA</td>
+<td>Title and a summary (about 300 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://med-techinsights.com/rss/">Med-Tech Insights</a> — UK medical technology and innovation news</td>
+<td>EMEA</td>
+<td>Title and a summary (about 320 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://hitconsultant.net/feed/">HIT Consultant</a> — US health IT and digital health news, funding and deals</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 420 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.healthcareittoday.com/feed/">Healthcare IT Today</a> — US healthcare IT news and commentary</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 350 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://medcitynews.com/feed/">MedCity News</a> — US healthcare business, health tech and medtech news</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 330 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.hcinnovationgroup.com/__rss/website-scheduled-content.xml?input=%7B%22sectionAlias%22%3A%22home%22%7D">Healthcare Innovation</a> — US health IT, data and care delivery news</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 180 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.canhealth.com/feed/">Canadian Healthcare Technology</a> — Canadian health IT and digital health news</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 310 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.pulseit.news/feed/">Pulse+IT</a> — Australian and New Zealand health IT news</td>
+<td>APAC</td>
+<td>Title and a summary (about 390 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://healthtechasia.co/feed/">HealthTechAsia</a> — Asia-Pacific health technology news</td>
+<td>APAC</td>
+<td>Title and a summary (about 280 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.koreabiomed.com/rss/allArticle.xml">Korea Biomedical Review</a> — Korean healthcare, biotech and health policy news</td>
+<td>APAC</td>
+<td>Title and a summary (about 300 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.expresshealthcare.in/feed/">Express Healthcare</a> — Indian healthcare and health technology news</td>
+<td>APAC</td>
+<td>Title and a summary (Daily Scout keeps its first 500 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.nature.com/npjdigitalmed.rss">npj Digital Medicine</a> — Open-access digital medicine research (Nature)</td>
+<td>Global</td>
+<td>Title and a summary (about 200 characters)</td>
+<td>Research; dated only by <code>dc:date</code></td>
+</tr>
+<tr>
+<td><a href="https://www.jmir.org/feed/atom">Journal of Medical Internet Research</a> — Open-access digital health research</td>
+<td>Global</td>
+<td>Title and a summary (Daily Scout keeps its first 500 characters)</td>
+<td>Research abstracts</td>
+</tr>
+<tr>
+<td><a href="https://medicalfuturist.com/feed">The Medical Futurist</a> — Analysis of technology and AI in medicine</td>
+<td>Global</td>
+<td>Title and a summary (about 420 characters)</td>
+<td>Posts a few times a month</td>
+</tr>
+</tbody>
+</table>
+<h2 id="health-regulation-health-regulation">Health regulation: <code>health-regulation</code><a class="headerlink" href="#health-regulation-health-regulation" title="Permanent link">&para;</a></h2>
+<p>Regulators and policy for medicines, medical devices, health data and AI, with
+regulatory trade press. 15 feeds.</p>
+<table>
+<thead>
+<tr>
+<th>Feed</th>
+<th>Region</th>
+<th>Items carry</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://www.ema.europa.eu/en/news.xml">European Medicines Agency</a> — EU medicines regulator news and press releases</td>
+<td>EMEA</td>
+<td>Title and a summary (about 170 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://health.ec.europa.eu/node/2/rss_en">European Commission Public Health</a> — EU public health policy updates (DG SANTE)</td>
+<td>EMEA</td>
+<td>Title and a summary (about 80 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.edps.europa.eu/feed/news_en">European Data Protection Supervisor</a> — EU data protection supervisor news</td>
+<td>EMEA</td>
+<td>Title and a summary (about 490 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.edpb.europa.eu/feed/news_en">European Data Protection Board</a> — EU data protection guidance and GDPR enforcement news</td>
+<td>EMEA</td>
+<td>Title and a summary (Daily Scout keeps its first 500 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.gov.uk/government/organisations/medicines-and-healthcare-products-regulatory-agency.atom">MHRA</a> — UK medicines and medical devices regulator activity on GOV.UK</td>
+<td>EMEA</td>
+<td>Title and a summary (about 130 characters)</td>
+<td>All MHRA activity on GOV.UK; dated only by <code>&lt;updated&gt;</code></td>
+</tr>
+<tr>
+<td><a href="https://www.politico.eu/section/health-care/feed/">POLITICO Europe Health Care</a> — EU health policy news</td>
+<td>EMEA</td>
+<td>Title and a summary (about 110 characters)</td>
+<td>Also carries some general EU policy</td>
+</tr>
+<tr>
+<td><a href="https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/press-releases/rss.xml">FDA Press Releases</a> — US Food and Drug Administration press releases</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 220 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.fda.gov/about-fda/contact-fda/stay-informed/rss-feeds/medwatch/rss.xml">FDA MedWatch</a> — US safety alerts for drugs and medical devices</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 150 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.medtechdive.com/feeds/news/">MedTech Dive</a> — Medical device industry and regulatory news</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 150 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://kffhealthnews.org/feed/">KFF Health News</a> — US health policy journalism</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 190 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://api.io.canada.ca/io-server/gc/news/en/v2?dept=departmentofhealth&amp;sort=publishedDate&amp;orderBy=desc&amp;publishedDate%3E=2021-07-23&amp;pick=50&amp;format=atom&amp;atomtitle=Health%20Canada">Health Canada</a> — Canadian federal health department and regulator news</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 250 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://health.economictimes.indiatimes.com/rss/policy">ETHealthworld Policy</a> — Indian health policy and government news</td>
+<td>APAC</td>
+<td>Title and a summary (about 270 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.croakey.org/feed/">Croakey Health Media</a> — Australian public health policy journalism</td>
+<td>APAC</td>
+<td>Title and a summary (about 240 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.pmda.go.jp/rss_008.xml">PMDA (Japan)</a> — Japanese medicines and medical devices agency notices, in English</td>
+<td>APAC</td>
+<td>Title and link only</td>
+<td>Notices in English; dated only by <code>dc:date</code></td>
+</tr>
+<tr>
+<td><a href="https://healthpolicy-watch.news/feed/">Health Policy Watch</a> — Global health policy news from Geneva</td>
+<td>Global</td>
+<td>Title and a summary (about 350 characters)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="veterinary-medicine-veterinary">Veterinary medicine: <code>veterinary</code><a class="headerlink" href="#veterinary-medicine-veterinary" title="Permanent link">&para;</a></h2>
+<p>Veterinary medicine and companion-animal health: journals, trade press and animal-health
+agencies. 15 feeds.</p>
+<table>
+<thead>
+<tr>
+<th>Feed</th>
+<th>Region</th>
+<th>Items carry</th>
+<th>Note</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://bvajournals.onlinelibrary.wiley.com/feed/20427670/most-recent">Veterinary Record</a> — BVA's veterinary journal, research and news (Wiley)</td>
+<td>EMEA</td>
+<td>Title; the summary is only the journal citation</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://onlinelibrary.wiley.com/feed/17485827/most-recent">Journal of Small Animal Practice</a> — Small animal clinical research (BSAVA, Wiley)</td>
+<td>EMEA</td>
+<td>Title; the summary is only the journal citation</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.ema.europa.eu/en/veterinary-medicine-new.xml">EMA Veterinary Medicines</a> — EU assessment reports and opinions on veterinary medicines</td>
+<td>EMEA</td>
+<td>Title and a summary (about 130 characters)</td>
+<td>Assessment reports; a few a month</td>
+</tr>
+<tr>
+<td><a href="https://www.gov.uk/government/organisations/animal-and-plant-health-agency.atom">Animal and Plant Health Agency</a> — UK animal disease surveillance and guidance on GOV.UK</td>
+<td>EMEA</td>
+<td>Title and a summary (about 110 characters)</td>
+<td>Dated only by <code>&lt;updated&gt;</code></td>
+</tr>
+<tr>
+<td><a href="https://www.gov.uk/government/organisations/veterinary-medicines-directorate.atom">Veterinary Medicines Directorate</a> — UK veterinary medicines regulator activity on GOV.UK</td>
+<td>EMEA</td>
+<td>Title and a summary (about 110 characters)</td>
+<td>Dated only by <code>&lt;updated&gt;</code></td>
+</tr>
+<tr>
+<td><a href="https://todaysveterinarybusiness.com/feed/">Today's Veterinary Business</a> — US veterinary practice management and industry news</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 210 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.veterinarypracticenews.com/feed/">Veterinary Practice News</a> — US veterinary clinical and industry news</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 170 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.petfoodindustry.com/rss">Petfood Industry</a> — Pet food industry, nutrition and regulation news</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 120 characters)</td>
+<td>Industry and regulation of pet food</td>
+</tr>
+<tr>
+<td><a href="https://todaysveterinarypractice.com/feed/">Today's Veterinary Practice</a> — Clinical articles for companion animal veterinarians (NAVC)</td>
+<td>US/NORAM</td>
+<td>Title and a summary (about 240 characters)</td>
+<td>Posts a few times a month</td>
+</tr>
+<tr>
+<td><a href="https://www.vetpracticemag.com.au/feed/">Vet Practice Magazine</a> — Australian veterinary practice news</td>
+<td>APAC</td>
+<td>Title and a summary (about 490 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://onlinelibrary.wiley.com/feed/17510813/most-recent">Australian Veterinary Journal</a> — Australian Veterinary Association journal (Wiley)</td>
+<td>APAC</td>
+<td>Title; the summary is only the journal citation</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.pashudhanpraharee.com/feed/">Pashudhan Praharee</a> — Indian livestock and veterinary news</td>
+<td>APAC</td>
+<td>Title and a summary (Daily Scout keeps its first 500 characters)</td>
+<td>Mostly livestock</td>
+</tr>
+<tr>
+<td><a href="https://www.woah.org/en/feed/">World Organisation for Animal Health</a> — International animal health news</td>
+<td>Global</td>
+<td>Title and a summary (Daily Scout keeps its first 500 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://www.frontiersin.org/journals/veterinary-science/rss">Frontiers in Veterinary Science</a> — Open-access veterinary research</td>
+<td>Global</td>
+<td>Title and a summary (Daily Scout keeps its first 500 characters)</td>
+<td></td>
+</tr>
+<tr>
+<td><a href="https://link.springer.com/search.rss?facet-journal-id=12917&amp;sortOrder=newestFirst">BMC Veterinary Research</a> — Open-access veterinary research (Springer Nature)</td>
+<td>Global</td>
+<td>Title and a summary (Daily Scout keeps its first 500 characters)</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<h2 id="left-out-and-why">Left out, and why<a class="headerlink" href="#left-out-and-why" title="Permanent link">&para;</a></h2>
+<p>Many well-known sources could not be included on 2026-12-17:</p>
+<ul>
+<li><strong>Behind a bot wall</strong> (HTTP 403 or a challenge page to automated readers): Healthcare IT
+  News and its regional editions, MobiHealthNews, Digital Health (UK), Fierce Biotech, AI in
+  Healthcare, MassDevice, Euractiv, VIN News, AVMA News, MDPI's <em>Veterinary Sciences</em> and
+  <em>Animals</em>.</li>
+<li><strong>No feed offered:</strong> Vet Times, Veterinary Ireland Journal, MRCVS, BVA and RCVS news, the EU
+  AI Office and the Commission's digital-strategy news, Korea's MFDS.</li>
+<li><strong>Not usable as published:</strong> Fierce Healthcare (dates feedparser cannot read), dvm360
+  (titles wrapped in raw CDATA, no summaries), WHO news (no new items for two months),
+  STAT Health Tech (mostly paywalled), Australia's TGA (did not answer).</li>
+</ul>
+<p>To read one of them anyway, add a feed you can reach to your own <code>feed_path</code> file; see
+<a href="../../reference/configuration/">Configuration</a>.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8z"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://squidfunk.github.io/mkdocs-material/" target="_blank" rel="noopener">
+      Material for MkDocs
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "toc.follow"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+    
+    
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
+      
+    
+  </body>
+</html>

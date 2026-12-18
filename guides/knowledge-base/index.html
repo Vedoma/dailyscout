@@ -13,10 +13,10 @@
         <link rel="canonical" href="https://vedoma.github.io/dailyscout/guides/knowledge-base/">
       
       
-        <link rel="prev" href="../scheduled-runs/">
+        <link rel="prev" href="../feed-collections/">
       
       
-        <link rel="next" href="../custom-llm-adapter/">
+        <link rel="next" href="../research-assistant/">
       
       
         
@@ -597,6 +597,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../feed-collections/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Feed Collections
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -668,6 +696,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Building it">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#learning-from-more-than-the-digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Learning from more than the digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -697,6 +742,17 @@
     <span class="md-ellipsis">
       
         Asking it a question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-rising-trends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is rising: trends
       
     </span>
   </a>
@@ -773,6 +829,34 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../research-assistant/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Research Assistant
+  
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -993,6 +1077,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Building it">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#learning-from-more-than-the-digest" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Learning from more than the digest
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1022,6 +1123,17 @@
     <span class="md-ellipsis">
       
         Asking it a question
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-is-rising-trends" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What is rising: trends
       
     </span>
   </a>
@@ -1115,15 +1227,17 @@
 
 
 <h1 id="knowledge-base">Knowledge base<a class="headerlink" href="#knowledge-base" title="Permanent link">&para;</a></h1>
-<p>After a few weeks of digests, Daily Scout has delivered hundreds of articles. The knowledge
-base organises that history into plain Markdown pages that you own: one per organisation that
-keeps coming up, one per interest in your profile, and one per month. Every statement on
-every page links the article it came from.</p>
-<p>You can also <a href="#asking-it-a-question">ask it questions</a>, from the command line or from another
-agent or editor over <a href="#from-another-agent-or-editor-mcp">MCP</a>, and get answers that cite the
-articles they come from.</p>
-<p>It is built from what has already been delivered. It fetches nothing, and it does not
-change your digests.</p>
+<p>After a few weeks of digests, Daily Scout has read hundreds of articles. The knowledge
+base organises them into plain Markdown pages that you own: one per organisation that keeps
+coming up, one per interest in your profile, one per topic, one per world area, and one per
+month. Every statement on every page links the article it came from.</p>
+<p>You can also <a href="#asking-it-a-question">ask it questions</a> and see
+<a href="#what-is-rising-trends">what is rising</a>, from the command line or from another agent or
+editor over <a href="#from-another-agent-or-editor-mcp">MCP</a>, and get answers that cite the articles
+they come from.</p>
+<p>It is built from what Daily Scout has already read. It fetches nothing, and it does not
+change your digests. To use it as a research assistant for a field, follow the
+<a href="../research-assistant/">research assistant guide</a>.</p>
 <h2 id="building-it">Building it<a class="headerlink" href="#building-it" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>dailyscout<span class="w"> </span>kb<span class="w"> </span>build
 </code></pre></div>
@@ -1133,13 +1247,31 @@ change your digests.</p>
 <ol>
 <li><strong>Extract.</strong> Every delivered article that has not been extracted yet is sent to your
    scoring model (<code>model_filter</code>, or <code>model</code>), once. From the article's stored title,
-   summary and reason for selection, the model names the organisations it concerns, with
-   one sentence on what the article says about each, and the profile <code>interests</code> it
-   matches. The answers are kept in the article store.</li>
+   summary and reason for selection, the model names the organisations it concerns, up to
+   five <strong>topics</strong> it is about (a technology, a treatment, a rule…) and up to five
+   <strong>places</strong> it concerns (countries, the European Union, or worldwide), each with one
+   sentence on what the article says, and the profile <code>interests</code> it matches. Daily Scout,
+   not the model, puts each place in one of seven world areas. The answers are kept in the
+   article store.</li>
 <li><strong>Write.</strong> Every page is written from what the store holds. No model is called in this
    step, so it costs nothing, and the same history always produces the same files.</li>
 </ol>
 <p>With nothing delivered yet, the build says so and writes nothing.</p>
+<h3 id="learning-from-more-than-the-digest">Learning from more than the digest<a class="headerlink" href="#learning-from-more-than-the-digest" title="Permanent link">&para;</a></h3>
+<p>A digest holds your best few stories of the day; a run judges many more relevant. Set
+<code>"kb_scope": "kept"</code> and each daily run keeps the relevant articles its digest had no room
+for, up to <code>collect_max_per_run</code> (default 30), for the knowledge base alone:</p>
+<ul>
+<li>They are never summarised or delivered, so they cost nothing beyond the scoring already
+  done. The digest is the same articles as without the setting.</li>
+<li>The next build extracts them with the delivered ones, from their headline, the feed's
+  snippet and the reason they were judged relevant. Pages and answers cite them as <em>read</em>
+  rather than <em>delivered</em>.</li>
+<li>They are pruned with the rest of your history after <code>retention_days</code>; what the knowledge
+  base cites stays.</li>
+</ul>
+<p>With a weekly or monthly <code>delivery_schedule</code>, every run already collects its relevant
+articles, and <code>kept</code> lets the knowledge base learn from all of them.</p>
 <h2 id="scheduling-it">Scheduling it<a class="headerlink" href="#scheduling-it" title="Permanent link">&para;</a></h2>
 <p><code>dailyscout run</code> never builds the knowledge base; schedule <code>kb build</code> yourself, after the
 run. With cron:</p>
@@ -1153,10 +1285,12 @@ run. With cron:</p>
 <a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>├── index.md                 every page, with article counts
 <a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a>├── organisations/acme.md    what each article said about Acme, newest first
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>├── themes/payments.md       the articles matched to your interest "payments"
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>├── timeline/2026-11.md      November's articles, linked to the pages that cite them
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>├── changelog.md             what each build created and changed, and why
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>├── notes/                   yours
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>└── .dailyscout-kb.json      the files the build owns
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>├── topics/telemedicine.md   what each article said about a topic
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>├── areas/europe.md          an area's places, and what each article said happens there
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>├── timeline/2026-11.md      November's articles, linked to the pages that cite them
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>├── changelog.md             what each build created and changed, and why
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>├── notes/                   yours
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>└── .dailyscout-kb.json      the files the build owns
 </code></pre></div>
 <p>An organisation page looks like this:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="gh"># Acme</span>
@@ -1174,67 +1308,115 @@ run. With cron:</p>
   matched ignoring case.</li>
 <li><strong>An interest gets a page</strong> once one article matches it. Without <code>profile.interests</code>, there
   are no theme pages.</li>
+<li><strong>A topic gets a page</strong> once <code>kb_min_mentions</code> articles name it, ignoring case and spacing.</li>
+<li><strong>An area gets a page</strong> once one article concerns a place in it: Europe, North America,
+  Latin America and the Caribbean, Asia-Pacific, Middle East and North Africa, Sub-Saharan
+  Africa, or Worldwide.</li>
 <li><strong>The change log</strong> lists, for each build, the pages it created and the pages it added to,
   with the articles responsible.</li>
 </ul>
 <p>Any Markdown editor or viewer opens the pages, and a folder of linked Markdown files works
 as an Obsidian vault as it is.</p>
 <h2 id="asking-it-a-question">Asking it a question<a class="headerlink" href="#asking-it-a-question" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dailyscout<span class="w"> </span>kb<span class="w"> </span>ask<span class="w"> </span><span class="s2">"What has Acme done this quarter?"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dailyscout<span class="w"> </span>kb<span class="w"> </span>ask<span class="w"> </span><span class="s2">"Which AI developments in healthcare could I apply in Europe?"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Acme raised prices for its business plan. [1]
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Acme hired a new chief risk officer. [2]
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>Sources:
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>[1] Acme raises prices — Wire, delivered 2026-11-02
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>    https://example.com/acme
-<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>[2] Acme reshuffles — Wire, delivered 2026-10-05
-<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>    https://example.com/acme-cro
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>Europe
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a>Hospitals in Germany are piloting AI triage in emergency departments. [1]
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a>The EU AI Act classes most clinical AI as high-risk from August 2027. [2]
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a>Asia-Pacific
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a>Japan approved two AI imaging tools for reimbursement. [3]
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a>
+<a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a>Suggestions (Daily Scout's inference from the cited articles, not statements made by them):
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a>- Start with triage pilots, which German hospitals already run under EU rules. [1, 2]
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a>
+<a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a>Based on 3 articles read 2026-11-20 to 2026-12-15: Europe 2, Asia-Pacific 1.
+<a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a>
+<a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a>Sources:
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a>[1] Klinikum pilots AI triage — Health Tech World, delivered 2026-12-15 (Europe)
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a>    https://example.com/triage
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a>[2] What the AI Act means for clinics — ICT&amp;health, read 2026-12-02 (Europe)
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a>    https://example.com/ai-act
+<a id="__codelineno-5-18" name="__codelineno-5-18" href="#__codelineno-5-18"></a>[3] PMDA approves imaging AI — HealthTechAsia, delivered 2026-11-20 (Asia-Pacific)
+<a id="__codelineno-5-19" name="__codelineno-5-19" href="#__codelineno-5-19"></a>    https://example.com/pmda
 </code></pre></div>
 <p>Build the knowledge base first: asking reads what <code>kb build</code> has extracted. It takes
-<code>--config PATH</code> and <code>--verbose</code>, like <code>run</code>.</p>
+<code>--config PATH</code>, <code>--verbose</code> and <code>--format markdown</code>, which prints the same answer as
+Markdown to keep in your notes.</p>
 <ol>
+<li><strong>Daily Scout plans the search</strong>, with one small call to your scoring model
+   (<code>model_filter</code>, or <code>model</code>). It turns the question into search terms (synonyms, related
+   terms, names of rules and bodies, in English and in the question's language), the world
+   areas the question asks about, how recent the articles should be, and whether you are
+   asking what to do. A question about <em>pet health</em> then also finds <em>companion animals</em> and
+   <em>canine vaccines</em>. If this call fails, the question's own words are used.</li>
 <li><strong>Daily Scout picks the articles</strong>, without a model. An organisation the question names
-   brings in all its articles; the rest are ranked by the words they share with the question.
-   At most <code>kb_ask_max_articles</code> (default 20) are picked.</li>
+   brings in all its articles; the rest are ranked by the words they share with the question
+   and, at half weight, the plan's terms. When the question implies recency, recent articles
+   come first; when it compares areas, each area gets its share, so the busiest cannot crowd
+   out the rest. At most <code>kb_ask_max_articles</code> (default 30) are picked.</li>
+<li><strong>Daily Scout counts what the answer rests on</strong>: how many articles, when they were read,
+   how many concern each area, and which areas the question named have none. You see these
+   figures, and the model is given them; it cannot change them.</li>
 <li><strong>The model answers from those articles alone</strong>, in one call to your summarising model
-   (<code>model_summarize</code>, or <code>model</code>). It is given each article's title, source, what it says
-   about each organisation and, while the article's history is kept, its summary and the
-   reason it was selected.</li>
-<li><strong>Every sentence shown cites the articles it came from.</strong> A sentence the model could not
-   tie to one of them is dropped, never shown.</li>
+   (<code>model_summarize</code>, or <code>model</code>), in sections, one per area when you compare areas. When
+   you ask what to do, it adds up to five <strong>suggestions</strong>, each built on the articles it
+   cites, including what they say about rules where you want to apply them.</li>
+<li><strong>Everything shown cites the articles it came from.</strong> A sentence or suggestion the model
+   could not tie to one of them is dropped, never shown.</li>
 </ol>
 <p>Two other answers are possible, and both are honest:</p>
 <ul>
 <li><em>The knowledge base holds nothing about this question</em>: no stored article shares a word
-  with it. No model is called, so this costs nothing.</li>
+  with it or its search terms.</li>
 <li><em>The knowledge base does not answer this question</em>: some articles matched, but the model
   found no answer in them. It is not allowed to answer from its own knowledge instead.</li>
 </ul>
-<p>Ask about what was delivered, in the words articles use. Picking is by words, not meaning:
-"pricing changes at Acme" finds every article about Acme, but "price rises" does not find an
-article that only says "Acme charges more".</p>
+<p><strong>Suggestions are not advice.</strong> They are Daily Scout's inference from the articles it cites,
+labelled as such: never legal, medical or veterinary advice, and only as good as the articles
+behind them. Read the sources before acting on one.</p>
+<p>Planning costs one small call per question, even one the knowledge base cannot answer. Set
+<code>"kb_ask_plan": false</code> to pick by the question's words alone; then a question that shares no
+word with any stored article costs nothing.</p>
+<h2 id="what-is-rising-trends">What is rising: trends<a class="headerlink" href="#what-is-rising-trends" title="Permanent link">&para;</a></h2>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dailyscout<span class="w"> </span>kb<span class="w"> </span>trends<span class="w"> </span>--about<span class="w"> </span><span class="s2">"pet health"</span><span class="w"> </span>--since<span class="w"> </span>90d
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>Rising about pet health: the last 90 days against the 90 days before (64 article(s) counted).
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>Topics
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>1. canine obesity — 9 article(s), 2 before (+7)
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>   - Weight-loss drug trial for dogs — Today's Veterinary Business, delivered 2026-12-14
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a>     https://example.com/dogs
+<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a>2. pet telehealth — 6 article(s), 1 before (+5)
+<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>   ...
+</code></pre></div>
+<p><code>kb trends</code> counts, for each topic and organisation, the articles that named it in the last
+window (<code>--since</code>, default <code>90d</code>) and in the window before, and lists what rose most, with
+its latest articles. No model is called, so it costs nothing. <code>--about TEXT</code> counts only the
+articles those words pick, <code>--area Europe</code> only those concerning one area, and <code>--limit</code>
+caps each list (default 15). An item needs at least two recent articles to be listed.</p>
+<p>Trends count names, not meanings: <em>telemedicine</em> and <em>telehealth</em> are counted apart.</p>
 <h2 id="from-another-agent-or-editor-mcp">From another agent or editor: MCP<a class="headerlink" href="#from-another-agent-or-editor-mcp" title="Permanent link">&para;</a></h2>
 <p><code>dailyscout kb serve</code> offers the knowledge base to any program that speaks the
 <a href="https://modelcontextprotocol.io/">Model Context Protocol</a>, such as a coding assistant or a
 chat client. Install the optional extra first:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"dailyscout[mcp]"</span><span class="w">     </span><span class="c1"># or: uv sync --extra mcp</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"dailyscout[mcp]"</span><span class="w">     </span><span class="c1"># or: uv sync --extra mcp</span>
 </code></pre></div>
 <p>Then add it to your client. Most clients take a server definition of this shape:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">    </span><span class="nt">"dailyscout"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"dailyscout"</span><span class="p">,</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"kb"</span><span class="p">,</span><span class="w"> </span><span class="s2">"serve"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--config"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/path/to/config.json"</span><span class="p">],</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">      </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"ANTHROPIC_API_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"only needed for the ask tool"</span><span class="w"> </span><span class="p">}</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">"mcpServers"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nt">"dailyscout"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">      </span><span class="nt">"command"</span><span class="p">:</span><span class="w"> </span><span class="s2">"dailyscout"</span><span class="p">,</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">      </span><span class="nt">"args"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"kb"</span><span class="p">,</span><span class="w"> </span><span class="s2">"serve"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--config"</span><span class="p">,</span><span class="w"> </span><span class="s2">"/path/to/config.json"</span><span class="p">],</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">      </span><span class="nt">"env"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"ANTHROPIC_API_KEY"</span><span class="p">:</span><span class="w"> </span><span class="s2">"only needed for the ask tool"</span><span class="w"> </span><span class="p">}</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="p">}</span>
 </code></pre></div>
 <p>In Claude Code, for example: <code>claude mcp add dailyscout -- dailyscout kb serve --config
 /path/to/config.json</code>.</p>
 <p>The client starts the server and talks to it over stdin and stdout; nothing listens on the
-network. It offers three tools:</p>
+network. It offers four tools:</p>
 <table>
 <thead>
 <tr>
@@ -1246,7 +1428,7 @@ network. It offers three tools:</p>
 <tbody>
 <tr>
 <td><code>search</code></td>
-<td>The articles a query picks, as <code>kb ask</code> would pick them, with what each says about each organisation, its interests and its summary</td>
+<td>The articles a query picks, as <code>kb ask</code> would pick them without a plan, with what each says about each organisation, topic and place, its areas, its interests and its summary</td>
 <td>None</td>
 </tr>
 <tr>
@@ -1255,13 +1437,18 @@ network. It offers three tools:</p>
 <td>None</td>
 </tr>
 <tr>
+<td><code>trends</code></td>
+<td>What <code>kb trends</code> prints, as data</td>
+<td>None</td>
+</tr>
+<tr>
 <td><code>ask</code></td>
-<td>The same cited answer <code>kb ask</code> prints, as data</td>
-<td>One</td>
+<td>The same answer <code>kb ask</code> prints, as data: sections, suggestions, figures and sources</td>
+<td>A planning call and one answer</td>
 </tr>
 </tbody>
 </table>
-<p><code>search</code> and <code>read_page</code> are free, so an agent can do its own reading and reasoning with its
+<p><code>search</code>, <code>read_page</code> and <code>trends</code> are free, so an agent can do its own reading and reasoning with its
 own model. The server only reads: no tool writes anything, and <code>read_page</code> can return only
 the pages the build would write, never <code>notes/</code> or any other file, whatever path it is
 given. It needs a built knowledge base, and reads the latest one on every call, so a
@@ -1286,14 +1473,19 @@ build. Each build logs its calls and tokens, as a run does.</p>
 <p>The first build after weeks of history has more to catch up on. At most
 <code>kb_max_articles_per_build</code> articles (default 300) are sent per build. The rest are logged
 and taken by the next build, so 90 days of history is spread over a few builds.</p>
-<p>A question costs at most one call to your summarising model, carrying up to
-<code>kb_ask_max_articles</code> articles, and nothing when no stored article matches it. Each
-<code>kb ask</code> logs its usage, as a run does. Over MCP, <code>search</code> and <code>read_page</code> cost nothing.</p>
+<p>With <code>kb_scope: "kept"</code>, each kept article costs one extraction too, about as much as a
+delivered one; <code>collect_max_per_run</code> bounds how many a run keeps.</p>
+<p>A question costs one small planning call (unless <code>kb_ask_plan</code> is <code>false</code>) and at most one
+call to your summarising model, carrying up to <code>kb_ask_max_articles</code> articles. Each
+<code>kb ask</code> logs its usage, as a run does. <code>kb trends</code> costs nothing, and over MCP, <code>search</code>,
+<code>read_page</code> and <code>trends</code> cost nothing.</p>
 <h2 id="what-it-does-not-do">What it does not do<a class="headerlink" href="#what-it-does-not-do" title="Permanent link">&para;</a></h2>
 <ul>
-<li><strong>It does not write prose.</strong> A page is a list of one-sentence statements, each from one
-  article. Nothing summarises across articles.</li>
-<li><strong>It does not merge names.</strong> "Acme" and "Acme Corp" get separate pages.</li>
+<li><strong>Its pages are not prose.</strong> A page is a list of one-sentence statements, each from one
+  article. Only an answer to a question draws across articles, and every sentence of it
+  cites them.</li>
+<li><strong>It does not merge names.</strong> "Acme" and "Acme Corp" get separate pages, as do
+  "telemedicine" and "telehealth".</li>
 <li><strong>It does not re-read history.</strong> An article is extracted once. Adding an interest later
   does not re-examine articles already extracted, and articles pruned from history before
   their first build are never included.</li>
@@ -1344,9 +1536,19 @@ treat that text as data, but what it does with it is up to the client.</p>
 <td>Most articles sent to the model in one build</td>
 </tr>
 <tr>
+<td><code>kb_scope</code></td>
+<td><code>"delivered"</code></td>
+<td><code>"kept"</code> to learn from every relevant article a run scored, not only the digest</td>
+</tr>
+<tr>
 <td><code>kb_ask_max_articles</code></td>
-<td><code>20</code></td>
+<td><code>30</code></td>
 <td>Most articles one question sends to the model</td>
+</tr>
+<tr>
+<td><code>kb_ask_plan</code></td>
+<td><code>true</code></td>
+<td>Whether one small call plans the search before a question is answered</td>
 </tr>
 </tbody>
 </table>
