@@ -20,12 +20,13 @@ from src.dailyscout.llm._answer import (
     MAX_SENTENCES,
     answer_with,
     apply_answer,
+    build_answer_system,
     check_question,
     format_prompt,
     tool_parameters,
 )
 from src.dailyscout.llm._shared import UNTRUSTED_NOTICE
-from src.dailyscout.llm.base import AnswerSentence, KBAnswer, LLMAdapter
+from src.dailyscout.llm.base import AnswerSection, AnswerSentence, KBAnswer, LLMAdapter
 from src.dailyscout.models import NewsArticle
 
 
@@ -98,13 +99,13 @@ class TestValidation:
 
         answer = apply_answer(ARTICLES, raw)
 
+        sentences = [
+            AnswerSentence("Acme did thing 1.", (1,)),
+            AnswerSentence("And thing 3.", (3, 1)),
+        ]
+        # The ADR-0024 shape is read as one section without a heading (ADR-0032).
         assert answer == KBAnswer(
-            ARTICLES,
-            True,
-            [
-                AnswerSentence("Acme did thing 1.", (1,)),
-                AnswerSentence("And thing 3.", (3, 1)),
-            ],
+            ARTICLES, True, sentences, [AnswerSection(None, tuple(sentences))]
         )
         assert answer.answered
         assert answer.cited() == [1, 3]
@@ -153,7 +154,7 @@ class TestValidation:
     def test_the_sentence_limit_is_inclusive(self) -> None:
         raw = {
             "answerable": True,
-            "sentences": [{"text": f"S{i}.", "articles": [1]} for i in range(20)],
+            "sentences": [{"text": f"S{i}.", "articles": [1]} for i in range(30)],
         }
 
         answer = apply_answer(ARTICLES, raw)
@@ -215,7 +216,7 @@ class TestAnswerWith:
 
         assert len(calls) == 1
         system, prompt, model = calls[0]
-        assert (system, model) == (ANSWER_SYSTEM, "writer")
+        assert (system, model) == (build_answer_system({}), "writer")
         assert prompt == format_prompt("What did Acme do?", ARTICLES)
         assert answer.answered
 
@@ -286,7 +287,7 @@ def test_claude_forces_the_answer_tool() -> None:
     kwargs = adapter._client.messages.create.call_args.kwargs
     assert kwargs["tool_choice"] == {"type": "tool", "name": "answer_question"}
     assert kwargs["model"] == "writer"
-    assert kwargs["system"] == ANSWER_SYSTEM
+    assert kwargs["system"] == build_answer_system(CONFIG)
     assert kwargs["tools"][0]["input_schema"] == tool_parameters()
     _check(answer, adapter.usage())
 
@@ -320,7 +321,10 @@ def test_openai_style_adapters_force_the_answer_tool(provider) -> None:
 
     kwargs = create.call_args.kwargs
     assert kwargs["tool_choice"] == {"type": "function", "function": {"name": "answer_question"}}
-    assert kwargs["messages"][0] == {"role": "system", "content": ANSWER_SYSTEM}
+    assert kwargs["messages"][0] == {
+        "role": "system",
+        "content": build_answer_system(CONFIG),
+    }
     assert kwargs["model"] == "writer"
     _check(answer, adapter.usage())
 

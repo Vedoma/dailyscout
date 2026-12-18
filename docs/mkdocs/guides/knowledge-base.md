@@ -1,16 +1,18 @@
 # Knowledge base
 
-After a few weeks of digests, Daily Scout has delivered hundreds of articles. The knowledge
-base organises that history into plain Markdown pages that you own: one per organisation that
-keeps coming up, one per interest in your profile, and one per month. Every statement on
-every page links the article it came from.
+After a few weeks of digests, Daily Scout has read hundreds of articles. The knowledge
+base organises them into plain Markdown pages that you own: one per organisation that keeps
+coming up, one per interest in your profile, one per topic, one per world area, and one per
+month. Every statement on every page links the article it came from.
 
-You can also [ask it questions](#asking-it-a-question), from the command line or from another
-agent or editor over [MCP](#from-another-agent-or-editor-mcp), and get answers that cite the
-articles they come from.
+You can also [ask it questions](#asking-it-a-question) and see
+[what is rising](#what-is-rising-trends), from the command line or from another agent or
+editor over [MCP](#from-another-agent-or-editor-mcp), and get answers that cite the articles
+they come from.
 
-It is built from what has already been delivered. It fetches nothing, and it does not
-change your digests.
+It is built from what Daily Scout has already read. It fetches nothing, and it does not
+change your digests. To use it as a research assistant for a field, follow the
+[research assistant guide](research-assistant.md).
 
 ## Building it
 
@@ -25,13 +27,33 @@ A build has two steps:
 
 1. **Extract.** Every delivered article that has not been extracted yet is sent to your
    scoring model (`model_filter`, or `model`), once. From the article's stored title,
-   summary and reason for selection, the model names the organisations it concerns, with
-   one sentence on what the article says about each, and the profile `interests` it
-   matches. The answers are kept in the article store.
+   summary and reason for selection, the model names the organisations it concerns, up to
+   five **topics** it is about (a technology, a treatment, a rule…) and up to five
+   **places** it concerns (countries, the European Union, or worldwide), each with one
+   sentence on what the article says, and the profile `interests` it matches. Daily Scout,
+   not the model, puts each place in one of seven world areas. The answers are kept in the
+   article store.
 2. **Write.** Every page is written from what the store holds. No model is called in this
    step, so it costs nothing, and the same history always produces the same files.
 
 With nothing delivered yet, the build says so and writes nothing.
+
+### Learning from more than the digest
+
+A digest holds your best few stories of the day; a run judges many more relevant. Set
+`"kb_scope": "kept"` and each daily run keeps the relevant articles its digest had no room
+for, up to `collect_max_per_run` (default 30), for the knowledge base alone:
+
+- They are never summarised or delivered, so they cost nothing beyond the scoring already
+  done. The digest is the same articles as without the setting.
+- The next build extracts them with the delivered ones, from their headline, the feed's
+  snippet and the reason they were judged relevant. Pages and answers cite them as *read*
+  rather than *delivered*.
+- They are pruned with the rest of your history after `retention_days`; what the knowledge
+  base cites stays.
+
+With a weekly or monthly `delivery_schedule`, every run already collects its relevant
+articles, and `kept` lets the knowledge base learn from all of them.
 
 ## Scheduling it
 
@@ -54,6 +76,8 @@ knowledge-base/
 ├── index.md                 every page, with article counts
 ├── organisations/acme.md    what each article said about Acme, newest first
 ├── themes/payments.md       the articles matched to your interest "payments"
+├── topics/telemedicine.md   what each article said about a topic
+├── areas/europe.md          an area's places, and what each article said happens there
 ├── timeline/2026-11.md      November's articles, linked to the pages that cite them
 ├── changelog.md             what each build created and changed, and why
 ├── notes/                   yours
@@ -78,6 +102,10 @@ Organisation · 3 articles · [Index](../index.md)
   matched ignoring case.
 - **An interest gets a page** once one article matches it. Without `profile.interests`, there
   are no theme pages.
+- **A topic gets a page** once `kb_min_mentions` articles name it, ignoring case and spacing.
+- **An area gets a page** once one article concerns a place in it: Europe, North America,
+  Latin America and the Caribbean, Asia-Pacific, Middle East and North Africa, Sub-Saharan
+  Africa, or Worldwide.
 - **The change log** lists, for each build, the pages it created and the pages it added to,
   with the articles responsible.
 
@@ -87,43 +115,95 @@ as an Obsidian vault as it is.
 ## Asking it a question
 
 ```bash
-dailyscout kb ask "What has Acme done this quarter?"
+dailyscout kb ask "Which AI developments in healthcare could I apply in Europe?"
 ```
 
 ```
-Acme raised prices for its business plan. [1]
-Acme hired a new chief risk officer. [2]
+Europe
+Hospitals in Germany are piloting AI triage in emergency departments. [1]
+The EU AI Act classes most clinical AI as high-risk from August 2027. [2]
+
+Asia-Pacific
+Japan approved two AI imaging tools for reimbursement. [3]
+
+Suggestions (Daily Scout's inference from the cited articles, not statements made by them):
+- Start with triage pilots, which German hospitals already run under EU rules. [1, 2]
+
+Based on 3 articles read 2026-11-20 to 2026-12-15: Europe 2, Asia-Pacific 1.
 
 Sources:
-[1] Acme raises prices — Wire, delivered 2026-11-02
-    https://example.com/acme
-[2] Acme reshuffles — Wire, delivered 2026-10-05
-    https://example.com/acme-cro
+[1] Klinikum pilots AI triage — Health Tech World, delivered 2026-12-15 (Europe)
+    https://example.com/triage
+[2] What the AI Act means for clinics — ICT&health, read 2026-12-02 (Europe)
+    https://example.com/ai-act
+[3] PMDA approves imaging AI — HealthTechAsia, delivered 2026-11-20 (Asia-Pacific)
+    https://example.com/pmda
 ```
 
 Build the knowledge base first: asking reads what `kb build` has extracted. It takes
-`--config PATH` and `--verbose`, like `run`.
+`--config PATH`, `--verbose` and `--format markdown`, which prints the same answer as
+Markdown to keep in your notes.
 
-1. **Daily Scout picks the articles**, without a model. An organisation the question names
-   brings in all its articles; the rest are ranked by the words they share with the question.
-   At most `kb_ask_max_articles` (default 20) are picked.
-2. **The model answers from those articles alone**, in one call to your summarising model
-   (`model_summarize`, or `model`). It is given each article's title, source, what it says
-   about each organisation and, while the article's history is kept, its summary and the
-   reason it was selected.
-3. **Every sentence shown cites the articles it came from.** A sentence the model could not
-   tie to one of them is dropped, never shown.
+1. **Daily Scout plans the search**, with one small call to your scoring model
+   (`model_filter`, or `model`). It turns the question into search terms (synonyms, related
+   terms, names of rules and bodies, in English and in the question's language), the world
+   areas the question asks about, how recent the articles should be, and whether you are
+   asking what to do. A question about *pet health* then also finds *companion animals* and
+   *canine vaccines*. If this call fails, the question's own words are used.
+2. **Daily Scout picks the articles**, without a model. An organisation the question names
+   brings in all its articles; the rest are ranked by the words they share with the question
+   and, at half weight, the plan's terms. When the question implies recency, recent articles
+   come first; when it compares areas, each area gets its share, so the busiest cannot crowd
+   out the rest. At most `kb_ask_max_articles` (default 30) are picked.
+3. **Daily Scout counts what the answer rests on**: how many articles, when they were read,
+   how many concern each area, and which areas the question named have none. You see these
+   figures, and the model is given them; it cannot change them.
+4. **The model answers from those articles alone**, in one call to your summarising model
+   (`model_summarize`, or `model`), in sections, one per area when you compare areas. When
+   you ask what to do, it adds up to five **suggestions**, each built on the articles it
+   cites, including what they say about rules where you want to apply them.
+5. **Everything shown cites the articles it came from.** A sentence or suggestion the model
+   could not tie to one of them is dropped, never shown.
 
 Two other answers are possible, and both are honest:
 
 - *The knowledge base holds nothing about this question*: no stored article shares a word
-  with it. No model is called, so this costs nothing.
+  with it or its search terms.
 - *The knowledge base does not answer this question*: some articles matched, but the model
   found no answer in them. It is not allowed to answer from its own knowledge instead.
 
-Ask about what was delivered, in the words articles use. Picking is by words, not meaning:
-"pricing changes at Acme" finds every article about Acme, but "price rises" does not find an
-article that only says "Acme charges more".
+**Suggestions are not advice.** They are Daily Scout's inference from the articles it cites,
+labelled as such: never legal, medical or veterinary advice, and only as good as the articles
+behind them. Read the sources before acting on one.
+
+Planning costs one small call per question, even one the knowledge base cannot answer. Set
+`"kb_ask_plan": false` to pick by the question's words alone; then a question that shares no
+word with any stored article costs nothing.
+
+## What is rising: trends
+
+```bash
+dailyscout kb trends --about "pet health" --since 90d
+```
+
+```
+Rising about pet health: the last 90 days against the 90 days before (64 article(s) counted).
+
+Topics
+1. canine obesity — 9 article(s), 2 before (+7)
+   - Weight-loss drug trial for dogs — Today's Veterinary Business, delivered 2026-12-14
+     https://example.com/dogs
+2. pet telehealth — 6 article(s), 1 before (+5)
+   ...
+```
+
+`kb trends` counts, for each topic and organisation, the articles that named it in the last
+window (`--since`, default `90d`) and in the window before, and lists what rose most, with
+its latest articles. No model is called, so it costs nothing. `--about TEXT` counts only the
+articles those words pick, `--area Europe` only those concerning one area, and `--limit`
+caps each list (default 15). An item needs at least two recent articles to be listed.
+
+Trends count names, not meanings: *telemedicine* and *telehealth* are counted apart.
 
 ## From another agent or editor: MCP
 
@@ -153,15 +233,16 @@ In Claude Code, for example: `claude mcp add dailyscout -- dailyscout kb serve -
 /path/to/config.json`.
 
 The client starts the server and talks to it over stdin and stdout; nothing listens on the
-network. It offers three tools:
+network. It offers four tools:
 
 | Tool | What it returns | Model call |
 | --- | --- | --- |
-| `search` | The articles a query picks, as `kb ask` would pick them, with what each says about each organisation, its interests and its summary | None |
+| `search` | The articles a query picks, as `kb ask` would pick them without a plan, with what each says about each organisation, topic and place, its areas, its interests and its summary | None |
 | `read_page` | A page, exactly as `kb build` writes it; start with `index.md` | None |
-| `ask` | The same cited answer `kb ask` prints, as data | One |
+| `trends` | What `kb trends` prints, as data | None |
+| `ask` | The same answer `kb ask` prints, as data: sections, suggestions, figures and sources | A planning call and one answer |
 
-`search` and `read_page` are free, so an agent can do its own reading and reasoning with its
+`search`, `read_page` and `trends` are free, so an agent can do its own reading and reasoning with its
 own model. The server only reads: no tool writes anything, and `read_page` can return only
 the pages the build would write, never `notes/` or any other file, whatever path it is
 given. It needs a built knowledge base, and reads the latest one on every call, so a
@@ -192,15 +273,21 @@ The first build after weeks of history has more to catch up on. At most
 `kb_max_articles_per_build` articles (default 300) are sent per build. The rest are logged
 and taken by the next build, so 90 days of history is spread over a few builds.
 
-A question costs at most one call to your summarising model, carrying up to
-`kb_ask_max_articles` articles, and nothing when no stored article matches it. Each
-`kb ask` logs its usage, as a run does. Over MCP, `search` and `read_page` cost nothing.
+With `kb_scope: "kept"`, each kept article costs one extraction too, about as much as a
+delivered one; `collect_max_per_run` bounds how many a run keeps.
+
+A question costs one small planning call (unless `kb_ask_plan` is `false`) and at most one
+call to your summarising model, carrying up to `kb_ask_max_articles` articles. Each
+`kb ask` logs its usage, as a run does. `kb trends` costs nothing, and over MCP, `search`,
+`read_page` and `trends` cost nothing.
 
 ## What it does not do
 
-- **It does not write prose.** A page is a list of one-sentence statements, each from one
-  article. Nothing summarises across articles.
-- **It does not merge names.** "Acme" and "Acme Corp" get separate pages.
+- **Its pages are not prose.** A page is a list of one-sentence statements, each from one
+  article. Only an answer to a question draws across articles, and every sentence of it
+  cites them.
+- **It does not merge names.** "Acme" and "Acme Corp" get separate pages, as do
+  "telemedicine" and "telehealth".
 - **It does not re-read history.** An article is extracted once. Adding an interest later
   does not re-examine articles already extracted, and articles pruned from history before
   their first build are never included.
@@ -236,7 +323,9 @@ treat that text as data, but what it does with it is up to the client.
 | `kb_path` | `knowledge-base` beside the store | Where the pages are written |
 | `kb_min_mentions` | `3` | Articles an organisation needs before it gets a page |
 | `kb_max_articles_per_build` | `300` | Most articles sent to the model in one build |
-| `kb_ask_max_articles` | `20` | Most articles one question sends to the model |
+| `kb_scope` | `"delivered"` | `"kept"` to learn from every relevant article a run scored, not only the digest |
+| `kb_ask_max_articles` | `30` | Most articles one question sends to the model |
+| `kb_ask_plan` | `true` | Whether one small call plans the search before a question is answered |
 
 The knowledge base lives in the article store. Its records are **not** pruned by
 `retention_days`, so a page keeps citing an article after the article's own history is

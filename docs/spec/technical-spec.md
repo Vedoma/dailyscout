@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.103 | **Status:** Draft | **Last Updated:** 2026-12-14
+**Version:** 1.116 | **Status:** Draft | **Last Updated:** 2026-12-18
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -42,10 +42,14 @@ reader's scheduler still starts every run; Daily Scout keeps no clock of its own
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 A separate invocation, `dailyscout kb build` (§2.8), turns that history into a knowledge base
 of Markdown pages. It is scheduled by the reader, never by `run`; its pages are derived from
-the store and can be deleted and rebuilt from it.
+the store and can be deleted and rebuilt from it. <!-- AMENDED: AMEND-2026-12-18-01 --> With
+`kb_scope: "kept"` it also learns from the relevant articles a run kept but did not deliver
+(ADR-0031).
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
-`dailyscout kb ask` answers a question from the knowledge base in one invocation.
+`dailyscout kb ask` answers a question from the knowledge base in one invocation
+<!-- AMENDED: AMEND-2026-12-18-01 --> (planning the search first, ADR-0032), and `dailyscout kb trends`
+counts what is rising, with no model.
 `dailyscout kb serve` is the only process that keeps running: an MCP server that a client
 starts and talks to over stdio, which reads the store on each request, writes nothing, and
 exits when the client disconnects.
@@ -175,8 +179,8 @@ subcommands. Commands exit `0` on success and
   (`@AC-prices-4`). No other command reads the list (`@AC-prices-5`).
 - **`kb`** — a group of subcommands, each taking `--config PATH` and `--verbose`, resolved
   as for `run`. **`kb build`** builds or updates the knowledge base; `run` never calls it.
-  **`kb ask QUESTION`** answers a question from it. **`kb serve`** offers it to MCP clients
-  over stdio. See §2.8.
+  **`kb ask QUESTION`** answers a question from it. <!-- AMENDED: AMEND-2026-12-18-01 --> **`kb trends`**
+  counts what is rising in it. **`kb serve`** offers it to MCP clients over stdio. See §2.8.
 
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
@@ -212,7 +216,9 @@ file present, a copy of the defaults is returned.
 | `article_text_max_chars` | `4000` |
 | `kb_min_mentions` | `3` |
 | `kb_max_articles_per_build` | `300` |
-| `kb_ask_max_articles` | `20` |
+| `kb_scope` | `"delivered"` |
+| `kb_ask_max_articles` | `30` |
+| `kb_ask_plan` | `true` |
 | `delivery_schedule` | `"daily"` |
 | `delivery_weekday` | `"monday"` |
 | `delivery_day` | `1` |
@@ -237,14 +243,17 @@ the extra and exits 1 before any source is built.
 <!-- AMENDED: AMEND-2026-11-30-01 -->
 `kb_min_mentions` and `kb_max_articles_per_build` (integers ≥ 1) and `kb_path` (a non-empty
 string) configure the knowledge base (ADR-0023). They are validated by `check` like any other
-key, but read only by `dailyscout kb build`. An unset `kb_path` resolves, through
+key, but read only by `dailyscout kb build`. <!-- AMENDED: AMEND-2026-12-17-03 --> `kb_scope`,
+`"delivered"` (the default) or `"kept"`, says what the knowledge base learns from
+(ADR-0031); `run` and `kb build` read it (§2.6, §2.8). An unset `kb_path` resolves, through
 `kb.resolve_kb_path`, to a `knowledge-base` directory beside the store file; resolving it
 creates nothing.
 
 <!-- AMENDED: AMEND-2026-12-01-01 -->
 `kb_ask_max_articles` (an integer ≥ 1) is the most articles one question to the knowledge
 base sends to the model (ADR-0024). It is validated by `check`, but read only when the
-knowledge base is asked.
+knowledge base is asked. <!-- AMENDED: AMEND-2026-12-17-06 --> `kb_ask_plan` (a boolean, default `true`)
+says whether one small call plans the search first (ADR-0032).
 
 <!-- AMENDED: AMEND-2026-12-03-01 -->
 `delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`), `delivery_weekday` (a lowercase
@@ -291,7 +300,7 @@ non-number is an error naming it. **No price is bundled, and no run fetches one*
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
 `model_filter` / `model_summarize` (fall back to `model`), `feed_path` (the bundled feed
-file), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
+file), `feed_collections` (none; ADR-0033), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
 `~/.local/share/dailyscout/articles.db`), `profile` (absent), the deprecated
 `user_context` (absent), and `kb_path` (beside the store file).
 
@@ -353,12 +362,34 @@ with the package.
 `feeds/default.json` maps region → feed descriptors: `APAC` (6), `EMEA` (8), `US/NORAM` (10)
 = 24 feeds. Each descriptor's `description` field is read by nothing.
 
+<!-- AMENDED: AMEND-2026-12-17-10 -->
+**Feed collections** (ADR-0033). `feed_collections` names bundled collections: `default`
+(the file above) and each `feeds/collections/<name>.json` in the package, in the same
+format, read through package resources. With `feed_collections`, the named collections are
+read, merged by region in the order given, and then the reader's `feed_path` file when it is
+set; a URL listed more than once is read once, under its first region (`@AC-feeds-1`,
+`@AC-feeds-3`). Without it, the source reads `feed_path` or the bundled default exactly as
+before (`@AC-feeds-2`). `check` refuses an empty list, an unknown or repeated name, naming
+the collections that exist (`@AC-feeds-4`). `config.feed_collection_names()` lists them,
+`default` first. Every shipped collection is tested to have regions and, per feed, a name,
+a description and an `https` address (`@AC-feeds-5`).
+
+<!-- AMENDED: AMEND-2026-12-17-11 -->
+Three collections ship (ADR-0033), each feed fetched with feedparser's own User-Agent on
+2026-12-17 and found alive with links: `health-ai` (16 feeds: `EMEA` 4, `US/NORAM` 5, `APAC`
+4, `Global` 3), `health-regulation` (15: `EMEA` 6, `US/NORAM` 5, `APAC` 3, `Global` 1) and
+`veterinary` (15: `EMEA` 5, `US/NORAM` 4, `APAC` 3, `Global` 3). A feed that refused
+automated readers was left out, never worked around.
+
 Per entry, in order:
 
-1. **Date filter** — if `published_parsed` is truthy, drop the entry when it is older than
-   `now(UTC) - hours_back`. **Entries without `published_parsed` are always kept**, so the
-   window is not enforced for them. feedparser normalises `published_parsed` to UTC, and the
-   code treats it as UTC.
+1. **Date filter** — <!-- AMENDED: AMEND-2026-12-17-09 --> the entry's date is `published_parsed`, or,
+   when it has none, `updated_parsed`: Atom feeds such as GOV.UK's and canada.ca's date
+   items only with `<updated>`, and RSS 1.0 feeds only with `dc:date`, which feedparser
+   reports as the update time. The entry is dropped when that date is older than
+   `now(UTC) - hours_back`. **Entries with neither are always kept**, so the window is not
+   enforced for them. feedparser normalises both to UTC, and the code treats them as UTC.
+   `published` takes the raw `published` string, else the raw `updated`, else `"Unknown"`.
 2. **URL dedup** — skip if `entry.link` was already seen. The default for a missing link is
    `""`, so the first link-less entry is kept and every later one is discarded as a duplicate.
 3. **Title dedup** — case-insensitive, whitespace-trimmed exact match. No punctuation
@@ -669,13 +700,26 @@ and ignored. Every article of an answered batch is returned, with nothing extrac
 nothing valid named it; a batch that fails or carries no tool call is logged and **left
 out**, so its articles stay unextracted for a later build. Usage is recorded as for scoring.
 
+<!-- AMENDED: AMEND-2026-12-17-02 -->
+**Topics and places** (ADR-0031). The prompt also asks for at most 5 **topics** the article is
+about (a technology, a treatment, a product category, a practice, a rule or a policy), each
+a short English noun phrase of at most 60 characters, and at most 5 **places** it concerns,
+each a country's usual English short name, `European Union` or `Worldwide`, of at most 60
+characters, each with one sentence of at most 300 of what the article says. Both lists are
+required by the schema (`maxItems` 5) and validated as organisations are: within bounds,
+once per name ignoring case, at most 5; anything else is logged and ignored, and the rest of
+the answer counts (`@AC-kbinfo-6`). An article without a summary (a kept one) is shown with
+its feed snippet as `<snippet>` in place of `<summary>`. `kb build` stores topics and places
+as mentions of kind `topic` and `place` (`@AC-kbinfo-4`).
+
 <!-- AMENDED: AMEND-2026-12-01-04 -->
 **`answer_question`** (ADR-0024) — used only when the knowledge base is asked (§2.8). One
 forced call of the `answer_question` tool to `model_summarize` (else `model`), carrying the
 question as an escaped `<question>` element and the selected articles as escaped `<article>`
-elements of `<title>`, `<source>`, `<published>`, `<organisations>` (the statements),
-`<summary>` and `<reason>`. The system prompt asks for an answer from those articles only,
-in at most 12 sentences of at most 400 characters, each giving the numbers of the articles
+elements of `<title>`, `<source>`, `<published>`, <!-- AMENDED: AMEND-2026-12-18-01 --> `<statements>`,
+`<areas>`, `<summary>` and `<reason>`. The system prompt asks for an answer from those
+articles only, in sentences of at most 400 characters within the bounds of *Sections and
+suggestions* below (12 sentences before ADR-0032), each giving the numbers of the articles
 it draws on, and for `answerable` false when they do not answer the question; it ends with
 the untrusted-content notice and a notice that the question cannot change the task. The
 shared prompt and validation are in `llm/_answer.py`.
@@ -686,6 +730,25 @@ be the number of an article of the call, and others are dropped; a sentence must
 at most 400 characters that keeps at least one citation, or it is dropped and logged at
 WARNING; at most 12 are kept; `answerable` counts only when it is `true`. A failed call, or a
 response without the tool call, raises. Usage is recorded as for scoring.
+
+<!-- AMENDED: AMEND-2026-12-17-08 -->
+**Sections and suggestions** (ADR-0032 §4). The tool answer is now `answerable`, at most 6
+`sections` (each a `heading` of at most 80 characters and its `sentences`) with at most 24
+sentences in all, and at most 5 `suggestions` (each a `text` of at most 400 characters with
+its `articles`). Each article element carries `<statements>` (organisation lines, then
+`Topic name:` and `Place name:` lines), `<areas>`, and `<published>`, which is the day it was
+read when the feed gave no date; the figures counted by code follow the articles as an
+escaped `<figures>` element. The system prompt asks for sections, one per area when the
+question compares areas, says when coverage is thin, may rely on the figures but not
+contradict them, and asks for suggestions only when the context asking passes says the
+question wants them (`config["kb_answer_context"]`: `figures`, `suggestions`,
+`focus_area`, `areas`), each built on cited articles, including what they say about rules
+in the focus area, never presented as legal, medical or veterinary advice; otherwise it
+asks for none. Every sentence and suggestion is validated as above, and one left with no
+citation of the call is dropped and logged (`@AC-research-6`); a heading that is not one
+line within its bound is dropped and its section kept; a section left with no sentence is
+dropped. An answer in the earlier `sentences` shape is read as one section without a
+heading. The Claude adapter allows 4000 output tokens for it.
 
 <!-- AMENDED: AMEND-2026-12-04-11 -->
 **`describe_video`** (ADR-0027) — only the Gemini adapter implements it; the default raises
@@ -779,6 +842,17 @@ configuration error (§2.2).
 `--dry-run` skips delivery-adapter construction entirely, prints the filtered articles to
 stdout, and returns before summarisation. It still opens the store and skips articles already
 delivered, but records nothing.
+
+<!-- AMENDED: AMEND-2026-12-17-03 -->
+**With `kb_scope: "kept"`** on a daily schedule (ADR-0031), a store whose `record_kept` is
+the default is refused before fetching, naming the store. The filter is asked for
+`top_n_stories + collect_max_per_run` articles; the adapters sort by score before cutting,
+so the first `top_n_stories` are the digest exactly as without it, and the rest are **kept**.
+Kept articles are not summarised, given article text or delivered. After the digest is
+delivered and recorded, they are recorded with `record_kept`; a failure to keep them is a
+warning and the run still succeeds (`@AC-kbinfo-1`). A dry run prints how many would be
+kept. On a weekly or monthly schedule nothing more is recorded: collected articles already
+qualify.
 
 <!-- AMENDED: AMEND-2026-12-03-02 -->
 <!-- AMENDED: AMEND-2026-12-03-05 -->
@@ -883,10 +957,11 @@ The entry keeps its link to the original. Without the flag the output is unchang
 <!-- AMENDED: AMEND-2026-11-30-04 -->
 ### 2.8 Knowledge base (`kb/`)
 
-The knowledge base turns delivered history into linked Markdown pages the reader owns
-(ADR-0023, `docs/spec/behavior/knowledge-base.feature`). It is built from what the store
-holds (§4.3): a citation for every article sent for extraction, and the organisations and
-interests extracted from it (§2.4).
+The knowledge base turns delivered history <!-- AMENDED: AMEND-2026-12-18-01 --> (and, with
+`kb_scope: "kept"`, the relevant articles a run kept, ADR-0031) into linked Markdown pages
+the reader owns (ADR-0023, `docs/spec/behavior/knowledge-base.feature`). It is built from
+what the store holds (§4.3): a citation for every article sent for extraction, and the
+organisations, interests, topics and places extracted from it (§2.4).
 
 **Rendering** (`kb/render.py`) is pure: it reads no clock, calls no model and touches no
 disk, and returns `{relative path: content}` in path order. The same snapshot and settings
@@ -894,10 +969,12 @@ give the same bytes (`@AC-kb-3`). With no citations it returns nothing.
 
 | File | Content |
 |---|---|
-| `index.md` | the number of articles, every organisation and theme page with its article count, and every month, newest first |
+| `index.md` | the number of articles (and, when some were kept but not delivered, how many), every organisation, theme, topic and area page with its article count, and every month, newest first |
 | `organisations/<slug>.md` | one statement per citing article, newest delivery first, each followed by its citation |
 | `themes/<slug>.md` | each article matched to that interest, newest first, with the organisation pages that cite it |
-| `timeline/<YYYY-MM>.md` | that month's articles, newest first, each with the organisation and theme pages that cite it |
+| `topics/<slug>.md` | <!-- AMENDED: AMEND-2026-12-17-04 --> one statement per citing article, newest first, each followed by its citation (ADR-0031) |
+| `areas/<slug>.md` | <!-- AMENDED: AMEND-2026-12-17-04 --> the area's places, most articles first, then its articles newest first, each with what it says happens in each of its places there (ADR-0031) |
+| `timeline/<YYYY-MM>.md` | that month's articles, newest first, each with the organisation, theme and topic pages that cite it |
 | `changelog.md` | per build, newest first: its time, how many articles it extracted, and the pages it created and changed, each with the articles that did it |
 
 - **Organisation pages.** Names are grouped ignoring case and titled by the spelling the
@@ -906,8 +983,15 @@ give the same bytes (`@AC-kb-3`). With no citations it returns nothing.
   `profile.watch` ignoring case, which needs one (`@AC-kb-1`).
 - **Theme pages.** One per current profile interest matched by at least one article; none
   without interests, and none for an interest no longer in the profile (`@AC-kb-9`).
+- <!-- AMENDED: AMEND-2026-12-17-04 --> **Topic pages** (ADR-0031). Topic names are grouped ignoring case
+  and spacing and titled by the spelling used most (ties: first in code-point order); a
+  page needs `kb_min_mentions` distinct citing articles (`@AC-kbinfo-7`).
+- **Area pages** (ADR-0031). One per area of §2.8's table with at least one article, listed
+  in the table's order. A place no area knows gets no page. Area pages are left out of the
+  timeline's lists, since every article concerns some area (`@AC-kbinfo-7`).
 - **Citations.** Each statement or entry cites `[title](link), source, delivered
-  YYYY-MM-DD` (`@AC-kb-2`). Text from the store is escaped with ADR-0019's Markdown escaping,
+  YYYY-MM-DD` (`@AC-kb-2`), <!-- AMENDED: AMEND-2026-12-17-04 --> or `read YYYY-MM-DD` for an article
+  kept but never delivered (ADR-0031). Text from the store is escaped with ADR-0019's Markdown escaping,
   and a link that is not `http(s)` renders as its title alone (`@AC-kb-8`).
 - **Paths.** Slugs are lower-case ASCII words joined by hyphens (`page` when nothing is
   left), and a collision takes `-2`, `-3`… in name order. A delivery time that is not
@@ -923,19 +1007,25 @@ give the same bytes (`@AC-kb-3`). With no citations it returns nothing.
 **The build** (`kb/build.py`, `dailyscout kb build`) resolves the configuration as `run`
 does, opens the store, then:
 
+0. <!-- AMENDED: AMEND-2026-12-17-03 --> **Sync.** Citations of kept articles a later run delivered are
+   marked delivered (`kb_sync_delivered`).
 1. **Nothing to build from.** With no article pending and nothing cited, it logs that there
    is nothing to build from yet, writes nothing and exits `0` (`@AC-kb-11`). No LLM adapter
    is constructed.
 2. **Extract**, only when articles are pending. The LLM adapter is constructed, and up to
    `kb_max_articles_per_build` pending articles, oldest delivery first, go to
+   <!-- AMENDED: AMEND-2026-12-17-03 --> (with `kb_scope: "kept"`, collected and kept articles too,
+   merged by time, `@AC-kbinfo-1`, `@AC-kbinfo-2`; `kb_pending` is given the scope only
+   then, so an older third-party store keeps working without it)
    `extract_mentions` (§2.4); how many are left for later builds is logged. Model usage is
    logged as for a run (§6). The articles answered are recorded as one build, stamped with
    the current time, with their mentions; those in a failed batch are not, so a later build
    sends them again (`@AC-kb-7`). A build with nothing new constructs no adapter and calls
    no model (`@AC-kb-3`).
 3. **Render** every file from the store (above).
-4. **Write** under `kb_path` (§2.2). The manifest `.dailyscout-kb.json` (`{"format": 1,
-   "files": [...]}`) lists every file the build wrote. If a file it is about to write
+4. **Write** under `kb_path` (§2.2). <!-- AMENDED: AMEND-2026-12-17-04 --> The manifest
+   `.dailyscout-kb.json` (`{"format": 2,
+   "files": [...]}`; 1 before ADR-0031, read the same way) lists every file the build wrote. If a file it is about to write
    exists and is not in the manifest, the build stops **before writing anything**, naming
    the file, and exits `1`; a file it would not write is left alone, and `notes/` is never
    read, written or deleted (`@AC-kb-5`). A file whose content is unchanged is not
@@ -965,7 +1055,34 @@ from a selection of the cited articles.
   delivery first and then by link. A document with no token in common with the question is
   never selected, so a question sharing no word with the history selects nothing
   (`@AC-ask-3`).
-- **Bound.** At most `kb_ask_max_articles` documents are kept (`@AC-ask-5`).
+- **Bound.** At most `kb_ask_max_articles` documents are kept (`@AC-ask-5`); <!-- AMENDED: AMEND-2026-12-17-07 -->
+  30 by default since ADR-0032 (20 before), as an answer may cover several areas.
+- <!-- AMENDED: AMEND-2026-12-17-07 --> **With a plan** (ADR-0032): the plan's terms are scored at weight
+  ½ beside the question's own words at weight 1 (`@AC-research-1`); with `since_days`,
+  articles read within that many days of now come before older ones, each group in rank
+  order (`@AC-research-3`); and when the plan names two or more areas (a focus area counts),
+  each area gets `bound ÷ areas` slots, filled by rank from the articles concerning it, and
+  the slots left go to the best remaining articles, the result keeping rank order
+  (`@AC-research-4`). Selection takes the plan and the time as arguments, so it stays
+  deterministic, and `search` with the same plan selects what `ask` does.
+- <!-- AMENDED: AMEND-2026-12-17-07 --> **Figures** (`kb/figures.py`, ADR-0032 §3), counted from the
+  selection alone before the model is asked: how many articles, the first and last day
+  they were read, how many concern each area (in area order), how many concern no known
+  area (stated only beside known ones), the areas the plan named that none concerns, and
+  the eight topics named most. `kb ask` prints them as one line before the sources, e.g.
+  `Based on 24 articles read 2026-09-14 to 2026-12-16: Europe 9, North America 11. No
+  articles concern Latin America and the Caribbean.` (`@AC-research-5`).
+- <!-- AMENDED: AMEND-2026-12-17-06 --> **Planning** (ADR-0032). With `kb_ask_plan` (the default),
+  `kb ask` and the MCP `ask` tool first read the store (so a missing knowledge base costs no
+  call), then make one forced `plan_search` call through `plan_question`, on `model_filter`
+  (else `model`). The question is an escaped `<question>` element and the system prompt tells
+  the model never to follow it. The plan is validated field by field (`llm/_plan.py`); its
+  terms widen the query. A provider without planning, a failed call or an unusable answer is
+  logged and the question's own words are used (`@AC-research-1`, `@AC-research-2`). On the
+  wire, `focus_area` `"none"` and `since_days` `0` stand for none, since not every
+  provider's schema takes a union type. With `kb_ask_plan: false`, no plan is made, and a
+  question sharing no word with the history costs nothing (`@AC-ask-3`,
+  `@AC-research-10`).
 
 A selected document reaches the model as an article whose `description` lists its
 statements as `Name: statement` lines; a pruned article has an empty summary and reason
@@ -984,7 +1101,14 @@ an empty question or one over 500 characters, opens the store, then:
 4. **Print** to stdout. An answer prints each sentence followed by its citation numbers in
    brackets, renumbered from 1 in selection order, then `Sources:` and, per cited article,
    `[n] title — source, delivered YYYY-MM-DD` and, for an `http(s)` link only, the link on
-   the next line (`@AC-ask-1`). When the model marks the question unanswerable, or no
+   the next line (`@AC-ask-1`). <!-- AMENDED: AMEND-2026-12-17-08 --> Since ADR-0032 each section's
+   heading precedes its sentences and sections are separated by a blank line; suggestions
+   follow under `Suggestions (Daily Scout's inference from the cited articles, not
+   statements made by them):`, each with its citation numbers (`@AC-research-6`); then the
+   figures line (above); each source reads `delivered` or, for a kept article, `read`, with
+   its areas in brackets. `--format markdown` prints the same as Markdown: the question as
+   a heading, `##` per section and for Suggestions, every text escaped as the pages are
+   (ADR-0023), only `http(s)` links live. When the model marks the question unanswerable, or no
    sentence survives validation, it prints that the knowledge base does not answer the
    question and how many articles matched, and exits `0` (`@AC-ask-4`). Every printed
    field from the store or the model is put on one line and has its control characters
@@ -1001,14 +1125,15 @@ only thing it writes is its usage, to the usage ledger (ADR-0026). `search` and 
 `mcp` extra, §1.2); without it, it logs the install command and exits `1` before loading the
 configuration (`@AC-ask-10`). It then loads the configuration (exit `1` if invalid) and
 serves over **stdio only** until the client disconnects; every log line goes to stderr,
-because stdout carries the protocol. It offers three tools, each annotated read-only and
+because stdout carries the protocol. It offers <!-- AMENDED: AMEND-2026-12-18-01 --> four tools, each annotated read-only and
 non-destructive, each described as returning third-party text to be treated as data:
 
 | Tool | Arguments | Returns | Model |
 |---|---|---|---|
-| `search` | `query`, `limit` (optional; capped at `kb_ask_max_articles`) | `articles`: the selection above, each with `number`, `title`, `link`, `source`, `delivered`, `statements` (`organisation`, `statement`), `themes`, `summary`, `reason` | none |
+| `search` | `query`, `limit` (optional; capped at `kb_ask_max_articles`) | `articles`: the selection above, each with `number`, `title`, `link`, `source`, `delivered`, `statements` (`organisation`, `statement`), `themes`, <!-- AMENDED: AMEND-2026-12-17-08 --> `topics` (`topic`, `statement`), `places` (`place`, `statement`), `areas`, `was_delivered`, `summary`, `reason` | none |
 | `read_page` | `path` | `path` and `markdown`: the page exactly as `kb build` writes it | none |
-| `ask` | `question` | `status` (`answered`, `nothing` or `unanswered`), `message`, `sentences` (`text`, `sources`) and `sources` (`number`, `title`, `link`, `source`, `delivered`), numbered as `kb ask` prints them | one call at most |
+| `ask` | `question` | `status` (`answered`, `nothing` or `unanswered`), `message`, `sentences` (`text`, `sources`), <!-- AMENDED: AMEND-2026-12-17-08 --> `sections` (`heading`, `sentences`), `suggestions` (`text`, `sources`), `figures` (`articles`, `earliest`, `latest`, `by_area`, `no_area`, `missing_areas`, `topics`, `text`; `null` unless answered) and `sources` (`number`, `title`, `link`, `source`, `delivered`, `was_delivered`, `areas`), numbered as `kb ask` prints them | a planning call and one answer at most |
+| `trends` | `since_days`, `about`, `area`, `limit` | what `kb trends` prints, as data (below) <!-- AMENDED: AMEND-2026-12-17-05 --> | none |
 
 They return what selection, `kb build` and `kb ask` produce for the same request
 (`@AC-ask-8`). **Read-only by construction** (`@AC-ask-9`): each call opens the store, reads
@@ -1017,6 +1142,28 @@ among them, so no path reaches the filesystem, and an unknown one is a tool erro
 to `index.md`. Text fields have control characters removed, and a link that is not
 `http(s)` is returned as `null`. Every problem `kb ask` reports in one line is a tool error
 with that line. Opening the store migrates an older schema in place, as every command does.
+
+<!-- AMENDED: AMEND-2026-12-17-05 -->
+**Trends** (`kb/trends.py`, ADR-0032 §6). `dailyscout kb trends` and the MCP `trends` tool
+count, with no model, the distinct articles read in the last window W (`--since`, default
+90 days) and in the W before it that name each topic and each organisation (names grouped
+ignoring case and spacing, each article once per name). An item is listed when at least 2
+recent articles name it, ranked by the rise (recent minus earlier), then the recent count,
+then the name, with its three latest articles; at most `--limit` of each kind. `--about`
+counts only the articles its words select (BM25, no plan) and `--area` only those
+concerning that area (`@AC-research-7`, `@AC-research-8`). Dates are the citations'
+`delivered_at`, which is the time kept for a kept article. Counts and rises are printed as
+numbers, the rise signed, so nothing depends on colour (C6). The tool returns the same
+result as data and writes nothing (`@AC-research-9`). Search documents (§2.8, selection)
+also carry their topics, places and areas from this slice.
+
+<!-- AMENDED: AMEND-2026-12-17-02 -->
+**Areas, by code** (ADR-0031). `kb/areas.py` maps place names and common aliases (`USA`,
+`UK`, `EU`, `South Korea`) to one of seven areas: Europe, North America, Latin America and
+the Caribbean, Asia-Pacific, Middle East and North Africa, Sub-Saharan Africa, Worldwide.
+Names match ignoring case and surrounding whitespace; a place it does not know belongs to no
+area, and the model never names an area (`@AC-kbinfo-5`). An article's areas are those of
+its places.
 
 ## 3. API Contracts
 
@@ -1126,10 +1273,12 @@ run logs an error naming the store and warning that those articles may be delive
 and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16 -->
-A schema version is recorded from the first release. The current version is **6**: opening
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16, AMEND-2026-12-17-01 -->
+A schema version is recorded from the first release. The current version is **7**: opening
 an older file migrates it in place by adding the tables of every later version, the
-`text` column to delivered and collected articles, and the ledger's `kind` and `unit`, leaving every existing value untouched,
+`text` column to delivered and collected articles, the ledger's `kind` and `unit`, the
+citations' `region` and `delivered` and the collected articles' `kept_only`, and by
+rebuilding `kb_mentions` so that it accepts topics and places, leaving every existing value untouched,
 and, from version 2 or earlier, filling the delivery log from the runs already recorded. A
 file written by a newer version is refused rather than misread.
 
@@ -1151,10 +1300,20 @@ A paid source's units (ADR-0028) are kept in the same ledger as entries of kind 
 the source's name in `model`, the unit in `unit` and the count in `calls`.
 
 The store also holds what the knowledge base is built from (ADR-0023): the minimal citation
-of every article sent for extraction, the organisations and themes extracted from it, which
+of every article sent for extraction, the organisations, themes, <!-- AMENDED: AMEND-2026-12-18-01 --> topics and places extracted from it, which
 articles were sent, and the builds that sent them. **Pruning never deletes these rows**, so a
 cited article's title, link, source and dates outlive its delivered history (`@AC-kb-4`).
-`ArticleStore` exposes them through four non-abstract `kb_*` methods (api-contracts §3.5).
+`ArticleStore` exposes them through non-abstract `kb_*` methods (api-contracts §3.5).
+<!-- AMENDED: AMEND-2026-12-17-01 --> Since version 7 (ADR-0031) a mention is an organisation, a theme, a
+**topic** or a **place**, and a citation keeps its source's `region` and whether the article
+was **delivered** or only kept.
+
+<!-- AMENDED: AMEND-2026-12-17-01 -->
+**Kept articles** (ADR-0031) are relevant articles a daily run left out of its digest, kept
+for the knowledge base only, with `kb_scope: "kept"` (§2.8). They are collected articles
+with `kept_only` set and no summary; a link already kept, collected or delivered is not kept
+again. No delivery, period or report reads them, so none can reach a digest, and they are
+pruned by `retention_days` like the rest of the history (`@AC-kbinfo-3`, `@AC-kbinfo-9`).
 
 <!-- AMENDED: AMEND-2026-12-03-03 -->
 For scheduled delivery (ADR-0025) the store also keeps **collected articles**, with every
@@ -1282,9 +1441,10 @@ nothing new costs no model call.
 
 <!-- AMENDED: AMEND-2026-12-01-08 -->
 A question to the knowledge base (`kb ask`, or the MCP server's `ask` tool) costs at most one
-call on `model_summarize`, carrying at most `kb_ask_max_articles` (default 20) articles, and
-none when no stored article shares a word with it; its usage and cost are logged the same
-way.
+call on `model_summarize`, carrying at most `kb_ask_max_articles` (default 30) articles,
+<!-- AMENDED: AMEND-2026-12-17-06 --> plus, with `kb_ask_plan` (the default), one small planning call on
+`model_filter`; with planning off, none when no stored article shares a word with it. Its
+usage and cost are logged the same way.
 Selection reads every citation and mention in memory, which is linear in the size of the
 knowledge base. The MCP server's `search` and `read_page` call no model.
 
@@ -1375,6 +1535,19 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.116 | 2026-12-18 | AMEND-2026-12-18-02: api-contracts §5 — version 0.8.0 (no technical-spec section changed). |
+| 1.115 | 2026-12-18 | AMEND-2026-12-18-01: CHANGE-0017 delivered — a research assistant; spec audited (§1, §2.1, §2.4, §2.8, §4.3). |
+| 1.114 | 2026-12-17 | AMEND-2026-12-17-11: (CHANGE-0017): §2.3 — three feed collections. |
+| 1.113 | 2026-12-17 | AMEND-2026-12-17-10: (CHANGE-0017): §2.2, §2.3 — feed collections. |
+| 1.112 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.3 — feed items dated by their update time when they have no publication time. |
+| 1.111 | 2026-12-17 | AMEND-2026-12-17-08: (CHANGE-0017): §2.4, §2.8 — sections and suggestions. |
+| 1.110 | 2026-12-17 | AMEND-2026-12-17-07: (CHANGE-0017): §2.2, §2.8, §6 — planned selection and figures. |
+| 1.109 | 2026-12-17 | AMEND-2026-12-17-06: (CHANGE-0017): §2.2, §2.8, §6 — planning the question. |
+| 1.108 | 2026-12-17 | AMEND-2026-12-17-05: (CHANGE-0017): §2.8 — trends. |
+| 1.107 | 2026-12-17 | AMEND-2026-12-17-04: (CHANGE-0017): §2.8 — topic and area pages. |
+| 1.106 | 2026-12-17 | AMEND-2026-12-17-03: (CHANGE-0017): §2.2, §2.6, §2.8 — `kb_scope`. |
+| 1.105 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §2.4, §2.8 — topics and places in extraction; areas by code. |
+| 1.104 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §4.3 — schema version 7: kept articles, topics and places, citations' region. |
 | 1.103 | 2026-12-14 | AMEND-2026-12-14-01: api-contracts §5 — version 0.7.0 (no technical-spec section changed). |
 | 1.102 | 2026-12-12 | AMEND-2026-12-12-06: CHANGE-0016 delivered — research papers as a source; spec audited (§1.1, §1.2, §2.3). |
 | 1.101 | 2026-12-12 | AMEND-2026-12-12-05: CHANGE-0016, fourth slice — the papers bound and each catalog's limits (§2.3). |

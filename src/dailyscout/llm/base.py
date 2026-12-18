@@ -34,10 +34,18 @@ class ModelUsage:
 
 @dataclass(frozen=True)
 class OrganisationMention:
-    """An organisation an article concerns, and what the article says about it."""
+    """Something an article concerns, and what the article says about it.
+
+    Named for organisations (ADR-0023); topics and places (ADR-0031) take the
+    same shape, through the :data:`Mention` alias.
+    """
 
     name: str
     statement: str
+
+
+#: A named thing and what one article says about it (ADR-0031).
+Mention = OrganisationMention
 
 
 @dataclass
@@ -50,11 +58,17 @@ class ArticleMentions:
             statement; at most once per name, ignoring case.
         themes: Which of the reader's profile ``interests`` it concerns,
             each spelt exactly as in the profile.
+        topics: What it is about, each a short noun phrase with a statement
+            (ADR-0031); at most five, once per name ignoring case.
+        places: The places it concerns, each with what happens there
+            (ADR-0031); at most five, once per name ignoring case.
     """
 
     article: NewsArticle
     organisations: list[OrganisationMention] = field(default_factory=list)
     themes: list[str] = field(default_factory=list)
+    topics: list[Mention] = field(default_factory=list)
+    places: list[Mention] = field(default_factory=list)
 
 
 @dataclass(frozen=True)
@@ -69,6 +83,14 @@ class AnswerSentence:
     articles: tuple[int, ...]
 
 
+@dataclass(frozen=True)
+class AnswerSection:
+    """A part of an answer: an optional heading and its sentences (ADR-0032)."""
+
+    heading: str | None
+    sentences: tuple[AnswerSentence, ...]
+
+
 @dataclass
 class KBAnswer:
     """The validated answer to a question about the knowledge base (ADR-0024).
@@ -76,22 +98,63 @@ class KBAnswer:
     Attributes:
         articles: The articles the model was given, as they were passed in.
         answerable: Whether the model said the articles answer the question.
-        sentences: The sentences that survived validation, each citing at
-            least one of ``articles``.
+        sentences: Every sentence that survived validation, each citing at
+            least one of ``articles``, in order: all sections' sentences.
+        sections: The sentences grouped under headings (ADR-0032). Empty for
+            an adapter that returns sentences alone; :meth:`parts` then shows
+            them as one section without a heading.
+        suggestions: Daily Scout's inferences from the articles, each citing
+            the articles it builds on (ADR-0032).
     """
 
     articles: list[NewsArticle]
     answerable: bool = False
     sentences: list[AnswerSentence] = field(default_factory=list)
+    sections: list[AnswerSection] = field(default_factory=list)
+    suggestions: list[AnswerSentence] = field(default_factory=list)
 
     @property
     def answered(self) -> bool:
         """True when there is something to show: answerable, with a sentence."""
         return self.answerable and bool(self.sentences)
 
+    def parts(self) -> list[AnswerSection]:
+        """The sections, or every sentence as one section without a heading."""
+        if self.sections:
+            return list(self.sections)
+        return [AnswerSection(None, tuple(self.sentences))] if self.sentences else []
+
     def cited(self) -> list[int]:
-        """The article numbers cited anywhere, ascending."""
-        return sorted({n for sentence in self.sentences for n in sentence.articles})
+        """The article numbers cited anywhere, suggestions included, ascending."""
+        return sorted(
+            {
+                n
+                for sentence in self.sentences + self.suggestions
+                for n in sentence.articles
+            }
+        )
+
+
+@dataclass
+class QuestionPlan:
+    """How to search the knowledge base for one question (ADR-0032, 1. Planning).
+
+    Validated before use: it can only steer which stored articles are
+    selected, never add one.
+
+    Attributes:
+        terms: Words and short phrases an answering article would use.
+        areas: The world areas the question asks about or compares.
+        focus_area: The area the reader wants to apply what they learn to.
+        since_days: How recent the articles should be, or ``None``.
+        wants_suggestions: Whether the question asks what to do or apply.
+    """
+
+    terms: list[str] = field(default_factory=list)
+    areas: list[str] = field(default_factory=list)
+    focus_area: str | None = None
+    since_days: int | None = None
+    wants_suggestions: bool = False
 
 
 #: Usage per model name, as :meth:`LLMAdapter.usage` returns it.
@@ -212,6 +275,19 @@ class LLMAdapter(ABC):
         """
         raise NotImplementedError(
             f"{type(self).__name__} does not support the knowledge base"
+        )
+
+    def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:
+        """Plan the search for *question*, with one small call (ADR-0032).
+
+        Not abstract, so an adapter written before planning keeps working;
+        asking then searches by the question's own words.
+
+        Returns:
+            The validated plan. Raises if the provider call fails.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support planning a question"
         )
 
     def answer_question(

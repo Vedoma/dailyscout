@@ -39,6 +39,9 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0028](0028-x-source.md) | X as a Source — the Official Pay-per-Use API, Accounts by Id, a Monthly Budget | accepted |
 | [0029](0029-price-suggestions.md) | Suggested Prices — `dailyscout prices suggest` Reads a Community List on Request | accepted |
 | [0030](0030-research-papers.md) | Research Papers — Disciplines From a Shipped Catalog, Read From arXiv, HAL and Crossref | accepted |
+| [0031](0031-knowledge-base-coverage.md) | Knowledge-Base Coverage and Key Information — Kept Articles, Topics and Places | accepted |
+| [0032](0032-research-answers.md) | Research Answers — a Planned Search, Figures by Code, Sections and Suggestions, and `kb trends` | accepted |
+| [0033](0033-feed-collections.md) | Feed Collections — Named, Checked Feed Sets Shipped With the Package | accepted |
 
 ## Creating a New ADR
 

@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.19 | **Status:** Draft | **Last Updated:** 2026-12-12
+**Version:** 1.21 | **Status:** Draft | **Last Updated:** 2026-12-17
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -23,14 +23,18 @@ by article `link`, not by `delivered_articles.id`, because they outlive it:
 marks each such article so it is sent once, `kb_mentions` holds each organisation
 (`kind = 'organisation'`, with a one-sentence `statement`) or interest (`kind = 'theme'`)
 extracted from it, unique per `(link, kind, name)`, and `kb_builds` each build that sent at
-least one article.
+least one article. <!-- AMENDED: AMEND-2026-12-17-01 --> Since version 7 (ADR-0031) a mention may also be a
+`topic` or a `place`, each with a statement, and `kb_citations` has the source's `region`
+and `delivered` (0 for an article kept but never delivered).
 
 <!-- AMENDED: AMEND-2026-12-03-03 -->
 For scheduled delivery (ADR-0025), `collected_articles` holds what a weekly or monthly run
 collected, with every `NewsArticle` field and `collected_at`, keyed by an id and indexed by
 `link` and `collected_at`. `deliveries` logs every delivery, `articles` being how many it
 held (0 for an empty one that closed a period). Neither references `runs`: a collected
-article may never be delivered, and an empty delivery has no run.
+article may never be delivered, and an empty delivery has no run. <!-- AMENDED: AMEND-2026-12-17-01 -->
+Since version 7 a collected row with `kept_only = 1` is a kept article (ADR-0031): no
+summary, never delivered or reported.
 
 <!-- AMENDED: AMEND-2026-12-04-03 -->
 `usage_ledger` (ADR-0026) holds one row per model each time `run`, `kb build` or `kb ask`
@@ -135,9 +139,10 @@ validators, no `__post_init__`.
 | `text` | `Optional[str]` | `None` | source, or article-text step | The article's own text, capped at `article_text_max_chars`: the feed entry's content when it carries one (ADR-0027), else the page's with `fetch_article_text` (ADR-0017); a paper's abstract (ADR-0030). Stored with the article (ADR-0027) |
 
 **Two distinct timestamps are conflated.** `published` retains the feed's raw string for
-display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple,
-which is never stored on the entity. An article kept because it had no `published_parsed`
-therefore carries no evidence of that in the model.
+display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple
+<!-- AMENDED: AMEND-2026-12-17-09 --> (or, without one, `updated_parsed`), which is never stored on the
+entity. An article kept because it had neither therefore carries no evidence of that in the
+model.
 
 ### 2.2 Lifecycle
 
@@ -264,6 +269,8 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.21 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.1 — the update time dates an item without a publication time. |
+| 1.20 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §1 — schema version 7. |
 | 1.19 | 2026-12-12 | AMEND-2026-12-12-06: (CHANGE-0016): §2.1 — papers' fields. |
 | 1.18 | 2026-12-04 | AMEND-2026-12-04-19: (CHANGE-0013): §2.1 — X articles' fields. |
 | 1.17 | 2026-12-04 | AMEND-2026-12-04-16: (CHANGE-0013): the ledger's `kind` and `unit`; schema version 6. |

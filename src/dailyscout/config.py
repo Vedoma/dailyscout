@@ -32,7 +32,9 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "article_text_max_chars": 4000,
     "kb_min_mentions": 3,
     "kb_max_articles_per_build": 300,
-    "kb_ask_max_articles": 20,
+    "kb_scope": "delivered",
+    "kb_ask_max_articles": 30,
+    "kb_ask_plan": True,
     "delivery_schedule": "daily",
     "delivery_weekday": "monday",
     "delivery_day": 1,
@@ -130,28 +132,73 @@ def _feed_file_problems(feed_path: Any) -> list[str]:
     return []
 
 
-def load_feed_sources(feed_path: str | None = None) -> dict[str, list[dict]]:
-    """Load RSS feed sources from a JSON file.
+#: The collection name of the bundled default feeds (ADR-0033).
+DEFAULT_COLLECTION = "default"
+
+
+def feed_collection_names() -> list[str]:
+    """The feed collections Daily Scout ships, ``default`` first (ADR-0033)."""
+    folder = resources.files("dailyscout").joinpath("feeds/collections")
+    if not folder.is_dir():
+        return [DEFAULT_COLLECTION]
+    names = sorted(
+        entry.name.removesuffix(".json")
+        for entry in folder.iterdir()
+        if entry.name.endswith(".json")
+    )
+    return [DEFAULT_COLLECTION, *names]
+
+
+def _bundled(name: str) -> dict[str, list[dict]]:
+    path = (
+        "feeds/default.json"
+        if name == DEFAULT_COLLECTION
+        else f"feeds/collections/{name}.json"
+    )
+    # Read from package data rather than a path relative to the source tree,
+    # so this resolves identically for a source checkout, an installed wheel
+    # and the container image.
+    source = resources.files("dailyscout").joinpath(path)
+    feeds: dict[str, list[dict]] = json.loads(source.read_text(encoding="utf-8"))
+    return feeds
+
+
+def load_feed_sources(
+    feed_path: str | None = None, collections: list[str] | None = None
+) -> dict[str, list[dict]]:
+    """Load RSS feed sources: bundled collections, the reader's file, or both.
 
     Args:
-        feed_path: Path to feed JSON file.  When ``None``, the feed file
-            bundled with the installed package is used.
+        feed_path: Path to the reader's feed JSON file.
+        collections: Names of bundled collections (ADR-0033). With neither,
+            the bundled default feeds are read.
 
     Returns:
         Dictionary mapping region names (e.g. ``"EMEA"``) to lists of feed
         descriptors, each containing ``name``, ``url``, and ``description``.
+        Collections are merged by region in the order given, then the reader's
+        file; a URL listed more than once is kept once, under its first region.
 
     Raises:
-        FileNotFoundError: If the feed file does not exist.
+        FileNotFoundError: If the feed file or a collection does not exist.
         json.JSONDecodeError: If the feed file contains invalid JSON.
     """
-    if feed_path is None:
-        # Read from package data rather than a path relative to the source tree,
-        # so this resolves identically for a source checkout, an installed wheel
-        # and the container image.
-        source = resources.files("dailyscout").joinpath("feeds/default.json")
-        feeds: dict[str, list[dict]] = json.loads(source.read_text(encoding="utf-8"))
-        return feeds
-    with open(feed_path) as f:
-        loaded: dict[str, list[dict]] = json.load(f)
-    return loaded
+    parts: list[dict[str, list[dict]]] = [_bundled(name) for name in collections or []]
+    if feed_path is not None:
+        with open(feed_path) as f:
+            parts.append(json.load(f))
+    if not parts:
+        return _bundled(DEFAULT_COLLECTION)
+    if len(parts) == 1:
+        return parts[0]
+    merged: dict[str, list[dict]] = {}
+    seen: set[str] = set()
+    for part in parts:
+        for region, feeds in part.items():
+            for feed in feeds:
+                url = feed.get("url", "")
+                if url in seen:
+                    continue
+                seen.add(url)
+                merged.setdefault(region, []).append(feed)
+    return merged

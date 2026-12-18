@@ -35,9 +35,13 @@ Feature: Asking the knowledge base
     Then that sentence is left out
     And every sentence shown cites at least one article the model was given
 
+  # Since ADR-0032 a question is planned by one small model call first, unless the reader
+  # turns planning off (research-answers.feature, @AC-research-10); this scenario holds
+  # with planning off.
   @AC-ask-3
   Scenario: Nothing in the history matches the question
-    Given a question that shares no words with any stored article
+    Given question planning is turned off
+    And a question that shares no words with any stored article
     When the reader asks it
     Then the reader is told the knowledge base holds nothing about it
     And no model is called

@@ -51,6 +51,9 @@ class Field:
 #: The values of ``delivery_schedule`` (ADR-0025).
 SCHEDULES = ("daily", "weekly", "monthly")
 
+#: The values of ``kb_scope`` (ADR-0031).
+KB_SCOPES = ("delivered", "kept")
+
 #: The values of ``delivery_weekday``, Monday first as in :mod:`datetime`.
 WEEKDAYS = (
     "monday",
@@ -84,6 +87,8 @@ SCHEMA: dict[str, Field] = {
     "model_filter": Field((str,)),
     "model_summarize": Field((str,)),
     "feed_path": Field((str,)),
+    # Bundled feed collections (ADR-0033), read by the rss source.
+    "feed_collections": Field((list,), note="names; see validate_feed_collections"),
     # Hacker News selection (ADR-0014); inert unless source is "hackernews".
     # 1000 is the search API's page limit.
     "hn_min_points": Field((int,), minimum=0),
@@ -103,8 +108,13 @@ SCHEMA: dict[str, Field] = {
     ),
     "kb_min_mentions": Field((int,), minimum=1),
     "kb_max_articles_per_build": Field((int,), minimum=1),
+    # What the knowledge base learns from (ADR-0031): the digest, or every
+    # relevant article a run scored.
+    "kb_scope": Field((str,), choices=KB_SCOPES),
     # Asking the knowledge base (ADR-0024); read only by `kb ask` and `kb serve`.
     "kb_ask_max_articles": Field((int,), minimum=1),
+    # One small call plans the search before asking (ADR-0032).
+    "kb_ask_plan": Field((bool,)),
     # Scheduled delivery (ADR-0025). Read by `run`; inert while daily.
     "delivery_schedule": Field((str,), choices=SCHEDULES),
     "delivery_weekday": Field((str,), choices=WEEKDAYS),
@@ -365,6 +375,31 @@ def validate_papers(papers: dict[str, Any]) -> list[str]:
     return problems
 
 
+def validate_feed_collections(names: list[Any]) -> list[str]:
+    """Each name a collection Daily Scout ships, once; at least one (ADR-0033)."""
+    from .config import feed_collection_names
+
+    known = feed_collection_names()
+    if not names:
+        return [
+            "feed_collections: name at least one collection, or leave it out. "
+            "Collections: " + ", ".join(known)
+        ]
+    problems: list[str] = []
+    seen: set[str] = set()
+    for name in names:
+        if not isinstance(name, str) or name not in known:
+            problems.append(
+                f"feed_collections: unknown collection {name!r}. "
+                "Collections: " + ", ".join(known)
+            )
+        elif name in seen:
+            problems.append(f"feed_collections: {name!r} is listed twice")
+        else:
+            seen.add(name)
+    return problems
+
+
 def _names_source(config: dict[str, Any], name: str) -> bool:
     names = config.get("source", "rss")
     return name in names if isinstance(names, list) else bool(name == names)
@@ -456,6 +491,8 @@ def validate(config: dict[str, Any]) -> list[str]:
             problems.extend(validate_x(value))
         if key == "papers":
             problems.extend(validate_papers(value))
+        if key == "feed_collections":
+            problems.extend(validate_feed_collections(value))
         if key == "source" and isinstance(value, list):
             problems.extend(validate_source(value))
 

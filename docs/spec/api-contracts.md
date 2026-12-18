@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.50 | **Status:** Draft | **Last Updated:** 2026-12-14
+**Version:** 1.59 | **Status:** Draft | **Last Updated:** 2026-12-18
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -169,17 +169,40 @@ build in which no new article could be extracted. Never invoked by `run`.
 | Argument / option | Type | Default | Behaviour |
 |---|---|---|---|
 | `QUESTION` | string | — | The question; at most 500 characters |
+| `--format` | `text` or `markdown` | `text` | Plain text, or Markdown escaped as the knowledge-base pages are (ADR-0032) <!-- AMENDED: AMEND-2026-12-17-08 --> |
 | `--config` | path string | `None` | Config file to load, resolved as for `run` |
 | `--verbose` | flag | `false` | Root log level `DEBUG` |
 
 <!-- AMENDED: AMEND-2026-12-01-05 -->
 Answers the question from the knowledge base (ADR-0024, technical-spec §2.8) and prints
-plain text to stdout: each sentence with its citation numbers, then `Sources:` listing each
+plain text to stdout: each sentence with its citation numbers, <!-- AMENDED: AMEND-2026-12-17-07 --> a
+`Based on …` line of figures counted from the selection, then `Sources:` listing each
 cited article's title, source, delivery date and `http(s)` link. Calls the model at most
-once, and not at all when no stored article shares a word with the question. Exits `0` when
+once to answer, <!-- AMENDED: AMEND-2026-12-17-06 --> after one small planning call when `kb_ask_plan`
+is on (the default); with it off, not at all when no stored article shares a word with the
+question. Exits `0` when
 it prints an answer, says the knowledge base holds nothing about the question, or says the
 articles do not answer it; exits `1` when no knowledge base has been built, the question is
 empty or too long, or the configuration, store, provider or call fails. Writes nothing.
+
+<!-- AMENDED: AMEND-2026-12-17-05 -->
+### `dailyscout kb trends`
+
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--since` | period string | `90d` | The window compared with the one before it: `<n>d`, `<n>w` or `<n>m`, as for `report` |
+| `--about` | string | `None` | Count only the articles these words select, as `kb ask` would without a plan |
+| `--area` | one of the seven areas, any case | `None` | Count only the articles concerning that area |
+| `--limit` | int, 1–100 | `15` | Most topics and organisations listed, each |
+| `--config` | path string | `None` | Config file to load, resolved as for `run` |
+| `--verbose` | flag | `false` | Root log level `DEBUG` |
+
+Prints, as plain text, the topics and organisations named by at least 2 articles read in the
+last window, ranked by the rise against the window before (then the recent count, then the
+name), each with both counts, the rise as a signed number and its three latest articles
+(ADR-0032, technical-spec §2.8). Calls no model and writes nothing. Exits `0` with a result
+or "Nothing has risen"; `1` with no knowledge base built, or on a configuration or store
+failure; `2` for an unknown area or a period it cannot read.
 
 ### `dailyscout kb serve`
 
@@ -196,9 +219,10 @@ client disconnects. Logs go to stderr. Its tools are a public contract:
 
 | Tool | Arguments | Result |
 |---|---|---|
-| `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "statements": [{"organisation", "statement"}], "themes", "summary", "reason"}]}` |
+| `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "was_delivered", "statements": [{"organisation", "statement"}], "themes", "topics": [{"topic", "statement"}], "places": [{"place", "statement"}], "areas", "summary", "reason"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 | `read_page` | `path: str` | `{"path", "markdown"}` |
-| `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sources": [{"number", "title", "link", "source", "delivered"}]}` |
+| `trends` | `since_days: int` (1–3650, default 90), `about: str \| null`, `area: str \| null`, `limit: int` (1–100, default 15) | `{"since_days", "about", "area", "articles_counted", "topics": [{"name", "recent", "earlier", "rise", "latest": [{"title", "link", "source", "date", "delivered"}]}], "organisations": [...]}` <!-- AMENDED: AMEND-2026-12-17-05 --> |
+| `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sections": [{"heading", "sentences": [{"text", "sources"}]}], "suggestions": [{"text", "sources"}], "figures": {"articles", "earliest", "latest", "by_area": [{"area", "articles"}], "no_area", "missing_areas", "topics": [{"topic", "articles"}], "text"} \| null, "sources": [{"number", "title", "link", "source", "delivered", "was_delivered", "areas"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 
 `link` is `null` unless it is `http(s)`; `source`, `summary` and `reason` may be `null`;
 `message` is `null` when answered. A problem is a tool error carrying one line. No tool
@@ -229,6 +253,7 @@ Unknown top-level keys warn rather than fail.
 | `user_context` | object | *(absent)* | **Deprecated** — mapped onto `profile` with a warning |
 | `source` | string or list of strings | `"rss"` | Selects the source adapter: `rss` \| `hackernews` \| `x` \| `papers`; a list names several, each once (ADR-0015, ADR-0028, ADR-0030) |
 | `feed_path` | string | *(absent; uses the packaged feed file)* | Custom feed file |
+| `feed_collections` | list of strings | *(absent)* | Bundled feed collections to read: `default` and the collections the package ships, merged with `feed_path` when both are set (ADR-0033) <!-- AMENDED: AMEND-2026-12-17-10 --> |
 | `store` | string | `"sqlite"` | Selects the article store backend |
 | `store_path` | string | *(`$XDG_DATA_HOME/dailyscout/articles.db`, else `~/.local/share/dailyscout/articles.db`, on every platform)* | Article store location |
 | `retention_days` | int | `365` | History older than this is pruned (90 before ADR-0027) |
@@ -239,7 +264,9 @@ Unknown top-level keys warn rather than fail.
 | `kb_path` | string | *(a `knowledge-base` directory beside the store file)* | Where `kb build` writes the knowledge base (ADR-0023) |
 | `kb_min_mentions` | int | `3` | Distinct citing articles an organisation needs for a page; ≥ 1 (ADR-0023) |
 | `kb_max_articles_per_build` | int | `300` | Most articles one `kb build` sends to the model; ≥ 1 (ADR-0023) |
-| `kb_ask_max_articles` | int | `20` | Most articles one question to the knowledge base sends to the model; ≥ 1 (ADR-0024) |
+| `kb_scope` | string | `"delivered"` | What the knowledge base learns from: `"delivered"` articles, or every relevant one a run scored, `"kept"` (ADR-0031) <!-- AMENDED: AMEND-2026-12-17-03 --> |
+| `kb_ask_max_articles` | int | `30` | Most articles one question to the knowledge base sends to the model; ≥ 1 (ADR-0024; 20 before ADR-0032) <!-- AMENDED: AMEND-2026-12-17-07 --> |
+| `kb_ask_plan` | bool | `true` | Whether one small call plans the search before a question is answered (ADR-0032) <!-- AMENDED: AMEND-2026-12-17-06 --> |
 | `delivery_schedule` | string | `"daily"` | When a run delivers: `daily` (every run), `weekly` or `monthly` (ADR-0025) |
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday` (ADR-0025) |
 | `delivery_day` | int | `1` | The day of the month of a monthly delivery; 1–28 (ADR-0025) |
@@ -327,9 +354,20 @@ def extract_mentions(self, articles: list[NewsArticle],
 def answer_question(self, question: str, articles: list[NewsArticle],
                     config: dict[str, Any]) -> KBAnswer: ...
 
+# Not abstract (ADR-0032); raises NotImplementedError unless overridden.
+def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan: ...
+
 # Watching a video (ADR-0027); not abstract.
 def describe_video(self, url: str, config: dict[str, Any]) -> str | None: ...
 ```
+
+<!-- AMENDED: AMEND-2026-12-17-06 -->
+`plan_question` returns a validated `QuestionPlan(terms, areas, focus_area, since_days,
+wants_suggestions)` from `dailyscout.llm.base`: at most 24 search terms of at most 40
+characters, areas and a focus area from the seven of ADR-0031, `since_days` from 1 to 3650
+or `None`, and a boolean. It raises if the call fails or carries no plan, so asking can fall
+back to the question's own words. The default raises `NotImplementedError` naming the
+adapter; asking then searches without a plan. All four built-in adapters implement it.
 
 <!-- AMENDED: AMEND-2026-12-04-11 -->
 `describe_video` returns a plain-text account of the public video at `url`, capped at
@@ -346,6 +384,10 @@ article concerns, spelt as in the profile. An article missing from the result wa
 processed and may be sent again. The default implementation raises `NotImplementedError`
 naming the adapter, so an adapter written before it keeps working and `dailyscout kb build`
 reports it unsupported. All four built-in adapters implement it.
+<!-- AMENDED: AMEND-2026-12-17-02 --> Since ADR-0031, `ArticleMentions` also has `topics` and `places`,
+each a list of at most five `Mention(name, statement)` (`Mention` is `OrganisationMention`),
+with a name of at most 60 characters and a statement of at most 300, once per name ignoring
+case; both default to empty, so an adapter that sets neither keeps working.
 
 <!-- AMENDED: AMEND-2026-12-01-04 -->
 `answer_question` answers a question of at most 500 characters from the given articles
@@ -356,6 +398,14 @@ characters and citing at least one article number of the call, at most 12. `answ
 true when `answerable` and a sentence survived. A provider failure raises. The default
 raises `NotImplementedError` naming the adapter; all four built-in adapters implement it.
 `KBAnswer` and `AnswerSentence` live in `dailyscout.llm.base`.
+<!-- AMENDED: AMEND-2026-12-17-08 --> Since ADR-0032, `KBAnswer` also has `sections`, a list of
+`AnswerSection(heading, sentences)` (at most 6, with at most 24 sentences in all, which
+`sentences` lists in order), and `suggestions`, at most 5 `AnswerSentence`s; both default to
+empty, and `parts()` shows an answer with sentences alone as one section without a heading.
+`cited()` includes the suggestions' citations. `config` may carry `kb_answer_context`, set
+by asking: `figures` (text counted by code), `suggestions` (bool), `focus_area` and `areas`;
+the built-in adapters pass `config` to `llm/_answer.py`, which reads it, and an adapter that
+ignores it answers without suggestions.
 
 <!-- AMENDED: AMEND-2026-11-29-05 -->
 `usage()` returns the calls and tokens the adapter recorded, per model, or `None` when it
@@ -456,9 +506,10 @@ def prune(self, older_than: datetime) -> int: ...
 @abstractmethod
 def close(self) -> None: ...
 
-# The knowledge base (ADR-0023); not abstract.
-def kb_pending(self, limit: int) -> list[KBPending]: ...
-def kb_pending_count(self) -> int: ...
+# The knowledge base (ADR-0023, ADR-0031); not abstract.
+def kb_pending(self, limit: int, scope: str = "delivered") -> list[KBPending]: ...
+def kb_pending_count(self, scope: str = "delivered") -> int: ...
+def kb_sync_delivered(self) -> int: ...
 def kb_record_build(self, finished_at: str, extracted: list[KBPending], mentions: list[KBMention]) -> int | None: ...
 def kb_snapshot(self) -> KBSnapshot: ...
 
@@ -473,6 +524,9 @@ def collected_since(self, start: datetime) -> list[NewsArticle]: ...
 def collected_between(self, start: datetime, end: datetime) -> list[NewsArticle]: ...
 def last_delivery_at(self) -> datetime | None: ...
 def record_empty_delivery(self, at: datetime | None = None) -> None: ...
+
+# Kept articles (ADR-0031); not abstract.
+def record_kept(self, articles: list[NewsArticle], at: datetime | None = None) -> None: ...
 
 # The usage ledger (ADR-0026); not abstract.
 def record_usage(self, command: str, usage: dict[str, ModelUsage], at: datetime | None = None) -> None: ...
@@ -500,6 +554,18 @@ one transaction, a build, a `KBCitation` and an extracted mark for every article
 or `None` having recorded nothing when `extracted` is empty. `kb_snapshot` returns every
 citation and mention, each with its `build_id`, and every build, in a fixed order. The
 dataclasses live in `dailyscout.store.base`.
+
+<!-- AMENDED: AMEND-2026-12-17-01 -->
+Since ADR-0031, `kb_pending(limit, scope="kept")` also returns collected and kept articles
+never delivered, merged with delivered ones by time, one per link, a delivered copy taking
+precedence; each `KBPending` has `delivered`, and each `KBCitation` `region` and
+`delivered`. `kb_pending_count` takes the same `scope`. `kb_sync_delivered` marks cited
+articles delivered once they have been, returning how many; by default it does nothing.
+`record_kept` keeps articles for the knowledge base only, skipping links already kept,
+collected or delivered; by default it raises `NotImplementedError` naming the store.
+`KBMention.kind` is one of `MENTION_KINDS`: `organisation`, `theme`, `topic`, `place`.
+`kb_article_texts` also returns, for an article collected or kept but never delivered, its
+summary or, without one, its feed snippet.
 
 <!-- AMENDED: AMEND-2026-12-01-02 -->
 `kb_article_texts` returns `{link: (summary, reason)}` from the latest delivery of each given
@@ -543,6 +609,7 @@ in the message.
 
 ## 5. Compatibility Notes
 
+<!-- AMENDED: AMEND-2026-12-18-02 -->
 <!-- AMENDED: AMEND-2026-12-09-01 -->
 <!-- AMENDED: AMEND-2026-12-06-01 -->
 <!-- AMENDED: AMEND-2026-12-01-07 -->
@@ -564,13 +631,22 @@ group names; the MCP server's tool names, arguments and result fields (§1). Not
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
-`dailyscout.__version__`, currently `0.7.0`; 0.5.0 was the first release under this rule.
+`dailyscout.__version__`, currently `0.8.0`; 0.5.0 was the first release under this rule.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.59 | 2026-12-18 | AMEND-2026-12-18-02: §5 — the package version is 0.8.0. |
+| 1.58 | 2026-12-17 | AMEND-2026-12-17-10: (CHANGE-0017): §2 adds `feed_collections`. |
+| 1.57 | 2026-12-17 | AMEND-2026-12-17-08: (CHANGE-0017): §1, §3.2 — sections, suggestions, figures; `kb ask --format`. |
+| 1.56 | 2026-12-17 | AMEND-2026-12-17-07: (CHANGE-0017): §1, §2 — figures; `kb_ask_max_articles` defaults to 30. |
+| 1.55 | 2026-12-17 | AMEND-2026-12-17-06: (CHANGE-0017): §1, §2, §3.2 — `kb_ask_plan` and `plan_question`. |
+| 1.54 | 2026-12-17 | AMEND-2026-12-17-05: (CHANGE-0017): §1 adds `kb trends` and the MCP `trends` tool. |
+| 1.53 | 2026-12-17 | AMEND-2026-12-17-03: (CHANGE-0017): §2 adds `kb_scope`. |
+| 1.52 | 2026-12-17 | AMEND-2026-12-17-02: (CHANGE-0017): §3.2 — `ArticleMentions.topics` and `places`. |
+| 1.51 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §3.5 — `record_kept`, `kb_sync_delivered`, `kb_pending` scope, topics and places. |
 | 1.50 | 2026-12-14 | AMEND-2026-12-14-01: §5 — the package version is 0.7.0. |
 | 1.49 | 2026-12-12 | AMEND-2026-12-12-04: (CHANGE-0016): §2 names the `papers` source. |
 | 1.48 | 2026-12-12 | AMEND-2026-12-12-03: (CHANGE-0016): §2 adds `papers`. |

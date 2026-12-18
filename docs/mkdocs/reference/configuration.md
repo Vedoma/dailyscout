@@ -38,6 +38,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `user_context` | object | _(unset)_ | **Deprecated** — use `profile`. Still read, with a warning. See [Deprecated: `user_context`](#deprecated-user_context). |
 | `source` | string or list | `"rss"` | Source adapter, or a list of them to combine: `rss`, `hackernews`, or any installed source's name. See [Sources](#sources). |
 | `feed_path` | string | _(unset)_ | Path to a custom feed file. Defaults to the feeds bundled with the package. `rss` only. |
+| `feed_collections` | list of strings | _(unset)_ | Bundled feed collections to read: `default`, `health-ai`, `health-regulation`, `veterinary`. With `feed_path` too, both are read. `rss` only. See [Feed collections](../guides/feed-collections.md). |
 | `hn_min_points` | integer | `100` | A Hacker News story needs at least this many points. `hackernews` only. |
 | `hn_max_stories` | integer | `30` | At most this many Hacker News stories per run, most popular first. Range 1–1000. `hackernews` only. |
 | `fetch_article_text` | boolean | `false` | Read each digest article's page and summarise from its text. Needs the `fulltext` extra. See [Article text](#article-text). |
@@ -46,13 +47,15 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `store_path` | string | _(unset)_ | Article store location. Defaults to `$XDG_DATA_HOME/dailyscout/articles.db`, or `~/.local/share/dailyscout/articles.db`. |
 | `retention_days` | integer | `365` | History older than this is pruned automatically after a successful run, with the articles' text. Also bounds how far back `dailyscout report` can see. Was 90 before article text was kept. |
 | `kb_path` | string | _(unset)_ | Where `dailyscout kb build` writes the knowledge base. Defaults to a `knowledge-base` directory beside the store file. See [Knowledge base](../guides/knowledge-base.md). |
-| `kb_min_mentions` | integer | `3` | Delivered articles an organisation needs before it gets a knowledge-base page; a `profile.watch` entry needs one. At least 1. |
+| `kb_min_mentions` | integer | `3` | Articles an organisation or a topic needs before it gets a knowledge-base page; a `profile.watch` entry needs one. At least 1. |
+| `kb_scope` | string | `"delivered"` | What the knowledge base learns from: `delivered` articles, or `kept`, every relevant article a run scored, up to `collect_max_per_run` beyond the digest, kept unsummarised and never delivered. See [Knowledge base](../guides/knowledge-base.md#learning-from-more-than-the-digest). |
 | `kb_max_articles_per_build` | integer | `300` | Most articles one `kb build` sends to the model; the rest wait for the next build. At least 1. |
-| `kb_ask_max_articles` | integer | `20` | Most stored articles one question sends to the model, from `kb ask` or the MCP server's `ask` tool. At least 1. |
+| `kb_ask_max_articles` | integer | `30` | Most stored articles one question sends to the model, from `kb ask` or the MCP server's `ask` tool. At least 1. Was 20 before answers covered several regions. |
+| `kb_ask_plan` | boolean | `true` | One small call to the scoring model plans the search before a question is answered: search terms, regions and how recent. `false` picks by the question's words alone. |
 | `delivery_schedule` | string | `"daily"` | When `run` delivers: `daily` (every run), `weekly` or `monthly`. See [Delivery schedule](#delivery-schedule). |
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday`. |
 | `delivery_day` | integer | `1` | The day of the month of a monthly delivery. Range 1–28, so every month has it. |
-| `collect_max_per_run` | integer | `30` | With a weekly or monthly schedule, the most relevant articles one run keeps. At least 1. |
+| `collect_max_per_run` | integer | `30` | With a weekly or monthly schedule, the most relevant articles one run keeps; with `kb_scope: "kept"` on a daily schedule, the most it keeps beyond the digest. At least 1. |
 | `youtube_video_analysis` | boolean | `false` | Watch relevant YouTube videos with a Gemini model. See [Substack, YouTube and blogs](../guides/sources.md#youtube). |
 | `youtube_video_model` | string | _(unset)_ | The Gemini model that watches videos; required when analysis is on. No default. |
 | `youtube_max_videos_per_run` | integer | `3` | Most videos watched per run, highest score first. At least 1. |

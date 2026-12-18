@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.103 |
+| **Spec Version** | 1.116 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-14 |
+| **Last Updated** | 2026-12-18 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -140,6 +140,152 @@ change folds its delta into the spec and records the amendment here:
 | 1.101 | AMEND-2026-12-12-05 | 2026-12-12 | Vedoma | CHANGE-0016, fourth slice: the papers bound and each catalog's limits | TASK-094 |
 | 1.102 | AMEND-2026-12-12-06 | 2026-12-12 | Vedoma | CHANGE-0016 delivered: research papers as a source; spec audited; M11 met in code | TASK-091 … TASK-096 |
 | 1.103 | AMEND-2026-12-14-01 | 2026-12-14 | Vedoma | api-contracts §5: the package version is 0.7.0 | — |
+| 1.104 | AMEND-2026-12-17-01 | 2026-12-17 | Vedoma | CHANGE-0017, first slice: store schema 7 — kept articles, topics and places | TASK-097 |
+| 1.105 | AMEND-2026-12-17-02 | 2026-12-17 | Vedoma | CHANGE-0017, second slice: topics, places and areas | TASK-099 |
+| 1.106 | AMEND-2026-12-17-03 | 2026-12-17 | Vedoma | CHANGE-0017, third slice: `kb_scope` — daily runs keep, builds extract kept articles | TASK-098 |
+| 1.107 | AMEND-2026-12-17-04 | 2026-12-17 | Vedoma | CHANGE-0017, fourth slice: topic and area pages | TASK-100 |
+| 1.108 | AMEND-2026-12-17-05 | 2026-12-17 | Vedoma | CHANGE-0017, fifth slice: `kb trends` and the MCP `trends` tool | TASK-101 |
+| 1.109 | AMEND-2026-12-17-06 | 2026-12-17 | Vedoma | CHANGE-0017, sixth slice: planning the question | TASK-102 |
+| 1.110 | AMEND-2026-12-17-07 | 2026-12-17 | Vedoma | CHANGE-0017, seventh slice: planned selection and figures | TASK-103 |
+| 1.111 | AMEND-2026-12-17-08 | 2026-12-17 | Vedoma | CHANGE-0017, eighth slice: sections and suggestions | TASK-104 |
+| 1.112 | AMEND-2026-12-17-09 | 2026-12-17 | Vedoma | CHANGE-0017, ninth slice: feed items dated by their update time | TASK-108 |
+| 1.113 | AMEND-2026-12-17-10 | 2026-12-17 | Vedoma | CHANGE-0017, tenth slice: feed collections | TASK-105 |
+| 1.114 | AMEND-2026-12-17-11 | 2026-12-17 | Vedoma | CHANGE-0017, eleventh slice: the health-AI, health-regulation and veterinary collections | TASK-106 |
+| 1.115 | AMEND-2026-12-18-01 | 2026-12-18 | Vedoma | CHANGE-0017 delivered: a research assistant; spec audited; M12 met in code | TASK-097 … TASK-109 |
+| 1.116 | AMEND-2026-12-18-02 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.0 | — |
+
+### AMEND-2026-12-18-02
+
+- **Version bump:** 1.115 → 1.116
+- **Change:** api-contracts §5 names the current package version; it is now `0.8.0`, a minor
+  release under ADR-0018: the research assistant (CHANGE-0017) adds configuration keys, a
+  command, MCP tools and fields, and changes two covered defaults (`kb_ask_max_articles` 20
+  → 30; `kb ask` plans by default), each a `**BREAKING:**` entry in `CHANGELOG.md` saying how
+  to keep the old behaviour.
+- **Affected tasks:** none
+
+### AMEND-2026-12-18-01
+
+- **Version bump:** 1.114 → 1.115
+- **Change:** CHANGE-0017 (ADR-0031, ADR-0032, ADR-0033) delivered: a research assistant.
+  Audit: §1's overview names kept articles, planning and `kb trends`; §2.1's `kb` group lists
+  `kb trends`; §2.4's answer paragraph names `<statements>` and `<areas>` and defers to the
+  sections bounds; §2.8's introduction names kept articles, topics and places, and the MCP
+  server offers four tools; §4.3 names topics and places among what the knowledge base
+  keeps. The change is archived; milestone M12 is met in code and tests.
+- **Affected tasks:** TASK-097 … TASK-109
+
+### AMEND-2026-12-17-11
+
+- **Version bump:** 1.113 → 1.114
+- **Change:** CHANGE-0017, eleventh slice (ADR-0033, The collections shipped). The
+  `health-ai` (16 feeds), `health-regulation` (15) and `veterinary` (15) collections, each
+  feed fetched with feedparser's own User-Agent on 2026-12-17. §2.3.
+- **Affected tasks:** TASK-106
+
+### AMEND-2026-12-17-10
+
+- **Version bump:** 1.112 → 1.113
+- **Change:** CHANGE-0017, tenth slice (ADR-0033, The setting). `feed_collections` reads
+  named bundled collections (`default` and `feeds/collections/<name>.json`), merged by
+  region in order with each URL once, together with `feed_path` when both are set; `check`
+  refuses an empty, unknown or repeated name; the collections ship as package data.
+  §2.2, §2.3; api-contracts §2.
+- **Affected tasks:** TASK-105
+
+### AMEND-2026-12-17-09
+
+- **Version bump:** 1.111 → 1.112
+- **Change:** CHANGE-0017, ninth slice (TASK-108, a fix found while checking the feed
+  collections). The RSS source dates an entry by `updated_parsed` when it has no
+  `published_parsed`, so `hours_back` applies to Atom feeds dated only by `<updated>` and
+  RSS 1.0 feeds dated only by `dc:date`; `published` falls back to the raw `updated`. Entries
+  with neither date are kept, as before. §2.3; data-model §2.1.
+- **Affected tasks:** TASK-108
+
+### AMEND-2026-12-17-08
+
+- **Version bump:** 1.110 → 1.111
+- **Change:** CHANGE-0017, eighth slice (ADR-0032, 4. The answer; 5. What is shown; 7. The
+  MCP server). Answers come in at most 6 sections with headings (24 sentences in all) and at
+  most 5 suggestions, each citing the call's articles or dropped; asking passes the figures
+  and whether and where to suggest in `kb_answer_context`; articles carry topics, places,
+  areas and a date. `kb ask` prints headings, labelled suggestions, the figures and sources
+  with areas and `read` for kept articles; `--format markdown`. The MCP `ask` returns
+  sections, suggestions and figures, and `search` topics, places and areas. §2.4, §2.8;
+  api-contracts §1, §3.2.
+- **Affected tasks:** TASK-104
+
+### AMEND-2026-12-17-07
+
+- **Version bump:** 1.109 → 1.110
+- **Change:** CHANGE-0017, seventh slice (ADR-0032, 2. Selecting; 3. Figures). With a plan,
+  selection scores its terms at half weight, puts articles within `since_days` first and
+  shares the slots between the areas it names; `kb_ask_max_articles` defaults to 30; the
+  figures (count, period, areas, missing areas, top topics) are counted from the selection
+  and printed before the sources. §2.2, §2.8, §6; api-contracts §1, §2.
+- **Affected tasks:** TASK-103
+
+### AMEND-2026-12-17-06
+
+- **Version bump:** 1.108 → 1.109
+- **Change:** CHANGE-0017, sixth slice (ADR-0032, 1. Planning the question). `kb_ask_plan`
+  (default `true`); `LLMAdapter.plan_question` and `QuestionPlan`, implemented by the four
+  built-in adapters with a forced `plan_search` call on `model_filter`; the plan is
+  validated field by field and its terms widen the query; a failure falls back to the
+  question's words. `@AC-ask-3` now holds with planning off. §2.2, §2.4, §2.8, §6;
+  api-contracts §1, §2, §3.2.
+- **Affected tasks:** TASK-102
+
+### AMEND-2026-12-17-05
+
+- **Version bump:** 1.107 → 1.108
+- **Change:** CHANGE-0017, fifth slice (ADR-0032, 6. Trends; 7. The MCP server, `trends`).
+  `dailyscout kb trends [--since] [--about] [--area] [--limit]` and the MCP `trends` tool
+  rank topics and organisations by the rise in the articles naming them between the last
+  window and the one before, with no model; search documents carry topics, places and
+  areas. §2.8; api-contracts §1.
+- **Affected tasks:** TASK-101
+
+### AMEND-2026-12-17-04
+
+- **Version bump:** 1.106 → 1.107
+- **Change:** CHANGE-0017, fourth slice (ADR-0031, What is rendered). `topics/<slug>.md` for
+  each topic named by at least `kb_min_mentions` articles and `areas/<slug>.md` for each
+  area with an article; the index lists both and counts kept articles; a kept article is
+  cited as `read`; the manifest's format is 2, and a format-1 manifest is honoured. §2.8.
+- **Affected tasks:** TASK-100
+
+### AMEND-2026-12-17-03
+
+- **Version bump:** 1.105 → 1.106
+- **Change:** CHANGE-0017, third slice (ADR-0031, Which articles reach the knowledge base).
+  `kb_scope`, `"delivered"` (default) or `"kept"`: with `"kept"`, a daily run asks the filter
+  for `top_n_stories + collect_max_per_run`, delivers the same digest, and keeps the rest
+  with `record_kept` after recording it; a store that cannot keep is refused before
+  fetching. `kb build` syncs delivered citations and, with `"kept"`, extracts collected and
+  kept articles too. §2.2, §2.6, §2.8; api-contracts §2.
+- **Affected tasks:** TASK-098
+
+### AMEND-2026-12-17-02
+
+- **Version bump:** 1.104 → 1.105
+- **Change:** CHANGE-0017, second slice (ADR-0031, Topics and places; Areas, by code).
+  Extraction asks for at most five topics and five places per article, each with a
+  statement, validated as organisations are, and stored as mentions of kind `topic` and
+  `place`; an unsummarised article is shown with its snippet. `kb/areas.py` maps places to
+  seven world areas by code. §2.4, §2.8; api-contracts §3.2.
+- **Affected tasks:** TASK-099
+
+### AMEND-2026-12-17-01
+
+- **Version bump:** 1.103 → 1.104
+- **Change:** CHANGE-0017, first slice (ADR-0031, What is stored). Store schema version 7:
+  `kb_mentions` accepts topics and places (rebuilt in place), citations keep `region` and
+  `delivered`, and collected articles gain `kept_only` for articles kept for the knowledge
+  base only. `ArticleStore` gains `record_kept` and `kb_sync_delivered`, and `kb_pending`
+  and `kb_pending_count` take a `scope`. §4.3; data-model §1; api-contracts §3.5.
+- **Affected tasks:** TASK-097
 
 ### AMEND-2026-12-14-01
 

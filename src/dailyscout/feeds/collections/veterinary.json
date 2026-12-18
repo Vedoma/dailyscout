@@ -1,0 +1,85 @@
+{
+  "EMEA": [
+    {
+      "name": "Veterinary Record",
+      "url": "https://bvajournals.onlinelibrary.wiley.com/feed/20427670/most-recent",
+      "description": "BVA's veterinary journal, research and news (Wiley)"
+    },
+    {
+      "name": "Journal of Small Animal Practice",
+      "url": "https://onlinelibrary.wiley.com/feed/17485827/most-recent",
+      "description": "Small animal clinical research (BSAVA, Wiley)"
+    },
+    {
+      "name": "EMA Veterinary Medicines",
+      "url": "https://www.ema.europa.eu/en/veterinary-medicine-new.xml",
+      "description": "EU assessment reports and opinions on veterinary medicines"
+    },
+    {
+      "name": "Animal and Plant Health Agency",
+      "url": "https://www.gov.uk/government/organisations/animal-and-plant-health-agency.atom",
+      "description": "UK animal disease surveillance and guidance on GOV.UK"
+    },
+    {
+      "name": "Veterinary Medicines Directorate",
+      "url": "https://www.gov.uk/government/organisations/veterinary-medicines-directorate.atom",
+      "description": "UK veterinary medicines regulator activity on GOV.UK"
+    }
+  ],
+  "US/NORAM": [
+    {
+      "name": "Today's Veterinary Business",
+      "url": "https://todaysveterinarybusiness.com/feed/",
+      "description": "US veterinary practice management and industry news"
+    },
+    {
+      "name": "Veterinary Practice News",
+      "url": "https://www.veterinarypracticenews.com/feed/",
+      "description": "US veterinary clinical and industry news"
+    },
+    {
+      "name": "Petfood Industry",
+      "url": "https://www.petfoodindustry.com/rss",
+      "description": "Pet food industry, nutrition and regulation news"
+    },
+    {
+      "name": "Today's Veterinary Practice",
+      "url": "https://todaysveterinarypractice.com/feed/",
+      "description": "Clinical articles for companion animal veterinarians (NAVC)"
+    }
+  ],
+  "APAC": [
+    {
+      "name": "Vet Practice Magazine",
+      "url": "https://www.vetpracticemag.com.au/feed/",
+      "description": "Australian veterinary practice news"
+    },
+    {
+      "name": "Australian Veterinary Journal",
+      "url": "https://onlinelibrary.wiley.com/feed/17510813/most-recent",
+      "description": "Australian Veterinary Association journal (Wiley)"
+    },
+    {
+      "name": "Pashudhan Praharee",
+      "url": "https://www.pashudhanpraharee.com/feed/",
+      "description": "Indian livestock and veterinary news"
+    }
+  ],
+  "Global": [
+    {
+      "name": "World Organisation for Animal Health",
+      "url": "https://www.woah.org/en/feed/",
+      "description": "International animal health news"
+    },
+    {
+      "name": "Frontiers in Veterinary Science",
+      "url": "https://www.frontiersin.org/journals/veterinary-science/rss",
+      "description": "Open-access veterinary research"
+    },
+    {
+      "name": "BMC Veterinary Research",
+      "url": "https://link.springer.com/search.rss?facet-journal-id=12917&sortOrder=newestFirst",
+      "description": "Open-access veterinary research (Springer Nature)"
+    }
+  ]
+}
