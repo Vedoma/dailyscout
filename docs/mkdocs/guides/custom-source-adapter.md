@@ -4,6 +4,11 @@ This guide walks through building a source adapter that pulls articles into the 
 
 ## Overview
 
+<figure class="ds-figure" markdown="span">
+  [![The pipeline names no adapter: it asks four registries, for sources, language models, delivery and stores, by the names in your configuration; your package adds a name through an entry point](../assets/diagrams/adapters.svg#only-light)](../assets/diagrams/adapters.svg)
+  [![The pipeline names no adapter: it asks four registries, for sources, language models, delivery and stores, by the names in your configuration; your package adds a name through an entry point](../assets/diagrams/adapters-dark.svg#only-dark)](../assets/diagrams/adapters-dark.svg)
+</figure>
+
 The pipeline's first step is fetching raw articles. Two sources are built in:
 
 | Name | Adapter | What it fetches |

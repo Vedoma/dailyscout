@@ -4,6 +4,11 @@ This guide walks through building a custom delivery adapter so you can send Dail
 
 ## Overview
 
+<figure class="ds-figure" markdown="span">
+  [![The pipeline names no adapter: it asks four registries, for sources, language models, delivery and stores, by the names in your configuration; your package adds a name through an entry point](../assets/diagrams/adapters.svg#only-light)](../assets/diagrams/adapters.svg)
+  [![The pipeline names no adapter: it asks four registries, for sources, language models, delivery and stores, by the names in your configuration; your package adds a name through an entry point](../assets/diagrams/adapters-dark.svg#only-dark)](../assets/diagrams/adapters-dark.svg)
+</figure>
+
 After the LLM pipeline scores and summarizes articles, the pipeline calls a `DeliveryAdapter` to format and post the final digest. The adapter is a two-method interface: one method that turns a list of `NewsArticle` objects into a platform-specific payload, and one that posts that payload.
 
 The built-in adapters (`slack`, `teams`, `googlechat`, `email`) all follow the same pattern. Adding a platform means:
