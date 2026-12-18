@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="584" viewBox="0 0 960 584" role="img" aria-labelledby="title desc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">How a research answer is made</title>
+<desc id="desc">A question goes through four steps. One small model call plans it: synonyms, the regions it compares and how recent it must be. Matching articles are picked, newest first, with a fair share for each region. Code counts the figures. The answer comes in sections, every sentence citing its articles, with figures counted by code and, when you ask what to do, suggestions labelled as inferences that cite what they rest on. Anything that cites nothing is dropped.</desc>
+<defs><filter id="shadow" x="-8%" y="-8%" width="116%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#1A1D3A" flood-opacity="0.07"/></filter><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="0"><stop offset="0" stop-color="#6B46E5"/><stop offset="0.55" stop-color="#2A78D6"/><stop offset="1" stop-color="#0A9AB0"/></linearGradient><marker id="ah0A9AB0" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#0A9AB0"/></marker></defs>
+<rect x="16" y="16" width="214" height="134" rx="14" fill="#FFFFFF" stroke="#E2E5EF" stroke-width="1" filter="url(#shadow)"/>
+<rect x="32" y="32" width="36" height="36" rx="10.8" fill="#EFEBFC"/>
+<g transform="translate(39.92 39.92) scale(0.84)" fill="none" stroke="#6B46E5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.5"/><circle cx="12" cy="16.8" r="1" fill="#6B46E5" stroke="none"/></g>
+<text x="80" y="47" font-size="10.5" font-weight="700" fill="#8A91AB" text-anchor="start" letter-spacing="1">STEP 1</text>
+<text x="80" y="65" font-size="16" font-weight="650" fill="#1A1D3A" text-anchor="start">Ask</text>
+<text x="32" y="96" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">one question, in</text>
+<text x="32" y="114" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">your own words</text>
+<path d="M234 83 H249" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah0A9AB0)"/>
+<rect x="254" y="16" width="214" height="134" rx="14" fill="#FFFFFF" stroke="#E2E5EF" stroke-width="1" filter="url(#shadow)"/>
+<rect x="270" y="32" width="36" height="36" rx="10.8" fill="#EFEBFC"/>
+<g transform="translate(277.92 39.92) scale(0.84)" fill="none" stroke="#6B46E5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></g>
+<text x="318" y="47" font-size="10.5" font-weight="700" fill="#8A91AB" text-anchor="start" letter-spacing="1">STEP 2</text>
+<text x="318" y="65" font-size="16" font-weight="650" fill="#1A1D3A" text-anchor="start">Plan</text>
+<text x="270" y="96" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">synonyms, regions and</text>
+<text x="270" y="114" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">how recent, in one</text>
+<text x="270" y="132" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">small model call</text>
+<path d="M472 83 H487" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah0A9AB0)"/>
+<rect x="492" y="16" width="214" height="134" rx="14" fill="#FFFFFF" stroke="#E2E5EF" stroke-width="1" filter="url(#shadow)"/>
+<rect x="508" y="32" width="36" height="36" rx="10.8" fill="#E8F0FA"/>
+<g transform="translate(515.92 39.92) scale(0.84)" fill="none" stroke="#2A78D6" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="#2A78D6" stroke="none"/></g>
+<text x="556" y="47" font-size="10.5" font-weight="700" fill="#8A91AB" text-anchor="start" letter-spacing="1">STEP 3</text>
+<text x="556" y="65" font-size="16" font-weight="650" fill="#1A1D3A" text-anchor="start">Pick</text>
+<text x="508" y="96" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">matching articles,</text>
+<text x="508" y="114" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">newest first, a fair</text>
+<text x="508" y="132" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">share per region</text>
+<path d="M710 83 H725" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah0A9AB0)"/>
+<rect x="730" y="16" width="214" height="134" rx="14" fill="#FFFFFF" stroke="#E2E5EF" stroke-width="1" filter="url(#shadow)"/>
+<rect x="746" y="32" width="36" height="36" rx="10.8" fill="#E4F4F6"/>
+<g transform="translate(753.92 39.92) scale(0.84)" fill="none" stroke="#0A9AB0" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-8M12 20V5M19 20v-5"/></g>
+<text x="794" y="47" font-size="10.5" font-weight="700" fill="#8A91AB" text-anchor="start" letter-spacing="1">STEP 4</text>
+<text x="794" y="65" font-size="16" font-weight="650" fill="#1A1D3A" text-anchor="start">Count</text>
+<text x="746" y="96" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">figures counted</text>
+<text x="746" y="114" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">by code, never by</text>
+<text x="746" y="132" font-size="12.5" font-weight="400" fill="#596180" text-anchor="start">the model</text>
+<path d="M480 150 V176" fill="none" stroke="#0A9AB0" stroke-width="2" stroke-linecap="round" marker-end="url(#ah0A9AB0)"/>
+<rect x="16" y="180" width="928" height="364" rx="18" fill="#F6F7FB" stroke="#E8EAF2" stroke-width="1"/>
+<text x="36" y="210" font-size="12" font-weight="500" fill="#596180" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">$ dailyscout kb ask "Where is AI in healthcare going, and what can I</text>
+<text x="36" y="228" font-size="12" font-weight="500" fill="#596180" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">apply in Europe?"</text>
+<rect x="36" y="244" width="560" height="280" rx="14" fill="#FFFFFF" stroke="#E2E5EF" stroke-width="1" filter="url(#shadow)"/>
+<text x="56" y="274" font-size="14" font-weight="700" fill="#1A1D3A" text-anchor="start">Europe</text>
+<text x="56" y="298" font-size="12.5" font-weight="400" fill="#1A1D3A" text-anchor="start">Hospitals pilot AI triage under the new rules.</text>
+<rect x="327.75" y="285" width="25.8" height="22" rx="11" fill="#EFEBFC"/>
+<text x="340.65" y="299.6" font-size="10" font-weight="500" fill="#6B46E5" text-anchor="middle">3</text>
+<rect x="357.55" y="285" width="25.8" height="22" rx="11" fill="#EFEBFC"/>
+<text x="370.45" y="299.6" font-size="10" font-weight="500" fill="#6B46E5" text-anchor="middle">7</text>
+<text x="56" y="320" font-size="12.5" font-weight="400" fill="#1A1D3A" text-anchor="start">Regulators ask for human oversight of clinical AI.</text>
+<rect x="354.75" y="307" width="25.8" height="22" rx="11" fill="#EFEBFC"/>
+<text x="367.65" y="321.6" font-size="10" font-weight="500" fill="#6B46E5" text-anchor="middle">4</text>
+<text x="56" y="352" font-size="14" font-weight="700" fill="#1A1D3A" text-anchor="start">North America</text>
+<text x="56" y="376" font-size="12.5" font-weight="400" fill="#1A1D3A" text-anchor="start">Ambient note-taking spreads across clinics.</text>
+<rect x="320" y="363" width="25.8" height="22" rx="11" fill="#EFEBFC"/>
+<text x="332.9" y="377.6" font-size="10" font-weight="500" fill="#6B46E5" text-anchor="middle">2</text>
+<rect x="349.8" y="363" width="25.8" height="22" rx="11" fill="#EFEBFC"/>
+<text x="362.7" y="377.6" font-size="10" font-weight="500" fill="#6B46E5" text-anchor="middle">9</text>
+<rect x="56" y="398" width="520" height="108" rx="12" fill="#F3F0FD"/>
+<g transform="translate(68 412) scale(0.833333)" fill="none" stroke="#6B46E5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></g>
+<text x="96" y="427" font-size="10.5" font-weight="700" fill="#6B46E5" text-anchor="start" letter-spacing="0.8">SUGGESTION · AN INFERENCE, NOT ADVICE</text>
+<text x="76" y="456" font-size="12.5" font-weight="400" fill="#1A1D3A" text-anchor="start">Start with low-risk triage support, which the</text>
+<text x="76" y="476" font-size="12.5" font-weight="400" fill="#1A1D3A" text-anchor="start">European pilots show is approved fastest.</text>
+<rect x="326.5" y="463" width="25.8" height="22" rx="11" fill="#EFEBFC"/>
+<text x="339.4" y="477.6" font-size="10" font-weight="500" fill="#6B46E5" text-anchor="middle">3</text>
+<rect x="356.3" y="463" width="25.8" height="22" rx="11" fill="#EFEBFC"/>
+<text x="369.2" y="477.6" font-size="10" font-weight="500" fill="#6B46E5" text-anchor="middle">7</text>
+<rect x="616" y="244" width="308" height="280" rx="14" fill="#FFFFFF" stroke="#E2E5EF" stroke-width="1" filter="url(#shadow)"/>
+<text x="636" y="274" font-size="14" font-weight="700" fill="#1A1D3A" text-anchor="start">Figures</text>
+<text x="904" y="274" font-size="11" font-weight="500" fill="#8A91AB" text-anchor="end">counted by code</text>
+<text x="636" y="302" font-size="12" font-weight="500" fill="#596180" text-anchor="start">Europe</text>
+<text x="904" y="302" font-size="12" font-weight="700" fill="#1A1D3A" text-anchor="end">10</text>
+<rect x="636" y="310" width="268" height="8" rx="4" fill="#F6F7FB"/>
+<rect x="636" y="310" width="268" height="8" rx="4" fill="#2A78D6"/>
+<text x="636" y="342" font-size="12" font-weight="500" fill="#596180" text-anchor="start">North America</text>
+<text x="904" y="342" font-size="12" font-weight="700" fill="#1A1D3A" text-anchor="end">6</text>
+<rect x="636" y="350" width="268" height="8" rx="4" fill="#F6F7FB"/>
+<rect x="636" y="350" width="160.8" height="8" rx="4" fill="#0A9AB0"/>
+<text x="636" y="382" font-size="12" font-weight="500" fill="#596180" text-anchor="start">Asia-Pacific</text>
+<text x="904" y="382" font-size="12" font-weight="700" fill="#1A1D3A" text-anchor="end">3</text>
+<rect x="636" y="390" width="268" height="8" rx="4" fill="#F6F7FB"/>
+<rect x="636" y="390" width="80.4" height="8" rx="4" fill="#0A9AB0"/>
+<text x="636" y="422" font-size="12" font-weight="500" fill="#596180" text-anchor="start">Worldwide</text>
+<text x="904" y="422" font-size="12" font-weight="700" fill="#1A1D3A" text-anchor="end">1</text>
+<rect x="636" y="430" width="268" height="8" rx="4" fill="#F6F7FB"/>
+<rect x="636" y="430" width="26.8" height="8" rx="4" fill="#0A9AB0"/>
+<text x="636" y="474" font-size="12" font-weight="500" fill="#1A1D3A" text-anchor="start">Based on 20 articles.</text>
+<text x="636" y="494" font-size="12" font-weight="400" fill="#596180" text-anchor="start">No articles concern Sub-Saharan Africa.</text>
+<g transform="translate(266.25 557) scale(0.75)" fill="none" stroke="#0E9566" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16.2 9.5"/></g>
+<text x="292.25" y="570.5" font-size="12.5" font-weight="500" fill="#596180" text-anchor="start">Every sentence cites its articles; anything that cites none is dropped.</text>
+</svg>

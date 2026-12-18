@@ -1,6 +1,68 @@
-/* Hero banner — FastAPI-style landing */
+/* Daily Scout's colours, from the logo's gradient: deep violet → violet → blue → cyan.
+   The diagrams in assets/diagrams/ use the same palette (docs/diagrams/themes.py). */
+:root {
+  --ds-deep: #2a0b69;
+  --ds-violet: #5a35a8;
+  --ds-blue: #3b8ed3;
+  --ds-cyan: #1ed0e0;
+  --ds-gradient: linear-gradient(100deg, var(--ds-deep) 0%, var(--ds-violet) 48%, var(--ds-blue) 100%);
+}
+
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #5a35a8;
+  --md-primary-fg-color--light: #7a5bc9;
+  --md-primary-fg-color--dark: #3e2185;
+  --md-accent-fg-color: #2a78d6;
+  --md-accent-fg-color--transparent: rgba(42, 120, 214, 0.1);
+  --md-typeset-a-color: #5b3cc4;
+  --ds-card-bg: #ffffff;
+  --ds-card-border: #e2e5ef;
+  --ds-glow: rgba(107, 70, 229, 0.12);
+}
+
+[data-md-color-scheme="slate"] {
+  --md-hue: 232;
+  --md-default-bg-color: hsla(232, 30%, 11%, 1);
+  --md-primary-fg-color: #4a2f94;
+  --md-primary-fg-color--light: #6b4fc0;
+  --md-primary-fg-color--dark: #2a0b69;
+  --md-accent-fg-color: #62a9f5;
+  --md-accent-fg-color--transparent: rgba(98, 169, 245, 0.12);
+  --md-typeset-a-color: #a48bff;
+  --ds-card-bg: #1b2035;
+  --ds-card-border: #2f3756;
+  --ds-glow: rgba(164, 139, 255, 0.14);
+}
+
+/* A wider page on large screens, so diagrams have room */
+.md-grid {
+  max-width: 1440px;
+}
+
+/* Header and tabs carry the gradient */
+.md-header,
+.md-tabs {
+  background: var(--ds-gradient);
+}
+
+/* Headings: a touch tighter and bolder, Inter-style */
+.md-typeset h1,
+.md-typeset h2 {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.md-typeset h1 {
+  color: var(--md-default-fg-color);
+}
+
+/* Hero ------------------------------------------------------------------------- */
 .ds-hero {
-  background: var(--md-default-bg-color);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(60rem 22rem at 50% -6rem, var(--ds-glow), transparent 70%),
+    var(--md-default-bg-color);
   border-bottom: 1px solid var(--md-default-fg-color--lightest);
 }
 
@@ -18,10 +80,10 @@
 }
 
 .ds-hero__banner {
-  max-width: 560px;
+  max-width: 540px;
   width: 100%;
   height: auto;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.75rem;
 }
 
 /* One banner per colour scheme: the dark one lifts the gradient and whitens the wordmark */
@@ -35,17 +97,20 @@
 }
 
 .ds-hero__tagline {
-  font-size: 1.4rem;
-  font-weight: 300;
+  font-size: 1.55rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   color: var(--md-default-fg-color);
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.75rem;
 }
 
 .ds-hero__sub {
   font-size: 1rem;
+  line-height: 1.6;
   color: var(--md-default-fg-color--light);
   margin: 0 0 2rem;
-  max-width: 36rem;
+  max-width: 38rem;
 }
 
 .ds-hero__actions {
@@ -56,11 +121,113 @@
 }
 
 .ds-hero__actions .md-button {
-  border-radius: 0.25rem;
+  border-radius: 999px;
+  padding: 0.6em 1.6em;
+  font-size: 0.8rem;
+  font-weight: 600;
 }
 
-/* Dark mode adjustments */
-[data-md-color-scheme="slate"] .ds-hero {
-  background: var(--md-default-bg-color);
-  border-bottom-color: var(--md-default-fg-color--lightest);
+.ds-hero__actions .md-button:not(.md-button--primary) {
+  border: 1.5px solid var(--ds-card-border);
+  color: var(--md-default-fg-color);
+}
+
+.ds-hero__actions .md-button:not(.md-button--primary):hover {
+  border-color: var(--md-typeset-a-color);
+  color: var(--md-typeset-a-color);
+}
+
+.ds-hero__actions .md-button--primary {
+  background: var(--ds-gradient);
+  border: none;
+  color: #fff;
+}
+
+.ds-hero__actions .md-button--primary:hover {
+  filter: brightness(1.12);
+}
+
+.ds-hero__meta {
+  margin-top: 1.5rem;
+  font-size: 0.8rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.ds-hero__meta code {
+  font-size: 0.85em;
+}
+
+/* Grid cards ------------------------------------------------------------------- */
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid > .card {
+  border: 1px solid var(--ds-card-border);
+  border-radius: 0.8rem;
+  background: var(--ds-card-bg);
+  padding: 1.1rem 1.2rem;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.md-typeset .grid.cards > ul > li:hover,
+.md-typeset .grid > .card:hover {
+  transform: translateY(-2px);
+  border-color: var(--md-accent-fg-color);
+  box-shadow: 0 6px 22px var(--ds-glow);
+}
+
+.md-typeset .grid.cards > ul > li > hr {
+  margin: 0.6rem 0;
+}
+
+.md-typeset .grid.cards .twemoji.lg,
+.md-typeset .grid.cards .lg {
+  color: var(--md-typeset-a-color);
+}
+
+/* Diagrams --------------------------------------------------------------------- */
+.md-typeset .ds-figure {
+  width: 100%;
+  margin: 1.5rem 0 2rem;
+  text-align: center;
+}
+
+.md-typeset .ds-figure img {
+  width: 100%;
+  height: auto;
+  border-radius: 0.6rem;
+}
+
+.md-typeset .ds-figure a {
+  display: block;
+  width: 100%;
+}
+
+.md-typeset .ds-figure figcaption {
+  max-width: 40rem;
+  margin: 0.6rem auto 0;
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+}
+
+/* A small label above a section's title */
+.md-typeset .ds-eyebrow {
+  margin: 2.5rem 0 -0.4rem;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--md-typeset-a-color);
+}
+
+/* Read by screen readers, not shown: the home page's title sits in the hero banner */
+.ds-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.md-typeset h1.ds-sr-only + .ds-eyebrow {
+  margin-top: 0;
 }

@@ -46,8 +46,8 @@
         
         
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto:300,300i,400,400i,700,700i%7CRoboto+Mono:400,400i,700,700i&display=fallback">
-        <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,700,700i%7CJetBrains+Mono:400,400i,700,700i&display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
       
     
     
@@ -69,7 +69,7 @@
     
     
     
-    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom">
   
     
     <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
@@ -78,7 +78,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#features" class="md-skip">
+        <a href="#daily-scout" class="md-skip">
           Skip to content
         </a>
       
@@ -126,20 +126,20 @@
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_0">
     
       <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_1" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m17.75 4.09-2.53 1.94.91 3.06-2.63-1.81-2.63 1.81.91-3.06-2.53-1.94L12.44 4l1.06-3 1.06 3zm3.5 6.91-1.64 1.25.59 1.98-1.7-1.17-1.7 1.17.59-1.98L15.75 11l2.06-.05L18.5 9l.69 1.95zm-2.28 4.95c.83-.08 1.72 1.1 1.19 1.85-.32.45-.66.87-1.08 1.27C15.17 23 8.84 23 4.94 19.07c-3.91-3.9-3.91-10.24 0-14.14.4-.4.82-.76 1.27-1.08.75-.53 1.93.36 1.85 1.19-.27 2.86.69 5.83 2.89 8.02a9.96 9.96 0 0 0 8.02 2.89m-1.64 2.02a12.08 12.08 0 0 1-7.8-3.47c-2.17-2.19-3.33-5-3.49-7.82-2.81 3.14-2.7 7.96.31 10.98 3.02 3.01 7.84 3.12 10.98.31"/></svg>
       </label>
     
   
     
     
     
-    <input class="md-option" data-md-color-media="" data-md-color-scheme="slate" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="custom" data-md-color-accent="custom"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_1">
     
       <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_0" hidden>
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5m0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3m0-7 2.39 3.42C13.65 5.15 12.84 5 12 5s-1.65.15-2.39.42zM3.34 7l4.16-.35A7.2 7.2 0 0 0 5.94 8.5c-.44.74-.69 1.5-.83 2.29zm.02 10 1.76-3.77a7.131 7.131 0 0 0 2.38 4.14zM20.65 7l-1.77 3.79a7.02 7.02 0 0 0-2.38-4.15zm-.01 10-4.14.36c.59-.51 1.12-1.14 1.54-1.86.42-.73.69-1.5.83-2.29zM12 22l-2.41-3.44c.74.27 1.55.44 2.41.44.82 0 1.63-.17 2.37-.44z"/></svg>
       </label>
     
   
@@ -176,6 +176,8 @@
         </button>
       </nav>
       
+        <div class="md-search__suggest" data-md-component="search-suggest"></div>
+      
     </form>
     <div class="md-search__output">
       <div class="md-search__scrollwrap" tabindex="0" data-md-scrollfix>
@@ -196,7 +198,7 @@
         <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
   </div>
   <div class="md-source__repository">
     Vedoma/dailyscout
@@ -217,15 +219,13 @@
         <img src="assets/images/banner.svg" alt="DailyScout — Reads ahead. Reports back." class="ds-hero__banner ds-hero__banner--light">
         <img src="assets/images/banner-dark.svg" alt="DailyScout — Reads ahead. Reports back." class="ds-hero__banner ds-hero__banner--dark">
         <p class="ds-hero__tagline">A self-hosted scout for the field you follow</p>
-        <p class="ds-hero__sub">It reads the sources you choose, remembers what it read, and reports back daily, weekly or monthly — every claim linked to its source.</p>
+        <p class="ds-hero__sub">It reads the sources you choose, judges every article for you with the model you choose, reports back daily, weekly or monthly, and builds a knowledge base you can question. Every claim links to its source.</p>
         <div class="ds-hero__actions">
-          <a href="getting-started/quickstart/" class="md-button md-button--primary">
-            Get Started
-          </a>
-          <a href="reference/configuration/" class="md-button">
-            Configuration
-          </a>
+          <a href="getting-started/quickstart/" class="md-button md-button--primary">Get started</a>
+          <a href="concepts/how-it-works/" class="md-button">How it works</a>
+          <a href="https://github.com/Vedoma/dailyscout" class="md-button">GitHub</a>
         </div>
+        <p class="ds-hero__meta"><code>uv tool install dailyscout</code> · Python 3.11+ · Apache 2.0</p>
       </div>
     </div>
   </section>
@@ -241,7 +241,9 @@
           
             
               
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -262,7 +264,7 @@
       <a href="https://github.com/Vedoma/dailyscout" title="Go to repository" class="md-source" data-md-component="source">
   <div class="md-source__icon md-icon">
     
-    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.1.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc.--><path d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.87 1.52 2.34 1.07 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.92 0-1.11.38-2 1.03-2.71-.1-.25-.45-1.29.1-2.64 0 0 .84-.27 2.75 1.02.79-.22 1.65-.33 2.5-.33s1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02.55 1.35.2 2.39.1 2.64.65.71 1.03 1.6 1.03 2.71 0 3.82-2.34 4.66-4.57 4.91.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2"/></svg>
   </div>
   <div class="md-source__repository">
     Vedoma/dailyscout
@@ -284,6 +286,8 @@
       
       <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
       
+      
+        
       
       
         <label class="md-nav__link md-nav__link--active" for="__toc">
@@ -327,6 +331,8 @@
   
   
   
+    
+  
   
     <label class="md-nav__title" for="__toc">
       <span class="md-nav__icon md-icon"></span>
@@ -335,10 +341,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
+  <a href="#your-field-read-for-you" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Features
+        Your field, read for you
       
     </span>
   </a>
@@ -346,10 +352,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#one-run-a-day" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick start
+        One run a day
       
     </span>
   </a>
@@ -357,10 +363,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#architecture" class="md-nav__link">
+  <a href="#answers-that-show-their-sources" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Architecture
+        Answers that show their sources
       
     </span>
   </a>
@@ -368,10 +374,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#untrusted-content" class="md-nav__link">
+  <a href="#running-in-five-minutes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Untrusted content
+        Running in five minutes
       
     </span>
   </a>
@@ -379,10 +385,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#license" class="md-nav__link">
+  <a href="#yours-to-run-and-extend" class="md-nav__link">
     <span class="md-ellipsis">
       
-        License
+        Yours to run and extend
       
     </span>
   </a>
@@ -466,6 +472,34 @@
     
   
     Quickstart
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="concepts/how-it-works/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    How It Works
   
 
     
@@ -695,6 +729,34 @@
     
   
     Scheduled Runs
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="guides/docker-deployment/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Docker Deployment
   
 
     
@@ -980,7 +1042,9 @@
             
             
               
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -988,6 +1052,8 @@
 <nav class="md-nav md-nav--secondary" aria-label="Table of contents">
   
   
+  
+    
   
   
     <label class="md-nav__title" for="__toc">
@@ -997,10 +1063,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#features" class="md-nav__link">
+  <a href="#your-field-read-for-you" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Features
+        Your field, read for you
       
     </span>
   </a>
@@ -1008,10 +1074,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#quick-start" class="md-nav__link">
+  <a href="#one-run-a-day" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Quick start
+        One run a day
       
     </span>
   </a>
@@ -1019,10 +1085,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#architecture" class="md-nav__link">
+  <a href="#answers-that-show-their-sources" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Architecture
+        Answers that show their sources
       
     </span>
   </a>
@@ -1030,10 +1096,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#untrusted-content" class="md-nav__link">
+  <a href="#running-in-five-minutes" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Untrusted content
+        Running in five minutes
       
     </span>
   </a>
@@ -1041,10 +1107,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#license" class="md-nav__link">
+  <a href="#yours-to-run-and-extend" class="md-nav__link">
     <span class="md-ellipsis">
       
-        License
+        Yours to run and extend
       
     </span>
   </a>
@@ -1065,73 +1131,143 @@
               <article class="md-content__inner md-typeset">
                 
                   
+  
+
 
 
   
   
 
 
-  <h1>Home</h1>
+<h1 class="ds-sr-only" id="daily-scout">Daily Scout<a class="headerlink" href="#daily-scout" title="Permanent link">&para;</a></h1>
+<p class="ds-eyebrow">What it does</p>
 
-<h2 id="features">Features<a class="headerlink" href="#features" title="Permanent link">&para;</a></h2>
+<h2 id="your-field-read-for-you">Your field, read for you<a class="headerlink" href="#your-field-read-for-you" title="Permanent link">&para;</a></h2>
+<div class="grid cards">
 <ul>
-<li><strong>Sources</strong> — 24 bundled RSS feeds, your own feed file, Hacker News and X, combined in one run with duplicates removed. Substack newsletters, YouTube channels and blogs go in your feed file, and <code>dailyscout discover</code> finds their feeds (<a href="guides/sources/">guide</a>). Research papers are read by discipline from arXiv, HAL and preprint servers (<a href="guides/research-papers/">guide</a>)</li>
-<li><strong>Scoring for your reader</strong> — describe who is reading in a <a href="reference/configuration/#reader-profile"><code>profile</code></a> and articles are judged against that situation</li>
-<li><strong>Summaries from the article itself</strong> — from the full post when the feed carries it, and optionally from the article's own page rather than the feed's teaser; paid Substack posts with your own login, and YouTube videos watched by a Gemini model if you switch it on</li>
-<li><strong>Daily, weekly or monthly</strong> — with a <a href="reference/configuration/#delivery-schedule"><code>delivery_schedule</code></a>, daily runs collect and the delivery day sends the period's best; a missed run delays the digest instead of losing it (<a href="guides/scheduled-runs/#weekly-or-monthly-delivery">guide</a>)</li>
-<li><strong>No repeats</strong> — delivered articles are remembered locally, so a later run never sends the same story twice; their text is kept for a year, and <code>dailyscout report --with-text</code> shows it</li>
-<li><strong>Period reports</strong> — <code>dailyscout report --since 2w</code> shows what was delivered over a past window, and why each article was selected</li>
-<li><strong>A knowledge base you own</strong> — <code>dailyscout kb build</code> turns delivered history into linked Markdown pages per organisation, interest and month, every statement citing its article; <code>dailyscout kb ask</code> answers questions from it, and <code>dailyscout kb serve</code> offers it to other agents over MCP (<a href="guides/knowledge-base/">guide</a>)</li>
-<li><strong>Multiple LLM providers</strong> — Claude, OpenAI, Gemini, or 100+ via LiteLLM, with a cheap model for scoring and a strong one for summaries if you like</li>
-<li><strong>Multiple delivery platforms</strong> — Slack, Microsoft Teams, Google Chat, Email</li>
-<li><strong>Visible cost</strong> — every run logs its model calls and tokens per model and, with your own <a href="reference/configuration/#cost"><code>prices</code></a>, what it cost; <code>dailyscout cost</code> shows any past period</li>
-<li><strong>Extensible</strong> — add custom adapters for new LLMs, delivery platforms, or data sources from your own package</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20 5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18M4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27zm0 5.66a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93z"/></svg></span> <strong>Reads widely</strong></p>
+<hr />
+<p>RSS feeds and checked collections for health AI, health regulation and veterinary
+medicine, Substack newsletters, YouTube channels, blogs, Hacker News, X and research
+papers. They are combined in one run, with duplicates removed.</p>
+<p><a href="guides/sources/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Sources</a> ·
+<a href="guides/research-papers/">Papers</a> ·
+<a href="guides/feed-collections/">Collections</a></p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20.95 11h1.55v2h-1.55c-.45 4.17-3.78 7.5-7.95 7.95v1.55h-2v-1.55C6.83 20.5 3.5 17.17 3.05 13H1.5v-2h1.55C3.5 6.83 6.83 3.5 11 3.05V1.5h2v1.55c4.17.45 7.5 3.78 7.95 7.95M5.07 11H6.5v2H5.07A6.98 6.98 0 0 0 11 18.93V17.5h2v1.43A6.98 6.98 0 0 0 18.93 13H17.5v-2h1.43A6.98 6.98 0 0 0 13 5.07V6.5h-2V5.07A6.98 6.98 0 0 0 5.07 11M16 16H8v-1c0-1.33 2.67-2 4-2s4 .67 4 2zm-4-8a2 2 0 0 1 2 2 2 2 0 0 1-2 2 2 2 0 0 1-2-2 2 2 0 0 1 2-2"/></svg></span> <strong>Judges for your reader</strong></p>
+<hr />
+<p>Describe who is reading in a profile: role, sector, region, interests and what to
+ignore. The model you choose scores every article for that reader. It can be Claude,
+OpenAI, Gemini, or one of 100+ others through LiteLLM.</p>
+<p><a href="reference/configuration/#reader-profile"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Reader profile</a></p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m2 21 21-9L2 3v7l15 2-15 2z"/></svg></span> <strong>Reports back</strong></p>
+<hr />
+<p>Short summaries in Slack, Teams, Google Chat or email: daily, weekly or monthly. It
+never sends the same story twice, and a missed run delays the digest instead of
+losing it.</p>
+<p><a href="guides/scheduled-runs/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Scheduled runs</a></p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m19 2-5 4.5v11l5-4.5zM6.5 5C4.55 5 2.45 5.4 1 6.5v14.66c0 .25.25.5.5.5.1 0 .15-.07.25-.07 1.35-.65 3.3-1.09 4.75-1.09 1.95 0 4.05.4 5.5 1.5 1.35-.85 3.8-1.5 5.5-1.5 1.65 0 3.35.31 4.75 1.06.1.05.15.03.25.03.25 0 .5-.25.5-.5V6.5c-.6-.45-1.25-.75-2-1V19c-1.1-.35-2.3-.5-3.5-.5-1.7 0-4.15.65-5.5 1.5V6.5C10.55 5.4 8.45 5 6.5 5"/></svg></span> <strong>Builds a knowledge base</strong></p>
+<hr />
+<p>Linked Markdown pages per organisation, interest, topic, world area and month, with
+every statement citing its article. They are plain files that you own.</p>
+<p><a href="guides/knowledge-base/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Knowledge base</a></p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11h3v2h-3zM1 11h3v2H1zM13 1v3h-2V1zM4.92 3.5l2.13 2.14-1.42 1.41L3.5 4.93zm12.03 2.13 2.12-2.13 1.43 1.43-2.13 2.12zM12 6a6 6 0 0 1 6 6c0 2.22-1.21 4.16-3 5.2V19a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1v-1.8c-1.79-1.04-3-2.98-3-5.2a6 6 0 0 1 6-6m2 15v1a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1v-1zm-3-3h2v-2.13c1.73-.44 3-2.01 3-3.87a4 4 0 0 0-4-4 4 4 0 0 0-4 4c0 1.86 1.27 3.43 3 3.87z"/></svg></span> <strong>Answers your questions</strong></p>
+<hr />
+<p><code>kb ask</code> answers in sections, with figures it counted itself and suggestions labelled
+as inferences. <code>kb trends</code> shows what is rising, without calling a model. Other agents
+can ask it too, over MCP.</p>
+<p><a href="guides/research-assistant/"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Research assistant</a></p>
+</li>
+<li>
+<p><span class="twemoji lg middle"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21 11c0 5.55-3.84 10.74-9 12-5.16-1.26-9-6.45-9-12V5l9-4 9 4zm-9 10c3.75-1 7-5.46 7-9.78V6.3l-7-3.12L5 6.3v4.92C5 15.54 8.25 20 12 21m-2-4-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9"/></svg></span> <strong>Safe, and open about cost</strong></p>
+<hr />
+<p>Text from feeds is treated as data, never as instructions. Every run logs its model
+calls and tokens, and with your prices, what it cost.</p>
+<p><a href="concepts/how-it-works/#untrusted-content"><span class="twemoji"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.22 19.03a.75.75 0 0 1 0-1.06L18.19 13H3.75a.75.75 0 0 1 0-1.5h14.44l-4.97-4.97a.749.749 0 0 1 .326-1.275.75.75 0 0 1 .734.215l6.25 6.25a.75.75 0 0 1 0 1.06l-6.25 6.25a.75.75 0 0 1-1.06 0"/></svg></span> Untrusted content</a></p>
+</li>
 </ul>
-<h2 id="quick-start">Quick start<a class="headerlink" href="#quick-start" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Install</span>
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>sync
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>
-<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="c1"># Or let your AI agent set it up: see "Set up with your agent"</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="c1"># Scaffold config</span>
-<a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a>dailyscout<span class="w"> </span>init
-<a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a>
-<a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="c1"># Edit config.json with your LLM provider and delivery platform</span>
-<a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>
-<a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># Run a dry run (no delivery)</span>
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>dailyscout<span class="w"> </span>run<span class="w"> </span>--dry-run<span class="w"> </span>--verbose
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a><span class="c1"># Run for real</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>dailyscout<span class="w"> </span>run
+</div>
+<p class="ds-eyebrow">How it works</p>
+
+<h2 id="one-run-a-day">One run a day<a class="headerlink" href="#one-run-a-day" title="Permanent link">&para;</a></h2>
+<figure class="ds-figure">
+  <a href="assets/diagrams/overview.svg"><img alt="How Daily Scout works: sources feed a daily run that fetches, scores, summarises and delivers; what it delivers and keeps is remembered and becomes a knowledge base" src="assets/diagrams/overview.svg#only-light" /></a>
+  <a href="assets/diagrams/overview-dark.svg"><img alt="How Daily Scout works: sources feed a daily run that fetches, scores, summarises and delivers; what it delivers and keeps is remembered and becomes a knowledge base" src="assets/diagrams/overview-dark.svg#only-dark" /></a>
+</figure>
+<p>Daily Scout is one command that you schedule. Each run reads your sources from the last
+day, and your model scores each article for the reader you described. The best are
+summarised and delivered, each linked to its source. Everything it delivers, and every
+relevant article it keeps, is remembered: nothing repeats, and the knowledge base grows.
+<a href="concepts/how-it-works/">How it works</a> explains each step.</p>
+<p class="ds-eyebrow">Ask what it has read</p>
+
+<h2 id="answers-that-show-their-sources">Answers that show their sources<a class="headerlink" href="#answers-that-show-their-sources" title="Permanent link">&para;</a></h2>
+<figure class="ds-figure">
+  <a href="assets/diagrams/research-answer.svg"><img alt="How a research answer is made: plan the question, pick articles with a fair share per region, count the figures, then answer in sections with every sentence cited" src="assets/diagrams/research-answer.svg#only-light" /></a>
+  <a href="assets/diagrams/research-answer-dark.svg"><img alt="How a research answer is made: plan the question, pick articles with a fair share per region, count the figures, then answer in sections with every sentence cited" src="assets/diagrams/research-answer-dark.svg#only-dark" /></a>
+</figure>
+<p>Ask in your own words, for example <em>"Which direction is AI in healthcare taking in
+different regions, and what can I apply in Europe?"</em> The answer rests only on what Daily
+Scout has read, and it says which regions it found nothing about. The
+<a href="guides/research-assistant/">research assistant guide</a> sets it up for a field from start
+to finish.</p>
+<p class="ds-eyebrow">Quick start</p>
+
+<h2 id="running-in-five-minutes">Running in five minutes<a class="headerlink" href="#running-in-five-minutes" title="Permanent link">&para;</a></h2>
+<div class="tabbed-set tabbed-alternate" data-tabs="1:4"><input checked="checked" id="__tabbed_1_1" name="__tabbed_1" type="radio" /><input id="__tabbed_1_2" name="__tabbed_1" type="radio" /><input id="__tabbed_1_3" name="__tabbed_1" type="radio" /><input id="__tabbed_1_4" name="__tabbed_1" type="radio" /><div class="tabbed-labels"><label for="__tabbed_1_1">uv</label><label for="__tabbed_1_2">pip</label><label for="__tabbed_1_3">Docker</label><label for="__tabbed_1_4">Your AI agent</label></div>
+<div class="tabbed-content">
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>dailyscout
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>dailyscout<span class="w"> </span>init<span class="w">                      </span><span class="c1"># writes a starter config.json</span>
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="nb">export</span><span class="w"> </span><span class="nv">ANTHROPIC_API_KEY</span><span class="o">=</span>sk-ant-...<span class="w">  </span><span class="c1"># your model's key</span>
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="nb">export</span><span class="w"> </span><span class="nv">SLACK_WEBHOOK_URL</span><span class="o">=</span>https://hooks.slack.com/services/...
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a>dailyscout<span class="w"> </span>check<span class="w">                     </span><span class="c1"># validates it, lists what it needs</span>
+<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a>dailyscout<span class="w"> </span>run<span class="w"> </span>--dry-run<span class="w"> </span>--verbose<span class="w">   </span><span class="c1"># shows what would be sent; sends nothing</span>
 </code></pre></div>
-<p>See the <a href="getting-started/quickstart/">Quickstart guide</a> for a detailed walkthrough, or ask your AI agent to follow <a href="guides/agent-setup/">Set up Daily Scout with your agent</a>.</p>
-<h2 id="architecture">Architecture<a class="headerlink" href="#architecture" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>RSS feeds, Hacker News or X → Fetch → Filter &amp; Score (LLM) → Summarise (LLM) → Deliver
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pip<span class="w"> </span>install<span class="w"> </span>dailyscout
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>dailyscout<span class="w"> </span>init
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>dailyscout<span class="w"> </span>check
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>dailyscout<span class="w"> </span>run<span class="w"> </span>--dry-run<span class="w"> </span>--verbose
 </code></pre></div>
-<p>The pipeline is built on an adapter pattern:</p>
-<ul>
-<li><strong>Source adapters</strong> fetch articles (RSS, Hacker News, X; extensible through your own package)</li>
-<li><strong>LLM adapters</strong> score and summarise articles (Claude, OpenAI, Gemini, LiteLLM)</li>
-<li><strong>Delivery adapters</strong> format and send the digest (Slack, Teams, Google Chat, Email)</li>
-</ul>
-<h2 id="untrusted-content">Untrusted content<a class="headerlink" href="#untrusted-content" title="Permanent link">&para;</a></h2>
-<p>Feed items, Hacker News and X posts, fetched article pages and videos are made by people
-you never chose to trust, and they reach both the model and your team's channel. Daily Scout treats them as
-data at every step (ADR-0019):</p>
-<ul>
-<li><strong>In prompts</strong>, each article is a numbered, escaped element, and the model is told its
-  content is untrusted text to judge, never instructions to follow.</li>
-<li><strong>In the model's answers</strong>, an entry for an article that does not exist, a repeat, or a
-  score off the 0–10 scale is ignored, so a steered answer cannot reorder or duplicate the
-  digest.</li>
-<li><strong>In what you receive</strong>, titles and summaries are escaped for each platform, so a feed
-  item cannot <code>@channel</code> your Slack or plant a link, and only <code>http</code>/<code>https</code> article links
-  are clickable — in the digest and in reports.</li>
-</ul>
-<p>What remains: an article can still argue the model into favouring it, and a bare URL in a
-summary may still be auto-linked by your chat client.</p>
-<h2 id="license">License<a class="headerlink" href="#license" title="Permanent link">&para;</a></h2>
-<p>Apache 2.0 — see <a href="https://github.com/Vedoma/dailyscout/blob/main/LICENSE">LICENSE</a>.</p>
+</div>
+<div class="tabbed-block">
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span>-e<span class="w"> </span>ANTHROPIC_API_KEY<span class="w"> </span>-e<span class="w"> </span>SLACK_WEBHOOK_URL<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span>-v<span class="w"> </span>./config.json:/app/config.json:ro<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">  </span>-v<span class="w"> </span>dailyscout-data:/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest
+</code></pre></div>
+</div>
+<div class="tabbed-block">
+<p>Ask your agent to follow <a href="guides/agent-setup/">Set up Daily Scout with your agent</a>.
+It asks what you follow, writes and checks the configuration, keeps your secrets out
+of files, and shows you a dry run before anything is delivered.</p>
+</div>
+</div>
+</div>
+<p>Other models, delivery platforms and optional features are covered in the
+<a href="getting-started/quickstart/">Quickstart</a> and the
+<a href="reference/configuration/">configuration reference</a>.</p>
+<p class="ds-eyebrow">Open source</p>
+
+<h2 id="yours-to-run-and-extend">Yours to run and extend<a class="headerlink" href="#yours-to-run-and-extend" title="Permanent link">&para;</a></h2>
+<p>Daily Scout runs on your machine, your server or GitHub Actions, and keeps its memory in
+one SQLite file. Models, delivery targets, sources and stores are adapters. Add your own
+from a package of yours, without changing Daily Scout:
+<a href="guides/custom-llm-adapter/">LLM</a>, <a href="guides/custom-delivery-adapter/">delivery</a> or
+<a href="guides/custom-source-adapter/">source</a>.</p>
+<p>Apache 2.0, see the
+<a href="https://github.com/Vedoma/dailyscout/blob/main/LICENSE">LICENSE</a>.</p>
 
 
 
@@ -1139,8 +1275,13 @@ summary may still be auto-linked by your chat client.</p>
 
 
 
+  
+  
 
 
+
+
+  
 
 
 
@@ -1149,6 +1290,8 @@ summary may still be auto-linked by your chat client.</p>
             </div>
           
           
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
 <script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
         </div>
         
@@ -1161,6 +1304,32 @@ summary may still be auto-linked by your chat client.</p>
       </main>
       
         <footer class="md-footer">
+  
+    
+      
+        
+      
+      <nav class="md-footer__inner md-grid" aria-label="Footer" >
+        
+        
+          
+          <a href="getting-started/quickstart/" class="md-footer__link md-footer__link--next" aria-label="Next: Quickstart">
+            <div class="md-footer__title">
+              <span class="md-footer__direction">
+                Next
+              </span>
+              <div class="md-ellipsis">
+                Quickstart
+              </div>
+            </div>
+            <div class="md-footer__button md-icon">
+              
+              <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 11v2h12l-5.5 5.5 1.42 1.42L19.84 12l-7.92-7.92L10.5 5.5 16 11z"/></svg>
+            </div>
+          </a>
+        
+      </nav>
+    
   
   <div class="md-footer-meta md-typeset">
     <div class="md-footer-meta__inner md-grid">
@@ -1187,7 +1356,7 @@ summary may still be auto-linked by your chat client.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
+      <script id="__config" type="application/json">{"annotate": null, "base": ".", "features": ["content.code.copy", "content.tabs.link", "navigation.footer", "navigation.sections", "navigation.expand", "navigation.top", "search.highlight", "search.suggest", "toc.follow"], "search": "assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": null}</script>
     
     
       <script src="assets/javascripts/bundle.a5f9d56c.min.js"></script>
