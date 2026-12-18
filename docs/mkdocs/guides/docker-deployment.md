@@ -60,7 +60,7 @@ The container expects two things:
 
 Copy `config.example.json` from the repository, edit it, and mount it
 into the container. See the
-[configuration reference](../reference/) for all available options.
+[configuration reference](../reference/configuration.md) for all available options.
 
 ### Environment Variables
 
@@ -154,7 +154,7 @@ Use explicit version tags in production to avoid unexpected changes:
 
 ```bash
 # Exact version
-docker pull ghcr.io/vedoma/dailyscout:0.8.0
+docker pull ghcr.io/vedoma/dailyscout:0.8.1
 
 # Major.minor (receives patch updates)
 docker pull ghcr.io/vedoma/dailyscout:0.8

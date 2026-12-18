@@ -25,6 +25,11 @@ that is pruned automatically after a successful run.
 
 ## Weekly or monthly delivery
 
+<figure class="ds-figure" markdown="span">
+  [![Daily, each run sends a digest. Weekly, runs collect relevant articles until the delivery day; a missed Monday run is delivered by Tuesday's run](../assets/diagrams/schedule.svg#only-light)](../assets/diagrams/schedule.svg)
+  [![Daily, each run sends a digest. Weekly, runs collect relevant articles until the delivery day; a missed Monday run is delivered by Tuesday's run](../assets/diagrams/schedule-dark.svg#only-dark)](../assets/diagrams/schedule-dark.svg)
+</figure>
+
 Keep running Daily Scout **every day**, even if you want your news weekly or monthly. Set
 `delivery_schedule` and every run collects; the first run on or after the delivery day sends
 the period's best articles:

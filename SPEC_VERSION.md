@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.116 |
+| **Spec Version** | 1.117 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-18 |
 | **Spec Owner** | Vedoma |
@@ -153,6 +153,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.114 | AMEND-2026-12-17-11 | 2026-12-17 | Vedoma | CHANGE-0017, eleventh slice: the health-AI, health-regulation and veterinary collections | TASK-106 |
 | 1.115 | AMEND-2026-12-18-01 | 2026-12-18 | Vedoma | CHANGE-0017 delivered: a research assistant; spec audited; M12 met in code | TASK-097 … TASK-109 |
 | 1.116 | AMEND-2026-12-18-02 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.0 | — |
+| 1.117 | AMEND-2026-12-18-03 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.1 | — |
+
+### AMEND-2026-12-18-03
+
+- **Version bump:** 1.116 → 1.117
+- **Change:** api-contracts §5 names the current package version; it is now `0.8.1`, a patch
+  release under ADR-0018 that changes only the documentation (README, site, diagrams) and
+  no public surface.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-18-02
 

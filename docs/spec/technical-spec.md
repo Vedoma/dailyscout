@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.116 | **Status:** Draft | **Last Updated:** 2026-12-18
+**Version:** 1.117 | **Status:** Draft | **Last Updated:** 2026-12-18
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1535,6 +1535,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.117 | 2026-12-18 | AMEND-2026-12-18-03: api-contracts §5 — version 0.8.1 (no technical-spec section changed). |
 | 1.116 | 2026-12-18 | AMEND-2026-12-18-02: api-contracts §5 — version 0.8.0 (no technical-spec section changed). |
 | 1.115 | 2026-12-18 | AMEND-2026-12-18-01: CHANGE-0017 delivered — a research assistant; spec audited (§1, §2.1, §2.4, §2.8, §4.3). |
 | 1.114 | 2026-12-17 | AMEND-2026-12-17-11: (CHANGE-0017): §2.3 — three feed collections. |

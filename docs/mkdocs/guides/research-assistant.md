@@ -90,6 +90,11 @@ dailyscout kb ask "Which direction is AI in healthcare taking in different regio
 What happens, in short (the [knowledge base guide](knowledge-base.md#asking-it-a-question)
 has the detail):
 
+<figure class="ds-figure" markdown="span">
+  [![A question is planned, articles are picked with a fair share per region, figures are counted by code, and the answer comes in sections with every sentence cited and suggestions labelled as inferences](../assets/diagrams/research-answer.svg#only-light)](../assets/diagrams/research-answer.svg)
+  [![A question is planned, articles are picked with a fair share per region, figures are counted by code, and the answer comes in sections with every sentence cited and suggestions labelled as inferences](../assets/diagrams/research-answer-dark.svg#only-dark)](../assets/diagrams/research-answer-dark.svg)
+</figure>
+
 - One small call **plans the search**: synonyms and related terms (*companion animals*,
   *canine*, *feline*), the regions the question compares, how recent the articles should be
   (*current* might mean the last year), and whether you ask what to do.
