@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="title desc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">Adapters and plugins</title>
+<desc id="desc">The pipeline names no adapter. It asks four registries, for sources, language models, delivery and stores, for the names in your configuration. Built-ins register lazily, so a provider you do not use is never imported. Your own package adds a name through a Python entry point, without changing Daily Scout.</desc>
+<defs><filter id="shadow" x="-8%" y="-8%" width="116%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#000000" flood-opacity="0.35"/></filter><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="0"><stop offset="0" stop-color="#A48BFF"/><stop offset="0.55" stop-color="#62A9F5"/><stop offset="1" stop-color="#32D3E5"/></linearGradient><marker id="ahA48BFF" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#A48BFF"/></marker><marker id="ah43D29B" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#43D29B"/></marker></defs>
+<rect x="16" y="16" width="248" height="420" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="36" y="46" font-size="11" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1.2">DAILY SCOUT CORE</text>
+<rect x="32" y="56" width="216" height="168" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="48" y="72" width="36" height="36" rx="10.8" fill="#36355D"/>
+<g transform="translate(55.92 79.92) scale(0.84)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3v5M15 3v5M6 8h12v3a6 6 0 0 1-12 0zM12 17v4"/></g>
+<text x="96" y="88" font-size="14" font-weight="650" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">pipeline.py</text>
+<text x="96" y="106" font-size="11.5" font-weight="400" fill="#A6ADC9" text-anchor="start">names no adapter</text>
+<text x="48" y="146" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Fetch, score, summarise</text>
+<text x="48" y="164" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">and deliver, through the</text>
+<text x="48" y="182" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">interface each adapter</text>
+<text x="48" y="200" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">implements</text>
+<rect x="32" y="240" width="216" height="180" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<text x="48" y="266" font-size="12" font-weight="650" fill="#A6ADC9" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">config.json</text>
+<text x="48" y="292" font-size="10.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">{</text>
+<text x="48" y="313" font-size="10.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve">  "source": ["rss", "papers"],</text>
+<text x="48" y="334" font-size="10.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve">  "llm_provider": "claude",</text>
+<text x="48" y="355" font-size="10.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve">  "delivery_platform": "slack"</text>
+<text x="48" y="376" font-size="10.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">}</text>
+<rect x="296" y="16" width="384" height="420" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="316" y="46" font-size="11" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1.2">REGISTRIES · CHOSEN BY NAME</text>
+<rect x="312" y="56" width="352" height="82" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="328" y="70" width="30" height="30" rx="9" fill="#36355D"/>
+<g transform="translate(334.6 76.6) scale(0.7)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="1.6" fill="#A48BFF" stroke="none"/><path d="M5 11a8 8 0 0 1 8 8M5 5a14 14 0 0 1 14 14"/></g>
+<text x="370" y="84" font-size="14" font-weight="650" fill="#ECEEFB" text-anchor="start">Sources</text>
+<text x="648" y="84" font-size="10.5" font-weight="500" fill="#757D9B" text-anchor="end" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">dailyscout.sources</text>
+<rect x="328" y="104" width="39.9584" height="23" rx="11.5" fill="#36355D"/>
+<text x="347.979" y="119.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">rss</text>
+<rect x="373.958" y="104" width="89.9776" height="23" rx="11.5" fill="#36355D"/>
+<text x="418.947" y="119.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">hackernews</text>
+<rect x="469.936" y="104" width="26.6528" height="23" rx="11.5" fill="#36355D"/>
+<text x="483.262" y="119.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">x</text>
+<rect x="502.589" y="104" width="59.9168" height="23" rx="11.5" fill="#36355D"/>
+<text x="532.547" y="119.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">papers</text>
+<rect x="568.506" y="104" width="54" height="23" rx="11.5" fill="#1B2035" stroke="#757D9B" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="595.506" y="119.5" font-size="11" font-weight="500" fill="#A6ADC9" text-anchor="middle">+ yours</text>
+<rect x="312" y="150" width="352" height="82" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="328" y="164" width="30" height="30" rx="9" fill="#36355D"/>
+<g transform="translate(334.6 170.6) scale(0.7)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m11 3 1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="m18.5 15 .8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></g>
+<text x="370" y="178" font-size="14" font-weight="650" fill="#ECEEFB" text-anchor="start">Language models</text>
+<text x="648" y="178" font-size="10.5" font-weight="500" fill="#757D9B" text-anchor="end" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">dailyscout.llm</text>
+<rect x="328" y="198" width="56.96" height="23" rx="11.5" fill="#36355D"/>
+<text x="356.48" y="213.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">claude</text>
+<rect x="390.96" y="198" width="56.96" height="23" rx="11.5" fill="#36355D"/>
+<text x="419.44" y="213.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">openai</text>
+<rect x="453.92" y="198" width="57.4528" height="23" rx="11.5" fill="#36355D"/>
+<text x="482.646" y="213.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">gemini</text>
+<rect x="517.373" y="198" width="55.2352" height="23" rx="11.5" fill="#36355D"/>
+<text x="544.99" y="213.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">litellm</text>
+<rect x="578.608" y="198" width="54" height="23" rx="11.5" fill="#1B2035" stroke="#757D9B" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="605.608" y="213.5" font-size="11" font-weight="500" fill="#A6ADC9" text-anchor="middle">+ yours</text>
+<rect x="312" y="244" width="352" height="82" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="328" y="258" width="30" height="30" rx="9" fill="#204458"/>
+<g transform="translate(334.6 264.6) scale(0.7)" fill="none" stroke="#32D3E5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="m21 3-6.5 18-4.5-7-7-4.5z"/></g>
+<text x="370" y="272" font-size="14" font-weight="650" fill="#ECEEFB" text-anchor="start">Delivery</text>
+<text x="648" y="272" font-size="10.5" font-weight="500" fill="#757D9B" text-anchor="end" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">dailyscout.delivery</text>
+<rect x="328" y="292" width="50.3072" height="23" rx="11.5" fill="#204458"/>
+<text x="353.154" y="307.46" font-size="11" font-weight="500" fill="#32D3E5" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">slack</text>
+<rect x="384.307" y="292" width="53.7568" height="23" rx="11.5" fill="#204458"/>
+<text x="411.186" y="307.46" font-size="11" font-weight="500" fill="#32D3E5" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">teams</text>
+<rect x="444.064" y="292" width="80.6144" height="23" rx="11.5" fill="#204458"/>
+<text x="484.371" y="307.46" font-size="11" font-weight="500" fill="#32D3E5" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">googlechat</text>
+<rect x="530.678" y="292" width="50.8" height="23" rx="11.5" fill="#204458"/>
+<text x="556.078" y="307.46" font-size="11" font-weight="500" fill="#32D3E5" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">email</text>
+<rect x="587.478" y="292" width="54" height="23" rx="11.5" fill="#1B2035" stroke="#757D9B" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="614.478" y="307.5" font-size="11" font-weight="500" fill="#A6ADC9" text-anchor="middle">+ yours</text>
+<rect x="312" y="338" width="352" height="82" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="328" y="352" width="30" height="30" rx="9" fill="#463E38"/>
+<g transform="translate(334.6 358.6) scale(0.7)" fill="none" stroke="#F4B544" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g>
+<text x="370" y="366" font-size="14" font-weight="650" fill="#ECEEFB" text-anchor="start">Stores</text>
+<text x="648" y="366" font-size="10.5" font-weight="500" fill="#757D9B" text-anchor="end" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">dailyscout.stores</text>
+<rect x="328" y="386" width="51.0464" height="23" rx="11.5" fill="#463E38"/>
+<text x="353.523" y="401.46" font-size="11" font-weight="500" fill="#F4B544" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">sqlite</text>
+<rect x="385.046" y="386" width="54" height="23" rx="11.5" fill="#1B2035" stroke="#757D9B" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="412.046" y="401.5" font-size="11" font-weight="500" fill="#A6ADC9" text-anchor="middle">+ yours</text>
+<rect x="712" y="16" width="232" height="420" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="732" y="46" font-size="11" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1.2">YOUR PACKAGE</text>
+<rect x="728" y="56" width="200" height="196" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="744" y="72" width="36" height="36" rx="10.8" fill="#234449"/>
+<g transform="translate(751.92 79.92) scale(0.84)" fill="none" stroke="#43D29B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 4l-3 16"/></g>
+<text x="792" y="88" font-size="12.5" font-weight="650" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">pyproject.toml</text>
+<text x="792" y="106" font-size="11.5" font-weight="400" fill="#A6ADC9" text-anchor="start">one entry point</text>
+<text x="744" y="150" font-size="11" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">[project.entry-points</text>
+<text x="744" y="172" font-size="11" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve"> ."dailyscout.llm"]</text>
+<text x="744" y="194" font-size="11" font-weight="500" fill="#43D29B" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">mymodel =</text>
+<text x="744" y="216" font-size="11" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace" xml:space="preserve">  "mypkg:MyAdapter"</text>
+<text x="744" y="290" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Add a model provider, a</text>
+<text x="744" y="308" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">delivery target, a source</text>
+<text x="744" y="326" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">or a store, without</text>
+<text x="744" y="344" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">touching the core.</text>
+<path d="M248 140 C277 140 277 97 306 97" fill="none" stroke="#A48BFF" stroke-width="1.8" stroke-linecap="round" marker-end="url(#ahA48BFF)"/>
+<path d="M728 154 C699 154 699 97 670 97" fill="none" stroke="#43D29B" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ah43D29B)"/>
+<path d="M248 140 C277 140 277 191 306 191" fill="none" stroke="#A48BFF" stroke-width="1.8" stroke-linecap="round" marker-end="url(#ahA48BFF)"/>
+<path d="M728 154 C699 154 699 191 670 191" fill="none" stroke="#43D29B" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ah43D29B)"/>
+<path d="M248 140 C277 140 277 285 306 285" fill="none" stroke="#A48BFF" stroke-width="1.8" stroke-linecap="round" marker-end="url(#ahA48BFF)"/>
+<path d="M728 154 C699 154 699 285 670 285" fill="none" stroke="#43D29B" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ah43D29B)"/>
+<path d="M248 140 C277 140 277 379 306 379" fill="none" stroke="#A48BFF" stroke-width="1.8" stroke-linecap="round" marker-end="url(#ahA48BFF)"/>
+<path d="M728 154 C699 154 699 379 670 379" fill="none" stroke="#43D29B" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="6 5" marker-end="url(#ah43D29B)"/>
+<text x="480" y="460" font-size="12" font-weight="400" fill="#A6ADC9" text-anchor="middle">Built-ins load only when chosen: a provider you do not use is never imported.</text>
+</svg>

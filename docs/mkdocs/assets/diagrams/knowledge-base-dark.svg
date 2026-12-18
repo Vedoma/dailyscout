@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="494" viewBox="0 0 960 494" role="img" aria-labelledby="title desc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">How the knowledge base is built</title>
+<desc id="desc">kb build reads the articles Daily Scout delivered, and with kb_scope kept also the relevant ones the digest left out. Your model reads each article once and names its organisations, themes, topics and places, each with what the article says; code, not the model, puts each place in one of seven world areas. The result is linked Markdown pages per organisation, interest, topic, area and month, every statement citing its article. Your own notes are never touched.</desc>
+<defs><filter id="shadow" x="-8%" y="-8%" width="116%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#000000" flood-opacity="0.35"/></filter><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="0"><stop offset="0" stop-color="#A48BFF"/><stop offset="0.55" stop-color="#62A9F5"/><stop offset="1" stop-color="#32D3E5"/></linearGradient><marker id="ah62A9F5" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#62A9F5"/></marker><marker id="ahA48BFF" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#A48BFF"/></marker><marker id="ah32D3E5" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#32D3E5"/></marker></defs>
+<rect x="16" y="16" width="232" height="462" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="36" y="46" font-size="11" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1.2">WHAT IT READS</text>
+<rect x="32" y="56" width="200" height="150" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="48" y="72" width="36" height="36" rx="10.8" fill="#204458"/>
+<g transform="translate(55.92 79.92) scale(0.84)" fill="none" stroke="#32D3E5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 3 10 14"/><path d="m21 3-6.5 18-4.5-7-7-4.5z"/></g>
+<text x="48" y="136" font-size="15" font-weight="650" fill="#ECEEFB" text-anchor="start">Delivered</text>
+<text x="48" y="158" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">every article a digest</text>
+<text x="48" y="176" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">has sent</text>
+<rect x="32" y="222" width="200" height="176" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="48" y="238" width="36" height="36" rx="10.8" fill="#463E38"/>
+<g transform="translate(55.92 245.92) scale(0.84)" fill="none" stroke="#F4B544" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/></g>
+<text x="48" y="302" font-size="15" font-weight="650" fill="#ECEEFB" text-anchor="start">Kept</text>
+<text x="48" y="324" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">relevant, but left out</text>
+<text x="48" y="342" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">of the digest</text>
+<rect x="48" y="362" width="117.574" height="23" rx="11.5" fill="#463E38"/>
+<text x="106.787" y="377.46" font-size="11" font-weight="500" fill="#F4B544" text-anchor="middle" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">kb_scope: "kept"</text>
+<text x="132" y="456" font-size="11.5" font-weight="500" fill="#757D9B" text-anchor="middle">each article read once</text>
+<rect x="272" y="16" width="320" height="462" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="292" y="46" font-size="11" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1.2">EXTRACTED ONCE</text>
+<rect x="288" y="56" width="288" height="262" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="304" y="72" width="36" height="36" rx="10.8" fill="#36355D"/>
+<g transform="translate(311.92 79.92) scale(0.84)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m11 3 1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="m18.5 15 .8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></g>
+<text x="352" y="88" font-size="14" font-weight="650" fill="#ECEEFB" text-anchor="start">Your model reads it</text>
+<text x="352" y="106" font-size="11.5" font-weight="400" fill="#A6ADC9" text-anchor="start">names, each with a statement</text>
+<rect x="304" y="132" width="256" height="36" rx="10" fill="#141829"/>
+<g transform="translate(315 141) scale(0.75)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5.5L12 3v18M12 9h8v12M3 21h18M7.5 8h1.5M7.5 12h1.5M7.5 16h1.5M15.5 13h1.5M15.5 17h1.5"/></g>
+<text x="342" y="155" font-size="13" font-weight="600" fill="#ECEEFB" text-anchor="start">Organisations</text>
+<text x="548" y="155" font-size="11.5" font-weight="400" fill="#A6ADC9" text-anchor="end">who acted</text>
+<rect x="304" y="176" width="256" height="36" rx="10" fill="#141829"/>
+<g transform="translate(315 185) scale(0.75)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></g>
+<text x="342" y="199" font-size="13" font-weight="600" fill="#ECEEFB" text-anchor="start">Themes</text>
+<text x="548" y="199" font-size="11.5" font-weight="400" fill="#A6ADC9" text-anchor="end">your profile's interests</text>
+<rect x="304" y="220" width="256" height="36" rx="10" fill="#141829"/>
+<g transform="translate(315 229) scale(0.75)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4" fill="#A48BFF" stroke="none"/></g>
+<text x="342" y="243" font-size="13" font-weight="600" fill="#ECEEFB" text-anchor="start">Topics</text>
+<text x="548" y="243" font-size="11.5" font-weight="400" fill="#A6ADC9" text-anchor="end">what it is about</text>
+<rect x="304" y="264" width="256" height="36" rx="10" fill="#141829"/>
+<g transform="translate(315 273) scale(0.75)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.1-7-11a7 7 0 0 1 14 0c0 4.9-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></g>
+<text x="342" y="287" font-size="13" font-weight="600" fill="#ECEEFB" text-anchor="start">Places</text>
+<text x="548" y="287" font-size="11.5" font-weight="400" fill="#A6ADC9" text-anchor="end">where it happens</text>
+<path d="M432 318 V338" fill="none" stroke="#62A9F5" stroke-width="2" stroke-linecap="round" marker-end="url(#ah62A9F5)"/>
+<rect x="288" y="342" width="288" height="126" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<g transform="translate(302 356) scale(0.833333)" fill="none" stroke="#62A9F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3.5 12h17M12 3c2.6 2.7 2.6 15.3 0 18M12 3c-2.6 2.7-2.6 15.3 0 18"/></g>
+<text x="332" y="371" font-size="13.5" font-weight="650" fill="#ECEEFB" text-anchor="start">Areas, by code</text>
+<text x="560" y="371" font-size="11.5" font-weight="400" fill="#A6ADC9" text-anchor="end">not the model</text>
+<rect x="304" y="386" width="55.07" height="22.5" rx="11.25" fill="#293B5B"/>
+<text x="331.535" y="401.03" font-size="10.5" font-weight="500" fill="#62A9F5" text-anchor="middle">Europe</text>
+<rect x="365.07" y="386" width="91.19" height="22.5" rx="11.25" fill="#293B5B"/>
+<text x="410.665" y="401.03" font-size="10.5" font-weight="500" fill="#62A9F5" text-anchor="middle">North America</text>
+<rect x="462.26" y="386" width="88.67" height="22.5" rx="11.25" fill="#293B5B"/>
+<text x="506.595" y="401.03" font-size="10.5" font-weight="500" fill="#62A9F5" text-anchor="middle">Latin America</text>
+<rect x="304" y="411" width="80.06" height="22.5" rx="11.25" fill="#293B5B"/>
+<text x="344.03" y="426.03" font-size="10.5" font-weight="500" fill="#62A9F5" text-anchor="middle">Asia-Pacific</text>
+<rect x="390.06" y="411" width="48.77" height="22.5" rx="11.25" fill="#293B5B"/>
+<text x="414.445" y="426.03" font-size="10.5" font-weight="500" fill="#62A9F5" text-anchor="middle">MENA</text>
+<rect x="304" y="436" width="117.65" height="22.5" rx="11.25" fill="#293B5B"/>
+<text x="362.825" y="451.03" font-size="10.5" font-weight="500" fill="#62A9F5" text-anchor="middle">Sub-Saharan Africa</text>
+<rect x="427.65" y="436" width="71.87" height="22.5" rx="11.25" fill="#293B5B"/>
+<text x="463.585" y="451.03" font-size="10.5" font-weight="500" fill="#62A9F5" text-anchor="middle">Worldwide</text>
+<rect x="616" y="16" width="328" height="462" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="636" y="46" font-size="11" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1.2">LINKED PAGES</text>
+<rect x="632" y="56" width="296" height="150" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<g transform="translate(650 70) scale(0.666667)" fill="none" stroke="#43D29B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></g>
+<text x="674" y="83" font-size="12.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">organisations/</text>
+<g transform="translate(650 94) scale(0.666667)" fill="none" stroke="#43D29B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></g>
+<text x="674" y="107" font-size="12.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">interests/</text>
+<g transform="translate(650 118) scale(0.666667)" fill="none" stroke="#43D29B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></g>
+<text x="674" y="131" font-size="12.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">topics/</text>
+<g transform="translate(650 142) scale(0.666667)" fill="none" stroke="#43D29B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></g>
+<text x="674" y="155" font-size="12.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">areas/</text>
+<g transform="translate(650 166) scale(0.666667)" fill="none" stroke="#43D29B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2h7.5A2.5 2.5 0 0 1 21 9.5v7a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 16.5z"/></g>
+<text x="674" y="179" font-size="12.5" font-weight="500" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">months/</text>
+<rect x="632" y="222" width="296" height="176" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<text x="652" y="252" font-size="14" font-weight="700" fill="#ECEEFB" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace"># Telemedicine</text>
+<text x="652" y="272" font-size="11" font-weight="500" fill="#757D9B" text-anchor="start">a topic page</text>
+<rect x="652" y="290" width="3" height="34" rx="1.5" fill="#43D29B"/>
+<text x="664" y="302" font-size="12.5" font-weight="400" fill="#ECEEFB" text-anchor="start">Remote check-ups for pets</text>
+<text x="664" y="319" font-size="12.5" font-weight="400" fill="#ECEEFB" text-anchor="start">spread across clinic groups.</text>
+<rect x="842.44" y="296" width="69.56" height="22.5" rx="11.25" fill="#234449"/>
+<text x="877.22" y="311.03" font-size="10.5" font-weight="500" fill="#43D29B" text-anchor="middle">[1] source</text>
+<rect x="652" y="336" width="3" height="34" rx="1.5" fill="#43D29B"/>
+<text x="664" y="348" font-size="12.5" font-weight="400" fill="#ECEEFB" text-anchor="start">A regulator sets rules for</text>
+<text x="664" y="365" font-size="12.5" font-weight="400" fill="#ECEEFB" text-anchor="start">video consultations.</text>
+<rect x="842.44" y="342" width="69.56" height="22.5" rx="11.25" fill="#234449"/>
+<text x="877.22" y="357.03" font-size="10.5" font-weight="500" fill="#43D29B" text-anchor="middle">[2] source</text>
+<text x="780" y="456" font-size="11.5" font-weight="500" fill="#757D9B" text-anchor="middle">your notes/ are never touched</text>
+<path d="M232 131 H284" fill="none" stroke="#A48BFF" stroke-width="2" stroke-linecap="round" marker-end="url(#ahA48BFF)"/>
+<path d="M232 300 H284" fill="none" stroke="#A48BFF" stroke-width="2" stroke-linecap="round" marker-end="url(#ahA48BFF)"/>
+<path d="M576 187 H604 Q612 187 612 195 V292 Q612 300 620 300 H628" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah32D3E5)"/>
+</svg>
