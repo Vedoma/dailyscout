@@ -10,10 +10,17 @@ irrelevant (ADR-0035). Kept apart from :mod:`.sqlite`, which owns the file.
 
 from __future__ import annotations
 
+import json
 import sqlite3
+from collections.abc import Iterable
+from dataclasses import asdict, fields, replace
 from datetime import datetime, timezone
+from typing import Any
 
 from ..models import (
+    CHECK_OUTCOMES,
+    Impact,
+    ImpactCheck,
     NewsArticle,
 )
 from .base import ArticleStore, StoreError
@@ -139,6 +146,184 @@ class SQLiteImpactStore(ArticleStore):
             raise StoreError("The article store is not open.")
         return self._connection
 
+    def record_impacts(
+        self,
+        impacts: list[Impact],
+        checks: list[ImpactCheck],
+        at: datetime | None = None,
+    ) -> list[Impact]:
+        when = utc_text(at)
+        recorded = []
+        try:
+            with self._require_connection() as connection:
+                for impact in impacts:
+                    impact_id = connection.execute(
+                        """
+                        INSERT INTO impacts
+                            (found_at, stake, level, confirmed, effect, quote, repeats)
+                        VALUES (?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            when,
+                            impact.stake,
+                            impact.level,
+                            int(impact.confirmed),
+                            impact.effect,
+                            impact.quote,
+                            impact.repeats,
+                        ),
+                    ).lastrowid
+                    connection.executemany(
+                        """
+                        INSERT INTO impact_articles
+                            (impact_id, link, title, source, published)
+                        VALUES (?, ?, ?, ?, ?)
+                        """,
+                        [
+                            (impact_id, a.link, a.title, a.source, a.published)
+                            for a in impact.articles
+                        ],
+                    )
+                    recorded.append(
+                        replace(
+                            impact, id=impact_id, found_at=datetime.fromisoformat(when)
+                        )
+                    )
+                for check in checks:
+                    if check.link:
+                        _insert_check(connection, check, when)
+        except sqlite3.Error as exc:
+            raise StoreError(
+                f"Could not record impacts in {self._path}: {exc}"
+            ) from exc
+        return recorded
+
+    def impacts_between(
+        self, start: datetime, end: datetime, stake: str | None = None
+    ) -> list[Impact]:
+        rows = self._require_connection().execute(
+            """
+            SELECT * FROM impacts WHERE found_at >= ? AND found_at < ?
+            ORDER BY found_at DESC, id DESC
+            """,
+            (utc_text(start), utc_text(end)),
+        )
+        # Compared here, not in SQL, whose NOCASE folds only ASCII letters.
+        wanted = [
+            row
+            for row in rows
+            if stake is None or row["stake"].casefold() == stake.casefold()
+        ]
+        return self._impacts(wanted)
+
+    def untold_impacts(self) -> list[Impact]:
+        return self._impacts(
+            self._require_connection().execute(
+                """
+                SELECT * FROM impacts WHERE told_at IS NULL AND repeats IS NULL
+                ORDER BY found_at, id
+                """
+            )
+        )
+
+    def _impacts(self, rows: Iterable[sqlite3.Row]) -> list[Impact]:
+        rows = list(rows)
+        articles: dict[int, list[NewsArticle]] = {row["id"]: [] for row in rows}
+        for row in self._require_connection().execute(
+            """
+            SELECT * FROM impact_articles
+            WHERE impact_id IN (SELECT value FROM json_each(?)) ORDER BY id
+            """,
+            (json.dumps(list(articles)),),
+        ):
+            articles[row["impact_id"]].append(_brief_article(row))
+        return [
+            Impact(
+                stake=row["stake"],
+                level=row["level"],
+                effect=row["effect"],
+                articles=articles[row["id"]],
+                quote=row["quote"],
+                confirmed=bool(row["confirmed"]),
+                repeats=row["repeats"],
+                id=row["id"],
+                found_at=datetime.fromisoformat(row["found_at"]),
+                told_at=_moment(row["told_at"]),
+                told_by=row["told_by"],
+            )
+            for row in rows
+        ]
+
+    def record_told(
+        self,
+        ids: list[int],
+        by: str,
+        articles: list[NewsArticle],
+        at: datetime | None = None,
+    ) -> None:
+        when = utc_text(at)
+        try:
+            with self._require_connection() as connection:
+                connection.execute(
+                    """
+                    UPDATE impacts SET told_at = ?, told_by = ?
+                    WHERE told_at IS NULL
+                      AND id IN (SELECT value FROM json_each(?))
+                    """,
+                    (when, by, json.dumps(ids)),
+                )
+                if articles:
+                    insert_delivered(connection, articles, when)
+        except sqlite3.Error as exc:
+            raise StoreError(
+                f"Could not record what the reader was told in {self._path}: {exc}"
+            ) from exc
+
+    def told_since(self, start: datetime, by: str = "alert") -> int:
+        row = (
+            self._require_connection()
+            .execute(
+                "SELECT COUNT(*) FROM impacts WHERE told_at >= ? AND told_by = ?",
+                (utc_text(start), by),
+            )
+            .fetchone()
+        )
+        return int(row[0])
+
+    def checks_between(
+        self, start: datetime, end: datetime, outcome: str
+    ) -> list[ImpactCheck]:
+        if outcome not in CHECK_OUTCOMES:
+            raise ValueError(f"Unknown outcome {outcome!r}")
+        rows = self._require_connection().execute(
+            """
+            SELECT * FROM impact_checks
+            WHERE checked_at >= ? AND checked_at < ? AND outcome = ?
+            ORDER BY checked_at DESC, link
+            """,
+            (utc_text(start), utc_text(end), outcome),
+        )
+        return [_check(row) for row in rows]
+
+    def pending_checks(self) -> list[ImpactCheck]:
+        rows = self._require_connection().execute(
+            """
+            SELECT * FROM impact_checks WHERE outcome = 'pending'
+            ORDER BY checked_at, link
+            """
+        )
+        return [_check(row) for row in rows]
+
+    def judged_links(self, links: list[str]) -> set[str]:
+        rows = self._require_connection().execute(
+            """
+            SELECT link FROM impact_checks
+            WHERE outcome != 'pending' AND link IN (SELECT value FROM json_each(?))
+            """,
+            (json.dumps(links),),
+        )
+        return {row["link"] for row in rows}
+
 
 def prune_impact(connection: sqlite3.Connection, older_than: str) -> None:
     """Delete every impact record older than *older_than*, in the caller's transaction."""
@@ -146,3 +331,65 @@ def prune_impact(connection: sqlite3.Connection, older_than: str) -> None:
     connection.execute("DELETE FROM impact_checks WHERE checked_at < ?", (older_than,))
     connection.execute("DELETE FROM coverage WHERE at < ?", (older_than,))
     connection.execute("DELETE FROM scored_links WHERE scored_at < ?", (older_than,))
+
+
+def _insert_check(
+    connection: sqlite3.Connection, check: ImpactCheck, when: str
+) -> None:
+    article = check.article
+    pending = check.outcome == "pending" and article is not None
+    connection.execute(
+        """
+        INSERT OR REPLACE INTO impact_checks
+            (link, checked_at, stakes, outcome, reason, title, source, published,
+             article)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            check.link,
+            when,
+            json.dumps(check.stakes),
+            check.outcome,
+            check.reason,
+            article.title if article else "",
+            article.source if article else "",
+            article.published if article else "",
+            json.dumps(asdict(article)) if pending and article else None,
+        ),
+    )
+
+
+def _check(row: sqlite3.Row) -> ImpactCheck:
+    return ImpactCheck(
+        link=row["link"],
+        stakes=json.loads(row["stakes"]),
+        outcome=row["outcome"],
+        reason=row["reason"],
+        article=(
+            _whole_article(json.loads(row["article"]))
+            if row["article"]
+            else _brief_article(row)
+        ),
+        checked_at=datetime.fromisoformat(row["checked_at"]),
+    )
+
+
+def _whole_article(stored: dict[str, Any]) -> NewsArticle:
+    """The article as stored, ignoring any field a later version has dropped."""
+    known = {f.name for f in fields(NewsArticle)}
+    return NewsArticle(**{k: v for k, v in stored.items() if k in known})
+
+
+def _brief_article(row: sqlite3.Row) -> NewsArticle:
+    return NewsArticle(
+        title=row["title"],
+        link=row["link"],
+        description="",
+        published=row["published"],
+        source=row["source"],
+        region="",
+    )
+
+
+def _moment(text: str | None) -> datetime | None:
+    return datetime.fromisoformat(text) if text else None
