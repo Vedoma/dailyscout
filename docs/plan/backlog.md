@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.118 | **Last Updated:** 2026-12-25
+**Spec Version:** 1.119 | **Last Updated:** 2026-12-25
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2389,13 +2389,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** The reader declares what they have at stake, in the configuration or in a file of its own.
 
 **Acceptance Criteria:**
-- [ ] `stakes` takes a list or the path of a JSON file, and `impact_max_per_run` defaults to 20; every bound in ADR-0034 is checked by `dailyscout check` and before a run fetches, naming the stake and the field, per `@AC-impact-7`
-- [ ] A stake past its `until` date is not sent to a model and each run logs that it has ended, per `@AC-impact-8`
+- [x] `stakes` takes a list or the path of a JSON file, and `impact_max_per_run` defaults to 20; every bound in ADR-0034 is checked by `dailyscout check` and before a run fetches, naming the stake and the field, per `@AC-impact-7`
+- [x] A stake past its `until` date is not sent to a model and each run logs that it has ended, per `@AC-impact-8`
 
 **Do Not:** log a stake's `about`, `depends_on` or `changes_if`.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 16 |
+| To Do | 15 |
 | In Progress | 0 |
-| Done | 93 |
+| Done | 94 |
 | Blocked | 0 |
