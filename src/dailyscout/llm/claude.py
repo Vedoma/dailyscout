@@ -15,7 +15,9 @@ from anthropic import Anthropic
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
+from ..stakes import resolve_stakes
 from . import _answer, _extract, _plan
+from ._mark import with_marks, with_stakes
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -130,6 +132,12 @@ class ClaudeAdapter(LLMAdapter):
         top_n: int = config.get("top_n_stories", 10)
         sleep_s: float = config.get("batch_sleep_seconds", 1.0)
 
+        stakes, _ = resolve_stakes(config)
+        system = with_stakes(build_filter_system(config), stakes)
+        tool = {
+            **_FILTER_TOOL,
+            "input_schema": with_marks(_FILTER_TOOL["input_schema"], stakes),
+        }
         filtered: list[NewsArticle] = []
 
         for i in range(0, len(articles), batch_size):
@@ -149,8 +157,8 @@ class ClaudeAdapter(LLMAdapter):
                     return self._client.messages.create(  # type: ignore[call-overload]
                         model=m,
                         max_tokens=2000,
-                        system=build_filter_system(config),
-                        tools=[_FILTER_TOOL],
+                        system=system,
+                        tools=[tool],
                         tool_choice={"type": "tool", "name": "score_articles"},
                         messages=[{"role": "user", "content": p}],
                     )
@@ -173,7 +181,7 @@ class ClaudeAdapter(LLMAdapter):
 
                 filtered.extend(
                     apply_scores_to_batch(
-                        batch, tool_input.get("results", []), min_score
+                        batch, tool_input.get("results", []), min_score, stakes
                     )
                 )
                 time.sleep(sleep_s)
