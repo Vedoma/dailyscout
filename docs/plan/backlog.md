@@ -2469,6 +2469,119 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 
 ---
 
+### TASK-115: Briefings in the four delivery adapters
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0035 (How messages reach a destination); `@AC-alert-1`, `@AC-impact-3`, `@AC-impact-10`; technical-spec §2.5, api-contracts §3.3 |
+| **ADR Reference** | ADR-0035 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** One value type says what a message holds, and each platform renders it.
+
+**Acceptance Criteria:**
+- [ ] `Briefing`, `DeliveryAdapter.format_briefing` and `supports_briefing()` exist, non-abstract; Slack, Teams, Google Chat and email render an alert, a digest with impacts and a quiet note
+- [ ] Snapshot tests on each platform escape hostile text in every field and name the level in words, per `@AC-impact-3` and `@AC-impact-10`
+- [ ] A third-party adapter is called exactly as before when no stakes are set, pinned by a test
+
+**Do Not:** signal a level by colour or symbol alone (C6).
+
+---
+
+### TASK-116: Open the digest with impacts
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0034 (What is shown), ADR-0035 (Told once, never lost); `@AC-impact-1`, `@AC-impact-3`; technical-spec §2.5, §2.6 |
+| **ADR Reference** | ADR-0034, ADR-0035 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-114, TASK-115 |
+| **Status** | To Do |
+
+**Context:** An impact the reader has not been told about opens the next digest, on every schedule.
+
+**Acceptance Criteria:**
+- [ ] Untold impacts open the digest grouped by stake, direct before possible, each with its effect, quote and links, per `@AC-impact-1`; an unconfirmed one is called unconfirmed
+- [ ] Their articles are not repeated below and do not count towards `top_n_stories`; an impact is recorded as told only after the message is accepted
+
+**Do Not:** drop an impact because the digest has no other article.
+
+---
+
+### TASK-117: Alerts
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0035 (What interrupts; The limit; Told once, never lost; Preview); `@AC-alert-1` … `@AC-alert-7`, `@AC-alert-10`, `@AC-alert-11`; technical-spec §2.2, §2.6, api-contracts §1, §2 |
+| **ADR Reference** | ADR-0035 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | TASK-116 |
+| **Status** | To Do |
+
+**Context:** Only a confirmed direct impact interrupts, and only so many times a day.
+
+**Acceptance Criteria:**
+- [ ] One message carries a run's alerts, and only direct, confirmed, untold impacts that repeat nothing can be in it, per `@AC-alert-1` and `@AC-alert-2`
+- [ ] `alerts.max_per_day` holds over any 24 hours and 0 sends none, per `@AC-alert-3` and `@AC-alert-6`; what is held back opens the next digest
+- [ ] An impact is told once, a refused alert is sent again, `alerts.delivery_platform` is honoured, and an alert and a digest due at the same place are one message, per `@AC-alert-4`, `@AC-alert-5`, `@AC-alert-7` and `@AC-alert-11`
+- [ ] `run --dry-run` prints what would be an alert and what would wait, and sends and records nothing, per `@AC-alert-10`
+
+**Do Not:** record an alert before the destination has accepted it.
+
+---
+
+### TASK-118: The `once-daily` schedule
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0035 (One digest a day from frequent runs); `@AC-alert-8`; technical-spec §2.2, §2.6, api-contracts §2 |
+| **ADR Reference** | ADR-0035 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** Hourly runs should mean prompt alerts and one digest, not hourly digests.
+
+**Acceptance Criteria:**
+- [ ] `delivery_schedule: "once-daily"` collects on every run and delivers at the first run at or after `delivery_hour` (0 to 23, UTC, default 0); 24 hourly runs deliver one digest, per `@AC-alert-8`
+- [ ] A missed run delays the digest and loses nothing; `daily` keeps its meaning and stays the default
+
+**Do Not:** change what an existing `daily`, `weekly` or `monthly` configuration does.
+
+---
+
+### TASK-119: Do not score the same article twice
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0035 (An article is not scored twice); `@AC-alert-9`; technical-spec §2.6, §4.3 |
+| **ADR Reference** | ADR-0035 |
+| **Milestone** | 13 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-110, TASK-112, TASK-118 |
+| **Status** | To Do |
+
+**Context:** An irrelevant article stays within `hours_back` for a day, and every hourly run would pay to score it.
+
+**Acceptance Criteria:**
+- [ ] With stakes or on `once-daily`, links scored as irrelevant and marked for no stake are remembered with a fingerprint of the profile, stakes, model and `min_relevance_score`, and are not scored again while it is the same, per `@AC-alert-9`
+- [ ] A changed profile or stake scores them afresh; an article whose scoring failed is not remembered
+
+**Do Not:** store the profile or the stakes themselves in the fingerprint.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -2565,6 +2678,12 @@ graph TD
     T110["TASK-110<br/>Store v8"] --> T114["TASK-114<br/>Impacts in a run"]
     T112 --> T114
     T113 --> T114
+    T114 --> T116["TASK-116<br/>Impacts in digest"]
+    T115["TASK-115<br/>Briefing"] --> T116
+    T116 --> T117["TASK-117<br/>Alerts"]
+    T110 --> T119["TASK-119<br/>Scored once"]
+    T112 --> T119
+    T118["TASK-118<br/>once-daily"] --> T119
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -2575,7 +2694,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 5 |
+| To Do | 10 |
 | In Progress | 0 |
 | Done | 92 |
 | Blocked | 0 |
