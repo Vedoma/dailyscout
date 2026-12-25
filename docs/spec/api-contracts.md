@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.63 | **Status:** Draft | **Last Updated:** 2026-12-25
+**Version:** 1.64 | **Status:** Draft | **Last Updated:** 2026-12-25
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -359,6 +359,10 @@ def answer_question(self, question: str, articles: list[NewsArticle],
 # Not abstract (ADR-0032); raises NotImplementedError unless overridden.
 def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan: ...
 
+# Judging impact (ADR-0034); not abstract.
+def assess_impact(self, articles: list[NewsArticle], stakes: list[Stake],
+                  earlier: list[Impact], config: dict[str, Any]) -> list[Impact]: ...
+
 # Watching a video (ADR-0027); not abstract.
 def describe_video(self, url: str, config: dict[str, Any]) -> str | None: ...
 ```
@@ -370,6 +374,14 @@ characters, areas and a focus area from the seven of ADR-0031, `since_days` from
 or `None`, and a boolean. It raises if the call fails or carries no plan, so asking can fall
 back to the question's own words. The default raises `NotImplementedError` naming the
 adapter; asking then searches without a plan. All four built-in adapters implement it.
+
+<!-- AMENDED: AMEND-2026-12-25-04 -->
+`assess_impact` returns one `Impact` per event and stake, `direct` or `possible`, and one of
+level `none` per article set aside, whose `effect` is the reason and whose `stake` is empty.
+`quote` is set only when it was found in the first of `articles`, and `confirmed` says so.
+`repeats` is the id of a recorded impact in `earlier`. An article in none of them was not
+judged. A failed call is logged, not raised. The default raises `NotImplementedError`
+naming the adapter. All four built-in adapters implement it.
 
 <!-- AMENDED: AMEND-2026-12-04-11 -->
 `describe_video` returns a plain-text account of the public video at `url`, capped at
@@ -679,6 +691,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.64 | 2026-12-25 | AMEND-2026-12-25-04: (CHANGE-0018): §3.2 — `assess_impact`. |
 | 1.63 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §3.2 — `NewsArticle.stakes` set while scoring. |
 | 1.62 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2 — `stakes` and `impact_max_per_run`. |
 | 1.61 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §3.5 — the store's impact and scored-link methods. |

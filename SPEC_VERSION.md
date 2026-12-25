@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.120 |
+| **Spec Version** | 1.121 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-25 |
 | **Spec Owner** | Vedoma |
@@ -157,6 +157,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.118 | AMEND-2026-12-25-01 | 2026-12-25 | Vedoma | CHANGE-0018, first slice: store schema 8, impacts, coverage and scored links | TASK-110 |
 | 1.119 | AMEND-2026-12-25-02 | 2026-12-25 | Vedoma | CHANGE-0018, second slice: the `stakes` setting | TASK-111 |
 | 1.120 | AMEND-2026-12-25-03 | 2026-12-25 | Vedoma | CHANGE-0018, third slice: scoring marks the stakes an article may concern | TASK-112 |
+| 1.121 | AMEND-2026-12-25-04 | 2026-12-25 | Vedoma | CHANGE-0018, fourth slice: `assess_impact` and the evidence check | TASK-113 |
+
+### AMEND-2026-12-25-04
+
+- **Version bump:** 1.120 → 1.121
+- **Change:** CHANGE-0018, fourth slice (ADR-0034, Judging the marked articles; Checking the evidence).
+  §2.4: `assess_impact`, the levels, the quote check, what an unusable answer means, and one
+  event as one impact. api-contracts §3.2: the method.
+- **Affected tasks:** TASK-113
 
 ### AMEND-2026-12-25-03
 
