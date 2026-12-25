@@ -19,7 +19,10 @@ them, plus one backfill:
 - version 5 adds a ``text`` column to delivered and collected articles
   (ADR-0027), the first step that alters an existing table;
 - version 6 adds a ``kind`` and a ``unit`` to the usage ledger, so a paid
-  source's units sit beside models' tokens (ADR-0028).
+  source's units sit beside models' tokens (ADR-0028);
+- version 7 adds kept articles, topics and places (ADR-0031);
+- version 8 adds impacts, coverage and scored links (ADR-0034 to ADR-0036), in
+  :mod:`._sqlite_impact`.
 
 No general migration framework exists: additive steps do not justify one.
 """
@@ -35,8 +38,14 @@ from pathlib import Path
 from typing import Any
 
 from ..models import NewsArticle
+from ._sqlite_impact import (
+    IMPACT_SCHEMA,
+    SQLiteImpactStore,
+    insert_delivered,
+    prune_impact,
+)
+from ._sqlite_impact import utc_text as _utc
 from .base import (
-    ArticleStore,
     KBBuild,
     KBCitation,
     KBMention,
@@ -48,10 +57,10 @@ from .base import (
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 7
+SCHEMA_VERSION = 8
 
 # Versions this build can open, migrating them to SCHEMA_VERSION.
-_MIGRATABLE = {1, 2, 3, 4, 5, 6}
+_MIGRATABLE = {1, 2, 3, 4, 5, 6, 7}
 
 # Columns added to tables that already existed, by the version that added
 # them; CREATE TABLE IF NOT EXISTS cannot add a column to an existing table.
@@ -207,7 +216,7 @@ def default_store_path() -> str:
     return os.path.join(base, "dailyscout", "articles.db")
 
 
-class SQLiteArticleStore(ArticleStore):
+class SQLiteArticleStore(SQLiteImpactStore):
     """Single-file article store."""
 
     def __init__(self, path: str | None = None) -> None:
@@ -234,7 +243,7 @@ class SQLiteArticleStore(ArticleStore):
             self._connection.row_factory = sqlite3.Row
             self._connection.execute("PRAGMA foreign_keys = ON")
             with self._connection:
-                self._connection.executescript(_SCHEMA)
+                self._connection.executescript(_SCHEMA + IMPACT_SCHEMA)
                 row = self._connection.execute(
                     "SELECT version FROM schema_version"
                 ).fetchone()
@@ -272,11 +281,6 @@ class SQLiteArticleStore(ArticleStore):
                 f"Cannot use the article store at {self._path}: {exc}"
             ) from exc
 
-    def _require_connection(self) -> sqlite3.Connection:
-        if self._connection is None:
-            raise StoreError("The article store is not open.")
-        return self._connection
-
     def has_delivered(self, link: str) -> bool:
         if not link:
             # An entry with no link cannot be identified across runs; treating it
@@ -296,41 +300,11 @@ class SQLiteArticleStore(ArticleStore):
         now = datetime.now(timezone.utc).isoformat()
         try:
             with connection:
-                cursor = connection.execute(
-                    "INSERT INTO runs (delivered_at) VALUES (?)", (now,)
-                )
-                run_id = cursor.lastrowid
                 connection.execute(
                     "INSERT INTO deliveries (delivered_at, articles) VALUES (?, ?)",
                     (now, len(articles)),
                 )
-                connection.executemany(
-                    """
-                    INSERT INTO delivered_articles (
-                        run_id, link, title, description, published, source,
-                        region, relevance_score, category, reasoning, summary,
-                        delivered_at, text
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """,
-                    [
-                        (
-                            run_id,
-                            a.link,
-                            a.title,
-                            a.description,
-                            a.published,
-                            a.source,
-                            a.region,
-                            a.relevance_score,
-                            a.category,
-                            a.reasoning,
-                            a.summary,
-                            now,
-                            a.text,
-                        )
-                        for a in articles
-                    ],
-                )
+                insert_delivered(connection, articles, now)
         except sqlite3.Error as exc:
             raise StoreError(
                 f"Could not record delivery in {self._path}: {exc}"
@@ -388,6 +362,7 @@ class SQLiteArticleStore(ArticleStore):
                 """,
                 (older_than.isoformat(),),
             )
+            prune_impact(connection, _utc(older_than))
         return removed
 
     def supports_collection(self) -> bool:
@@ -919,11 +894,6 @@ def read_last_delivery(path: str) -> datetime | None:
     except sqlite3.Error as exc:
         raise StoreError(f"Cannot read the article store at {path}: {exc}") from exc
     return datetime.fromisoformat(row[0]) if row and row[0] else None
-
-
-def _utc(moment: datetime) -> str:
-    """*moment* as UTC ISO text, so stored times compare correctly as strings."""
-    return moment.astimezone(timezone.utc).isoformat()
 
 
 def _article(row: sqlite3.Row) -> NewsArticle:

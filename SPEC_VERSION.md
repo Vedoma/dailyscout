@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.117 |
+| **Spec Version** | 1.118 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-18 |
+| **Last Updated** | 2026-12-25 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -154,6 +154,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.115 | AMEND-2026-12-18-01 | 2026-12-18 | Vedoma | CHANGE-0017 delivered: a research assistant; spec audited; M12 met in code | TASK-097 … TASK-109 |
 | 1.116 | AMEND-2026-12-18-02 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.0 | — |
 | 1.117 | AMEND-2026-12-18-03 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.1 | — |
+| 1.118 | AMEND-2026-12-25-01 | 2026-12-25 | Vedoma | CHANGE-0018, first slice: store schema 8, impacts, coverage and scored links | TASK-110 |
+
+### AMEND-2026-12-25-01
+
+- **Version bump:** 1.117 → 1.118
+- **Change:** CHANGE-0018, first slice (ADR-0034, ADR-0035, ADR-0036). §4.3: schema version 8
+  adds impacts and their articles, the outcome for each marked article, coverage records and
+  scored links. api-contracts §3.5: the store's impact and scored-link methods. data-model
+  §1, §5 and §6: the tables and their pruning; §1 and §6 still named version 6 as the
+  current one and now also describe 7.
+- **Affected tasks:** TASK-110
 
 ### AMEND-2026-12-18-03
 

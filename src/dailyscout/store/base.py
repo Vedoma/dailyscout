@@ -20,7 +20,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
 
-from ..models import NewsArticle
+from ..models import Coverage, Impact, ImpactCheck, NewsArticle
 
 
 class StoreError(RuntimeError):
@@ -320,3 +320,100 @@ class ArticleStore(ABC):
     def usage_between(self, start: datetime, end: datetime) -> list[UsageEntry]:
         """Return the usage kept in ``[start, end)``, oldest first."""
         raise NotImplementedError(f"{type(self).__name__} does not keep usage")
+
+    # Impact on the reader's stakes (ADR-0034, ADR-0035, ADR-0036). Not
+    # abstract, so a third-party store keeps working; a configuration with
+    # stakes and a store that does not support them fails before fetching.
+    def supports_impact(self) -> bool:
+        """Whether this store implements every impact method below."""
+        return False
+
+    def _impact_unsupported(self) -> NotImplementedError:
+        return NotImplementedError(
+            f"{type(self).__name__} does not support impact on stakes"
+        )
+
+    def record_impacts(
+        self,
+        impacts: list[Impact],
+        checks: list[ImpactCheck],
+        at: datetime | None = None,
+    ) -> list[Impact]:
+        """Record one run's impacts and checks atomically, at ``at`` (now).
+
+        Returns the impacts with their ids. A check replaces an earlier one of
+        the same link; one with no link is skipped, as it cannot be found again.
+        """
+        raise self._impact_unsupported()
+
+    def impacts_between(
+        self, start: datetime, end: datetime, stake: str | None = None
+    ) -> list[Impact]:
+        """Return the impacts found in ``[start, end)``, newest first.
+
+        With ``stake``, only that stake's, its name compared ignoring case.
+        """
+        raise self._impact_unsupported()
+
+    def untold_impacts(self) -> list[Impact]:
+        """Return the impacts the reader has not been told of, oldest first.
+
+        One that repeats an earlier impact is never returned, even after the
+        earlier one has been pruned: the event is not new.
+        """
+        raise self._impact_unsupported()
+
+    def record_told(
+        self,
+        ids: list[int],
+        by: str,
+        articles: list[NewsArticle],
+        at: datetime | None = None,
+    ) -> None:
+        """Record that the reader was told of ``ids``, by ``alert`` or ``digest``.
+
+        ``articles`` are recorded as delivered in the same transaction, so no
+        digest repeats them. The delivery log is untouched: an alert does not
+        make a scheduled digest any less due.
+        """
+        raise self._impact_unsupported()
+
+    def told_since(self, start: datetime, by: str = "alert") -> int:
+        """Return how many impacts were told by ``by`` at or after ``start``."""
+        raise self._impact_unsupported()
+
+    def checks_between(
+        self, start: datetime, end: datetime, outcome: str
+    ) -> list[ImpactCheck]:
+        """Return the checks recorded in ``[start, end)`` with ``outcome``, newest first."""
+        raise self._impact_unsupported()
+
+    def pending_checks(self) -> list[ImpactCheck]:
+        """Return every article still to be judged, oldest first, with itself."""
+        raise self._impact_unsupported()
+
+    def judged_links(self, links: list[str]) -> set[str]:
+        """Return which of ``links`` have been judged."""
+        raise self._impact_unsupported()
+
+    def record_coverage(self, coverage: Coverage) -> None:
+        """Keep what one run looked at, at ``coverage.at`` (now)."""
+        raise self._impact_unsupported()
+
+    def coverage_between(self, start: datetime, end: datetime) -> list[Coverage]:
+        """Return the coverage recorded in ``[start, end)``, oldest first."""
+        raise self._impact_unsupported()
+
+    # Links scored as irrelevant (ADR-0035). A store without them remembers
+    # nothing, so such an article is scored again, as it always was.
+    def remember_scored(
+        self, links: list[str], fingerprint: str, at: datetime | None = None
+    ) -> None:
+        """Remember ``links`` as irrelevant when judged by ``fingerprint``.
+
+        Forgotten after 30 days. The default remembers nothing.
+        """
+
+    def scored_links(self, links: list[str], fingerprint: str) -> set[str]:
+        """Return which of ``links`` are remembered with ``fingerprint``."""
+        return set()

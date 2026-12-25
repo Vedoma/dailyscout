@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.117 | **Status:** Draft | **Last Updated:** 2026-12-18
+**Version:** 1.118 | **Status:** Draft | **Last Updated:** 2026-12-25
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1273,8 +1273,8 @@ run logs an error naming the store and warning that those articles may be delive
 and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16, AMEND-2026-12-17-01 -->
-A schema version is recorded from the first release. The current version is **7**: opening
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16, AMEND-2026-12-17-01, AMEND-2026-12-25-01 -->
+A schema version is recorded from the first release. The current version is **8**: opening
 an older file migrates it in place by adding the tables of every later version, the
 `text` column to delivered and collected articles, the ledger's `kind` and `unit`, the
 citations' `region` and `delivered` and the collected articles' `kept_only`, and by
@@ -1322,6 +1322,23 @@ delivery, including an empty one that closed a period with nothing to send. Coll
 articles are pruned by `retention_days` like delivered ones; the delivery log is pruned too,
 except its latest row, so a schedule never forgets its last delivery. A weekly or monthly
 `run` writes and reads them (§2.6).
+
+<!-- AMENDED: AMEND-2026-12-25-01 -->
+Since version 8 the store can hold what a run found and looked at for the reader's stakes:
+
+- **impacts** (ADR-0034), each with its articles, whether its quote was confirmed, the
+  earlier impact it repeats, and when and how the reader was told (ADR-0035). One that
+  repeats another is never returned as untold, even once the other has been pruned;
+- **what became of each article marked for a stake:** an impact, set aside with its reason,
+  or not judged yet. The whole article is kept only while it waits to be judged;
+- **coverage** (ADR-0036), one record per run: the sources asked and the counts;
+- **links scored as irrelevant,** each with a fingerprint of what it was judged by
+  (ADR-0035), forgotten after 30 days.
+
+Recording that the reader was told also records those articles as delivered, in one
+transaction, and leaves the delivery log alone, so an alert never makes a digest less due.
+All of it is pruned by `retention_days` and not counted in `prune()`'s result. Nothing is
+written to these tables unless a caller asks for it.
 
 ## 5. Security Specification
 
@@ -1535,6 +1552,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.118 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §4.3 — schema version 8: impacts, coverage and scored links. |
 | 1.117 | 2026-12-18 | AMEND-2026-12-18-03: api-contracts §5 — version 0.8.1 (no technical-spec section changed). |
 | 1.116 | 2026-12-18 | AMEND-2026-12-18-02: api-contracts §5 — version 0.8.0 (no technical-spec section changed). |
 | 1.115 | 2026-12-18 | AMEND-2026-12-18-01: CHANGE-0017 delivered — a research assistant; spec audited (§1, §2.1, §2.4, §2.8, §4.3). |

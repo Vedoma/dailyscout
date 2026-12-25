@@ -3,7 +3,8 @@
 
 """Data models for Daily Scout."""
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import datetime
 from typing import Optional
 
 
@@ -43,3 +44,98 @@ class NewsArticle:
     reasoning: Optional[str] = None
     summary: Optional[str] = None
     text: Optional[str] = None
+
+
+@dataclass
+class Impact:
+    """One event that affects one stake, as judged from articles (ADR-0034).
+
+    Attributes:
+        stake: Name of the stake affected.
+        level: ``"direct"`` or ``"possible"``.
+        effect: How the stake is affected, in one sentence.
+        articles: Every article reporting the event.
+        quote: A sentence found in one of the articles; ``None`` when the
+            model's quote was not found there, so it is never shown.
+        confirmed: Whether ``quote`` was found by code.
+        repeats: Id of the recorded impact this adds nothing to, if any.
+        id: Set by the store.
+        found_at: When it was recorded; set by the store.
+        told_at: When the reader was told, if they were.
+        told_by: ``"alert"`` or ``"digest"``, once told.
+    """
+
+    stake: str
+    level: str
+    effect: str
+    articles: list[NewsArticle] = field(default_factory=list)
+    quote: Optional[str] = None
+    confirmed: bool = False
+    repeats: Optional[int] = None
+    id: Optional[int] = None
+    found_at: Optional[datetime] = None
+    told_at: Optional[datetime] = None
+    told_by: Optional[str] = None
+
+
+#: What became of an article marked for a stake (ADR-0034).
+CHECK_OUTCOMES = ("impact", "aside", "pending")
+
+
+@dataclass
+class ImpactCheck:
+    """What became of one article marked for a stake (ADR-0034).
+
+    Attributes:
+        link: The article's link.
+        stakes: Names of the stakes it was marked for.
+        outcome: ``"impact"``, ``"aside"`` (a near miss, with its ``reason``)
+            or ``"pending"`` (not judged yet, so the next run tries again).
+        reason: Why it was set aside.
+        article: The article itself: kept by the store only while pending;
+            for a near miss read back, its title, source and date.
+        checked_at: When it was recorded; set by the store.
+    """
+
+    link: str
+    stakes: list[str]
+    outcome: str
+    reason: str = ""
+    article: Optional[NewsArticle] = None
+    checked_at: Optional[datetime] = None
+
+
+@dataclass(frozen=True)
+class SourceCheck:
+    """Whether one source answered in one fetch (ADR-0036).
+
+    Attributes:
+        name: What the reader knows it by, such as a feed's name.
+        answered: Whether it gave a usable answer, new articles or not.
+        articles: How many articles it gave.
+        problem: Why it did not answer, in a few words.
+    """
+
+    name: str
+    answered: bool
+    articles: int = 0
+    problem: str = ""
+
+
+@dataclass
+class Coverage:
+    """What one run looked at, counted by code (ADR-0036)."""
+
+    at: Optional[datetime] = None
+    sources: list[SourceCheck] = field(default_factory=list)
+    articles_read: int = 0
+    articles_new: int = 0
+    articles_scored: int = 0
+    articles_unscored: int = 0
+    marked: int = 0
+    judged: int = 0
+    over_limit: int = 0
+    unjudged: int = 0
+    direct: int = 0
+    possible: int = 0
+    near_misses: int = 0
