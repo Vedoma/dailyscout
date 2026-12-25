@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.61 | **Status:** Draft | **Last Updated:** 2026-12-25
+**Version:** 1.62 | **Status:** Draft | **Last Updated:** 2026-12-25
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -274,6 +274,8 @@ Unknown top-level keys warn rather than fail.
 | `youtube_video_analysis` | bool | `false` | Watch relevant YouTube videos with a Gemini model (ADR-0027) |
 | `youtube_video_model` | string | *(absent)* | The Gemini model that watches them; required when analysis is on (ADR-0027) |
 | `youtube_max_videos_per_run` | int | `3` | Most videos watched per run; ≥ 1 (ADR-0027) |
+| `stakes` | list or string | *(absent)* | What the reader has at stake: at most 10 of `{"name", "about", "depends_on", "changes_if", "until"}`, or the path of a JSON file holding that list. `name` (≤ 60 characters, unique) and `about` (≤ 300) are required; `depends_on` and `changes_if` are lists of at most 10 strings (≤ 80); `until` is a `YYYY-MM-DD` date. Unknown fields are errors (ADR-0034) <!-- AMENDED: AMEND-2026-12-25-02 --> |
+| `impact_max_per_run` | int | `20` | Most articles one run judges against the stakes; ≥ 1 (ADR-0034) <!-- AMENDED: AMEND-2026-12-25-02 --> |
 | `x` | object | *(absent)* | The X source: `accounts` (`[{"username", "id"}]`), `include_replies`, `include_reposts` (bool, default `false`), `max_posts_per_run` (int ≥ 1, default 100), `monthly_budget` (number ≥ 0, needs `prices.sources.x.post_read`). Unknown fields are errors (ADR-0028) |
 | `papers` | object | *(absent)* | Research papers: `disciplines` (list of ids, required and non-empty with `papers` among the sources; the ids are this contract, the catalogs serving them are not), `max_per_run` (int ≥ 1, default 200), `contact_email` (string, sent to Crossref only). Unknown fields and unknown ids are errors (ADR-0030) |
 | `prices` | object | *(absent)* | The reader's prices: `currency` (three letters, default `USD`), `models` (`{name: {"input": n, "output": n}}`, per million tokens, ≥ 0) and `sources` (`{name: {unit: n}}`, per unit, ≥ 0; ADR-0028). Unknown fields are errors (ADR-0026) |
@@ -671,6 +673,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.62 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2 — `stakes` and `impact_max_per_run`. |
 | 1.61 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §3.5 — the store's impact and scored-link methods. |
 | 1.60 | 2026-12-18 | AMEND-2026-12-18-03: §5 — the package version is 0.8.1. |
 | 1.59 | 2026-12-18 | AMEND-2026-12-18-02: §5 — the package version is 0.8.0. |

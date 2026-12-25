@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.118 |
+| **Spec Version** | 1.119 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-25 |
 | **Spec Owner** | Vedoma |
@@ -155,6 +155,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.116 | AMEND-2026-12-18-02 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.0 | — |
 | 1.117 | AMEND-2026-12-18-03 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.1 | — |
 | 1.118 | AMEND-2026-12-25-01 | 2026-12-25 | Vedoma | CHANGE-0018, first slice: store schema 8, impacts, coverage and scored links | TASK-110 |
+| 1.119 | AMEND-2026-12-25-02 | 2026-12-25 | Vedoma | CHANGE-0018, second slice: the `stakes` setting | TASK-111 |
+
+### AMEND-2026-12-25-02
+
+- **Version bump:** 1.118 → 1.119
+- **Change:** CHANGE-0018, second slice (ADR-0034, Declaring stakes). §2.2: `stakes`, as a list or a
+  file, its bounds, what an error may say, when a stake ends and what `check` lists;
+  `impact_max_per_run`. api-contracts §2: both keys.
+- **Affected tasks:** TASK-111
 
 ### AMEND-2026-12-25-01
 
