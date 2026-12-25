@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.117 | **Last Updated:** 2026-12-18
+**Spec Version:** 1.117 | **Last Updated:** 2026-12-25
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -8,10 +8,12 @@
 > after ADR-0023 (CHANGE-0008), and M6, asking it, after ADR-0024 (CHANGE-0009). M7 is
 > decomposed after ADR-0025 and ADR-0026 (CHANGE-0010, CHANGE-0011), and M8 after ADR-0027
 > (CHANGE-0012), M9 after ADR-0028 (CHANGE-0013), M10 after ADR-0029 (CHANGE-0014), M11
-> after ADR-0030 (CHANGE-0016), and M12 after ADR-0031–ADR-0033 (CHANGE-0017).
+> after ADR-0030 (CHANGE-0016), M12 after ADR-0031–ADR-0033 (CHANGE-0017), and M13 after
+> ADR-0034–ADR-0036 (CHANGE-0018).
 >
 > Task IDs are sequential and never reused, including across `docs/changes/*/tasks.md`.
-> The next free id is **TASK-110**. TASK-109 is defined in
+> The next free id is **TASK-128**. TASK-127 is defined in
+> `docs/changes/CHANGE-0018-impact/tasks.md`. TASK-109 is defined in
 > `docs/changes/archive/CHANGE-0017-research-assistant/tasks.md`. TASK-096 is defined in
 > `docs/changes/archive/CHANGE-0016-research-papers/tasks.md`. TASK-089 and TASK-090 are defined in
 > `docs/changes/archive/CHANGE-0015-digest-wording/tasks.md`. TASK-088 is defined in
@@ -2350,6 +2352,123 @@ Decomposed after ADR-0031, ADR-0032 and ADR-0033 (CHANGE-0017).
 
 ---
 
+## Milestone 13 — Impact on what the reader has at stake
+
+Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
+
+### TASK-110: Store impacts, coverage and scored links (schema 8)
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0034 (What is stored), ADR-0035 (An article is not scored twice), ADR-0036 (What a run records); technical-spec §4.3, api-contracts §3.5 |
+| **ADR Reference** | ADR-0034, ADR-0035, ADR-0036 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** One released schema version carries every table M13 needs, so a reader migrates once.
+
+**Acceptance Criteria:**
+- [ ] Schema 8 adds `impacts`, `impact_articles`, `impact_checks`, the scored links and the coverage records; a schema 7 store migrates in place and keeps its rows
+- [ ] `ArticleStore` gains the matching methods, non-abstract, and a store without them can say so; the SQLite store implements them
+- [ ] Impacts, checks and coverage are pruned after `retention_days`; scored links after 30 days or `retention_days`, whichever is less
+
+**Do Not:** write to any of these tables when no stakes are set, except the scored links on `once-daily`.
+
+---
+
+### TASK-111: The `stakes` setting
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0034 (Declaring stakes); `@AC-impact-7`, `@AC-impact-8`; technical-spec §2.2, api-contracts §2 |
+| **ADR Reference** | ADR-0034 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** The reader declares what they have at stake, in the configuration or in a file of its own.
+
+**Acceptance Criteria:**
+- [ ] `stakes` takes a list or the path of a JSON file, and `impact_max_per_run` defaults to 20; every bound in ADR-0034 is checked by `dailyscout check` and before a run fetches, naming the stake and the field, per `@AC-impact-7`
+- [ ] A stake past its `until` date is not sent to a model and each run logs that it has ended, per `@AC-impact-8`
+
+**Do Not:** log a stake's `about`, `depends_on` or `changes_if`.
+
+---
+
+### TASK-112: Mark the articles that may concern a stake while scoring
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0034 (Marking, in the scoring call); `@AC-impact-2`, `@AC-impact-9`; technical-spec §2.4, api-contracts §3.2 |
+| **ADR Reference** | ADR-0034 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | TASK-111 |
+| **Status** | To Do |
+
+**Context:** Scoring already reads every new article, so marking there costs no extra call.
+
+**Acceptance Criteria:**
+- [ ] With stakes, the four adapters' scoring prompt lists them and the answer's marks are kept in `NewsArticle.stakes` whatever the score, per `@AC-impact-2`; numbers that were not listed are dropped and logged
+- [ ] Without stakes, the scoring prompt and tool schema are byte for byte what they were, per `@AC-impact-9`
+
+**Do Not:** let a stake change an article's score.
+
+---
+
+### TASK-113: Judge marked articles and check the evidence
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0034 (Judging the marked articles; Checking the evidence); `@AC-impact-3`, `@AC-impact-4`, `@AC-impact-5`, `@AC-impact-10`; technical-spec §2.4, api-contracts §3.2 |
+| **ADR Reference** | ADR-0034 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | TASK-111 |
+| **Status** | To Do |
+
+**Context:** The model proposes an impact; code decides whether its evidence stands.
+
+**Acceptance Criteria:**
+- [ ] `LLMAdapter.assess_impact` is non-abstract and implemented by the four built-in adapters with a forced tool call; several articles on one event are one impact, per `@AC-impact-5`
+- [ ] A quote that is not in the text the model was given lowers the impact one level and is never shown, per `@AC-impact-4`; no impact is confirmed without its quote
+- [ ] An invented stake, article or level drops that impact alone, and text in an article cannot add one, per `@AC-impact-10`
+
+**Do Not:** correct or complete a quote that does not match.
+
+---
+
+### TASK-114: Judge, record and retry impacts in a run
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0034 (Judging the marked articles; What is stored); `@AC-impact-1`, `@AC-impact-2`, `@AC-impact-6`, `@AC-impact-9`, `@AC-impact-11`; technical-spec §2.6 |
+| **ADR Reference** | ADR-0034 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | TASK-110, TASK-112, TASK-113 |
+| **Status** | To Do |
+
+**Context:** The pipeline ties marking, judging and the store together.
+
+**Acceptance Criteria:**
+- [ ] Marked articles are judged highest score first up to `impact_max_per_run`, below-threshold ones included, and each outcome is stored with its reason; an event already recorded is not recorded as new, per `@AC-impact-6`
+- [ ] An article whose judging failed is judged by the next run, per `@AC-impact-11`
+- [ ] An adapter or a store without support fails at start-up, by name; without stakes the run makes the same calls and writes the same rows as before, per `@AC-impact-9`
+
+**Do Not:** abort a run because judging failed.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -2441,6 +2560,11 @@ graph TD
     T101 --> T107
     T104 --> T107
     T106 --> T107
+    T111["TASK-111<br/>stakes setting"] --> T112["TASK-112<br/>Mark in scoring"]
+    T111 --> T113["TASK-113<br/>assess_impact"]
+    T110["TASK-110<br/>Store v8"] --> T114["TASK-114<br/>Impacts in a run"]
+    T112 --> T114
+    T113 --> T114
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -2451,7 +2575,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 0 |
+| To Do | 5 |
 | In Progress | 0 |
 | Done | 92 |
 | Blocked | 0 |
