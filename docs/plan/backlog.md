@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.119 | **Last Updated:** 2026-12-25
+**Spec Version:** 1.120 | **Last Updated:** 2026-12-25
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2411,13 +2411,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-111 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Scoring already reads every new article, so marking there costs no extra call.
 
 **Acceptance Criteria:**
-- [ ] With stakes, the four adapters' scoring prompt lists them and the answer's marks are kept in `NewsArticle.stakes` whatever the score, per `@AC-impact-2`; numbers that were not listed are dropped and logged
-- [ ] Without stakes, the scoring prompt and tool schema are byte for byte what they were, per `@AC-impact-9`
+- [x] With stakes, the four adapters' scoring prompt lists them and the answer's marks are kept in `NewsArticle.stakes` whatever the score, per `@AC-impact-2`; numbers that were not listed are dropped and logged
+- [x] Without stakes, the scoring prompt and tool schema are byte for byte what they were, per `@AC-impact-9`
 
 **Do Not:** let a stake change an article's score.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 15 |
+| To Do | 14 |
 | In Progress | 0 |
-| Done | 94 |
+| Done | 95 |
 | Blocked | 0 |
