@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.121 | **Last Updated:** 2026-12-25
+**Spec Version:** 1.122 | **Last Updated:** 2026-12-25
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2456,14 +2456,14 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-110, TASK-112, TASK-113 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** The pipeline ties marking, judging and the store together.
 
 **Acceptance Criteria:**
-- [ ] Marked articles are judged highest score first up to `impact_max_per_run`, below-threshold ones included, and each outcome is stored with its reason; an event already recorded is not recorded as new, per `@AC-impact-6`
-- [ ] An article whose judging failed is judged by the next run, per `@AC-impact-11`
-- [ ] An adapter or a store without support fails at start-up, by name; without stakes the run makes the same calls and writes the same rows as before, per `@AC-impact-9`
+- [x] Marked articles are judged highest score first up to `impact_max_per_run`, below-threshold ones included, and each outcome is stored with its reason; an event already recorded is not recorded as new, per `@AC-impact-6`
+- [x] An article whose judging failed is judged by the next run, per `@AC-impact-11`
+- [x] An adapter or a store without support fails at start-up, by name; without stakes the run makes the same calls and writes the same rows as before, per `@AC-impact-9`
 
 **Do Not:** abort a run because judging failed.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 13 |
+| To Do | 12 |
 | In Progress | 0 |
-| Done | 96 |
+| Done | 97 |
 | Blocked | 0 |
