@@ -342,7 +342,8 @@ class ArticleStore(ABC):
         """Record one run's impacts and checks atomically, at ``at`` (now).
 
         Returns the impacts with their ids. A check replaces an earlier one of
-        the same link; one with no link is skipped, as it cannot be found again.
+        the same link, but one pending again keeps the time it was first. One
+        with no link is skipped, as it cannot be found again.
         """
         raise self._impact_unsupported()
 

@@ -118,7 +118,8 @@ class ImpactCheck:
         reason: Why it was set aside.
         article: The article itself: kept by the store only while pending;
             for a near miss read back, its title, source and date.
-        checked_at: When it was recorded; set by the store.
+        checked_at: When it was recorded, or, while pending, first recorded as
+            pending; set by the store.
     """
 
     link: str
