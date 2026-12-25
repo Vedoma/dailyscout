@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.117 | **Last Updated:** 2026-12-18
+**Spec Version:** 1.117 | **Last Updated:** 2026-12-25
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -425,6 +425,40 @@ measured, as ADR-0032 records.
 pages, trends and planning, which need topics and places; selection before the answer,
 which is given its figures. Collections are independent and run alongside.
 
+## Milestone 13 — Impact on what the reader has at stake
+
+**Spec sections:** §2.1 (CLI), §2.2 (Configuration), §2.3 (Sources), §2.4 (LLM adapters),
+§2.5 (Delivery adapters), §2.6 (Orchestration), §2.8 (Knowledge base), §4.3 (Article store)
+**Depends on:** ADR-0013 (the reader profile), ADR-0025 (scheduled delivery), ADR-0032 (the
+planning call)
+**Exit criteria:** a reader declares stakes, and a run judges the articles that may concern
+them, below-threshold ones included, showing a direct impact only with a quote that code
+found in the article. Such an impact is sent at once, at most `alerts.max_per_day` times in
+24 hours, and is told once. 24 hourly runs on `once-daily` deliver one digest and score each
+article once. Every digest ends with what was checked and what did not answer; a quiet period
+says it was quiet, and a run that could not look says that instead. `dailyscout impact`, the
+knowledge base and the MCP server answer what has affected a stake without a model. Without
+stakes, prompts, calls, messages, store and exit codes are unchanged.
+
+### Deliverables
+
+- [ ] Schema 8: impacts, coverage and scored links
+- [ ] `stakes`, marked while scoring
+- [ ] Judged impacts with checked quotes
+- [ ] Briefings on the four delivery platforms
+- [ ] Impacts in the digest, and alerts
+- [ ] `once-daily`, and articles scored once
+- [ ] Source checks, the coverage statement and the quiet note
+- [ ] `dailyscout impact`, stake pages, stake-aware `kb ask` and the MCP `impact` tool
+- [ ] An evaluation of impact judgements
+- [ ] Documentation
+
+**Why now:** the owner set this direction on 2026-12-25 (`docs/product/brief-impact.md`).
+
+**Ordering within M13.** The store and the setting first; marking and judging before the run
+that joins them; impacts in the digest before alerts, which are the same impacts sent
+sooner. Briefings, `once-daily` and source checks are independent and run alongside.
+
 ## Critical Path
 
 ```
@@ -436,6 +470,7 @@ M1 + M2 ──────────────────────▶ M7
                                 M7 ──▶ M10 (suggested prices)
 M4 (combined sources, article text) ──▶ M11 (research papers)
 M5 + M6 + M7 ─────────────────▶ M12 (research assistant)
+M3 + M7 + M12 ────────────────▶ M13 (impact)
 ```
 
 M3 depends only on M0, so it can run in parallel with M1 if there is capacity. M2 is the only
@@ -463,6 +498,10 @@ milestone with a hard upstream dependency on M1.
 | A suggestion read as advice | High — a reader acts on an inference as if a source said it | Suggestions are shown apart, labelled as Daily Scout's inference, each with the articles it rests on; one citing nothing is dropped; the guide says what they are not |
 | Research answers cost more | Medium — a planning call per question, up to 30 articles, kept articles to extract | `kb_ask_plan`, `kb_ask_max_articles`, `collect_max_per_run` and `kb_max_articles_per_build` bound it; every call is in the usage ledger |
 | Bundled feeds rot | Medium — a collection silently thins | Each dead feed is logged and skipped; the guide dates each collection's check; fixes ship in releases |
+| A false alarm | High — the reader stops reading alerts | Only a direct impact with a quote found in the article interrupts, at most `alerts.max_per_day` times in 24 hours; the message says how many articles report it |
+| A missed impact | High — the reader trusted the silence | Marking casts a wide net and ignores the score; near misses can be read; the evaluation reports misses; the statement says what was read, never that nothing else exists |
+| Stakes reach a third party | Medium — they describe private plans | The guide says first that they go to the model provider and that their names are shown where messages arrive; they can live in a file outside the configuration; they are never logged |
+| Hourly runs cost more | Medium — the same articles are read 24 times a day | Scored links are remembered; `impact_max_per_run` bounds judging; every call is in the usage ledger |
 
 ## Decisions Required Before Each Milestone
 
@@ -488,3 +527,6 @@ milestone with a hard upstream dependency on M1.
 | M12 | What the knowledge base learns from and keeps — a store and config contract | **Decided** — ADR-0031 |
 | M12 | How research questions are answered, and trends counted — a CLI, adapter and MCP contract | **Decided** — ADR-0032 |
 | M12 | Bundled feed collections — a public config contract | **Decided** — ADR-0033 |
+| M13 | What the reader has at stake, and how an impact is judged and checked — a config, adapter and store contract | **Decided** — ADR-0034 |
+| M13 | What interrupts, how often, and one digest from frequent runs — a config and delivery contract | **Decided** — ADR-0035 |
+| M13 | What a run says about its coverage, and impact on request — a source, CLI and MCP contract | **Decided** — ADR-0036 |
