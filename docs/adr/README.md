@@ -42,7 +42,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0031](0031-knowledge-base-coverage.md) | Knowledge-Base Coverage and Key Information — Kept Articles, Topics and Places | accepted |
 | [0032](0032-research-answers.md) | Research Answers — a Planned Search, Figures by Code, Sections and Suggestions, and `kb trends` | accepted |
 | [0033](0033-feed-collections.md) | Feed Collections — Named, Checked Feed Sets Shipped With the Package | accepted |
-| [0034](0034-stakes-and-impact.md) | Stakes and Impact — What an Article Means for What the Reader Declared, on Checked Evidence | proposed |
+| [0034](0034-stakes-and-impact.md) | Stakes and Impact — What an Article Means for What the Reader Declared, on Checked Evidence | accepted |
 
 ## Creating a New ADR
 
