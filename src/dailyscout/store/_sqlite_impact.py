@@ -14,14 +14,16 @@ import json
 import sqlite3
 from collections.abc import Iterable
 from dataclasses import asdict, fields, replace
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from ..models import (
     CHECK_OUTCOMES,
+    Coverage,
     Impact,
     ImpactCheck,
     NewsArticle,
+    SourceCheck,
 )
 from .base import ArticleStore, StoreError
 
@@ -145,6 +147,9 @@ class SQLiteImpactStore(ArticleStore):
         if self._connection is None:
             raise StoreError("The article store is not open.")
         return self._connection
+
+    def supports_impact(self) -> bool:
+        return True
 
     def record_impacts(
         self,
@@ -321,6 +326,72 @@ class SQLiteImpactStore(ArticleStore):
             WHERE outcome != 'pending' AND link IN (SELECT value FROM json_each(?))
             """,
             (json.dumps(links),),
+        )
+        return {row["link"] for row in rows}
+
+    def record_coverage(self, coverage: Coverage) -> None:
+        counts = asdict(coverage)
+        sources = counts.pop("sources")
+        counts.pop("at")
+        try:
+            with self._require_connection() as connection:
+                connection.execute(
+                    "INSERT INTO coverage (at, counts, sources) VALUES (?, ?, ?)",
+                    (utc_text(coverage.at), json.dumps(counts), json.dumps(sources)),
+                )
+        except sqlite3.Error as exc:
+            raise StoreError(
+                f"Could not record what was checked in {self._path}: {exc}"
+            ) from exc
+
+    def coverage_between(self, start: datetime, end: datetime) -> list[Coverage]:
+        rows = self._require_connection().execute(
+            "SELECT * FROM coverage WHERE at >= ? AND at < ? ORDER BY at, id",
+            (utc_text(start), utc_text(end)),
+        )
+        return [
+            Coverage(
+                at=datetime.fromisoformat(row["at"]),
+                sources=[SourceCheck(**s) for s in json.loads(row["sources"])],
+                **json.loads(row["counts"]),
+            )
+            for row in rows
+        ]
+
+    def remember_scored(
+        self, links: list[str], fingerprint: str, at: datetime | None = None
+    ) -> None:
+        moment = at or datetime.now(timezone.utc)
+        try:
+            with self._require_connection() as connection:
+                connection.executemany(
+                    """
+                    INSERT INTO scored_links (link, scored_at, fingerprint)
+                    VALUES (?, ?, ?)
+                    ON CONFLICT (link) DO UPDATE SET
+                        scored_at = excluded.scored_at,
+                        fingerprint = excluded.fingerprint
+                    """,
+                    [(link, utc_text(moment), fingerprint) for link in links if link],
+                )
+                # Here, not only in prune: a store kept for years still forgets
+                # these after SCORED_DAYS.
+                connection.execute(
+                    "DELETE FROM scored_links WHERE scored_at < ?",
+                    (utc_text(moment - timedelta(days=SCORED_DAYS)),),
+                )
+        except sqlite3.Error as exc:
+            raise StoreError(
+                f"Could not remember scored links in {self._path}: {exc}"
+            ) from exc
+
+    def scored_links(self, links: list[str], fingerprint: str) -> set[str]:
+        rows = self._require_connection().execute(
+            """
+            SELECT link FROM scored_links
+            WHERE fingerprint = ? AND link IN (SELECT value FROM json_each(?))
+            """,
+            (fingerprint, json.dumps(links)),
         )
         return {row["link"] for row in rows}
 

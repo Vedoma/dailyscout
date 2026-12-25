@@ -173,3 +173,129 @@ class TestChecks:
     def test_an_unknown_outcome_is_an_error(self, store) -> None:
         with pytest.raises(ValueError, match="Unknown outcome"):
             store.checks_between(NOW, NOW + HOUR, "maybe")
+
+
+def test_coverage_is_read_back_as_recorded_oldest_first(store) -> None:
+    later = Coverage(at=NOW + HOUR, articles_read=5)
+    first = Coverage(
+        at=NOW,
+        sources=[
+            SourceCheck("Example News", True, 12),
+            SourceCheck("Example Journal", False, problem="HTTP 404"),
+        ],
+        articles_read=12,
+        articles_new=10,
+        articles_scored=9,
+        articles_unscored=1,
+        marked=4,
+        judged=2,
+        over_limit=1,
+        unjudged=1,
+        direct=1,
+        possible=0,
+        near_misses=1,
+    )
+    store.record_coverage(later)
+    store.record_coverage(first)
+    assert store.coverage_between(NOW, NOW + 2 * HOUR) == [first, later]
+    assert store.coverage_between(NOW, NOW + HOUR) == [first]
+
+
+class TestScoredLinks:
+    def test_a_link_is_known_only_by_the_same_fingerprint(self, store) -> None:
+        store.remember_scored(["a", "b", ""], "profile-1", at=NOW)
+        assert store.scored_links(["a", "b", "c", ""], "profile-1") == {"a", "b"}
+        assert store.scored_links(["a"], "profile-2") == set()
+        store.remember_scored(["a"], "profile-2", at=NOW)
+        assert store.scored_links(["a"], "profile-1") == set()
+
+    def test_links_are_forgotten_after_thirty_days(self, store) -> None:
+        store.remember_scored(["old"], "p", at=NOW - 31 * DAY)
+        store.remember_scored(["recent"], "p", at=NOW - 29 * DAY)
+        store.remember_scored(["new"], "p", at=NOW)
+        assert store.scored_links(["old", "recent", "new"], "p") == {"recent", "new"}
+
+
+def test_pruning_drops_what_is_older_than_the_bound(store) -> None:
+    for n, at in ((1, NOW - 10 * DAY), (2, NOW)):
+        check = ImpactCheck(f"https://example.org/{n}", ["A"], "aside", "No")
+        store.record_impacts([impact(n)], [check], at=at)
+        store.record_coverage(Coverage(at=at))
+        store.remember_scored([str(n)], "p", at=at)
+    assert store.prune(NOW - 5 * DAY) == 0  # the count is of articles
+    assert [count(store, t) for t in TABLES] == [1] * 5
+
+
+def test_a_run_without_stakes_writes_none_of_it(store) -> None:
+    store.record_collection([article(1)])
+    store.record_delivery([article(1)])
+    store.record_empty_delivery()
+    assert [count(store, t) for t in TABLES] == [0] * 5
+
+
+def test_a_schema_7_store_migrates_and_keeps_its_rows(tmp_path) -> None:
+    path = str(tmp_path / "articles.db")
+    before = SQLiteArticleStore(path)
+    before.open({})
+    before.record_delivery([article(1)])
+    before.record_collection([article(2)])
+    with before._require_connection() as raw:
+        for table in (
+            "impact_articles",
+            *(t for t in TABLES if t != "impact_articles"),
+        ):
+            raw.execute(f"DROP TABLE {table}")
+        raw.execute("UPDATE schema_version SET version = 7")
+    before.close()
+
+    after = SQLiteArticleStore(path)
+    after.open({})
+    try:
+        assert after.has_delivered("https://example.org/1")
+        assert after.has_collected("https://example.org/2")
+        after.record_impacts([impact()], [], at=NOW)
+        assert len(after.untold_impacts()) == 1
+    finally:
+        after.close()
+    connection = sqlite3.connect(path)
+    version = connection.execute("SELECT version FROM schema_version").fetchall()
+    connection.close()
+    assert version == [(SCHEMA_VERSION,)] and SCHEMA_VERSION >= 8
+
+
+class _OldStore(ArticleStore):
+    """A third-party store written before stakes existed."""
+
+    def open(self, config): ...
+    def has_delivered(self, link):
+        return False
+
+    def record_delivery(self, articles): ...
+    def delivered_between(self, start, end):
+        return []
+
+    def prune(self, older_than):
+        return 0
+
+    def close(self): ...
+
+
+def test_a_third_party_store_says_it_does_not_support_impact() -> None:
+    old = _OldStore()
+    assert old.supports_impact() is False
+    for call in (
+        lambda: old.record_impacts([], []),
+        lambda: old.impacts_between(NOW, NOW),
+        old.untold_impacts,
+        lambda: old.record_told([], "alert", []),
+        lambda: old.told_since(NOW),
+        lambda: old.checks_between(NOW, NOW, "aside"),
+        old.pending_checks,
+        lambda: old.judged_links([]),
+        lambda: old.record_coverage(Coverage()),
+        lambda: old.coverage_between(NOW, NOW),
+    ):
+        with pytest.raises(NotImplementedError, match="_OldStore"):
+            call()
+    old.remember_scored(["a"], "p")
+    assert old.scored_links(["a"], "p") == set()
