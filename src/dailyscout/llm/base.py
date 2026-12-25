@@ -11,7 +11,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from typing import Any
 
-from ..models import NewsArticle
+from ..models import Impact, NewsArticle, Stake
 
 
 @dataclass
@@ -275,6 +275,36 @@ class LLMAdapter(ABC):
         """
         raise NotImplementedError(
             f"{type(self).__name__} does not support the knowledge base"
+        )
+
+    def assess_impact(
+        self,
+        articles: list[NewsArticle],
+        stakes: list[Stake],
+        earlier: list[Impact],
+        config: dict[str, Any],
+    ) -> list[Impact]:
+        """Judge what *articles* mean for the reader's *stakes* (ADR-0034).
+
+        Not abstract, so an adapter written before stakes keeps working; a
+        configuration with stakes is then refused before fetching.
+
+        Args:
+            articles: The articles marked while scoring, with their text.
+            stakes: The stakes watched.
+            earlier: Impacts already recorded, newest first, so that one event
+                is not reported twice.
+            config: Pipeline configuration dictionary.
+
+        Returns:
+            One :class:`~dailyscout.models.Impact` per event and stake, its
+            quote checked against the article, and one of level ``none`` per
+            article set aside, with the reason. An article in none of them was
+            not judged, so it can be sent again. A failed call is logged, not
+            raised.
+        """
+        raise NotImplementedError(
+            f"{type(self).__name__} does not support impact on stakes"
         )
 
     def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:

@@ -17,9 +17,9 @@ from collections.abc import Sequence
 from typing import Any
 
 from ..helpers import _call_with_retry
-from ..models import NewsArticle, Stake
+from ..models import Impact, NewsArticle, Stake
 from ..stakes import resolve_stakes
-from . import _answer, _extract, _plan
+from . import _answer, _extract, _impact, _plan
 from ._mark import MARKS_SCHEMA, with_stakes
 from ._shared import (
     apply_scores_to_batch,
@@ -406,6 +406,58 @@ class GeminiAdapter(LLMAdapter):
 
         return _extract.extract_in_batches(
             articles, config, model, request, parse, self._record_response_usage
+        )
+
+    def assess_impact(
+        self,
+        articles: list[NewsArticle],
+        stakes: list[Stake],
+        earlier: list[Impact],
+        config: dict[str, Any],
+    ) -> list[Impact]:
+        """Judge impact on the stakes with a forced tool call (ADR-0034)."""
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
+        tool = self._types.Tool(
+            function_declarations=[
+                self._types.FunctionDeclaration(
+                    name=_impact.TOOL_NAME,
+                    description=_impact.TOOL_DESCRIPTION,
+                    parameters=_gemini_schema(self._types, _impact.tool_parameters()),
+                )
+            ]
+        )
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._client.models.generate_content(
+                model=m,
+                contents=[{"role": "user", "parts": [{"text": prompt}]}],
+                config=self._types.GenerateContentConfig(
+                    system_instruction=system,
+                    tools=[tool],
+                    tool_config=self._types.ToolConfig(
+                        function_calling_config=self._types.FunctionCallingConfig(
+                            mode="ANY",
+                            allowed_function_names=[_impact.TOOL_NAME],
+                        )
+                    ),
+                ),
+            )
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            part = response.candidates[0].content.parts[0]
+            if not part.function_call:
+                return None
+            return dict(part.function_call.args)
+
+        return _impact.assess_in_batches(
+            articles,
+            stakes,
+            earlier,
+            config,
+            model,
+            request,
+            parse,
+            self._record_response_usage,
         )
 
     def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:

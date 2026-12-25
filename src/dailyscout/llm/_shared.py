@@ -263,7 +263,8 @@ def _marks(entry: dict[str, Any], stakes: Sequence[Stake]) -> list[str]:
     """
     raw = entry.get("stakes")
     if not isinstance(raw, list):
-        _ignore("stakes", raw, "not a list")
+        # The type alone: the answer could hold a stake's name.
+        _ignore("stakes", type(raw).__name__, "not a list")
         return []
     marked: set[int] = set()
     for number in raw:

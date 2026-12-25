@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.120 | **Last Updated:** 2026-12-25
+**Spec Version:** 1.121 | **Last Updated:** 2026-12-25
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2433,14 +2433,14 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-111 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** The model proposes an impact; code decides whether its evidence stands.
 
 **Acceptance Criteria:**
-- [ ] `LLMAdapter.assess_impact` is non-abstract and implemented by the four built-in adapters with a forced tool call; several articles on one event are one impact, per `@AC-impact-5`
-- [ ] A quote that is not in the text the model was given lowers the impact one level and is never shown, per `@AC-impact-4`; no impact is confirmed without its quote
-- [ ] An invented stake, article or level drops that impact alone, and text in an article cannot add one, per `@AC-impact-10`
+- [x] `LLMAdapter.assess_impact` is non-abstract and implemented by the four built-in adapters with a forced tool call; several articles on one event are one impact, per `@AC-impact-5`
+- [x] A quote that is not in the text the model was given lowers the impact one level and is never shown, per `@AC-impact-4`; no impact is confirmed without its quote
+- [x] An invented stake, article or level drops that impact alone, and text in an article cannot add one, per `@AC-impact-10`
 
 **Do Not:** correct or complete a quote that does not match.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 14 |
+| To Do | 13 |
 | In Progress | 0 |
-| Done | 95 |
+| Done | 96 |
 | Blocked | 0 |

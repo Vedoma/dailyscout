@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.120 | **Status:** Draft | **Last Updated:** 2026-12-25
+**Version:** 1.121 | **Status:** Draft | **Last Updated:** 2026-12-25
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -740,6 +740,40 @@ once per name ignoring case, at most 5; anything else is logged and ignored, and
 the answer counts (`@AC-kbinfo-6`). An article without a summary (a kept one) is shown with
 its feed snippet as `<snippet>` in place of `<summary>`. `kb build` stores topics and places
 as mentions of kind `topic` and `place` (`@AC-kbinfo-4`).
+
+<!-- AMENDED: AMEND-2026-12-25-04 -->
+**`assess_impact`** (ADR-0034) judges what articles mean for the reader's stakes. Articles go in
+batches of `batch_size` to `model_summarize`, else `model`, each a forced call of the
+`report_impacts` tool. The prompt holds, as numbered and escaped elements, every watched
+stake (with `changes_if`), at most 20 earlier impacts, newest first, and each article's
+title, source, description and text. The earlier impacts include those found by earlier
+batches of the same call. The system prompt defines **direct** (it has happened or been
+decided, and changes whether, when, how or at what cost the stake can go ahead) and
+**possible** (it would, if something left open came true), and ends with the
+untrusted-content notice.
+
+The model answers with impacts (`stake`, `level`, `effect`, `articles`, `quote`, `repeats`,
+0 for none) and the reason each other article is set aside. Code then decides:
+
+- **The quote** must be in the title, the description or the text of one of the impact's
+  articles, compared ignoring case, whitespace and the style of quotation marks and dashes.
+  What is kept is the article's own words, and that article comes first. A quote that is not
+  found is dropped and lowers the impact one level: a direct one becomes possible and
+  unconfirmed, a possible one is set aside (`@AC-impact-4`). A quote of less than 20
+  characters, or less than half letters and digits, is no evidence and is not usable.
+- **An unusable impact** (a number not given, another level, a text missing or outside its
+  bound) is dropped, and the others stand (`@AC-impact-10`). The log gives the reason and
+  never the answer: it describes the reader's private plans, and a scheduled run's log may
+  be public.
+- **One event is one impact** (`@AC-impact-5`). A repeat of an impact found in the same call
+  adds its articles to it, the stronger evidence being kept. A repeat of a recorded one
+  carries its id in `repeats`. An event that was possible and is now confirmed as direct is
+  new, whatever the model says, as is one on another stake.
+- **An article in no usable entry was not judged.** Neither was one in a batch that failed
+  or carried no tool call. It is absent from the result, so it can be sent again.
+
+The prompt, the batching and the checks are in `llm/_impact.py`. Usage is recorded as for
+scoring. No run calls it yet.
 
 <!-- AMENDED: AMEND-2026-12-01-04 -->
 **`answer_question`** (ADR-0024) — used only when the knowledge base is asked (§2.8). One
@@ -1581,6 +1615,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.121 | 2026-12-25 | AMEND-2026-12-25-04: (CHANGE-0018): §2.4 — `assess_impact` and the evidence check. |
 | 1.120 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §2.4 — scoring marks stakes. |
 | 1.119 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2.2 — `stakes` and `impact_max_per_run`. |
 | 1.118 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §4.3 — schema version 8: impacts, coverage and scored links. |

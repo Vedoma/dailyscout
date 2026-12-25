@@ -74,10 +74,12 @@ class Impact:
 
     Attributes:
         stake: Name of the stake affected.
-        level: ``"direct"`` or ``"possible"``.
+        level: ``"direct"`` or ``"possible"``. In what
+            :meth:`LLMAdapter.assess_impact` returns, also ``"none"``: an article
+            set aside, with the reason in ``effect`` and no stake.
         effect: How the stake is affected, in one sentence.
-        articles: Every article reporting the event.
-        quote: A sentence found in one of the articles; ``None`` when the
+        articles: Every article reporting the event, the one quoted first.
+        quote: A passage found in one of the articles, in its own words; ``None`` when the
             model's quote was not found there, so it is never shown.
         confirmed: Whether ``quote`` was found by code.
         repeats: Id of the recorded impact this adds nothing to, if any.
