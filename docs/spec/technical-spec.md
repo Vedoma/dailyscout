@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.119 | **Status:** Draft | **Last Updated:** 2026-12-25
+**Version:** 1.120 | **Status:** Draft | **Last Updated:** 2026-12-25
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -633,6 +633,17 @@ Polish/European tech-newsletter audience and scored US-only news down.)
 The deprecated `user_context` is mapped onto a profile — `industry` to `sector`, `region` to
 `region`, `focus` split on commas into `interests` — with a warning, logged once per run and
 shown by `dailyscout check`. When both are set, `profile` wins.
+
+<!-- AMENDED: AMEND-2026-12-25-03 -->
+**Marking stakes** (ADR-0034). With `stakes` watched (§2.2), the scoring call also asks which
+of them each article *may* concern. The system prompt lists each as a numbered `<stake>` with
+its name, `about` and `depends_on`, escaped, before the untrusted-content notice, and says
+that a stake never changes a score or a category; the tool's results gain a required
+`stakes`, a list of those numbers. It costs no extra call. The names go to
+`NewsArticle.stakes` whatever the article's score or category, even a score that is not
+usable, so an article below the threshold can still be judged (`@AC-impact-2`). A number that
+was not listed is ignored and logged. With no stake watched, the prompt and the tool are
+exactly what they were (`@AC-impact-9`). `llm/_mark.py` holds the prompt and the schema.
 
 <!-- AMENDED: AMEND-2026-11-28-10 -->
 <!-- AMENDED: AMEND-2026-11-29-04 -->
@@ -1570,6 +1581,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.120 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §2.4 — scoring marks stakes. |
 | 1.119 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2.2 — `stakes` and `impact_max_per_run`. |
 | 1.118 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §4.3 — schema version 8: impacts, coverage and scored links. |
 | 1.117 | 2026-12-18 | AMEND-2026-12-18-03: api-contracts §5 — version 0.8.1 (no technical-spec section changed). |
