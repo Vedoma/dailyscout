@@ -125,6 +125,7 @@ schedule.
 | Question | Decision | Date |
 | --- | --- | --- |
 | Report or alerts? | Report first; alerting deferred until memory can calibrate significance | 2026-09-08 |
+| When does alerting come? | Now, for what affects a stake the reader declares; [`brief-impact.md`](./brief-impact.md) | 2026-12-25 |
 | How long is history retained? | 90 days by default, user-configurable | 2026-09-08 |
 | Is the team persona real for the OSS core? | Yes, bounded to shared delivery — no per-user state | 2026-09-08 |
 | More source types now? | No — ship the ADR-0010 registry first and let demand choose the next adapter | 2026-09-08 |
