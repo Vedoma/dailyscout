@@ -156,6 +156,16 @@ def check(config: str | None) -> None:
         click.echo(f"\nReader profile: {described}.")
     else:
         click.echo("\nNo reader profile: articles are judged for general interest.")
+    if resolved.get("stakes"):
+        from .stakes import resolve_stakes
+
+        watched, ended = resolve_stakes(resolved)
+        click.echo(f"\nStakes watched: {len(watched)}.")
+        for stake in watched:
+            until = f", until {stake.until.isoformat()}" if stake.until else ""
+            click.echo(f"  {stake.name}{until}")
+        for message in ended:
+            click.echo(f"! {message}")
     from .cost import currency_of, model_prices, unpriced_models
 
     if "prices" in resolved:

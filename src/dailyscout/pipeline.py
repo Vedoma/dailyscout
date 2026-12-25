@@ -26,6 +26,7 @@ from .plugins import (
 from .profile import resolve_profile
 from .schedule import is_due, is_scheduled, next_boundary, period_title, schedule_of
 from .sources.base import SourceAdapter
+from .stakes import resolve_stakes
 from .store.base import ArticleStore, StoreError
 from .video import create_video_llm, watch_videos
 from .video import missing_extra as video_missing_extra
@@ -85,6 +86,8 @@ def main(
     # resolve it again for themselves.
     for warning in resolve_profile(config)[1]:
         logger.warning("%s", warning)
+    for ended in resolve_stakes(config)[1]:
+        logger.warning("%s", ended)
 
     # Article text needs an optional extra; refuse before anything is fetched
     # rather than after scoring (ADR-0017, @AC-fulltext-6).

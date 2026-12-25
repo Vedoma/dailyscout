@@ -4,7 +4,7 @@
 """Data models for Daily Scout."""
 
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import date, datetime
 from typing import Optional
 
 
@@ -44,6 +44,25 @@ class NewsArticle:
     reasoning: Optional[str] = None
     summary: Optional[str] = None
     text: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class Stake:
+    """Something the reader could lose or gain by, as they declare it (ADR-0034).
+
+    Attributes:
+        name: What the reader calls it; shown in every message about it.
+        about: What it is, in the reader's words.
+        depends_on: Rules, suppliers, places, people or conditions it rests on.
+        changes_if: What would make the reader change the plan.
+        until: The last day it is watched; ``None`` until removed.
+    """
+
+    name: str
+    about: str
+    depends_on: tuple[str, ...] = ()
+    changes_if: tuple[str, ...] = ()
+    until: Optional[date] = None
 
 
 @dataclass

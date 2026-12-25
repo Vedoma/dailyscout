@@ -59,6 +59,8 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `youtube_video_analysis` | boolean | `false` | Watch relevant YouTube videos with a Gemini model. See [Substack, YouTube and blogs](../guides/sources.md#youtube). |
 | `youtube_video_model` | string | _(unset)_ | The Gemini model that watches videos; required when analysis is on. No default. |
 | `youtube_max_videos_per_run` | integer | `3` | Most videos watched per run, highest score first. At least 1. |
+| `stakes` | list or path | _(unset)_ | Up to 10 things you have at stake, or the path of a JSON file listing them. Each has a `name` and an `about`, and optionally `depends_on`, `changes_if` and an `until` date. |
+| `impact_max_per_run` | integer | `20` | Most articles one run judges against your stakes. At least 1. |
 | `x` | object | _(unset)_ | The X accounts to read and the bounds on what reading them costs. See [X](../guides/sources.md#x). |
 | `papers` | object | _(unset)_ | Research papers: `disciplines` to read (required with `papers` among the sources), `max_per_run` (default `200`) and an optional `contact_email` for Crossref. See [Research papers](../guides/research-papers.md). |
 | `prices` | object | _(unset)_ | Your prices per million tokens, so each run states its cost. Nothing is bundled. See [Cost](#cost). |

@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.118 | **Status:** Draft | **Last Updated:** 2026-12-25
+**Version:** 1.119 | **Status:** Draft | **Last Updated:** 2026-12-25
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -225,6 +225,7 @@ file present, a copy of the defaults is returned.
 | `collect_max_per_run` | `30` |
 | `youtube_video_analysis` | `false` |
 | `youtube_max_videos_per_run` | `3` |
+| `impact_max_per_run` | `20` |
 
 <!-- AMENDED: AMEND-2026-11-28-05 -->
 `source` is a non-empty string, or a non-empty list of distinct non-empty strings (ADR-0015).
@@ -300,7 +301,7 @@ non-number is an error naming it. **No price is bundled, and no run fetches one*
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
 `model_filter` / `model_summarize` (fall back to `model`), `feed_path` (the bundled feed
-file), `feed_collections` (none; ADR-0033), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
+file), `feed_collections` (none; ADR-0033), `stakes` (none; ADR-0034), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
 `~/.local/share/dailyscout/articles.db`), `profile` (absent), the deprecated
 `user_context` (absent), and `kb_path` (beside the store file).
 
@@ -308,6 +309,23 @@ file), `feed_collections` (none; ADR-0033), `store_path` (`$XDG_DATA_HOME/dailys
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. Unlike unknown
 top-level keys, which warn, **an unknown field inside `profile` is an error** naming it — a
 misspelt field would otherwise silently leave the reader on general-interest scoring.
+
+<!-- AMENDED: AMEND-2026-12-25-02 -->
+**`stakes`** (ADR-0034) is what the reader has at stake: a list of at most 10, or the path of
+a JSON file holding that list, relative to the working directory like `feed_path`. Each has
+a `name` (at most 60 characters, unique ignoring case and spacing) and an `about` (at most
+300), and may have `depends_on` and `changes_if` (lists of at most 10 strings of at most 80
+characters) and `until` (a `YYYY-MM-DD` date). An unknown field is an error, as in `profile`.
+Every problem names the stake and the field and never repeats what a field holds, since
+that describes private plans (`@AC-impact-7`). A file is read when the configuration loads,
+and its list takes the path's place, so a missing or malformed file is reported like any
+other problem.
+
+`stakes.resolve_stakes` returns the stakes watched on a given UTC date. A stake is watched up
+to and including its `until`; after that a run logs a warning that it has ended, naming it
+and nothing else of it (`@AC-impact-8`). `check` lists the watched stakes by name, with their
+last day, and the ended ones. `impact_max_per_run` bounds how many marked articles one run
+judges.
 
 Configuration is **validated against a declared schema** (`config_schema.py`) before any
 adapter is built or network call made. Wrong types, out-of-range values, empty strings and
@@ -1552,6 +1570,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.119 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2.2 — `stakes` and `impact_max_per_run`. |
 | 1.118 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §4.3 — schema version 8: impacts, coverage and scored links. |
 | 1.117 | 2026-12-18 | AMEND-2026-12-18-03: api-contracts §5 — version 0.8.1 (no technical-spec section changed). |
 | 1.116 | 2026-12-18 | AMEND-2026-12-18-02: api-contracts §5 — version 0.8.0 (no technical-spec section changed). |
