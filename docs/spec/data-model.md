@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.21 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.22 | **Status:** Draft | **Last Updated:** 2026-12-25
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -44,6 +44,17 @@ used one: `recorded_at`, `command`, `model`, `calls`, `input_tokens`, `output_to
 default) or `source`, and a `unit`: a paid source's row (ADR-0028) holds the source's name in
 `model`, its unit (such as `post_read`) in `unit` and the count in `calls`.
 
+<!-- AMENDED: AMEND-2026-12-25-01 -->
+Since version 8, five tables serve the reader's stakes. `impacts` holds one row per event
+and stake (ADR-0034), and `impact_articles` the link, title, source and date of each article
+reporting it, deleted with it. `impacts.repeats` names an earlier impact and is deliberately
+not a foreign key: when that one is pruned, the row must still read as a repeat.
+`impact_checks` holds the outcome for each article marked for a stake, keyed by link, with
+the whole article as JSON only while `outcome` is `pending`. `coverage` holds one row per run
+(ADR-0036), its counts and its sources as JSON. `scored_links` holds the links scored as
+irrelevant and what they were judged by (ADR-0035). In memory they are `Impact`,
+`ImpactCheck`, `Coverage` and `SourceCheck` in `dailyscout.models`.
+
 ```mermaid
 erDiagram
     RUNS ||--o{ DELIVERED_ARTICLES : "delivered in"
@@ -59,7 +70,7 @@ erDiagram
         text other_fields "every NewsArticle field, text included"
     }
     SCHEMA_VERSION {
-        int  version      "6"
+        int  version      "8"
     }
     USAGE_LEDGER {
         int  id           "primary key"
@@ -78,6 +89,43 @@ erDiagram
         int  id           "primary key"
         text delivered_at "NOT NULL"
         int  articles     "0 for an empty delivery"
+    }
+    IMPACTS ||--o{ IMPACT_ARTICLES : "reported by"
+    IMPACTS {
+        int  id        "primary key"
+        text found_at  "NOT NULL, indexed"
+        text stake     "the stake's name"
+        text level     "direct or possible"
+        int  confirmed "1 when the quote was found"
+        text effect    "NOT NULL"
+        text quote     "empty when not confirmed"
+        int  repeats   "an earlier impact, not a foreign key"
+        text told_at   "empty until told"
+        text told_by   "alert or digest"
+    }
+    IMPACT_ARTICLES {
+        int  impact_id    "impacts.id, ON DELETE CASCADE"
+        text link         "NOT NULL"
+        text other_fields "title, source, published"
+    }
+    IMPACT_CHECKS {
+        text link       "primary key"
+        text checked_at "NOT NULL, indexed"
+        text stakes     "JSON list of names"
+        text outcome    "impact, aside or pending"
+        text reason     "why it was set aside"
+        text article    "JSON, only while pending"
+    }
+    COVERAGE {
+        int  id      "primary key"
+        text at      "NOT NULL, indexed"
+        text counts  "JSON"
+        text sources "JSON"
+    }
+    SCORED_LINKS {
+        text link        "primary key"
+        text scored_at   "NOT NULL, indexed"
+        text fingerprint "NOT NULL"
     }
     KB_BUILDS ||--o{ KB_EXTRACTED : "sent in"
     KB_BUILDS ||--o{ KB_MENTIONS : "extracted in"
@@ -237,17 +285,19 @@ so that citations outlive history. This is a deliberate exception to bounded gro
 <!-- AMENDED: AMEND-2026-12-03-03 -->
 Collected articles and `usage_ledger` rows are pruned by the same bound. The `deliveries` log is pruned too, except
 its latest row, which is kept whatever its age so that a schedule always knows its last
-delivery.
+delivery. <!-- AMENDED: AMEND-2026-12-25-01 --> The impact, coverage and scored-link tables are pruned by the
+same bound, and scored links after 30 days at the latest.
 
 ## 6. Schema Versioning
 
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03 -->
-The store records a schema version from its first release; the current version is **6**. An
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-25-01 -->
+The store records a schema version from its first release; the current version is **8**. An
 older file is **migrated in place** on open, in one transaction: the tables of every later
 version are created (the `kb_*` tables for 2, `collected_articles` and `deliveries` for 3,
-`usage_ledger` for 4), the `text` column is added to `delivered_articles` and
+`usage_ledger` for 4, the five impact tables for 8), the `text` column is added to `delivered_articles` and
 `collected_articles` where missing (5), and `kind` and `unit` to `usage_ledger` (6),
-`deliveries` is filled with one row per existing run, and the version is updated. No existing
+`region` and `delivered` to `kb_citations` and `kept_only` to `collected_articles` (7, which
+also rebuilds `kb_mentions` to accept topics and places), `deliveries` is filled with one row per existing run, and the version is updated. No existing
 row changes. A file written by a newer version is **refused with an error** rather than
 misread.
 
@@ -269,6 +319,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.22 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §1, §5, §6 — schema version 8. |
 | 1.21 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.1 — the update time dates an item without a publication time. |
 | 1.20 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §1 — schema version 7. |
 | 1.19 | 2026-12-12 | AMEND-2026-12-12-06: (CHANGE-0016): §2.1 — papers' fields. |

@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.60 | **Status:** Draft | **Last Updated:** 2026-12-18
+**Version:** 1.61 | **Status:** Draft | **Last Updated:** 2026-12-25
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -532,6 +532,23 @@ def record_kept(self, articles: list[NewsArticle], at: datetime | None = None) -
 def record_usage(self, command: str, usage: dict[str, ModelUsage], at: datetime | None = None) -> None: ...
 def usage_between(self, start: datetime, end: datetime) -> list[UsageEntry]: ...
 def record_source_usage(self, command: str, source: str, units: dict[str, int], at: datetime | None = None) -> None: ...
+
+# Impact on the reader's stakes (ADR-0034, ADR-0035, ADR-0036); not abstract.
+def supports_impact(self) -> bool: ...
+def record_impacts(self, impacts: list[Impact], checks: list[ImpactCheck], at: datetime | None = None) -> list[Impact]: ...
+def impacts_between(self, start: datetime, end: datetime, stake: str | None = None) -> list[Impact]: ...
+def untold_impacts(self) -> list[Impact]: ...
+def record_told(self, ids: list[int], by: str, articles: list[NewsArticle], at: datetime | None = None) -> None: ...
+def told_since(self, start: datetime, by: str = "alert") -> int: ...
+def checks_between(self, start: datetime, end: datetime, outcome: str) -> list[ImpactCheck]: ...
+def pending_checks(self) -> list[ImpactCheck]: ...
+def judged_links(self, links: list[str]) -> set[str]: ...
+def record_coverage(self, coverage: Coverage) -> None: ...
+def coverage_between(self, start: datetime, end: datetime) -> list[Coverage]: ...
+
+# Links scored as irrelevant (ADR-0035); not abstract.
+def remember_scored(self, links: list[str], fingerprint: str, at: datetime | None = None) -> None: ...
+def scored_links(self, links: list[str], fingerprint: str) -> set[str]: ...
 ```
 
 <!-- AMENDED: AMEND-2026-12-04-03 -->
@@ -582,6 +599,21 @@ first, then earliest collected, then by link. `collected_between` returns everyt
 in `[start, end)`, delivered or not. `last_delivery_at` is the latest delivery, empty or not,
 or `None`; `record_delivery` and `record_empty_delivery` both add to it. Times default to now
 and are compared in UTC.
+
+<!-- AMENDED: AMEND-2026-12-25-01 -->
+`supports_impact` returns `False` unless overridden, and the impact methods raise
+`NotImplementedError` naming the store, so a store written before them keeps working and a
+configuration with stakes can refuse it before fetching. `record_impacts` records a run's
+impacts and checks in one transaction and returns the impacts with their ids; a check
+replaces an earlier one of the same link. `impacts_between` returns the newest first, and
+`untold_impacts` the oldest first, without those that repeat an earlier impact.
+`record_told` marks impacts told by `alert` or `digest` and records `articles` as delivered,
+without adding to the delivery log; an impact already told keeps its first record.
+`told_since` counts them. `checks_between` takes one of `CHECK_OUTCOMES`: `impact`, `aside`,
+`pending`. `pending_checks` returns each waiting article whole.
+`remember_scored` and `scored_links` remember nothing by default, so a store without them
+scores an article again, as before. `Impact`, `ImpactCheck`, `Coverage` and `SourceCheck`
+live in `dailyscout.models`.
 
 Remembers what has been delivered (ADR-0011). `open()` and `record_delivery()` raise
 `StoreError`, naming the store; the read methods let the backend's own errors (for SQLite,
@@ -639,6 +671,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.61 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §3.5 — the store's impact and scored-link methods. |
 | 1.60 | 2026-12-18 | AMEND-2026-12-18-03: §5 — the package version is 0.8.1. |
 | 1.59 | 2026-12-18 | AMEND-2026-12-18-02: §5 — the package version is 0.8.0. |
 | 1.58 | 2026-12-17 | AMEND-2026-12-17-10: (CHANGE-0017): §2 adds `feed_collections`. |
