@@ -15,7 +15,7 @@ Feature: Alerts when something the reader has at stake is affected
 
   @AC-alert-1 @happy-path
   Scenario: A direct impact is sent at once
-    Given a run that finds a confirmed direct impact
+    Given a run that finds a confirmed direct impact, with no digest due
     When the run ends
     Then an alert names the stake, says how it is affected, and gives the quote and the link
     And it says how many articles report the event
@@ -80,3 +80,10 @@ Feature: Alerts when something the reader has at stake is affected
     When the run ends
     Then the impact is printed as what would be sent
     And nothing is sent or recorded
+
+  @AC-alert-11
+  Scenario: An alert and a digest due together are one message
+    Given alerts and the digest go to the same destination
+    When a run finds a direct impact and its digest is due
+    Then the impact opens the digest, marked as a direct impact
+    And no separate alert is sent
