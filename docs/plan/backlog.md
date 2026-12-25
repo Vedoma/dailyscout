@@ -2582,6 +2582,162 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 
 ---
 
+### TASK-120: Sources report what answered
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0036 (What a source reports); `@AC-coverage-2`; technical-spec §2.3, api-contracts §3.4 |
+| **ADR Reference** | ADR-0036 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | M |
+| **Blocked By** | — |
+| **Status** | To Do |
+
+**Context:** A failed feed is one log line today, and a page that is not a feed is not even that.
+
+**Acceptance Criteria:**
+- [ ] `SourceAdapter.checks()` is non-abstract; `rss` reports each feed, `papers` each catalog, `x` each account, `hackernews` one, and a combined source joins its parts
+- [ ] A feed that raises or holds no entry did not answer, one with entries but none new did, and an adapter without `checks()` counts as one source, per `@AC-coverage-2`
+
+**Do Not:** change which articles a source returns.
+
+---
+
+### TASK-121: The coverage statement, the quiet note and exit codes
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0036 (What a run records; The coverage statement; The quiet note; Exit codes); `@AC-coverage-1` … `@AC-coverage-6`; technical-spec §2.2, §2.6, api-contracts §1, §2 |
+| **ADR Reference** | ADR-0036 |
+| **Milestone** | 13 |
+| **Priority** | P0 |
+| **Effort** | L |
+| **Blocked By** | TASK-116, TASK-118, TASK-120 |
+| **Status** | To Do |
+
+**Context:** Silence must mean that Daily Scout looked, and say what it looked at.
+
+**Acceptance Criteria:**
+- [ ] Each run with stakes stores its coverage, and every digest ends with a statement counted by code over the runs since the last one, naming sources that never answered and what was left out, per `@AC-coverage-2`, `@AC-coverage-4` and `@AC-coverage-5`
+- [ ] A due and empty digest sends a quiet note unless `quiet_note` is false, per `@AC-coverage-1`; when no source answered or nothing could be scored, the note says it could not check and the run exits 1, per `@AC-coverage-3`
+- [ ] A run that looked and found nothing exits 0 with stakes, per `@AC-coverage-6`, and exit codes without stakes are unchanged
+
+**Do Not:** say "quiet" when nothing could be read or scored.
+
+---
+
+### TASK-122: `dailyscout impact`
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0036 (Impact on request); `@AC-coverage-4`, `@AC-coverage-7`; technical-spec §2.1, api-contracts §1 |
+| **ADR Reference** | ADR-0036 |
+| **Milestone** | 13 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-114, TASK-121 |
+| **Status** | To Do |
+
+**Context:** What has affected this project is a question the store can answer for free.
+
+**Acceptance Criteria:**
+- [ ] `dailyscout impact` lists recorded impacts by stake with date, level, effect, quote and links, and ends with the coverage statement, per `@AC-coverage-7`; `--stake`, `--since` and `--format` work, and an ended or removed stake can still be named
+- [ ] `--near-misses` lists the articles set aside, each with its reason, per `@AC-coverage-4`
+- [ ] It calls no model and writes nothing; an unknown stake exits 1 and names the known ones
+
+**Do Not:** need a model key to run.
+
+---
+
+### TASK-123: Stakes in the knowledge base
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0036 (In the knowledge base and for agents); `@AC-coverage-8`, `@AC-coverage-9`; technical-spec §2.8 |
+| **ADR Reference** | ADR-0036 |
+| **Milestone** | 13 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-114 |
+| **Status** | To Do |
+
+**Context:** The knowledge base should know what the reader has at stake.
+
+**Acceptance Criteria:**
+- [ ] `kb build` writes `stakes/<slug>.md` for each stake with a recorded impact and lists the pages in the index, calling no model for them, per `@AC-coverage-8`
+- [ ] `kb ask` gives the planning call a named stake's `about` and `depends_on`, and code adds `depends_on` to the search terms with or without a plan, per `@AC-coverage-9`
+
+**Do Not:** send a stake the question does not name.
+
+---
+
+### TASK-124: The MCP `impact` tool
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0036 (In the knowledge base and for agents); `@AC-coverage-10`; technical-spec §2.8, api-contracts §1 |
+| **ADR Reference** | ADR-0036 |
+| **Milestone** | 13 |
+| **Priority** | P1 |
+| **Effort** | S |
+| **Blocked By** | TASK-122 |
+| **Status** | To Do |
+
+**Context:** A connected agent can ask what has affected a stake.
+
+**Acceptance Criteria:**
+- [ ] A read-only `impact` tool returns what `dailyscout impact` prints, framed as data, per `@AC-coverage-10`
+- [ ] It calls no model and changes nothing, pinned by a test
+
+**Do Not:** return a stake's `about` or `depends_on`.
+
+---
+
+### TASK-125: Measure impact judgements
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0034 (Compliance: `scripts/eval_impact.py`); ADR-0021's method |
+| **ADR Reference** | ADR-0034, ADR-0021 |
+| **Milestone** | 13 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-112, TASK-113 |
+| **Status** | To Do |
+
+**Context:** Nobody knows yet how often a model misses an impact or raises a false one.
+
+**Acceptance Criteria:**
+- [ ] `scripts/eval_impact.py` runs marking and judging over invented, labelled stakes and articles and reports missed impacts and false alarms per model
+- [ ] It runs by hand and never in CI; its scoring code is tested offline, and the fixture names no real person, organisation or project
+
+**Do Not:** publish a figure that no recorded run supports.
+
+---
+
+### TASK-126: Document stakes, alerts and coverage
+
+| Field | Value |
+|-------|-------|
+| **Spec Reference** | ADR-0034, ADR-0035, ADR-0036; the guides and references |
+| **ADR Reference** | ADR-0034, ADR-0035, ADR-0036 |
+| **Milestone** | 13 |
+| **Priority** | P1 |
+| **Effort** | M |
+| **Blocked By** | TASK-117, TASK-119, TASK-121, TASK-122, TASK-123, TASK-124 |
+| **Status** | To Do |
+
+**Context:** A reader should get from install to a first alert by following one guide.
+
+**Acceptance Criteria:**
+- [ ] A guide covers declaring stakes, what is sent to the model provider and shown where messages arrive, hourly runs with one digest, alerts and their limit, what silence means, and what it costs
+- [ ] The configuration and CLI references, How it works, the README, a diagram drawn from `docs/diagrams/`, and the CHANGELOG are updated
+
+**Do Not:** claim to be better than another assistant.
+
+---
+
 ## Dependency Graph
 
 ```mermaid
@@ -2684,6 +2840,21 @@ graph TD
     T110 --> T119["TASK-119<br/>Scored once"]
     T112 --> T119
     T118["TASK-118<br/>once-daily"] --> T119
+    T116 --> T121["TASK-121<br/>Coverage"]
+    T118 --> T121
+    T120["TASK-120<br/>checks()"] --> T121
+    T114 --> T122["TASK-122<br/>impact command"]
+    T121 --> T122
+    T114 --> T123["TASK-123<br/>Stakes in kb"]
+    T122 --> T124["TASK-124<br/>MCP impact"]
+    T112 --> T125["TASK-125<br/>Evaluation"]
+    T113 --> T125
+    T117 --> T126["TASK-126<br/>Impact docs"]
+    T119 --> T126
+    T121 --> T126
+    T122 --> T126
+    T123 --> T126
+    T124 --> T126
 ```
 
 TASK-006 and TASK-007 are independent of the registry chain and can run alongside it.
@@ -2694,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 10 |
+| To Do | 17 |
 | In Progress | 0 |
 | Done | 92 |
 | Blocked | 0 |
