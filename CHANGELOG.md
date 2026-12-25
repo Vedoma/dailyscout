@@ -10,6 +10,10 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Changed
+
+- **The article store moves to schema version 8.** Opening your store once with this version upgrades it in place and keeps every row; it adds the tables that impact on your stakes will use, and nothing is written to them unless you set stakes. As with every store upgrade, an earlier Daily Scout refuses the upgraded file, so copy it first if you may go back.
+
 ## [0.8.1] - 2026-12-18 - Documentation with diagrams
 
 ### Changed

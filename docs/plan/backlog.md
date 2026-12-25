@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.117 | **Last Updated:** 2026-12-25
+**Spec Version:** 1.118 | **Last Updated:** 2026-12-25
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2366,14 +2366,14 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** One released schema version carries every table M13 needs, so a reader migrates once.
 
 **Acceptance Criteria:**
-- [ ] Schema 8 adds `impacts`, `impact_articles`, `impact_checks`, the scored links and the coverage records; a schema 7 store migrates in place and keeps its rows
-- [ ] `ArticleStore` gains the matching methods, non-abstract, and a store without them can say so; the SQLite store implements them
-- [ ] Impacts, checks and coverage are pruned after `retention_days`; scored links after 30 days or `retention_days`, whichever is less
+- [x] Schema 8 adds `impacts`, `impact_articles`, `impact_checks`, the scored links and the coverage records; a schema 7 store migrates in place and keeps its rows
+- [x] `ArticleStore` gains the matching methods, non-abstract, and a store without them can say so; the SQLite store implements them
+- [x] Impacts, checks and coverage are pruned after `retention_days`; scored links after 30 days or `retention_days`, whichever is less
 
 **Do Not:** write to any of these tables when no stakes are set, except the scored links on `once-daily`.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 17 |
+| To Do | 16 |
 | In Progress | 0 |
-| Done | 92 |
+| Done | 93 |
 | Blocked | 0 |
