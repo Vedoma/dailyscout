@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.62 | **Status:** Draft | **Last Updated:** 2026-12-25
+**Version:** 1.63 | **Status:** Draft | **Last Updated:** 2026-12-25
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -421,6 +421,12 @@ count that is not an integer is recorded as missing, never as zero.
 falling back to a truncated description. Implementations: `ClaudeAdapter`, `OpenAIAdapter`,
 `GeminiAdapter`, `LiteLLMAdapter`.
 
+<!-- AMENDED: AMEND-2026-12-25-03 -->
+With `stakes` configured (ADR-0034), `filter_and_categorize` also sets `NewsArticle.stakes`,
+the names of the watched stakes each article may concern, on **every** article it scored,
+returned or not. The built-in adapters all do. An adapter that does not leaves every article
+unmarked, so nothing is judged.
+
 ### 3.3 `DeliveryAdapter`
 
 ```python
@@ -673,6 +679,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.63 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §3.2 — `NewsArticle.stakes` set while scoring. |
 | 1.62 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2 — `stakes` and `impact_max_per_run`. |
 | 1.61 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §3.5 — the store's impact and scored-link methods. |
 | 1.60 | 2026-12-18 | AMEND-2026-12-18-03: §5 — the package version is 0.8.1. |

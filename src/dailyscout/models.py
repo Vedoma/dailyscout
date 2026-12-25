@@ -31,6 +31,8 @@ class NewsArticle:
             page's when ``fetch_article_text`` is on (ADR-0017). Capped at
             ``article_text_max_chars``, and kept with the article in the
             store (ADR-0027).
+        stakes: Names of the reader's stakes it may concern (ADR-0034), whatever
+            its score. Populated by :meth:`LLMAdapter.filter_and_categorize`.
     """
 
     title: str
@@ -44,6 +46,7 @@ class NewsArticle:
     reasoning: Optional[str] = None
     summary: Optional[str] = None
     text: Optional[str] = None
+    stakes: list[str] = field(default_factory=list)
 
 
 @dataclass(frozen=True)

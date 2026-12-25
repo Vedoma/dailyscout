@@ -13,11 +13,14 @@ Requires the ``gemini`` extra::
 
 import logging
 import time
+from collections.abc import Sequence
 from typing import Any
 
 from ..helpers import _call_with_retry
-from ..models import NewsArticle
+from ..models import NewsArticle, Stake
+from ..stakes import resolve_stakes
 from . import _answer, _extract, _plan
+from ._mark import MARKS_SCHEMA, with_stakes
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -55,15 +58,17 @@ VIDEO_PROMPT = (
 REQUEST_TIMEOUT_SECONDS = 600
 
 
-def _build_filter_tool(types: Any) -> Any:
+def _build_filter_tool(types: Any, stakes: Sequence[Stake] = ()) -> Any:
     """Build the ``score_articles`` tool schema using the google-genai types.
 
     Args:
         types: The ``google.genai.types`` module.
+        stakes: With any, each result also marks the ones it may concern.
 
     Returns:
         A ``types.Tool`` instance with the filter function declaration.
     """
+    marks = {"stakes": _gemini_schema(types, MARKS_SCHEMA)} if stakes else {}
     return types.Tool(
         function_declarations=[
             types.FunctionDeclaration(
@@ -84,12 +89,14 @@ def _build_filter_tool(types: Any) -> Any:
                                         enum=["Tech", "Business", "Skip"],
                                     ),
                                     "reasoning": types.Schema(type="STRING"),
+                                    **marks,
                                 },
                                 required=[
                                     "article_number",
                                     "score",
                                     "category",
                                     "reasoning",
+                                    *marks,
                                 ],
                             ),
                         )
@@ -229,7 +236,9 @@ class GeminiAdapter(LLMAdapter):
         top_n: int = config.get("top_n_stories", 10)
         sleep_s: float = config.get("batch_sleep_seconds", 1.0)
 
-        filter_tool = _build_filter_tool(self._types)
+        stakes, _ = resolve_stakes(config)
+        system = with_stakes(build_filter_system(config), stakes)
+        filter_tool = _build_filter_tool(self._types, stakes)
         filtered: list[NewsArticle] = []
 
         for i in range(0, len(articles), batch_size):
@@ -247,7 +256,7 @@ class GeminiAdapter(LLMAdapter):
                         model=m,
                         contents=[{"role": "user", "parts": [{"text": p}]}],
                         config=self._types.GenerateContentConfig(
-                            system_instruction=build_filter_system(config),
+                            system_instruction=system,
                             tools=[filter_tool],
                             tool_config=self._types.ToolConfig(
                                 function_calling_config=self._types.FunctionCallingConfig(
@@ -275,7 +284,7 @@ class GeminiAdapter(LLMAdapter):
 
                 filtered.extend(
                     apply_scores_to_batch(
-                        batch, tool_input.get("results", []), min_score
+                        batch, tool_input.get("results", []), min_score, stakes
                     )
                 )
                 time.sleep(sleep_s)

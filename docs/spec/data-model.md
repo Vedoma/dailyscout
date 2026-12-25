@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.22 | **Status:** Draft | **Last Updated:** 2026-12-25
+**Version:** 1.23 | **Status:** Draft | **Last Updated:** 2026-12-25
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -162,6 +162,8 @@ erDiagram
         str  category        "LLM, nullable"
         str  reasoning       "LLM, nullable"
         str  summary         "LLM, nullable"
+        str  text            "feed or page, nullable"
+        list stakes          "LLM, names of stakes, default empty"
     }
 ```
 
@@ -185,6 +187,7 @@ validators, no `__post_init__`.
 | `reasoning` | `Optional[str]` | `None` | LLM filter | Shown in period reports; not in delivery payloads (ADR-0013) |
 | `summary` | `Optional[str]` | `None` | LLM summarise | Falls back to `description[:200] + "…"` |
 | `text` | `Optional[str]` | `None` | source, or article-text step | The article's own text, capped at `article_text_max_chars`: the feed entry's content when it carries one (ADR-0027), else the page's with `fetch_article_text` (ADR-0017); a paper's abstract (ADR-0030). Stored with the article (ADR-0027) |
+| `stakes` | `list[str]` | `[]` | LLM filter | Names of the reader's stakes it may concern, whatever its score (ADR-0034) <!-- AMENDED: AMEND-2026-12-25-03 --> |
 
 **Two distinct timestamps are conflated.** `published` retains the feed's raw string for
 display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple
@@ -319,6 +322,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.23 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §1, §2.1 — `NewsArticle.stakes`. |
 | 1.22 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §1, §5, §6 — schema version 8. |
 | 1.21 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.1 — the update time dates an item without a publication time. |
 | 1.20 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §1 — schema version 7. |

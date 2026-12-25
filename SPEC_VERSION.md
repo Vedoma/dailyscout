@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.119 |
+| **Spec Version** | 1.120 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-25 |
 | **Spec Owner** | Vedoma |
@@ -156,6 +156,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.117 | AMEND-2026-12-18-03 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.1 | — |
 | 1.118 | AMEND-2026-12-25-01 | 2026-12-25 | Vedoma | CHANGE-0018, first slice: store schema 8, impacts, coverage and scored links | TASK-110 |
 | 1.119 | AMEND-2026-12-25-02 | 2026-12-25 | Vedoma | CHANGE-0018, second slice: the `stakes` setting | TASK-111 |
+| 1.120 | AMEND-2026-12-25-03 | 2026-12-25 | Vedoma | CHANGE-0018, third slice: scoring marks the stakes an article may concern | TASK-112 |
+
+### AMEND-2026-12-25-03
+
+- **Version bump:** 1.119 → 1.120
+- **Change:** CHANGE-0018, third slice (ADR-0034, Marking). §2.4: with stakes, the scoring prompt lists
+  them and each result marks those the article may concern, kept on the article whatever its
+  score; without stakes nothing changes. api-contracts §3.2 and data-model §2.1:
+  `NewsArticle.stakes`.
+- **Affected tasks:** TASK-112
 
 ### AMEND-2026-12-25-02
 

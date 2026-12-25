@@ -18,7 +18,9 @@ from typing import Any
 
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
+from ..stakes import resolve_stakes
 from . import _answer, _extract, _plan
+from ._mark import with_marks, with_stakes
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -34,7 +36,7 @@ logger = logging.getLogger(__name__)
 
 _DEFAULT_MODEL = "gpt-4o"
 
-_FILTER_TOOL = {
+_FILTER_TOOL: dict[str, Any] = {
     "type": "function",
     "function": {
         "name": "score_articles",
@@ -146,6 +148,16 @@ class OpenAIAdapter(LLMAdapter):
         top_n: int = config.get("top_n_stories", 10)
         sleep_s: float = config.get("batch_sleep_seconds", 1.0)
 
+        stakes, _ = resolve_stakes(config)
+        system = with_stakes(build_filter_system(config), stakes)
+        function = _FILTER_TOOL["function"]
+        tool = {
+            **_FILTER_TOOL,
+            "function": {
+                **function,
+                "parameters": with_marks(function["parameters"], stakes),
+            },
+        }
         filtered: list[NewsArticle] = []
 
         for i in range(0, len(articles), batch_size):
@@ -165,10 +177,10 @@ class OpenAIAdapter(LLMAdapter):
                     return self._client.chat.completions.create(  # type: ignore[call-overload]
                         model=m,
                         messages=[
-                            {"role": "system", "content": build_filter_system(config)},
+                            {"role": "system", "content": system},
                             {"role": "user", "content": p},
                         ],
-                        tools=[_FILTER_TOOL],
+                        tools=[tool],
                         tool_choice={
                             "type": "function",
                             "function": {"name": "score_articles"},
@@ -191,7 +203,7 @@ class OpenAIAdapter(LLMAdapter):
                 tool_input = json.loads(tool_call.function.arguments)
                 filtered.extend(
                     apply_scores_to_batch(
-                        batch, tool_input.get("results", []), min_score
+                        batch, tool_input.get("results", []), min_score, stakes
                     )
                 )
                 time.sleep(sleep_s)

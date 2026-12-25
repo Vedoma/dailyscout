@@ -9,9 +9,10 @@ helpers that are common across every LLM adapter implementation.
 
 import logging
 import math
+from collections.abc import Sequence
 from typing import Any
 
-from ..models import NewsArticle
+from ..models import NewsArticle, Stake
 from ..profile import resolve_profile
 
 logger = logging.getLogger(__name__)
@@ -255,10 +256,30 @@ def _ignore(kind: str, entry: Any, reason: str) -> None:
     )
 
 
+def _marks(entry: dict[str, Any], stakes: Sequence[Stake]) -> list[str]:
+    """The names of the listed *stakes* an answer's entry marks, in their order.
+
+    A number that is not one of them is ignored and logged (ADR-0019).
+    """
+    raw = entry.get("stakes")
+    if not isinstance(raw, list):
+        _ignore("stakes", raw, "not a list")
+        return []
+    marked: set[int] = set()
+    for number in raw:
+        index = _article_index(number, len(stakes))
+        if index is None:
+            _ignore("stakes", number, "no such stake")
+        else:
+            marked.add(index)
+    return [stakes[index].name for index in sorted(marked)]
+
+
 def apply_scores_to_batch(
     batch: list[NewsArticle],
     results: list[dict],
     min_score: int,
+    stakes: Sequence[Stake] = (),
 ) -> list[NewsArticle]:
     """Apply score/category/reasoning from LLM tool output to the batch.
 
@@ -276,6 +297,9 @@ def apply_scores_to_batch(
         results: Parsed tool-call output with ``article_number``, ``score``,
             ``category``, and ``reasoning`` keys.
         min_score: Minimum relevance score for an article to be kept.
+        stakes: The stakes the prompt listed, in its order. Each article's
+            marks are kept whatever its score, even one that is not usable:
+            what it may concern does not depend on it (ADR-0034).
 
     Returns:
         Articles from *batch* that passed the score and category filter, each
@@ -295,6 +319,8 @@ def apply_scores_to_batch(
             _ignore("score", entry, "article already scored")
             continue
         seen.add(idx)
+        if stakes:
+            batch[idx].stakes = _marks(entry, stakes)
         score = _score(entry.get("score"))
         if score is None:
             _ignore("score", entry, "score not a number from 0 to 10")
