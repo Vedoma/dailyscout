@@ -409,12 +409,22 @@ def _insert_check(
 ) -> None:
     article = check.article
     pending = check.outcome == "pending" and article is not None
+    # An article still waiting keeps the time it started to, so that trying it
+    # again has an end.
     connection.execute(
         """
-        INSERT OR REPLACE INTO impact_checks
+        INSERT INTO impact_checks
             (link, checked_at, stakes, outcome, reason, title, source, published,
              article)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT (link) DO UPDATE SET
+            checked_at = CASE
+                WHEN outcome = 'pending' AND excluded.outcome = 'pending'
+                THEN checked_at ELSE excluded.checked_at END,
+            stakes = excluded.stakes, outcome = excluded.outcome,
+            reason = excluded.reason, title = excluded.title,
+            source = excluded.source, published = excluded.published,
+            article = excluded.article
         """,
         (
             check.link,

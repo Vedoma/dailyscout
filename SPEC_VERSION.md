@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.121 |
+| **Spec Version** | 1.122 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-25 |
 | **Spec Owner** | Vedoma |
@@ -158,6 +158,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.119 | AMEND-2026-12-25-02 | 2026-12-25 | Vedoma | CHANGE-0018, second slice: the `stakes` setting | TASK-111 |
 | 1.120 | AMEND-2026-12-25-03 | 2026-12-25 | Vedoma | CHANGE-0018, third slice: scoring marks the stakes an article may concern | TASK-112 |
 | 1.121 | AMEND-2026-12-25-04 | 2026-12-25 | Vedoma | CHANGE-0018, fourth slice: `assess_impact` and the evidence check | TASK-113 |
+| 1.122 | AMEND-2026-12-25-05 | 2026-12-25 | Vedoma | CHANGE-0018, fifth slice: a run judges marked articles and records impacts | TASK-114 |
+
+### AMEND-2026-12-25-05
+
+- **Version bump:** 1.121 → 1.122
+- **Change:** CHANGE-0018, fifth slice (ADR-0034). §2.6: what a run judges, shows the model, records and
+  tries again, what it refuses, and what stays out of the log. A bound the ADR does not set:
+  an article still not judged after 3 days is set aside, saying so.
+- **Affected tasks:** TASK-114
 
 ### AMEND-2026-12-25-04
 

@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.121 | **Status:** Draft | **Last Updated:** 2026-12-25
+**Version:** 1.122 | **Status:** Draft | **Last Updated:** 2026-12-25
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -184,7 +184,8 @@ subcommands. Commands exit `0` on success and
 
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
-appears.
+appears. <!-- AMENDED: AMEND-2026-12-25-05 --> A `run` with stakes watched keeps that output off, since it holds whole
+prompts (§2.6).
 
 ### 2.2 Configuration (`config.py`)
 
@@ -773,7 +774,7 @@ The model answers with impacts (`stake`, `level`, `effect`, `articles`, `quote`,
   or carried no tool call. It is absent from the result, so it can be sent again.
 
 The prompt, the batching and the checks are in `llm/_impact.py`. Usage is recorded as for
-scoring. No run calls it yet.
+scoring.
 
 <!-- AMENDED: AMEND-2026-12-01-04 -->
 **`answer_question`** (ADR-0024) — used only when the knowledge base is asked (§2.8). One
@@ -962,6 +963,33 @@ boundary, so a late run still delivers and the next boundary follows the calenda
 (`@AC-schedule-4`). `period_title` names a delivery's schedule and period, for example
 *Daily Scout weekly digest — 24 November – 1 December 2026* or *Daily Scout monthly digest
 — 1 December 2026 – 1 January 2027* (`@AC-wording-2`; CHANGE-0015).
+
+<!-- AMENDED: AMEND-2026-12-25-05 -->
+**Impact on stakes** (ADR-0034). With at least one stake watched (§2.2), `impact.ImpactWatch`
+judges between scoring and summarising, on every schedule:
+
+- **Refusal.** An LLM adapter whose `assess_impact` is the default, or a store whose
+  `supports_impact()` is false, is refused before fetching, by name; exit 1.
+- **What is judged.** First the articles an earlier run could not judge, then this run's
+  marked ones, highest score first, below-threshold ones included (`@AC-impact-2`), at most
+  `impact_max_per_run` in all. One already judged is not judged again. What is over the
+  limit is counted and logged. Their text is the feed's, or the page's with
+  `fetch_article_text` or the reader's Substack login; no page is asked for twice in a run.
+- **What the model is shown** of the past: the last 30 days' impacts on the watched stakes,
+  newest first, without those that repeat another in the list (`@AC-impact-6`).
+- **What is recorded:** the impacts, and for each article sent, whether it became an impact,
+  was set aside with its reason, or was not judged. The last are judged by the next run, even
+  one that fetches nothing new (`@AC-impact-11`). One still not judged 3 days after its first
+  attempt is set aside, saying so, so that it does not cost a call on every run for good.
+- **Failures.** One while judging is logged and never costs the digest. Impacts that cannot
+  be recorded are logged, the digest is still delivered, and the run exits 1.
+- **`--dry-run`** prints the impacts, and how many marked articles were not judged, and
+  records nothing.
+- **The log** names no stake and quotes no judgement. With `--verbose`, other libraries stay
+  at INFO, because provider SDKs log whole prompts at DEBUG.
+
+With no stake watched, none of this happens: the calls, the messages and the stored rows are
+as before (`@AC-impact-9`). Recorded impacts are not yet shown in a digest.
 
 ### 2.7 Reporting (`report/`)
 
@@ -1615,6 +1643,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.122 | 2026-12-25 | AMEND-2026-12-25-05: (CHANGE-0018): §2.6 — a run judges marked articles and records impacts. |
 | 1.121 | 2026-12-25 | AMEND-2026-12-25-04: (CHANGE-0018): §2.4 — `assess_impact` and the evidence check. |
 | 1.120 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §2.4 — scoring marks stakes. |
 | 1.119 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2.2 — `stakes` and `impact_max_per_run`. |

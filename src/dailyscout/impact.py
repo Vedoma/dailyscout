@@ -1,0 +1,230 @@
+# SPDX-FileCopyrightText: 2026 Vedoma
+# SPDX-License-Identifier: Apache-2.0
+
+"""One run's look at what the news means for the reader's stakes (ADR-0034).
+
+Between scoring and summarising, the articles marked for a stake are judged,
+and what became of each is recorded: an impact, set aside with a reason, or
+still to be judged. Judging is never allowed to cost the reader their digest: a
+failure leaves articles for the next run and the run goes on.
+"""
+
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass, field
+from datetime import datetime, timedelta
+from typing import Any
+
+from .article_text import add_article_text, add_substack_text
+from .llm.base import LLMAdapter
+from .models import Impact, ImpactCheck, NewsArticle, Stake
+from .stakes import resolve_stakes
+from .store.base import ArticleStore, StoreError
+
+logger = logging.getLogger(__name__)
+
+#: How far back an event counts as already reported (ADR-0034).
+EARLIER_DAYS = 30
+
+#: How long an article that cannot be judged is tried again. Without a bound,
+#: one the model never answers for would cost a call on every run.
+RETRY_DAYS = 3
+NOT_JUDGED = f"It could not be judged within {RETRY_DAYS} days."
+
+
+@dataclass
+class Findings:
+    """What one run found for the stakes, with the counts of ADR-0036."""
+
+    impacts: list[Impact] = field(default_factory=list)
+    marked: int = 0
+    judged: int = 0
+    over_limit: int = 0
+    unjudged: int = 0
+    near_misses: int = 0
+
+
+def unsupported(llm: LLMAdapter, store: ArticleStore) -> str | None:
+    """Why this configuration cannot watch stakes, or ``None`` when it can."""
+    if getattr(type(llm), "assess_impact", None) is LLMAdapter.assess_impact:
+        return (
+            f"{type(llm).__name__} cannot judge impact, which stakes need. Use a "
+            "built-in llm_provider, or remove stakes."
+        )
+    if not store.supports_impact():
+        return (
+            f"{type(store).__name__} cannot keep impacts, which stakes need. Use the "
+            "sqlite store, or remove stakes."
+        )
+    return None
+
+
+class ImpactWatch:
+    """Judges a run's articles against the stakes watched, and records the result.
+
+    Attributes:
+        findings: What the run found; set by :meth:`judge`.
+        failed: Whether the result could not be recorded, which fails the run.
+        text_sought: ids of the articles whose page text was already sought, so
+            that no page is read twice in a run.
+    """
+
+    def __init__(
+        self,
+        stakes: list[Stake],
+        llm: LLMAdapter,
+        store: ArticleStore,
+        config: dict[str, Any],
+    ) -> None:
+        self.stakes = stakes
+        self.findings = Findings()
+        self.failed = False
+        self.text_sought: set[int] = set()
+        self._llm = llm
+        self._store = store
+        self._config = config
+
+    @classmethod
+    def of(
+        cls, config: dict[str, Any], llm: LLMAdapter, store: ArticleStore
+    ) -> "ImpactWatch | None":
+        """The watch *config* asks for, or ``None`` when no stake is watched."""
+        stakes, _ = resolve_stakes(config)
+        return cls(stakes, llm, store, config) if stakes else None
+
+    def judge(
+        self, articles: list[NewsArticle], now: datetime, record: bool = True
+    ) -> Findings:
+        """Judge the marked *articles* and any left over from an earlier run.
+
+        With ``record=False``, for a dry run, nothing is stored.
+        """
+        waiting = {check.link: check for check in self._store.pending_checks()}
+        chosen = self._choose(articles, waiting)
+        limit: int = self._config.get("impact_max_per_run", 20)
+        self.findings = found = Findings(
+            marked=len(chosen), over_limit=max(0, len(chosen) - limit)
+        )
+        chosen = chosen[:limit]
+        if not chosen:
+            return found
+
+        self._add_text([a for a in chosen if a.link not in waiting])
+        try:
+            results = self._llm.assess_impact(
+                chosen, self.stakes, self._earlier(now), self._config
+            )
+        except Exception as exc:  # noqa: BLE001 - judging never costs the digest
+            logger.error("Judging impact failed: %s — left for the next run", exc)
+            results = []
+
+        found.impacts = [i for i in results if i.level != "none"]
+        checks = self._checks(chosen, results, waiting, now)
+        found.unjudged = sum(1 for c in checks if c.outcome == "pending")
+        found.near_misses = sum(1 for c in checks if c.outcome == "aside")
+        found.judged = len(chosen) - found.unjudged
+        if record:
+            try:
+                found.impacts = self._store.record_impacts(
+                    found.impacts, checks, at=now
+                )
+            except StoreError as exc:
+                logger.error("%s", exc)
+                self.failed = True
+        self._log()
+        return found
+
+    def _choose(
+        self, articles: list[NewsArticle], waiting: dict[str, ImpactCheck]
+    ) -> list[NewsArticle]:
+        """What to judge: those left waiting, then the marked, best score first."""
+        watched = {stake.name.casefold() for stake in self.stakes}
+        chosen = [
+            check.article
+            for check in waiting.values()
+            if check.article is not None
+            and any(name.casefold() in watched for name in check.stakes)
+        ]
+        marked = sorted(
+            (a for a in articles if a.stakes), key=lambda a: -a.relevance_score
+        )
+        done = self._store.judged_links([a.link for a in marked]) | set(waiting)
+        for article in marked:
+            if article.link and article.link in done:
+                continue
+            done.add(article.link)
+            chosen.append(article)
+        return chosen
+
+    def _earlier(self, now: datetime) -> list[Impact]:
+        """The recent impacts on the stakes watched, newest first, each once."""
+        watched = {stake.name.casefold() for stake in self.stakes}
+        recent = self._store.impacts_between(now - timedelta(days=EARLIER_DAYS), now)
+        ids = {impact.id for impact in recent}
+        return [
+            impact
+            for impact in recent
+            if impact.stake.casefold() in watched and impact.repeats not in ids
+        ]
+
+    def _add_text(self, articles: list[NewsArticle]) -> None:
+        add_substack_text(articles, self._config)
+        if self._config.get("fetch_article_text"):
+            add_article_text(articles, self._config)
+        self.text_sought = {id(article) for article in articles}
+
+    def _checks(
+        self,
+        chosen: list[NewsArticle],
+        results: list[Impact],
+        waiting: dict[str, ImpactCheck],
+        now: datetime,
+    ) -> list[ImpactCheck]:
+        """What became of each article sent."""
+        outcomes: dict[int, tuple[str, str]] = {}
+        for result in results:
+            aside = result.level == "none"
+            for article in result.articles:
+                outcomes.setdefault(
+                    id(article),
+                    ("aside", result.effect) if aside else ("impact", ""),
+                )
+        checks = []
+        for article in chosen:
+            outcome, reason = outcomes.get(id(article), ("pending", ""))
+            since = waiting[article.link].checked_at if article.link in waiting else now
+            if (
+                outcome == "pending"
+                and since is not None
+                and now - since >= timedelta(days=RETRY_DAYS)
+            ):
+                outcome, reason = "aside", NOT_JUDGED
+            checks.append(
+                ImpactCheck(article.link, article.stakes, outcome, reason, article)
+            )
+        return checks
+
+    def _log(self) -> None:
+        found = self.findings
+        direct = sum(1 for i in found.impacts if i.level == "direct")
+        logger.info(
+            "Impact: %d article(s) marked for a stake, %d judged: %d direct and "
+            "%d possible impact(s), %d set aside",
+            found.marked,
+            found.judged,
+            direct,
+            len(found.impacts) - direct,
+            found.near_misses,
+        )
+        if found.over_limit:
+            logger.warning(
+                "Impact: %d marked article(s) were over impact_max_per_run and not "
+                "judged",
+                found.over_limit,
+            )
+        if found.unjudged:
+            logger.warning(
+                "Impact: %d article(s) could not be judged; the next run tries again",
+                found.unjudged,
+            )

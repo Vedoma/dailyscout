@@ -630,7 +630,8 @@ replaces an earlier one of the same link. `impacts_between` returns the newest f
 `record_told` marks impacts told by `alert` or `digest` and records `articles` as delivered,
 without adding to the delivery log; an impact already told keeps its first record.
 `told_since` counts them. `checks_between` takes one of `CHECK_OUTCOMES`: `impact`, `aside`,
-`pending`. `pending_checks` returns each waiting article whole.
+`pending`. `pending_checks` returns each waiting article whole. <!-- AMENDED: AMEND-2026-12-25-05 --> One recorded as
+`pending` again keeps the time it was first, so that a run can stop trying it.
 `remember_scored` and `scored_links` remember nothing by default, so a store without them
 scores an article again, as before. `Impact`, `ImpactCheck`, `Coverage` and `SourceCheck`
 live in `dailyscout.models`.

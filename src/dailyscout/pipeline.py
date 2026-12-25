@@ -13,6 +13,7 @@ from .article_text import add_article_text, add_substack_text, missing_extra
 from .config import ConfigError, load_config
 from .cost import cost_lines, month_spend, source_lines, source_prices
 from .delivery.base import DeliveryAdapter
+from .impact import ImpactWatch, unsupported
 from .llm.base import LLMAdapter
 from .models import NewsArticle
 from .plugins import (
@@ -140,12 +141,22 @@ def main(
         )
         return 1
 
+    # With stakes, an adapter that cannot judge or keep impacts would drop them in
+    # silence, so it is refused before fetching (ADR-0034).
+    watch = ImpactWatch.of(config, llm, store)
+    if watch is not None and (problem := unsupported(llm, store)):
+        logger.error("%s", problem)
+        return 1
+
+    if watch is not None:
+        _keep_prompts_out_of_the_log()
+
+    run = _collect_and_deliver if is_scheduled(config) else _run
     try:
-        if is_scheduled(config):
-            return _collect_and_deliver(
-                config, source, llm, delivery, store, dry_run, video_llm
-            )
-        return _run(config, source, llm, delivery, store, dry_run, video_llm)
+        code = run(config, source, llm, delivery, store, dry_run, video_llm, watch)
+        # What could not be recorded was logged when it happened; the digest was
+        # still delivered.
+        return 1 if watch is not None and watch.failed else code
     finally:
         logger.info("Run finished in %d s", round(time.monotonic() - started))
 
@@ -158,11 +169,13 @@ def _run(
     store: ArticleStore,
     dry_run: bool,
     video_llm: LLMAdapter | None = None,
+    watch: ImpactWatch | None = None,
 ) -> int:
     """Fetch, score, summarise and deliver with adapters already built."""
     articles = _fetch(config, source, store)
     if not articles:
         logger.warning("No articles found. Exiting.")
+        _judge_waiting(watch, config, llm, store, dry_run)
         return 1
 
     before = len(articles)
@@ -171,6 +184,7 @@ def _run(
         logger.info("Skipping %d article(s) already delivered", before - len(articles))
     if not articles:
         logger.warning("No new articles since the last run. Exiting.")
+        _judge_waiting(watch, config, llm, store, dry_run)
         return 1
 
     # With kb_scope "kept" the cut is wider, and the relevant articles past
@@ -189,6 +203,8 @@ def _run(
     # Usage is logged once the model work is over, however it ends (ADR-0020).
     try:
         filtered = llm.filter_and_categorize(articles, scoring)
+        if watch is not None:
+            _judge(watch, articles, dry_run)
         if not filtered:
             logger.warning("No relevant articles after filtering. Exiting.")
             return 1
@@ -209,11 +225,7 @@ def _run(
         if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
             return 1
         # Only now, for the articles that made the digest (ADR-0017).
-        # The reader's login replaces a paid post's preview (ADR-0027).
-        add_substack_text(filtered, config)
-        watch_videos(filtered, config, video_llm)
-        if config.get("fetch_article_text"):
-            add_article_text(filtered, config)
+        _add_text(filtered, config, video_llm, watch)
         summarized = llm.generate_summaries(filtered, config)
     finally:
         _log_usage(llm, config, store, "run")
@@ -266,6 +278,7 @@ def _collect_and_deliver(
     store: ArticleStore,
     dry_run: bool,
     video_llm: LLMAdapter | None = None,
+    watch: ImpactWatch | None = None,
 ) -> int:
     """A weekly or monthly run: collect, then deliver if a delivery is due.
 
@@ -297,16 +310,15 @@ def _collect_and_deliver(
         summarized: list[NewsArticle] = []
         try:
             filtered = llm.filter_and_categorize(articles, collecting)
+            if watch is not None:
+                _judge(watch, articles, dry_run)
             if dry_run:
                 print(f"[dry-run] {len(filtered)} articles would be collected:")
                 for article in filtered:
                     print(f"  [{article.category}] {article.title}")
                 return 0
             if filtered:
-                add_substack_text(filtered, config)
-                watch_videos(filtered, config, video_llm)
-                if config.get("fetch_article_text"):
-                    add_article_text(filtered, config)
+                _add_text(filtered, config, video_llm, watch)
                 summarized = llm.generate_summaries(filtered, config)
         finally:
             _log_usage(llm, config, store, "run")
@@ -320,9 +332,11 @@ def _collect_and_deliver(
         logger.info("Collected %d article(s)", len(summarized))
     elif dry_run:
         print("[dry-run] 0 articles would be collected.")
+        _judge_waiting(watch, config, llm, store, dry_run)
         return 0
     else:
         logger.info("Nothing new to collect.")
+        _judge_waiting(watch, config, llm, store, dry_run)
 
     last = store.last_delivery_at()
     if not is_due(config, last, now):
@@ -378,6 +392,74 @@ def _collect_and_deliver(
     store.close()
     logger.info("Done!")
     return 0
+
+
+def _keep_prompts_out_of_the_log() -> None:
+    """Keep ``--verbose`` from logging the reader's stakes.
+
+    Provider SDKs log whole requests at DEBUG, and a prompt now describes
+    private plans, while a scheduled run's log may be public. Only Daily
+    Scout's own logger stays at DEBUG.
+    """
+    root = logging.getLogger()
+    if root.level == logging.DEBUG:
+        root.setLevel(logging.INFO)
+        logging.getLogger(__name__.rpartition(".")[0]).setLevel(logging.DEBUG)
+        logger.info(
+            "Other libraries' debug output is off, because it would include your stakes."
+        )
+
+
+def _add_text(
+    articles: list[NewsArticle],
+    config: dict[str, Any],
+    video_llm: LLMAdapter | None,
+    watch: ImpactWatch | None,
+) -> None:
+    """Give the summariser each article's own text, where it can be had.
+
+    The reader's login replaces a paid post's preview (ADR-0027), a video is
+    watched, and a page is read when ``fetch_article_text`` is on (ADR-0017).
+    A page already sought for judging impact is not asked for again.
+    """
+    sought = watch.text_sought if watch is not None else set()
+    unread = [a for a in articles if id(a) not in sought]
+    add_substack_text(unread, config)
+    watch_videos(articles, config, video_llm)
+    if config.get("fetch_article_text"):
+        add_article_text(unread, config)
+
+
+def _judge(watch: ImpactWatch, articles: list[NewsArticle], dry_run: bool) -> None:
+    """Judge impact on the stakes; a dry run prints it and records nothing."""
+    found = watch.judge(articles, datetime.now(timezone.utc), record=not dry_run)
+    if not dry_run:
+        return
+    print(f"[dry-run] {len(found.impacts)} impact(s) on your stakes:")
+    for impact in found.impacts:
+        level = impact.level if impact.confirmed else f"{impact.level}, unconfirmed"
+        print(f"  [{level}] {impact.stake}: {impact.effect}")
+    # "0 impacts" must not read as "nothing affects you" when it was not judged.
+    if left := found.unjudged + found.over_limit:
+        print(f"  {left} marked article(s) were not judged.")
+
+
+def _judge_waiting(
+    watch: ImpactWatch | None,
+    config: dict[str, Any],
+    llm: LLMAdapter,
+    store: ArticleStore,
+    dry_run: bool,
+) -> None:
+    """Judge what an earlier run could not, when this one has nothing new.
+
+    Usage is logged here, because no scoring follows to log it.
+    """
+    if watch is None:
+        return
+    _judge(watch, [], dry_run)
+    if llm.usage():
+        _log_usage(llm, config, store, "run")
 
 
 def _source_name(config: dict[str, Any]) -> str:
