@@ -10,6 +10,10 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Added
+
+- **What the news means for what you have at stake.** List the projects, plans or suppliers you depend on under `stakes`, each with a name and a sentence about it. Every run then checks new articles against them, also those your interests alone would have dropped, and your digest opens with what affects each one: whether the impact is direct or only possible, how it affects you, a sentence quoted from the article, and links to every article that reports it. Daily Scout checks that the quote really is in the article; when it is not, the impact is called unconfirmed and the quote is left out. Each impact is shown once, and it makes a digest even on a day with no other story. Without `stakes`, nothing changes. Your stakes are sent to the model provider you configured, and their names appear in your messages
+
 ### Changed
 
 - **The article store moves to schema version 8.** Opening your store once with this version upgrades it in place and keeps every row; it adds the tables that impact on your stakes will use, and nothing is written to them unless you set stakes. As with every store upgrade, an earlier Daily Scout refuses the upgraded file, so copy it first if you may go back.
