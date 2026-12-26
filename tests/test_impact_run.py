@@ -81,11 +81,20 @@ class Harness:
         self.config = {"store_path": self.path, "top_n_stories": 10, "stakes": [CLINIC]}
 
     def run(
-        self, articles, judge=None, dry_run=False, llm=None, store=None, **config
+        self,
+        articles,
+        judge=None,
+        dry_run=False,
+        llm=None,
+        store=None,
+        delivery=None,
+        **config,
     ) -> int:
         self.llm = llm or FakeLLM(judge)
-        self.delivery = MagicMock()
-        self.delivery.deliver.return_value = True
+        if delivery is None:
+            delivery = MagicMock()
+            delivery.deliver.return_value = True
+        self.delivery = delivery
         self.source = MagicMock()
         self.source.fetch.return_value = list(articles)
         module = "src.dailyscout.pipeline"
@@ -102,6 +111,12 @@ class Harness:
             from src.dailyscout.pipeline import main
 
             return main(dry_run=dry_run)
+
+    @property
+    def briefing(self):
+        """What the last run's digest said."""
+        [briefing] = self.delivery.format_briefing.call_args.args
+        return briefing
 
     def read(self, method: str, *args):
         store = SQLiteArticleStore(self.path)
@@ -145,11 +160,10 @@ class TestJudging:
         """@AC-impact-2"""
         assert h.run([_article(1, score=1), _article(2, marks=())]) == 0
         assert [a.link for a in h.impacts()[0].articles] == ["https://ex.com/1"]
-        [message] = h.delivery.format_message.call_args.args
-        assert [a.title for a in message] == ["Story 2"]
+        assert [a.title for a in h.briefing.articles] == ["Story 2"]
 
     def test_it_is_judged_even_when_nothing_is_relevant(self, h) -> None:
-        assert h.run([_article(1, score=1)]) == 1
+        assert h.run([_article(1, score=1)]) == 0
         assert len(h.impacts()) == 1
 
     def test_a_near_miss_keeps_its_reason(self, h) -> None:
@@ -189,7 +203,7 @@ class TestEarlier:
         h.run([_article(2)], lambda arts: [_direct(arts[0], repeats=first.id)])
         assert [i.id for i in h.llm.earlier[0]] == [first.id]
         assert h.impacts()[0].repeats == first.id
-        assert [i.id for i in h.read("untold_impacts")] == [first.id]
+        assert h.read("untold_impacts") == []
         # The repeat is not shown to the model beside the event it repeats.
         h.run([_article(3)])
         assert [i.id for i in h.llm.earlier[0]] == [first.id]
