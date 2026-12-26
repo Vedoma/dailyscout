@@ -10,9 +10,10 @@ from typing import Any
 import requests
 
 from ..helpers import error_name
-from ..models import NewsArticle
+from ..models import Briefing, NewsArticle
 from ..safe_text import is_web_link
 from ..schedule import daily_title
+from ._briefing import NO_QUOTE, Entry, by_stake, one_line, statement, stories
 from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
@@ -58,6 +59,54 @@ class TeamsAdapter(DeliveryAdapter):
         self, articles: list[NewsArticle], title: str
     ) -> dict[str, Any]:
         """Format articles as an Adaptive Card headed by *title*."""
+        body: list[dict] = [
+            {
+                "type": "TextBlock",
+                "size": "Large",
+                "weight": "Bolder",
+                "text": title,
+            },
+            *self._news(articles),
+        ]
+        return self._card(body)
+
+    def supports_briefing(self) -> bool:
+        """Teams shows alerts, digests with impacts and quiet notes."""
+        return True
+
+    def format_briefing(self, briefing: Briefing) -> dict[str, Any]:
+        """Format *briefing* as an Adaptive Card (ADR-0035).
+
+        Every text is a ``TextRun``, which is never parsed as Markdown; a
+        ``TextBlock`` would be (ADR-0019).
+        """
+        body = [_text(_run(one_line(briefing.title), size="Large", weight="Bolder"))]
+        for stake, entries in by_stake(briefing.impacts):
+            body.append({**_text(_run(stake, weight="Bolder")), "separator": True})
+            for entry in entries:
+                body.extend(self._impact(entry))
+        body.extend(self._news(stories(briefing)))
+        body.extend(
+            {**_text(_run(p)), "separator": i == 0}
+            for i, p in enumerate(statement(briefing))
+        )
+        return self._card(body)
+
+    @staticmethod
+    def _impact(entry: Entry) -> list[dict]:
+        blocks = [
+            _text(_run(entry.level, weight="Bolder"), _run(f" — {entry.effect}")),
+            _text(_run(entry.quote, italic=True) if entry.quote else _run(NO_QUOTE)),
+            _text(_run(entry.count)),
+        ]
+        for report in entry.reports:
+            title = _run(report.title)
+            if report.link:
+                title["selectAction"] = {"type": "Action.OpenUrl", "url": report.link}
+            blocks.append(_text(_run("• "), title, _run(report.where)))
+        return blocks
+
+    def _news(self, articles: list[NewsArticle]) -> list[dict]:
         tech_articles = [a for a in articles if a.category == "Tech"]
         business_articles = [a for a in articles if a.category == "Business"]
         # A category the LLM invented (or none at all) still reaches the
@@ -65,15 +114,7 @@ class TeamsAdapter(DeliveryAdapter):
         # dropping it here would lose it for good.
         other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
 
-        body: list[dict] = [
-            {
-                "type": "TextBlock",
-                "size": "Large",
-                "weight": "Bolder",
-                "text": title,
-            }
-        ]
-
+        body: list[dict] = []
         if tech_articles:
             body.append(
                 {"type": "TextBlock", "weight": "Bolder", "text": "🔧 TECH NEWS"}
@@ -95,6 +136,10 @@ class TeamsAdapter(DeliveryAdapter):
             for article in other_articles:
                 body.append(self._article_block(article))
 
+        return body
+
+    @staticmethod
+    def _card(body: list[dict]) -> dict[str, Any]:
         return {
             "type": "message",
             "attachments": [
@@ -159,3 +204,11 @@ class TeamsAdapter(DeliveryAdapter):
                 {"type": "TextRun", "text": article.source or "", "italic": True},
             ],
         }
+
+
+def _run(text: str, **style: Any) -> dict:
+    return {"type": "TextRun", "text": text, **style}
+
+
+def _text(*runs: dict) -> dict:
+    return {"type": "RichTextBlock", "inlines": list(runs)}
