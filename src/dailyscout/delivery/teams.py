@@ -9,6 +9,7 @@ from typing import Any
 
 import requests
 
+from ..helpers import error_name
 from ..models import NewsArticle
 from ..safe_text import is_web_link
 from ..schedule import daily_title
@@ -134,7 +135,7 @@ class TeamsAdapter(DeliveryAdapter):
             )
             return False
         except Exception as e:
-            logger.error("Error posting to Teams: %s", e)
+            logger.error("Error posting to Teams: %s", error_name(e))
             return False
 
     @staticmethod

@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.122 |
+| **Spec Version** | 1.124 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-25 |
+| **Last Updated** | 2026-12-27 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -159,6 +159,25 @@ change folds its delta into the spec and records the amendment here:
 | 1.120 | AMEND-2026-12-25-03 | 2026-12-25 | Vedoma | CHANGE-0018, third slice: scoring marks the stakes an article may concern | TASK-112 |
 | 1.121 | AMEND-2026-12-25-04 | 2026-12-25 | Vedoma | CHANGE-0018, fourth slice: `assess_impact` and the evidence check | TASK-113 |
 | 1.122 | AMEND-2026-12-25-05 | 2026-12-25 | Vedoma | CHANGE-0018, fifth slice: a run judges marked articles and records impacts | TASK-114 |
+| 1.123 | AMEND-2026-12-27-01 | 2026-12-27 | Vedoma | A webhook's address never reaches the log (GHSA-vhp9-g67x-pjx8) | — |
+| 1.124 | AMEND-2026-12-27-02 | 2026-12-27 | Vedoma | api-contracts §5: the package version is 0.8.2 | — |
+
+### AMEND-2026-12-27-02
+
+- **Version bump:** 1.123 → 1.124
+- **Change:** api-contracts §5 names the current package version; it is now `0.8.2`, a patch
+  release under ADR-0018 with one security fix and no change to a public surface.
+- **Affected tasks:** none
+
+### AMEND-2026-12-27-01
+
+- **Version bump:** 1.117 → 1.123
+- **Change:** technical-spec §2.1 and §5 say what a run logs about its requests: a
+  failed delivery is logged by the kind of error alone, and of `urllib3`'s messages only its
+  errors are, since both held the webhook's address. §2.1 also says that `--verbose` can log
+  whole prompts. Numbers 1.118 to 1.122 belong to amendments on `develop` that 0.8.2 does
+  not include.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-25-05
 
