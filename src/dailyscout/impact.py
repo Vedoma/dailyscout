@@ -11,15 +11,18 @@ failure leaves articles for the next run and the run goes on.
 
 from __future__ import annotations
 
+import json
 import logging
-from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from collections.abc import Iterable
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from .article_text import add_article_text, add_substack_text
+from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
 from .models import Impact, ImpactCheck, NewsArticle, Stake
-from .stakes import resolve_stakes
+from .stakes import resolve_stakes, stake_names
 from .store.base import ArticleStore, StoreError
 
 logger = logging.getLogger(__name__)
@@ -31,6 +34,10 @@ EARLIER_DAYS = 30
 #: one the model never answers for would cost a call on every run.
 RETRY_DAYS = 3
 NOT_JUDGED = f"It could not be judged within {RETRY_DAYS} days."
+
+#: Room for impacts in one message: about half of the 28 KB Teams accepts, the
+#: least of the built-in platforms, so that the stories fit beside them.
+MESSAGE_BYTES = 14_000
 
 
 @dataclass
@@ -45,8 +52,46 @@ class Findings:
     near_misses: int = 0
 
 
-def unsupported(llm: LLMAdapter, store: ArticleStore) -> str | None:
-    """Why this configuration cannot watch stakes, or ``None`` when it can."""
+@dataclass
+class Telling:
+    """What the next message says of the stakes (ADR-0034, ADR-0035).
+
+    Attributes:
+        impacts: What to show, grouped by stake, direct before possible.
+        waiting: How many had no room and wait for the next message.
+        links: Articles that are never shown as stories: those of every recent
+            impact, whether shown now, waiting, or told before.
+    """
+
+    impacts: list[Impact] = field(default_factory=list)
+    waiting: int = 0
+    links: set[str] = field(default_factory=set)
+
+    @property
+    def note(self) -> str:
+        """What to say of the impacts left out, if any."""
+        if not self.waiting:
+            return ""
+        more = "impact is" if self.waiting == 1 else "impacts are"
+        return f"{self.waiting} more {more} waiting for the next digest."
+
+    @property
+    def reports(self) -> list[NewsArticle]:
+        """The articles shown under the impacts, each once."""
+        return list({a.link: a for i in self.impacts for a in i.articles}.values())
+
+    def stories(self, articles: list[NewsArticle]) -> list[NewsArticle]:
+        """*articles* without those that belong to an impact."""
+        return [a for a in articles if not a.link or a.link not in self.links]
+
+
+def unsupported(
+    llm: LLMAdapter, store: ArticleStore, delivery: DeliveryAdapter | None
+) -> str | None:
+    """Why this configuration cannot watch stakes, or ``None`` when it can.
+
+    *delivery* is ``None`` in a dry run, which sends nothing.
+    """
     if getattr(type(llm), "assess_impact", None) is LLMAdapter.assess_impact:
         return (
             f"{type(llm).__name__} cannot judge impact, which stakes need. Use a "
@@ -56,6 +101,11 @@ def unsupported(llm: LLMAdapter, store: ArticleStore) -> str | None:
         return (
             f"{type(store).__name__} cannot keep impacts, which stakes need. Use the "
             "sqlite store, or remove stakes."
+        )
+    if delivery is not None and not delivery.supports_briefing():
+        return (
+            f"{type(delivery).__name__} cannot show impacts, which stakes need. Use a "
+            "built-in delivery_platform, or remove stakes."
         )
     return None
 
@@ -89,9 +139,17 @@ class ImpactWatch:
     def of(
         cls, config: dict[str, Any], llm: LLMAdapter, store: ArticleStore
     ) -> "ImpactWatch | None":
-        """The watch *config* asks for, or ``None`` when no stake is watched."""
+        """The watch *config* asks for, or ``None`` when no stake is watched.
+
+        Stakes that have all ended still get one while an impact found before
+        they did is untold; it judges nothing.
+        """
         stakes, _ = resolve_stakes(config)
-        return cls(stakes, llm, store, config) if stakes else None
+        watch = cls(stakes, llm, store, config)
+        if stakes:
+            return watch
+        ended = bool(config.get("stakes")) and store.supports_impact()
+        return watch if ended and watch._untold() else None
 
     def judge(
         self, articles: list[NewsArticle], now: datetime, record: bool = True
@@ -100,6 +158,8 @@ class ImpactWatch:
 
         With ``record=False``, for a dry run, nothing is stored.
         """
+        if not self.stakes:
+            return self.findings
         waiting = {check.link: check for check in self._store.pending_checks()}
         chosen = self._choose(articles, waiting)
         limit: int = self._config.get("impact_max_per_run", 20)
@@ -134,6 +194,66 @@ class ImpactWatch:
                 self.failed = True
         self._log()
         return found
+
+    def telling(self, known: Iterable[NewsArticle] = ()) -> Telling:
+        """What the next message tells of the stakes.
+
+        *known* are articles held in full: the store keeps only the link,
+        title, source and date of an impact's.
+        """
+        now = datetime.now(timezone.utc)
+        names = stake_names(self._config)
+        # Not those on a stake since removed, whose articles are stories again.
+        recent = [
+            impact
+            for impact in self._store.impacts_between(
+                now - timedelta(days=EARLIER_DAYS), now + timedelta(seconds=1)
+            )
+            if impact.stake.casefold() in names
+        ]
+        # Later reports of the same event belong to the impact they repeat.
+        later: dict[int | None, list[NewsArticle]] = {}
+        for impact in reversed(recent):
+            if impact.repeats is not None:
+                later.setdefault(impact.repeats, []).extend(impact.articles)
+
+        full = {article.link: article for article in known if article.link}
+        untold = []
+        for impact in self._untold():
+            reports = [*impact.articles, *later.get(impact.id, [])]
+            once = {a.link or str(id(a)): full.get(a.link, a) for a in reports}
+            untold.append(replace(impact, articles=list(once.values())))
+
+        # Direct first, then the longest waiting: what had no room last time
+        # leads the next message.
+        untold.sort(key=lambda i: i.level != "direct")
+        chosen: list[Impact] = []
+        room = MESSAGE_BYTES
+        for impact in untold:
+            room -= _size(impact)
+            if chosen and room < 0:
+                break
+            chosen.append(impact)
+        stakes = list(dict.fromkeys(i.stake for i in chosen))
+        chosen.sort(key=lambda i: stakes.index(i.stake))
+        return Telling(
+            impacts=chosen,
+            waiting=len(untold) - len(chosen),
+            links={a.link for i in [*recent, *untold] for a in i.articles if a.link},
+        )
+
+    def _untold(self) -> list[Impact]:
+        """The impacts not told yet on any stake set, ended or not, oldest first."""
+        names = stake_names(self._config)
+        untold = [
+            i for i in self._store.untold_impacts() if i.stake.casefold() in names
+        ]
+        # What this run found but did not record, in a dry run or after a
+        # failure, is known only here.
+        unrecorded = [
+            i for i in self.findings.impacts if i.id is None and i.repeats is None
+        ]
+        return untold + unrecorded
 
     def _choose(
         self, articles: list[NewsArticle], waiting: dict[str, ImpactCheck]
@@ -228,3 +348,10 @@ class ImpactWatch:
                 "Impact: %d article(s) could not be judged; the next run tries again",
                 found.unjudged,
             )
+
+
+def _size(impact: Impact) -> int:
+    """About how many bytes *impact* takes in Teams, its markup included."""
+    texts = [impact.effect, impact.quote, *(a.title for a in impact.articles)]
+    texts += [f"{a.link}{a.source}" for a in impact.articles]
+    return len(json.dumps(texts)) + 350 + 200 * len(impact.articles)

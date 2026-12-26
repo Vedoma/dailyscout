@@ -147,7 +147,7 @@ def main(
     # With stakes, an adapter that cannot judge or keep impacts would drop them in
     # silence, so it is refused before fetching (ADR-0034).
     watch = ImpactWatch.of(config, llm, store)
-    if watch is not None and (problem := unsupported(llm, store)):
+    if watch is not None and (problem := unsupported(llm, store, delivery)):
         logger.error("%s", problem)
         return 1
 
