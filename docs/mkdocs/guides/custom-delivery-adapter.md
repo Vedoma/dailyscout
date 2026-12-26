@@ -353,6 +353,41 @@ def test_deliver_returns_false_on_exception(articles):
 
 ---
 
+## Optional: impacts and alerts
+
+When a reader sets [`stakes`](../reference/configuration.md), Daily Scout has more to say than a list of articles. It then calls two more methods, which you can implement when you want your adapter to work with stakes:
+
+```python
+from dailyscout.models import Briefing
+
+def supports_briefing(self) -> bool:
+    return True
+
+def format_briefing(self, briefing: Briefing) -> dict[str, Any]:
+    lines = [f"**{escape(briefing.title)}**"]
+    for impact in briefing.impacts:
+        level = "Direct impact" if impact.level == "direct" else "Possible impact"
+        lines.append(f"**{escape(impact.stake)}** · {level}: {escape(impact.effect)}")
+        if impact.confirmed and impact.quote:
+            lines.append(f"“{escape(impact.quote)}”")
+        else:
+            lines.append("Unconfirmed: no sentence in the articles supports this.")
+        lines += [f"- {escape(a.title)}: {a.link}" for a in impact.articles]
+    lines += [f"- {escape(a.title)}: {a.link}" for a in briefing.articles]
+    lines.append(escape(briefing.coverage))
+    return {"content": "\n".join(lines)}
+```
+
+`escape` stands for your platform's own escaping: an article's title or a quote must not be able to add a link, a mention or a line of its own. A `Briefing` is an alert (only impacts), a digest (impacts and articles) or a quiet note (only `coverage`, the statement of what was checked), so any of its lists can be empty.
+
+- **Show every impact**, with its level in words and a link to each article. An impact counts as told once `deliver` returns `True`.
+- **Never show an unconfirmed quote.** Daily Scout did not find it in the article.
+- **Keep to your platform's size limits.** An impact stays untold until its message is accepted, so a message that is too long would be refused again on the next run.
+
+Without stakes, neither method is called.
+
+---
+
 ## Checklist
 
 - [ ] `format_message` returns a serializable payload matching the platform's API schema

@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.124 | **Last Updated:** 2026-12-27
+**Spec Version:** 1.125 | **Last Updated:** 2026-12-27
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2479,14 +2479,14 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** One value type says what a message holds, and each platform renders it.
 
 **Acceptance Criteria:**
-- [ ] `Briefing`, `DeliveryAdapter.format_briefing` and `supports_briefing()` exist, non-abstract; Slack, Teams, Google Chat and email render an alert, a digest with impacts and a quiet note
-- [ ] Snapshot tests on each platform escape hostile text in every field and name the level in words, per `@AC-impact-3` and `@AC-impact-10`
-- [ ] A third-party adapter is called exactly as before when no stakes are set, pinned by a test
+- [x] `Briefing`, `DeliveryAdapter.format_briefing` and `supports_briefing()` exist, non-abstract; Slack, Teams, Google Chat and email render an alert, a digest with impacts and a quiet note
+- [x] Snapshot tests on each platform escape hostile text in every field and name the level in words, per `@AC-impact-3` and `@AC-impact-10`
+- [x] A third-party adapter is called exactly as before when no stakes are set, pinned by a test
 
 **Do Not:** signal a level by colour or symbol alone (C6).
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 12 |
+| To Do | 11 |
 | In Progress | 0 |
-| Done | 97 |
+| Done | 98 |
 | Blocked | 0 |

@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.65 | **Status:** Draft | **Last Updated:** 2026-12-27
+**Version:** 1.66 | **Status:** Draft | **Last Updated:** 2026-12-27
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -450,6 +450,10 @@ def deliver(self, message: Any) -> bool: ...
 
 # Scheduled delivery (ADR-0025); not abstract.
 def format_period_message(self, articles: list[NewsArticle], title: str) -> Any: ...
+
+# Alerts, digests with impacts and quiet notes (ADR-0035); not abstract.
+def supports_briefing(self) -> bool: ...
+def format_briefing(self, briefing: Briefing) -> Any: ...
 ```
 
 <!-- AMENDED: AMEND-2026-12-03-04 -->
@@ -462,6 +466,14 @@ of their daily heading.
 adapters narrow it to `dict[str, Any]` and `EmailAdapter` to `MIMEMultipart`. `deliver`
 returns success as a bare `bool`; **no error detail reaches the caller**. Implementations:
 `SlackAdapter`, `TeamsAdapter`, `GoogleChatAdapter`, `EmailAdapter`.
+
+<!-- AMENDED: AMEND-2026-12-27-03 -->
+`format_briefing` formats a `Briefing(title, impacts, articles, coverage)` into a payload for
+`deliver`. `supports_briefing` returns `False` and `format_briefing` raises
+`NotImplementedError` unless overridden; the four built-ins override both. An implementation
+shows every impact with its stake, its level in words, its effect, its quote when it has one,
+and every article with its link, and escapes every field. Neither is called unless stakes are
+set, so an adapter written before them is called as before.
 
 ### 3.4 Registration
 
@@ -644,7 +656,9 @@ Remembers what has been delivered (ADR-0011). `open()` and `record_delivery()` r
 
 Rendered output is part of the observable contract; Slack and Teams are pinned by syrupy
 snapshots (`tests/__snapshots__/*.ambr`, five scenarios each, frozen clock
-`2026-01-01 12:00:00`). Google Chat and Email have **no snapshot coverage**.
+`2026-01-01 12:00:00`). Google Chat and Email digests have **no snapshot coverage**.
+<!-- AMENDED: AMEND-2026-12-27-03 --> A briefing is pinned on all four: an alert, a digest with impacts, a
+quiet note, and hostile text in every field.
 
 <!-- AMENDED: AMEND-2026-11-29-03 -->
 Every adapter emits the source URL of each article whose link is `http(s)` — Slack
@@ -693,6 +707,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.66 | 2026-12-27 | AMEND-2026-12-27-03: (CHANGE-0018): §3.3, §4 — `supports_briefing` and `format_briefing`. |
 | 1.65 | 2026-12-27 | AMEND-2026-12-27-02: §5 — the package version is 0.8.2. |
 | 1.64 | 2026-12-25 | AMEND-2026-12-25-04: (CHANGE-0018): §3.2 — `assess_impact`. |
 | 1.63 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §3.2 — `NewsArticle.stakes` set while scoring. |

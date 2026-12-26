@@ -164,3 +164,24 @@ class Coverage:
     direct: int = 0
     possible: int = 0
     near_misses: int = 0
+
+
+@dataclass
+class Briefing:
+    """What one message to the reader says (ADR-0035).
+
+    An alert holds impacts, a digest impacts and articles, and a quiet note
+    only the statement of what was checked.
+
+    Attributes:
+        title: The message's heading.
+        impacts: What affects the reader's stakes, shown first.
+        articles: The digest's stories, without those shown under an impact.
+        coverage: What was checked (ADR-0036), in plain sentences, one
+            paragraph per line.
+    """
+
+    title: str
+    impacts: list[Impact] = field(default_factory=list)
+    articles: list[NewsArticle] = field(default_factory=list)
+    coverage: str = ""

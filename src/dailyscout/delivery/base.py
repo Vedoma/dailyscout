@@ -10,7 +10,7 @@ All delivery platforms (Slack, Teams, Google Chat, Email) implement the
 from abc import ABC, abstractmethod
 from typing import Any
 
-from ..models import NewsArticle
+from ..models import Briefing, NewsArticle
 
 
 class DeliveryAdapter(ABC):
@@ -55,12 +55,33 @@ class DeliveryAdapter(ABC):
         """
         return self.format_message(articles)
 
+    def supports_briefing(self) -> bool:
+        """Whether :meth:`format_briefing` can be used (ADR-0035).
+
+        ``False`` by default, so an adapter written before briefings is never
+        asked for one: with stakes set, it is refused by name instead of
+        leaving impacts out of its messages.
+        """
+        return False
+
+    def format_briefing(self, briefing: Briefing) -> Any:
+        """Format an alert, a digest with impacts, or a quiet note (ADR-0035).
+
+        Called only when stakes are set. An implementation shows every impact
+        with its stake, its level in words, its effect, its quote and a link to
+        each of its articles, and escapes every field (ADR-0019).
+
+        Raises:
+            NotImplementedError: Unless the adapter overrides it.
+        """
+        raise NotImplementedError(f"{type(self).__name__} cannot format a briefing")
+
     @abstractmethod
     def deliver(self, message: Any) -> bool:
         """Send the formatted message to the destination platform.
 
         Args:
-            message: The payload returned by :meth:`format_message`.
+            message: The payload returned by one of the ``format_`` methods.
 
         Returns:
             ``True`` on success, ``False`` on failure.
