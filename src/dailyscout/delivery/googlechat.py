@@ -9,6 +9,7 @@ from typing import Any
 
 import requests
 
+from ..helpers import error_name
 from ..models import NewsArticle
 from ..safe_text import chat_link, chat_text, is_web_link
 from ..schedule import daily_title
@@ -116,7 +117,7 @@ class GoogleChatAdapter(DeliveryAdapter):
             )
             return False
         except Exception as e:
-            logger.error("Error posting to Google Chat: %s", e)
+            logger.error("Error posting to Google Chat: %s", error_name(e))
             return False
 
     @staticmethod

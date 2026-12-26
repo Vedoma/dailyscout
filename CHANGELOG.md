@@ -14,6 +14,16 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 - **The article store moves to schema version 8.** Opening your store once with this version upgrades it in place and keeps every row; it adds the tables that impact on your stakes will use, and nothing is written to them unless you set stakes. As with every store upgrade, an earlier Daily Scout refuses the upgraded file, so copy it first if you may go back.
 
+## [0.8.2] - 2026-12-27 - Security: webhook addresses stay out of the log
+
+### Security
+
+- **The address of your Slack, Teams or Google Chat webhook no longer reaches the log** ([GHSA-vhp9-g67x-pjx8](https://github.com/Vedoma/dailyscout/security/advisories/GHSA-vhp9-g67x-pjx8)). Whoever has that address can post to your channel. Every earlier version logged it when a delivery could not reach the webhook, or got an answer with malformed headers, and with `--verbose` on every delivery. A failed delivery is now logged by the kind of error alone, for example `Error posting to Slack: ConnectionError`. **Upgrading does not clean old logs:** search them for `Error posting to`, `Failed to parse headers` and `"POST /`, and if others can read a log that holds your webhook, replace the webhook. GitHub Actions' masking does not reliably hide it
+
+### Fixed
+
+- **The CLI reference says what `--verbose` can log.** It said that prompts are never printed. A verbose log can hold the whole requests sent to your model, your reader profile included, so keep it private
+
 ## [0.8.1] - 2026-12-18 - Documentation with diagrams
 
 ### Changed

@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.64 | **Status:** Draft | **Last Updated:** 2026-12-25
+**Version:** 1.65 | **Status:** Draft | **Last Updated:** 2026-12-27
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -662,6 +662,7 @@ in the message.
 
 ## 5. Compatibility Notes
 
+<!-- AMENDED: AMEND-2026-12-27-02 -->
 <!-- AMENDED: AMEND-2026-12-18-03 -->
 <!-- AMENDED: AMEND-2026-12-18-02 -->
 <!-- AMENDED: AMEND-2026-12-09-01 -->
@@ -685,13 +686,14 @@ group names; the MCP server's tool names, arguments and result fields (§1). Not
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
-`dailyscout.__version__`, currently `0.8.1`; 0.5.0 was the first release under this rule.
+`dailyscout.__version__`, currently `0.8.2`; 0.5.0 was the first release under this rule.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.65 | 2026-12-27 | AMEND-2026-12-27-02: §5 — the package version is 0.8.2. |
 | 1.64 | 2026-12-25 | AMEND-2026-12-25-04: (CHANGE-0018): §3.2 — `assess_impact`. |
 | 1.63 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §3.2 — `NewsArticle.stakes` set while scoring. |
 | 1.62 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2 — `stakes` and `impact_max_per_run`. |
