@@ -66,7 +66,7 @@ The `SlackAdapter` in `src/dailyscout/delivery/slack.py` is the canonical exampl
 - `format_message` returns a `dict[str, Any]` containing Slack Block Kit JSON.
 - `deliver` makes one HTTP POST with `requests.post` and a 30-second timeout, catches all exceptions, and returns a `bool`.
 - Every article it is given appears in the message, each with its link — articles in an unexpected category go in a final *Other* section.
-- Logging uses `logger.error` on failure — never `raise`.
+- Logging uses `logger.error` on failure — never `raise`. It names the kind of error and leaves out its text: `requests` puts the whole webhook address, which is the secret, in every connection error.
 
 ---
 
@@ -173,7 +173,8 @@ class DiscordAdapter(DeliveryAdapter):
             )
             return False
         except Exception as e:
-            logger.error("Error posting to Discord: %s", e)
+            # Only the kind of error: its text holds the webhook's address.
+            logger.error("Error posting to Discord: %s", type(e).__name__)
             return False
 ```
 
