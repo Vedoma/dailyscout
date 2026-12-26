@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.117 | **Status:** Draft | **Last Updated:** 2026-12-18
+**Version:** 1.123 | **Status:** Draft | **Last Updated:** 2026-12-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -182,9 +182,11 @@ subcommands. Commands exit `0` on success and
   **`kb ask QUESTION`** answers a question from it. <!-- AMENDED: AMEND-2026-12-18-01 --> **`kb trends`**
   counts what is rising in it. **`kb serve`** offers it to MCP clients over stdio. See §2.8.
 
+<!-- AMENDED: AMEND-2026-12-27-01 -->
 `--verbose` lowers the root log level to `DEBUG`. **There are no `logger.debug()` calls in
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
-appears.
+appears. That output can hold the whole requests sent to the model provider, the reader
+profile included. A `run` logs only errors from `urllib3`, with or without `--verbose` (§5).
 
 ### 2.2 Configuration (`config.py`)
 
@@ -1333,6 +1335,11 @@ except its latest row, so a schedule never forgets its last delivery. A weekly o
   and checks every hop before sending the cookie; a redirect anywhere else ends the fetch
   without following it. A link to any other host is never fetched with it, and its value
   is never logged or printed.
+<!-- AMENDED: AMEND-2026-12-27-01 -->
+- **A webhook's address** is its secret and is never logged. A failed delivery is logged by
+  the kind of error alone, because the text of a `requests` error holds the address, and a
+  run logs only errors from `urllib3`, whose debug lines and header warnings hold it too
+  (GHSA-vhp9-g67x-pjx8).
 - **Bandit** runs in CI over `src/` (not `tests/`).
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 <!-- AMENDED: AMEND-2026-11-27-15 -->
@@ -1535,6 +1542,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.123 | 2026-12-27 | AMEND-2026-12-27-01: §2.1, §5 — a webhook's address never reaches the log; what `--verbose` can hold. |
 | 1.117 | 2026-12-18 | AMEND-2026-12-18-03: api-contracts §5 — version 0.8.1 (no technical-spec section changed). |
 | 1.116 | 2026-12-18 | AMEND-2026-12-18-02: api-contracts §5 — version 0.8.0 (no technical-spec section changed). |
 | 1.115 | 2026-12-18 | AMEND-2026-12-18-01: CHANGE-0017 delivered — a research assistant; spec audited (§1, §2.1, §2.4, §2.8, §4.3). |
