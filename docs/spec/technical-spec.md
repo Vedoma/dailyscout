@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.125 | **Status:** Draft | **Last Updated:** 2026-12-27
+**Version:** 1.126 | **Status:** Draft | **Last Updated:** 2026-12-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -896,8 +896,8 @@ The email HTML part escapes every interpolated value and restricts `href` to `ht
 <!-- AMENDED: AMEND-2026-12-27-03 -->
 **Briefings** (ADR-0035). A `Briefing` says what one message holds: a title, impacts,
 articles and the statement of what was checked. An alert has only impacts, and a quiet note
-only the statement. The four built-in adapters render one with `format_briefing`; no run
-calls it yet.
+only the statement. The four built-in adapters render one with `format_briefing`. With
+stakes set, every digest is one (§2.6).
 
 - **Impacts come first,** grouped by stake, direct before possible. Each gives its level in
   words (*Direct impact*, *Possible impact*; C6), the effect, the quote, how many articles
@@ -996,7 +996,8 @@ boundary, so a late run still delivers and the next boundary follows the calenda
 judges between scoring and summarising, on every schedule:
 
 - **Refusal.** An LLM adapter whose `assess_impact` is the default, or a store whose
-  `supports_impact()` is false, is refused before fetching, by name; exit 1.
+  `supports_impact()` is false, is refused before fetching, by name; exit 1. <!-- AMENDED: AMEND-2026-12-27-04 --> So is a
+  delivery adapter whose `supports_briefing()` is false, except in a dry run.
 - **What is judged.** First the articles an earlier run could not judge, then this run's
   marked ones, highest score first, below-threshold ones included (`@AC-impact-2`), at most
   `impact_max_per_run` in all. One already judged is not judged again. What is over the
@@ -1016,7 +1017,31 @@ judges between scoring and summarising, on every schedule:
   at INFO, because provider SDKs log whole prompts at DEBUG.
 
 With no stake watched, none of this happens: the calls, the messages and the stored rows are
-as before (`@AC-impact-9`). Recorded impacts are not yet shown in a digest.
+as before (`@AC-impact-9`).
+
+<!-- AMENDED: AMEND-2026-12-27-04 -->
+**A digest opens with impacts** (ADR-0034, ADR-0035), on every schedule. `ImpactWatch.telling`
+decides what the next message says of the stakes:
+
+- **Which.** Every recorded impact the reader has not been told of, on any stake still set.
+  One found before its stake ended is still told, even when no other stake is watched; one
+  on a stake since removed is not. An impact this run found but could not record is shown too.
+- **Later reports** of an event join its impact while that is untold, and are counted with
+  it (`@AC-impact-5`).
+- **Room.** Impacts take up to about 14,000 bytes of a message, half of what Teams accepts,
+  and at least one is always shown. Direct ones go first, then the longest waiting. The rest
+  stay untold and lead the next digest, and the message says how many wait.
+- **Stories.** An article of a recent impact on a stake still set, whether shown, waiting,
+  told before or a later report of one told, is never a story below. It does not count
+  towards `top_n_stories`: with stakes, the cut is made after judging, not by the scoring
+  adapter.
+- **No story is needed.** A daily run that would end with nothing to deliver, or a scheduled
+  period that collected nothing, still delivers an untold impact, and exits 0. It closes the
+  period like any delivery.
+- **Told once.** Impacts are recorded as told by `digest`, and their articles as delivered,
+  after the destination has accepted the message. A refused one leaves them for the next run.
+  If recording fails, the run says that they may be repeated and exits 1.
+- **`--dry-run`** says how many impacts would open the digest.
 
 ### 2.7 Reporting (`report/`)
 
@@ -1675,6 +1700,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.126 | 2026-12-27 | AMEND-2026-12-27-04: (CHANGE-0018): §2.5, §2.6 — a digest opens with the impacts not told yet. |
 | 1.125 | 2026-12-27 | AMEND-2026-12-27-03: (CHANGE-0018): §2.5 — briefings in the four delivery adapters. |
 | 1.124 | 2026-12-27 | AMEND-2026-12-27-02: api-contracts §5 — version 0.8.2 (no technical-spec section changed). |
 | 1.123 | 2026-12-27 | AMEND-2026-12-27-01: §2.1, §5 — a webhook's address never reaches the log; what `--verbose` can hold. |
