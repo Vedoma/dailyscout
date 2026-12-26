@@ -13,9 +13,9 @@ from .article_text import add_article_text, add_substack_text, missing_extra
 from .config import ConfigError, load_config
 from .cost import cost_lines, month_spend, source_lines, source_prices
 from .delivery.base import DeliveryAdapter
-from .impact import ImpactWatch, unsupported
+from .impact import ImpactWatch, Telling, unsupported
 from .llm.base import LLMAdapter
-from .models import NewsArticle
+from .models import Briefing, NewsArticle
 from .plugins import (
     AdapterNotFoundError,
     MissingCredentialError,
@@ -25,7 +25,14 @@ from .plugins import (
     create_store,
 )
 from .profile import resolve_profile
-from .schedule import is_due, is_scheduled, next_boundary, period_title, schedule_of
+from .schedule import (
+    daily_title,
+    is_due,
+    is_scheduled,
+    next_boundary,
+    period_title,
+    schedule_of,
+)
 from .sources.base import SourceAdapter
 from .stakes import resolve_stakes
 from .store.base import ArticleStore, StoreError
@@ -144,8 +151,8 @@ def main(
         )
         return 1
 
-    # With stakes, an adapter that cannot judge or keep impacts would drop them in
-    # silence, so it is refused before fetching (ADR-0034).
+    # With stakes, an adapter that cannot judge, keep or show impacts would drop
+    # them in silence, so it is refused before fetching (ADR-0034, ADR-0035).
     watch = ImpactWatch.of(config, llm, store)
     if watch is not None and (problem := unsupported(llm, store, delivery)):
         logger.error("%s", problem)
@@ -177,18 +184,18 @@ def _run(
     """Fetch, score, summarise and deliver with adapters already built."""
     articles = _fetch(config, source, store)
     if not articles:
-        logger.warning("No articles found. Exiting.")
         _judge_waiting(watch, config, llm, store, dry_run)
-        return 1
+        return _without_stories("No articles found.", watch, delivery, store, config)
 
     before = len(articles)
     articles = [a for a in articles if not store.has_delivered(a.link)]
     if before != len(articles):
         logger.info("Skipping %d article(s) already delivered", before - len(articles))
     if not articles:
-        logger.warning("No new articles since the last run. Exiting.")
         _judge_waiting(watch, config, llm, store, dry_run)
-        return 1
+        return _without_stories(
+            "No new articles since the last run.", watch, delivery, store, config
+        )
 
     # With kb_scope "kept" the cut is wider, and the relevant articles past
     # the digest are kept for the knowledge base (ADR-0031). The adapters sort
@@ -201,20 +208,27 @@ def _run(
             **config,
             "top_n_stories": top_n + config.get("collect_max_per_run", 30),
         }
+    if watch is not None:
+        # An impact's articles do not count towards the digest, and which they
+        # are is known only after scoring, so the cut is made below (ADR-0034).
+        scoring = {**config, "top_n_stories": len(articles)}
     kept: list[NewsArticle] = []
+    telling: Telling | None = None
 
     # Usage is logged once the model work is over, however it ends (ADR-0020).
     try:
         filtered = llm.filter_and_categorize(articles, scoring)
         if watch is not None:
             _judge(watch, articles, dry_run)
-        if not filtered:
-            logger.warning("No relevant articles after filtering. Exiting.")
-            return 1
+            telling = watch.telling(articles)
+            room = top_n + (config.get("collect_max_per_run", 30) if keeping else 0)
+            filtered = telling.stories(filtered)[:room]
         if keeping:
             filtered, kept = filtered[:top_n], filtered[top_n:]
 
-        if dry_run:
+        if dry_run and telling is not None:
+            print(f"[dry-run] {len(telling.impacts)} impact(s) would open the digest.")
+        if dry_run and filtered:
             print(f"[dry-run] {len(filtered)} articles passed filtering:")
             for article in filtered:
                 print(f"  [{article.category}] {article.title}")
@@ -224,36 +238,25 @@ def _run(
                 )
             return 0
 
-        # Past this point dry_run is False, so delivery was assigned above.
-        if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
-            return 1
-        # Only now, for the articles that made the digest (ADR-0017).
-        _add_text(filtered, config, video_llm, watch)
-        summarized = llm.generate_summaries(filtered, config)
+        summarized: list[NewsArticle] = []
+        if filtered and not dry_run:
+            # Only now, for the articles that made the digest (ADR-0017).
+            _add_text(filtered, config, video_llm, watch)
+            summarized = llm.generate_summaries(filtered, config)
     finally:
         _log_usage(llm, config, store, "run")
         if video_llm is not None:
             _log_usage(video_llm, config, store, "run")
 
-    message = delivery.format_message(summarized)
-
-    if not delivery.deliver(message):
+    if not filtered:
+        reason = "No relevant articles after filtering."
+        return _without_stories(reason, watch, delivery, store, config, telling)
+    # Past this point dry_run is False, so delivery was assigned above.
+    if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
         return 1
-
-    # Recorded only now: "seen" means delivered, never merely fetched, so a
-    # failed delivery cannot silently lose stories nobody read (@AC-memory-2).
-    try:
-        store.record_delivery(summarized)
-    except StoreError as exc:
-        # The digest is already out, so this cannot be undone - only made
-        # loud. Without a record the next run will send these articles again,
-        # and the person running it should know why (@AC-memory-8).
-        logger.error(
-            "The digest was delivered, but could not be recorded: %s. "
-            "The next run may deliver these %d article(s) again.",
-            exc,
-            len(summarized),
-        )
+    if not _send(delivery, summarized, None, telling):
+        return 1
+    if not _record_sent(store, summarized, telling):
         return 1
     if kept:
         # After the digest is recorded, so a kept article can never be taken
@@ -271,6 +274,99 @@ def _run(
 
     logger.info("Done!")
     return 0
+
+
+def _without_stories(
+    reason: str,
+    watch: ImpactWatch | None,
+    delivery: DeliveryAdapter | None,
+    store: ArticleStore,
+    config: dict[str, Any],
+    telling: Telling | None = None,
+) -> int:
+    """End a daily run that has no story to deliver.
+
+    An impact the reader has not been told of still makes a digest.
+    """
+    if telling is None and watch is not None:
+        telling = watch.telling()
+    if telling is None or not telling.impacts:
+        logger.warning("%s Exiting.", reason)
+        return 1
+    if delivery is None:  # a dry run, which has printed the impacts
+        return 0
+    logger.info("%s The digest holds only impacts on your stakes.", reason)
+    if not _send(delivery, [], None, telling) or not _record_sent(store, [], telling):
+        return 1
+    _prune(store, config)
+    store.close()
+    logger.info("Done!")
+    return 0
+
+
+def _send(
+    delivery: DeliveryAdapter,
+    articles: list[NewsArticle],
+    title: str | None,
+    telling: Telling | None,
+) -> bool:
+    """Format and deliver a digest, headed by the day unless *title* is given.
+
+    With stakes it is a briefing that opens with the impacts (ADR-0035);
+    without, the adapter is called as it always was.
+    """
+    if telling is not None:
+        heading = title or daily_title(datetime.now().date())
+        message = delivery.format_briefing(
+            Briefing(heading, telling.impacts, articles, telling.note)
+        )
+    elif title is None:
+        message = delivery.format_message(articles)
+    else:
+        message = delivery.format_period_message(articles, title)
+    return delivery.deliver(message)
+
+
+def _record_sent(
+    store: ArticleStore,
+    articles: list[NewsArticle],
+    telling: Telling | None,
+    at: datetime | None = None,
+) -> bool:
+    """Record a digest the destination has accepted; ``False`` if that fails.
+
+    Recorded only now: "seen" means delivered, never merely fetched, so a
+    failed delivery cannot silently lose stories nobody read (@AC-memory-2),
+    or an impact nobody was told of (ADR-0035).
+    """
+    reports = telling.reports if telling is not None else []
+    try:
+        if telling is not None and telling.impacts:
+            ids = [i.id for i in telling.impacts if i.id is not None]
+            store.record_told(ids, "digest", reports, at)
+        if articles:
+            store.record_delivery(articles)
+        elif store.supports_collection():
+            # A digest of impacts alone also closes its period (ADR-0025).
+            store.record_empty_delivery(at)
+    except StoreError as exc:
+        # The digest is already out, so this cannot be undone - only made
+        # loud. Without a record the next run will send these articles again,
+        # and the person running it should know why (@AC-memory-8).
+        logger.error(
+            "The digest was delivered, but could not be recorded: %s. "
+            "The next run may deliver these %d article(s) again.",
+            exc,
+            len(articles) + len(reports),
+        )
+        return False
+    if telling is not None and telling.impacts:
+        logger.info(
+            "Told %d impact(s) on your stakes; %d wait for the next digest",
+            len(telling.impacts),
+            telling.waiting,
+        )
+    return True
 
 
 def _collect_and_deliver(
@@ -353,7 +449,10 @@ def _collect_and_deliver(
         return 0
 
     period = store.collected_since(last or datetime.min.replace(tzinfo=timezone.utc))
-    if not period:
+    telling = watch.telling(period) if watch is not None else None
+    if telling is not None:
+        period = telling.stories(period)
+    if not period and not (telling is not None and telling.impacts):
         # Closing the period keeps the next run from delivering a one-day
         # digest mid-period (@AC-schedule-8).
         try:
@@ -371,20 +470,11 @@ def _collect_and_deliver(
     top_n: int = config.get("top_n_stories", 10)
     picked = period[:top_n]
     title = period_title(config, (last or now).date(), now.date())
-    message = delivery.format_period_message(picked, title)
-    if not delivery.deliver(message):
+    if not _send(delivery, picked, title, telling):
         # Nothing is recorded, so the next run delivers this period again
         # with whatever it collects meanwhile (@AC-schedule-7).
         return 1
-    try:
-        store.record_delivery(picked)
-    except StoreError as exc:
-        logger.error(
-            "The digest was delivered, but could not be recorded: %s. "
-            "The next run may deliver these %d article(s) again.",
-            exc,
-            len(picked),
-        )
+    if not _record_sent(store, picked, telling, now):
         return 1
     logger.info(
         "Delivered %d of %d article(s) collected in the period.",
