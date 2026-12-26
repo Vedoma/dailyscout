@@ -14,6 +14,10 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 - **The article store moves to schema version 8.** Opening your store once with this version upgrades it in place and keeps every row; it adds the tables that impact on your stakes will use, and nothing is written to them unless you set stakes. As with every store upgrade, an earlier Daily Scout refuses the upgraded file, so copy it first if you may go back.
 
+### Fixed
+
+- **The guide to writing a delivery adapter no longer shows the leak that 0.8.2 fixed.** Its Discord example logged the text of a failed request, which holds the webhook's address. If you built an adapter from it, log `type(e).__name__` instead of `e`
+
 ## [0.8.2] - 2026-12-27 - Security: webhook addresses stay out of the log
 
 ### Security
