@@ -110,6 +110,15 @@ def strip_html(text: str) -> str:
     return stripper.get_text().strip()
 
 
+def error_name(exc: BaseException) -> str:
+    """What went wrong with a request, without the address it was sent to.
+
+    ``requests`` puts the whole URL in its messages, and a webhook's URL is the
+    secret that lets anyone post to it, so the message must not be logged (C7).
+    """
+    return type(exc).__name__
+
+
 def _call_with_retry(
     fn: Callable[[], Any],
     max_attempts: int = 3,

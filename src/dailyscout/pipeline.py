@@ -63,6 +63,9 @@ def main(
         format="%(asctime)s %(levelname)s %(message)s",
         datefmt="%Y-%m-%d %H:%M:%S",
     )
+    # urllib3 logs the address of a request at DEBUG and in some warnings, and a
+    # webhook's address is a secret (C7), so only its errors are logged.
+    logging.getLogger("urllib3").setLevel(logging.ERROR)
 
     started = time.monotonic()
     logger.info("Starting Tech/Business News Digest Bot")
