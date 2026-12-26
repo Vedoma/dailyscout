@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.124 | **Status:** Draft | **Last Updated:** 2026-12-27
+**Version:** 1.125 | **Status:** Draft | **Last Updated:** 2026-12-27
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -893,6 +893,29 @@ rather than UTC.
 The email HTML part escapes every interpolated value and restricts `href` to `http` and
 `https`; the plain-text part is not markup and is sent as is.
 
+<!-- AMENDED: AMEND-2026-12-27-03 -->
+**Briefings** (ADR-0035). A `Briefing` says what one message holds: a title, impacts,
+articles and the statement of what was checked. An alert has only impacts, and a quiet note
+only the statement. The four built-in adapters render one with `format_briefing`; no run
+calls it yet.
+
+- **Impacts come first,** grouped by stake, direct before possible. Each gives its level in
+  words (*Direct impact*, *Possible impact*; C6), the effect, the quote, how many articles
+  report the event, and each of them with its source and link (`@AC-alert-1`,
+  `@AC-impact-3`). Without a confirmed quote the level reads *unconfirmed* and the message
+  says that no sentence was found to support it; the quote is never shown (`@AC-impact-4`).
+- **Articles and the statement follow,** the articles rendered as in a digest.
+- **Every text is put on one line,** then escaped as above, so no title or quote can start a
+  line that looks like an impact (`@AC-impact-10`). Teams uses only `TextRun`s here, the
+  heading included.
+- **Length.** Under an impact a title is cut to 200 characters and a source to 100, and a
+  link over 2,000 is left out, because an impact stays untold until its message is accepted
+  and an oversized field would have every later message refused too. Slack's documented
+  limits are kept: a header of 150 characters, sections of 3,000, split where needed, and 50
+  blocks, reached by dropping dividers and then joining sections.
+- **Slack's top-level `text` is not set,** as its screen-reader guidance asks unless the
+  text repeats the whole message.
+
 ### 2.6 Orchestration (`pipeline.py`)
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
@@ -1652,6 +1675,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.125 | 2026-12-27 | AMEND-2026-12-27-03: (CHANGE-0018): §2.5 — briefings in the four delivery adapters. |
 | 1.124 | 2026-12-27 | AMEND-2026-12-27-02: api-contracts §5 — version 0.8.2 (no technical-spec section changed). |
 | 1.123 | 2026-12-27 | AMEND-2026-12-27-01: §2.1, §5 — a webhook's address never reaches the log; what `--verbose` can hold. |
 | 1.122 | 2026-12-25 | AMEND-2026-12-25-05: (CHANGE-0018): §2.6 — a run judges marked articles and records impacts. |

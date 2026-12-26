@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.124 |
+| **Spec Version** | 1.125 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-27 |
 | **Spec Owner** | Vedoma |
@@ -161,6 +161,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.122 | AMEND-2026-12-25-05 | 2026-12-25 | Vedoma | CHANGE-0018, fifth slice: a run judges marked articles and records impacts | TASK-114 |
 | 1.123 | AMEND-2026-12-27-01 | 2026-12-27 | Vedoma | A webhook's address never reaches the log (GHSA-vhp9-g67x-pjx8) | — |
 | 1.124 | AMEND-2026-12-27-02 | 2026-12-27 | Vedoma | api-contracts §5: the package version is 0.8.2 | — |
+| 1.125 | AMEND-2026-12-27-03 | 2026-12-27 | Vedoma | CHANGE-0018, sixth slice: briefings in the four delivery adapters | TASK-115 |
+
+### AMEND-2026-12-27-03
+
+- **Version bump:** 1.124 → 1.125
+- **Change:** CHANGE-0018, sixth slice (ADR-0035, How messages reach a destination). §2.5: what a briefing
+  says, in which order and words, how hostile text and platform limits are handled.
+  api-contracts §3.3: `supports_briefing` and `format_briefing`; §4: the snapshots.
+  data-model §1: `Briefing`. Bounds the ADR does not set: the length of a title, a source
+  and a link under an impact.
+- **Affected tasks:** TASK-115
 
 ### AMEND-2026-12-27-02
 
