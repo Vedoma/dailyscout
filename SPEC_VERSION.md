@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.125 |
+| **Spec Version** | 1.126 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-27 |
 | **Spec Owner** | Vedoma |
@@ -162,6 +162,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.123 | AMEND-2026-12-27-01 | 2026-12-27 | Vedoma | A webhook's address never reaches the log (GHSA-vhp9-g67x-pjx8) | — |
 | 1.124 | AMEND-2026-12-27-02 | 2026-12-27 | Vedoma | api-contracts §5: the package version is 0.8.2 | — |
 | 1.125 | AMEND-2026-12-27-03 | 2026-12-27 | Vedoma | CHANGE-0018, sixth slice: briefings in the four delivery adapters | TASK-115 |
+| 1.126 | AMEND-2026-12-27-04 | 2026-12-27 | Vedoma | CHANGE-0018, seventh slice: a digest opens with the impacts not told yet | TASK-116 |
+
+### AMEND-2026-12-27-04
+
+- **Version bump:** 1.125 → 1.126
+- **Change:** CHANGE-0018, seventh slice (ADR-0034, What is shown; ADR-0035, Told once, never lost).
+  §2.6: which impacts open a digest, how much room they take, which articles are no longer
+  stories, and when an impact counts as told; an adapter that cannot show them is refused.
+  A bound the ADRs do not set: about 14,000 bytes of impacts in one message, the rest
+  leading the next.
+- **Affected tasks:** TASK-116
 
 ### AMEND-2026-12-27-03
 

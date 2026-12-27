@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.125 | **Last Updated:** 2026-12-27
+**Spec Version:** 1.126 | **Last Updated:** 2026-12-27
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2502,13 +2502,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | TASK-114, TASK-115 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** An impact the reader has not been told about opens the next digest, on every schedule.
 
 **Acceptance Criteria:**
-- [ ] Untold impacts open the digest grouped by stake, direct before possible, each with its effect, quote and links, per `@AC-impact-1`; an unconfirmed one is called unconfirmed
-- [ ] Their articles are not repeated below and do not count towards `top_n_stories`; an impact is recorded as told only after the message is accepted
+- [x] Untold impacts open the digest grouped by stake, direct before possible, each with its effect, quote and links, per `@AC-impact-1`; an unconfirmed one is called unconfirmed
+- [x] Their articles are not repeated below and do not count towards `top_n_stories`; an impact is recorded as told only after the message is accepted
 
 **Do Not:** drop an impact because the digest has no other article.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 11 |
+| To Do | 10 |
 | In Progress | 0 |
-| Done | 98 |
+| Done | 99 |
 | Blocked | 0 |
