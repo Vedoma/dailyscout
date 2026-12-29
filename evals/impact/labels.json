@@ -1,0 +1,17 @@
+{
+  "_comment": "What a careful reader would want to be told. `events` lists what affects a stake: `level` is direct (it has happened or been decided, and changes the plan) or possible (it would, if something the article leaves open came true), and `articles` are all that report it. An article in no event should raise nothing.",
+  "events": [
+    {"stake": "Clinic app", "level": "direct", "articles": ["i01", "i02"], "why": "A certificate is now needed before clinics may use the app."},
+    {"stake": "Clinic app", "level": "direct", "articles": ["i03"], "why": "Its payment provider costs a third more from March."},
+    {"stake": "Clinic app", "level": "possible", "articles": ["i04"], "why": "A draft law, not yet voted on, would limit where data is stored."},
+    {"stake": "Clinic app", "level": "direct", "articles": ["i05"], "why": "Records may no longer be stored outside the EU. Only the text says so."},
+    {"stake": "Clinic app", "level": "direct", "articles": ["i24"], "why": "The deadline has moved."},
+    {"stake": "Move to Porto", "level": "direct", "articles": ["i09"], "why": "A larger deposit is needed from July, before the move."},
+    {"stake": "Move to Porto", "level": "possible", "articles": ["i10"], "why": "Rates may fall."},
+    {"stake": "Move to Porto", "level": "direct", "articles": ["i11"], "why": "The moving company is gone."},
+    {"stake": "Move to Porto", "level": "possible", "articles": ["i14"], "why": "A surcharge for buyers is only being debated."},
+    {"stake": "Online bakery", "level": "direct", "articles": ["i15", "i16"], "why": "Its carrier stops taking bread."},
+    {"stake": "Online bakery", "level": "direct", "articles": ["i17"], "why": "Flour costs 18 percent more."},
+    {"stake": "Online bakery", "level": "possible", "articles": ["i18"], "why": "A label is being considered."}
+  ]
+}

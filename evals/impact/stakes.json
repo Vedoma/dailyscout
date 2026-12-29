@@ -1,0 +1,23 @@
+{
+  "_comment": "Invented stakes for scripts/eval_impact.py (ADR-0034). No real person, organisation, product or project is named, so nothing here can go stale or misstate a real event. Each entry is a valid `stakes` entry.",
+  "stakes": [
+    {
+      "name": "Clinic app",
+      "about": "A video-consultation app for small clinics, to launch in Germany next spring",
+      "depends_on": ["rules for medical software", "the payment provider Tallowpay", "rules on where health data may be stored"],
+      "changes_if": ["a new certification duty", "a changed deadline", "a supplier's price"]
+    },
+    {
+      "name": "Move to Porto",
+      "about": "Moving from Lyon to Porto in September and buying a flat there with a mortgage",
+      "depends_on": ["mortgage rates in Portugal", "residence rules for EU citizens", "the moving company Vantrill"],
+      "changes_if": ["a new tax on buyers", "a strike or closure on the way"]
+    },
+    {
+      "name": "Online bakery",
+      "about": "A small bakery that sells sourdough bread online across Spain",
+      "depends_on": ["wheat flour prices", "the parcel carrier Briskelo", "food-labelling rules"],
+      "changes_if": ["a carrier dropping fresh food", "a new labelling duty"]
+    }
+  ]
+}

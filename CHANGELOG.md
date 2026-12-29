@@ -20,6 +20,7 @@ the CLI, the configuration schema and the adapter interfaces, as
 - **`dailyscout impact`: what has affected this project?** It lists every recorded impact on your stakes, newest first, each with its level, the quote and its links, and later reports of the same event under it. Narrow it with `--stake` and `--since`, or keep it with `--format markdown`. `--near-misses` lists the articles that came close, each with the reason it was set aside, so you can see where a stake is described too narrowly. It reads the store alone, so it costs nothing and needs no key
 - **Your stakes in the knowledge base.** `dailyscout kb build` writes a page per stake with everything that has affected it, linked to its articles. And when you name a stake in `dailyscout kb ask`, the search also looks for what it depends on, so *what is new for the clinic app?* finds the news about its payment provider. Naming a stake sends its description to your model for that question; other questions send none
 - **Your assistant can ask too.** The MCP server's new `impact` tool returns what `dailyscout impact` prints, as data: what has affected your stakes and what was checked. It calls no model, and of a stake it returns the name alone
+- **A way to check how well your model judges impact.** `scripts/eval_impact.py` runs your model over 24 invented articles and three invented stakes and reports what it missed and what would have interrupted you for nothing. Repeat `--model` to compare models. It is in the repository, not in the package, and calls your model
 
 ### Changed
 
