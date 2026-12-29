@@ -5,7 +5,7 @@ hide:
 
 # How it works
 
-Daily Scout is one command, `dailyscout run`, that you schedule once a day. This page
+Daily Scout is one command, `dailyscout run`, that you schedule once a day or more often. This page
 follows an article from the moment it is read to the moment it appears in your digest and
 your knowledge base, and links the guide for each step.
 
@@ -35,6 +35,25 @@ your knowledge base, and links the guide for each step.
 `dailyscout run --dry-run --verbose` runs the first three steps and shows what would be
 sent, without sending anything.
 
+## What affects you
+
+<figure class="ds-figure" markdown="span">
+  [![You describe a stake. Every new article is marked for the stakes it may concern, judged, and its quote checked by code. A direct impact is an alert, a possible one opens the next digest, a near miss is counted, and every digest says what was checked](../assets/diagrams/stakes.svg#only-light)](../assets/diagrams/stakes.svg)
+  [![You describe a stake. Every new article is marked for the stakes it may concern, judged, and its quote checked by code. A direct impact is an alert, a possible one opens the next digest, a near miss is counted, and every digest says what was checked](../assets/diagrams/stakes-dark.svg#only-dark)](../assets/diagrams/stakes-dark.svg)
+</figure>
+
+Describe what you have at stake (a project, a plan, a supplier) and every run also asks what
+the news means for it. While scoring, the model marks the stakes an article may concern, also
+for articles your interests alone would have dropped. The marked ones are judged: how the
+stake is affected, whether directly or only possibly, and which sentence says so. Daily Scout
+then looks for that sentence in the article itself, and calls the impact *unconfirmed* when it
+is not there.
+
+A confirmed direct impact is sent at once, a few times a day at most. Everything else opens
+the next digest, which also says how many articles and sources were checked and which sources
+did not answer. On a day with nothing to report you get a short note, so silence only ever
+means that Daily Scout did not run. See [Stakes and alerts](../guides/stakes.md).
+
 ## Daily, weekly or monthly
 
 <figure class="ds-figure" markdown="span">
@@ -46,6 +65,8 @@ Run Daily Scout every day, whatever the schedule. With `delivery_schedule` set t
 or `monthly`, the runs in between collect relevant articles. The first run on or after the
 delivery day then sends the best of the period, so a missed run delays the digest instead
 of losing it. See [Scheduled runs](../guides/scheduled-runs.md#weekly-or-monthly-delivery).
+With `once-daily`, you can run it as often as every hour and still get one digest a day, with
+alerts in between.
 
 ## What it remembers
 
@@ -56,7 +77,8 @@ their text, for `retention_days` (365 by default). That memory lets Daily Scout:
 - show what was delivered over any past window, and why each article was picked
   (`dailyscout report --since 2w`);
 - show what a period cost, per model and per command (`dailyscout cost --since 30d`), once
-  you set your [prices](../reference/configuration.md#cost).
+  you set your [prices](../reference/configuration.md#cost);
+- show what has affected each of your stakes (`dailyscout impact`).
 
 Keep the store between runs, on a volume or in a cache. See
 [why the store matters](../guides/scheduled-runs.md#why-the-store-matters).

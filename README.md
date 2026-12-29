@@ -47,10 +47,25 @@ article it keeps, is remembered. Nothing is sent twice, and the knowledge base g
 | --- | --- |
 | **Reads widely** | RSS feeds, including checked collections for health AI, health regulation and veterinary medicine. Also Substack newsletters, YouTube channels, blogs, Hacker News, X and research papers from arXiv, bioRxiv, medRxiv and more. [Sources](docs/mkdocs/guides/sources.md) |
 | **Judges for your reader** | Describe who is reading: role, sector, region, interests, what to ignore. Scoring and summaries use Claude, OpenAI, Gemini, or one of 100+ models through LiteLLM. [Reader profile](docs/mkdocs/reference/configuration.md#reader-profile) |
-| **Reports back** | Short summaries in Slack, Microsoft Teams, Google Chat or email: daily, weekly or monthly. A missed run delays the digest instead of losing it. [Scheduled runs](docs/mkdocs/guides/scheduled-runs.md) |
+| **Reports back** | Short summaries in Slack, Microsoft Teams, Google Chat or email: once a day, weekly or monthly. A missed run delays the digest instead of losing it. [Scheduled runs](docs/mkdocs/guides/scheduled-runs.md) |
+| **Tells you what affects you** | Say what you have at stake: a project, a plan, a supplier. You are alerted when the news directly affects it, with the sentence that says so, and every digest says what was checked. [Stakes and alerts](docs/mkdocs/guides/stakes.md) |
 | **Builds a knowledge base** | Linked Markdown pages per organisation, interest, topic, world area and month, every statement citing its article. Plain files that you own. [Knowledge base](docs/mkdocs/guides/knowledge-base.md) |
 | **Answers your questions** | `kb ask` answers in sections, with figures it counted and suggestions labelled as inferences. `kb trends` shows what is rising. Other agents can use both over MCP. [Research assistant](docs/mkdocs/guides/research-assistant.md) |
 | **Safe, and open about cost** | Feed text is data, never instructions, and output is escaped for each platform. Each run logs its model calls and tokens, and with your prices, its cost. [Untrusted content](docs/mkdocs/concepts/how-it-works.md#untrusted-content) |
+
+## Know when it concerns you
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/mkdocs/assets/diagrams/stakes-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/mkdocs/assets/diagrams/stakes.svg">
+  <img src="https://raw.githubusercontent.com/Vedoma/dailyscout/main/docs/mkdocs/assets/diagrams/stakes.svg" alt="How news that affects your stakes reaches you: every new article is marked for the stakes it may concern, judged, and its quote checked by code. A direct impact is an alert, a possible one opens the next digest, a near miss is counted, and every digest says what was checked." width="100%">
+</picture>
+
+A topic is something to read about; a stake is something of yours that the news can change.
+Declare one, run Daily Scout every hour, and you get one digest a day and an alert when
+something directly affects it. When nothing does, it says what it checked, and when it could
+not look, it says that instead. The [stakes guide](docs/mkdocs/guides/stakes.md) sets it up
+from start to finish.
 
 ## Ask what it has read
 
@@ -83,7 +98,7 @@ dailyscout run                       # fetch, score, summarise, deliver
 ```
 
 Then run it once a day from cron, a systemd timer, Docker or GitHub Actions, even with a
-weekly or monthly schedule.
+weekly or monthly schedule, or every hour if you want alerts.
 
 - **Other models:** name the extra when you install, as in
   `uv tool install "dailyscout[openai]"`. The extras are `openai`, `gemini` and `litellm`,
@@ -108,10 +123,11 @@ The full documentation is at
 | --- | --- | --- |
 | [Quickstart](docs/mkdocs/getting-started/quickstart.md) | [Substack, YouTube, blogs and X](docs/mkdocs/guides/sources.md) | [LLM adapter](docs/mkdocs/guides/custom-llm-adapter.md) |
 | [How it works](docs/mkdocs/concepts/how-it-works.md) | [Research papers](docs/mkdocs/guides/research-papers.md) | [Delivery adapter](docs/mkdocs/guides/custom-delivery-adapter.md) |
-| [Configuration](docs/mkdocs/reference/configuration.md) | [Feed collections](docs/mkdocs/guides/feed-collections.md) | [Source adapter](docs/mkdocs/guides/custom-source-adapter.md) |
-| [CLI reference](docs/mkdocs/reference/cli.md) | [Scheduled runs](docs/mkdocs/guides/scheduled-runs.md) | [Decision records](docs/adr/README.md) |
-| [Set up with your agent](docs/mkdocs/guides/agent-setup.md) | [Knowledge base](docs/mkdocs/guides/knowledge-base.md) | [Specification](docs/spec/) |
-| [Docker deployment](docs/mkdocs/guides/docker-deployment.md) | [Research assistant](docs/mkdocs/guides/research-assistant.md) | [Contributing](CONTRIBUTING.md) |
+| [Stakes and alerts](docs/mkdocs/guides/stakes.md) | [Feed collections](docs/mkdocs/guides/feed-collections.md) | [Source adapter](docs/mkdocs/guides/custom-source-adapter.md) |
+| [Configuration](docs/mkdocs/reference/configuration.md) | [Scheduled runs](docs/mkdocs/guides/scheduled-runs.md) | [Decision records](docs/adr/README.md) |
+| [CLI reference](docs/mkdocs/reference/cli.md) | [Knowledge base](docs/mkdocs/guides/knowledge-base.md) | [Specification](docs/spec/) |
+| [Set up with your agent](docs/mkdocs/guides/agent-setup.md) | [Research assistant](docs/mkdocs/guides/research-assistant.md) | [Contributing](CONTRIBUTING.md) |
+| [Docker deployment](docs/mkdocs/guides/docker-deployment.md) | | |
 
 ## Development
 

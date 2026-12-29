@@ -60,7 +60,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `youtube_video_analysis` | boolean | `false` | Watch relevant YouTube videos with a Gemini model. See [Substack, YouTube and blogs](../guides/sources.md#youtube). |
 | `youtube_video_model` | string | _(unset)_ | The Gemini model that watches videos; required when analysis is on. No default. |
 | `youtube_max_videos_per_run` | integer | `3` | Most videos watched per run, highest score first. At least 1. |
-| `stakes` | list or path | _(unset)_ | Up to 10 things you have at stake, or the path of a JSON file listing them. Each has a `name` and an `about`, and optionally `depends_on`, `changes_if` and an `until` date. With them, each digest opens with what affects them. They are sent to your model provider, and their names appear in your messages. |
+| `stakes` | list or path | _(unset)_ | Up to 10 things you have at stake, or the path of a JSON file listing them. Each has a `name` and an `about`, and optionally `depends_on`, `changes_if` and an `until` date. With them, each digest opens with what affects them. They are sent to your model provider, and their names appear in your messages. See [Stakes and alerts](../guides/stakes.md). |
 | `impact_max_per_run` | integer | `20` | Most articles one run judges against your stakes. At least 1. |
 | `alerts` | object | _(on with `stakes`)_ | How often something that directly affects a stake may interrupt you, and where. `max_per_day` is the most impacts in any 24 hours (default `3`, `0` for none), and `delivery_platform` sends alerts somewhere other than your digest, such as Slack while the digest goes to email. What is over the limit opens your next digest. |
 | `quiet_note` | boolean | `true` | With `stakes`, a digest with nothing to say is replaced by a short note of what was checked, so that silence always means Daily Scout did not run. `false` drops the note on quiet days. When Daily Scout could not check, it always says so. |
@@ -425,7 +425,7 @@ instead and run Daily Scout as often as you like, up to once an hour:
 Every run collects, as above, and the first one at or after `delivery_hour` (UTC) sends one
 digest of everything since the last. Looking often costs little more than looking once: an
 article found irrelevant is not scored again until your profile, stakes, scoring model or
-`min_relevance_score` change. This is the schedule for [`stakes`](#all-configuration-keys):
+`min_relevance_score` change. This is the schedule for [stakes](../guides/stakes.md):
 the runs in between send you an alert when something directly affects one, and the digest
 brings the rest.
 

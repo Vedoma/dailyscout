@@ -61,6 +61,12 @@ Ask in plain language. Never ask them to write JSON. You need:
    market talks.
    Ask for names or addresses; you find the feeds.
 
+5. **What they have at stake,** if they want to be told when the news affects it: a launch, a
+   move, a supplier, a rule they must meet. For each, ask what it is and when, what it depends
+   on, and what would make them change the plan. A topic such as *AI regulation* is not a
+   stake; ask what of theirs it would touch. Tell them first that these descriptions go to
+   their model provider and the names appear where messages arrive.
+
 When an answer is vague, propose a concrete profile and ask them to correct it. People
 edit a draft more easily than they fill in a blank form.
 
@@ -80,6 +86,9 @@ This writes a starter `config.json`. Edit it with the answers from step 2:
   monthly news (see
   [Delivery schedule](../reference/configuration.md#delivery-schedule)); raise
   `top_n_stories` to match the longer period, for example 25 for weekly;
+- `stakes`, one entry for each thing they have at stake, with `delivery_schedule` set to
+  `once-daily` and a `delivery_hour` in UTC, so that hourly runs bring alerts and one digest
+  a day (see [Stakes and alerts](stakes.md));
 - `profile`, with the fields described in
   [Reader profile](../reference/configuration.md#reader-profile);
 - `source`, and `feed_path` for their own feed file (see
@@ -176,7 +185,9 @@ the store at a fixed path, so it remembers what it has delivered between runs.
 
 Schedule it **daily, whatever the delivery schedule**. With a weekly or monthly schedule,
 each run collects and only the run on or after the delivery day delivers. Show the person
-the `Next delivery:` line from `dailyscout check`, so they know when to expect it.
+the `Next delivery:` line from `dailyscout check`, so they know when to expect it. **With
+stakes, schedule it every hour** on `once-daily`, and tell them that a day without any message
+means it did not run.
 
 ### 9. Optional: the knowledge base, for the person and for you
 

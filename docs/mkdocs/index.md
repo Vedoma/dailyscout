@@ -44,24 +44,26 @@ hide:
 
     [:octicons-arrow-right-24: Scheduled runs](guides/scheduled-runs.md)
 
--   :material-book-open-page-variant:{ .lg .middle } **Builds a knowledge base**
+-   :material-bell-ring-outline:{ .lg .middle } **Tells you what affects you**
 
     ---
 
-    Linked Markdown pages per organisation, interest, topic, world area and month, with
-    every statement citing its article. They are plain files that you own.
+    Say what you have at stake: a project, a plan, a supplier. Daily Scout alerts you when
+    the news directly affects it, with the sentence that says so, and every digest says what
+    was checked, so you can rely on its silence.
 
-    [:octicons-arrow-right-24: Knowledge base](guides/knowledge-base.md)
+    [:octicons-arrow-right-24: Stakes and alerts](guides/stakes.md)
 
--   :material-lightbulb-on-outline:{ .lg .middle } **Answers your questions**
+-   :material-book-open-page-variant:{ .lg .middle } **Remembers, and answers questions**
 
     ---
 
-    `kb ask` answers in sections, with figures it counted itself and suggestions labelled
-    as inferences. `kb trends` shows what is rising, without calling a model. Other agents
-    can ask it too, over MCP.
+    What it reads becomes linked Markdown pages that you own, every statement citing its
+    article. `kb ask` answers from them in sections, with figures it counted itself, and
+    `kb trends` shows what is rising. Other agents can ask too, over MCP.
 
-    [:octicons-arrow-right-24: Research assistant](guides/research-assistant.md)
+    [:octicons-arrow-right-24: Knowledge base](guides/knowledge-base.md) ·
+    [Research assistant](guides/research-assistant.md)
 
 -   :material-shield-check-outline:{ .lg .middle } **Safe, and open about cost**
 
