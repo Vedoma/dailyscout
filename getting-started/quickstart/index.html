@@ -1199,7 +1199,7 @@ from each article's own text rather than its feed teaser, add the <code>fulltext
 required keys:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
 <a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"llm_provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"claude"</span><span class="p">,</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"claude-sonnet-4-20250514"</span><span class="p">,</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"claude-sonnet-5-6"</span><span class="p">,</span>
 <a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span><span class="nt">"delivery_platform"</span><span class="p">:</span><span class="w"> </span><span class="s2">"slack"</span>
 <a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="p">}</span>
 </code></pre></div>
@@ -1293,6 +1293,11 @@ delivered and why.</p>
 <td><code>No relevant articles after filtering.</code></td>
 <td><code>min_relevance_score</code> is too high, or the reader <code>profile</code> is too narrow</td>
 <td>Lower <code>min_relevance_score</code> (default: 5) or broaden <code>profile.interests</code></td>
+</tr>
+<tr>
+<td><code>The model scored none of the … new article(s)</code></td>
+<td>Every request to the model failed: a retired or misspelt <code>model</code>, a key it does not accept, or an outage. The errors above it say which</td>
+<td>Set <code>model</code> to one your provider serves today; see the <a href="../../reference/configuration/#default-models">default models</a></td>
 </tr>
 <tr>
 <td><code>429 / rate limit error</code></td>
