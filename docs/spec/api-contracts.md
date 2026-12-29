@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.65 | **Status:** Draft | **Last Updated:** 2026-12-27
+**Version:** 1.67 | **Status:** Draft | **Last Updated:** 2026-12-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -243,7 +243,7 @@ Unknown top-level keys warn rather than fail.
 | `batch_size` | int | `5` | LLM filter — articles per call |
 | `entries_per_feed` | int | `20` | RSS — per-feed cap |
 | `llm_provider` | string | `"claude"` | `claude` \| `openai` \| `gemini` \| `litellm` |
-| `model` | string | `"claude-sonnet-4-20250514"` | Both LLM tasks unless overridden |
+| `model` | string | the provider's own (technical-spec §2.2); `"claude-sonnet-5-6"` for `claude` | Both LLM tasks unless overridden |
 | `retry_max_attempts` | int | `3` | LLM calls **only** |
 | `delivery_platform` | string | *(absent; falls back to `"slack"`)* | `slack` \| `teams` \| `googlechat` \| `email` |
 | `batch_sleep_seconds` | float | *(absent; falls back to `1.0`)* | Pause between successful batches |
@@ -640,6 +640,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.67 | 2026-12-29 | AMEND-2026-12-29-01: §2 — `model` defaults to the provider's own current model. |
 | 1.65 | 2026-12-27 | AMEND-2026-12-27-02: §5 — the package version is 0.8.2. |
 | 1.60 | 2026-12-18 | AMEND-2026-12-18-03: §5 — the package version is 0.8.1. |
 | 1.59 | 2026-12-18 | AMEND-2026-12-18-02: §5 — the package version is 0.8.0. |
