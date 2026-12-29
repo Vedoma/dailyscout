@@ -15,6 +15,7 @@ Commands:
   check     Validate a config file without running the pipeline.
   cost      Show what Daily Scout cost over a past period, at your prices.
   discover  Find the RSS or Atom feeds a page announces, as feed-file entries.
+  impact    Show what has affected your stakes, and what was checked.
   init      Scaffold a starter config.json in the current directory.
   kb        Build, ask and serve the knowledge base of what has been delivered.
   prices    Prices for the models you use, so each run states its cost.
@@ -45,8 +46,8 @@ Options:
 | Flag | Type | Description |
 |---|---|---|
 | `--config PATH` | string | Path to a `config.json` file. Takes precedence over the `DAILYSCOUT_CONFIG` environment variable and over `config.json` in the current working directory (see note below). |
-| `--dry-run` | flag | Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. |
-| `--verbose` | flag | Set the log level to `DEBUG`. Daily Scout itself emits little at that level, so the extra output comes mostly from libraries, such as the HTTP client. It can include the whole requests sent to your model, with your reader profile and the articles in them, so keep a verbose log private. |
+| `--dry-run` | flag | Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. With [`stakes`](configuration.md) set, it also judges the news against them and prints what would be sent now as an alert, and what would wait for the digest. |
+| `--verbose` | flag | Set the log level to `DEBUG`. Daily Scout itself emits little at that level, so the extra output comes mostly from libraries, such as the HTTP client. It can include the whole requests sent to your model, with your reader profile and the articles in them, so keep a verbose log private. With [`stakes`](configuration.md) set, that output stays off. |
 | `--help` | flag | Show usage and exit. |
 
 !!! note "Config file resolution order"
@@ -61,6 +62,12 @@ Options:
 |---|---|
 | `0` | Pipeline completed successfully; digest delivered (or dry-run printed). With a weekly or monthly schedule, also a run that only collected, or found nothing new. |
 | `1` | An error occurred — missing API key, no articles found, LLM failure, or delivery failure. Details are logged to stderr. With a weekly or monthly schedule, finding no articles is not an error. |
+
+With [`stakes`](../guides/stakes.md) set, a run that looked and found nothing for you exits `0`,
+and sends a note of what it checked when a digest is due. It exits `1` when it could not look:
+when no source answered, or the model scored none of the new articles or judged none of those
+that may concern a stake. If a script of yours
+takes `1` to mean *nothing new*, adapt it before you add stakes.
 
 With a weekly or monthly [delivery schedule](configuration.md#delivery-schedule), `run`
 collects on every run and delivers only when a delivery is due; its log says how many
@@ -153,6 +160,45 @@ silently understating the period. `m` means 30 days.
 `--with-text` adds each article's stored text below its summary, quoted and escaped, so you
 can read the post itself; see
 [Reading the full text later](../guides/sources.md#reading-the-full-text-later).
+
+## `dailyscout impact`
+
+Show what has affected your [stakes](../guides/stakes.md), from what past runs recorded. It calls
+no model, so it costs nothing and needs no key.
+
+```
+Usage: dailyscout impact [OPTIONS]
+
+Options:
+  --stake TEXT              Only this stake, by its name.
+  --since TEXT              How far back: 30d, 12w, 6m. Default 90d.
+  --near-misses             List the articles that seemed to concern a stake
+                            and were set aside.
+  --format [text|markdown]  Plain text (default), or Markdown to keep.
+  --config TEXT             Path to config file.
+```
+
+```
+What affected your stakes, 2026-10-01 to 2026-12-30
+
+Clinic app in Germany
+  2026-12-28  Direct impact: The app needs a certificate before it can launch.
+    “Clinic software now needs a certificate before it is sold.”
+    - Agency tightens rules for clinic software (Example News)
+      https://example.org/rules
+    Also reported on 2026-12-29:
+      - What the new certificate means (Example Journal)
+        https://example.org/certificate
+
+Checked since 1 October, 00:00 UTC: 9,412 new articles from 46 of 46 sources, in 2,160
+runs. 31 came close to a stake; to read them: dailyscout impact --near-misses.
+```
+
+A stake that has ended, or that you removed, can still be asked about with `--stake`.
+`--near-misses` shows each article that seemed to concern a stake and was judged not to affect
+it, with the reason. If one of them should have been reported, describe the stake more
+precisely: add what it depends on, or what would change your plan. A window without results
+exits `0`; a stake that was never set or recorded exits `1` and names those that were.
 
 ## `dailyscout discover`
 
@@ -362,8 +408,8 @@ Options:
   --verbose      Set log level to DEBUG.
 ```
 
-Runs until the client disconnects; logs go to stderr. Its tools are `search`, `read_page`
-and `trends`, which call no model, and `ask`.
+Runs until the client disconnects; logs go to stderr. Its tools are `search`, `read_page`,
+`trends` and `impact`, which call no model, and `ask`.
 
 | Exit code | Meaning |
 | --- | --- |

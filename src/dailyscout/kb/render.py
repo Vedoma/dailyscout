@@ -18,6 +18,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..impact_report import Event, markdown_events
 from ..profile import resolve_profile
 from ..safe_text import is_web_link, markdown_link, markdown_text
 from ..store.base import KBCitation, KBSnapshot
@@ -345,7 +346,21 @@ def _month_page(model: _Model, month: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _index(model: _Model) -> str:
+def _stake_page(page: _Page, found: list[Event]) -> str:
+    """What has affected one stake, newest first (ADR-0036)."""
+    lines = [
+        GENERATED,
+        "",
+        f"# {markdown_text(page.title)}",
+        "",
+        f"At stake · {_plural(len(found), 'impact')} · [Index](../index.md)",
+        "",
+        *markdown_events(found),
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def _index(model: _Model, stakes: list[tuple[_Page, list[Event]]]) -> str:
     kept = sum(1 for c in model.citations.values() if not c.delivered)
     if kept:
         built_from = (
@@ -363,6 +378,12 @@ def _index(model: _Model) -> str:
         "See the [change log](changelog.md). Your own notes belong in `notes/`, which "
         "the build never reads or changes.",
     ]
+    if stakes:
+        lines += ["", "## At stake", ""]
+        lines += [
+            f"- {_page_link(page, '')} — {_plural(len(found), 'impact')}"
+            for page, found in stakes
+        ]
     sections = [
         ("Organisations", model.organisations),
         ("Themes", model.themes),
@@ -454,15 +475,21 @@ def render(
     min_mentions: int = 3,
     watch: list[str] | None = None,
     interests: list[str] | None = None,
+    stakes: list[tuple[str, list[Event]]] | None = None,
 ) -> dict[str, str]:
     """Return every knowledge-base file as ``{relative path: content}``, sorted.
 
-    Empty when the snapshot cites nothing.
+    *stakes* are the reader's stakes with what affected each, one page per
+    stake. Empty when the snapshot cites nothing.
     """
     if not snapshot.citations:
         return {}
     model = _Model(snapshot, min_mentions, watch or [], interests or [])
-    files = {"index.md": _index(model), "changelog.md": _changelog(model)}
+    affected = [(_Page("stake", name), found) for name, found in stakes or []]
+    _assign_paths([page for page, _ in affected], "stakes")
+    files = {"index.md": _index(model, affected), "changelog.md": _changelog(model)}
+    for page, found in affected:
+        files[page.path] = _stake_page(page, found)
     for page in model.organisations:
         files[page.path] = _organisation_page(model, page)
     for page in model.themes:
@@ -476,7 +503,11 @@ def render(
     return dict(sorted(files.items()))
 
 
-def render_for_config(snapshot: KBSnapshot, config: dict[str, Any]) -> dict[str, str]:
+def render_for_config(
+    snapshot: KBSnapshot,
+    config: dict[str, Any],
+    stakes: list[tuple[str, list[Event]]] | None = None,
+) -> dict[str, str]:
     """:func:`render` with the settings and profile from *config*."""
     profile, _ = resolve_profile(config)
     profile = profile or {}
@@ -485,4 +516,5 @@ def render_for_config(snapshot: KBSnapshot, config: dict[str, Any]) -> dict[str,
         min_mentions=config.get("kb_min_mentions", 3),
         watch=list(profile.get("watch") or []),
         interests=list(profile.get("interests") or []),
+        stakes=stakes,
     )

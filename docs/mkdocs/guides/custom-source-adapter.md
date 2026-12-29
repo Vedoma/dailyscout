@@ -41,6 +41,15 @@ class SourceAdapter(ABC):
 
 Override `from_env()` if your source needs credentials: read them from the environment and raise `MissingCredentialError`, naming the variable, when one is missing. Credentials never go in `config.json`.
 
+**Optional: say what answered.** A reader who relies on Daily Scout to tell them what matters also needs to know when a source went quiet because it broke. If yours reads several feeds or accounts, override `checks()` and return one `SourceCheck(name, answered, articles, problem)` for each, about the last `fetch`:
+
+```python
+def checks(self) -> list[SourceCheck]:
+    return self._checks  # e.g. [SourceCheck("Lobsters", False, problem="HTTP 503")]
+```
+
+Something that failed did not answer; something with nothing new did. Keep addresses and credentials out of `problem`. Without `checks()`, your adapter counts as one source, which answered if `fetch` returned.
+
 ---
 
 ## The `NewsArticle` Dataclass
@@ -232,6 +241,7 @@ def test_a_failure_yields_nothing():
 - [ ] Articles deduplicated by link
 - [ ] Every network call has a timeout
 - [ ] `fetch` returns `[]` and logs at ERROR on failure; it never raises
+- [ ] `checks()` reports a failure, so that an empty list is not taken for a quiet day
 - [ ] Credentials, if any, read in `from_env()` from the environment
 - [ ] Registered in the `dailyscout.sources` entry-point group under a name that is not a built-in
 - [ ] Tests mock the network: a successful fetch, a link-less item, a failure

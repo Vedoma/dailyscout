@@ -52,13 +52,18 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | `kb_max_articles_per_build` | integer | `300` | Most articles one `kb build` sends to the model; the rest wait for the next build. At least 1. |
 | `kb_ask_max_articles` | integer | `30` | Most stored articles one question sends to the model, from `kb ask` or the MCP server's `ask` tool. At least 1. Was 20 before answers covered several regions. |
 | `kb_ask_plan` | boolean | `true` | One small call to the scoring model plans the search before a question is answered: search terms, regions and how recent. `false` picks by the question's words alone. |
-| `delivery_schedule` | string | `"daily"` | When `run` delivers: `daily` (every run), `weekly` or `monthly`. See [Delivery schedule](#delivery-schedule). |
+| `delivery_schedule` | string | `"daily"` | When `run` delivers: `daily` (every run), `once-daily` (one digest a day, however often it runs), `weekly` or `monthly`. See [Delivery schedule](#delivery-schedule). |
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday`. |
 | `delivery_day` | integer | `1` | The day of the month of a monthly delivery. Range 1–28, so every month has it. |
-| `collect_max_per_run` | integer | `30` | With a weekly or monthly schedule, the most relevant articles one run keeps; with `kb_scope: "kept"` on a daily schedule, the most it keeps beyond the digest. At least 1. |
+| `delivery_hour` | integer | `0` | The hour of a once-daily delivery, in UTC. Range 0–23. |
+| `collect_max_per_run` | integer | `30` | With any schedule but `daily`, the most relevant articles one run keeps; with `kb_scope: "kept"` on a daily schedule, the most it keeps beyond the digest. At least 1. |
 | `youtube_video_analysis` | boolean | `false` | Watch relevant YouTube videos with a Gemini model. See [Substack, YouTube and blogs](../guides/sources.md#youtube). |
 | `youtube_video_model` | string | _(unset)_ | The Gemini model that watches videos; required when analysis is on. No default. |
 | `youtube_max_videos_per_run` | integer | `3` | Most videos watched per run, highest score first. At least 1. |
+| `stakes` | list or path | _(unset)_ | Up to 10 things you have at stake, or the path of a JSON file listing them. Each has a `name` and an `about`, and optionally `depends_on`, `changes_if` and an `until` date. With them, each digest opens with what affects them. They are sent to your model provider, and their names appear in your messages. See [Stakes and alerts](../guides/stakes.md). |
+| `impact_max_per_run` | integer | `20` | Most articles one run judges against your stakes. At least 1. |
+| `alerts` | object | _(on with `stakes`)_ | How often something that directly affects a stake may interrupt you, and where. `max_per_day` is the most impacts in any 24 hours (default `3`, `0` for none), and `delivery_platform` sends alerts somewhere other than your digest, such as Slack while the digest goes to email. What is over the limit opens your next digest. |
+| `quiet_note` | boolean | `true` | With `stakes`, a digest with nothing to say is replaced by a short note of what was checked, so that silence always means Daily Scout did not run. `false` drops the note on quiet days. When Daily Scout could not check, it always says so. |
 | `x` | object | _(unset)_ | The X accounts to read and the bounds on what reading them costs. See [X](../guides/sources.md#x). |
 | `papers` | object | _(unset)_ | Research papers: `disciplines` to read (required with `papers` among the sources), `max_per_run` (default `200`) and an optional `contact_email` for Crossref. See [Research papers](../guides/research-papers.md). |
 | `prices` | object | _(unset)_ | Your prices per million tokens, so each run states its cost. Nothing is bundled. See [Cost](#cost). |
@@ -404,6 +409,25 @@ With a weekly or monthly schedule:
   not send a one-day digest.
 
 `dailyscout check` shows the schedule and the date of the next delivery.
+
+### One digest a day from frequent runs
+
+With `daily`, every run sends a digest, so running every hour would send 24. Set `once-daily`
+instead and run Daily Scout as often as you like, up to once an hour:
+
+```json
+{
+  "delivery_schedule": "once-daily",
+  "delivery_hour": 7
+}
+```
+
+Every run collects, as above, and the first one at or after `delivery_hour` (UTC) sends one
+digest of everything since the last. Looking often costs little more than looking once: an
+article found irrelevant is not scored again until your profile, stakes, scoring model or
+`min_relevance_score` change. This is the schedule for [stakes](../guides/stakes.md):
+the runs in between send you an alert when something directly affects one, and the digest
+brings the rest.
 
 !!! note "What collecting costs"
     A collecting run summarises up to `collect_max_per_run` articles where a daily run

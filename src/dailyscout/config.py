@@ -39,9 +39,12 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "delivery_schedule": "daily",
     "delivery_weekday": "monday",
     "delivery_day": 1,
+    "delivery_hour": 0,
     "collect_max_per_run": 30,
+    "quiet_note": True,
     "youtube_video_analysis": False,
     "youtube_max_videos_per_run": 3,
+    "impact_max_per_run": 20,
 }
 
 
@@ -111,11 +114,35 @@ def load_config(config_path: str | None = None) -> dict[str, Any]:
             # The default above is Claude's; another provider has its own.
             provider = str(merged["llm_provider"])
             merged["model"] = DEFAULT_MODELS.get(provider, merged["model"])
-        problems = validate(merged) + _feed_file_problems(merged.get("feed_path"))
+        problems = _read_stakes_file(merged)
+        problems += validate(merged)
+        problems += _feed_file_problems(merged.get("feed_path"))
         if problems:
             raise ConfigError(config_path, problems, merged)
         return merged
     return _DEFAULT_CONFIG.copy()
+
+
+def _read_stakes_file(config: dict[str, Any]) -> list[str]:
+    """Replace a ``stakes`` path by the list in that file (ADR-0034).
+
+    So a configuration can be shared or committed without the reader's stakes,
+    and nothing past this point needs to know where they came from.
+    """
+    path = config.get("stakes")
+    if not isinstance(path, str) or not path.strip():
+        return []  # absent, a list, or an error validate() reports
+    if not os.path.isfile(path):
+        return [f"stakes: no such file: {path}"]
+    try:
+        with open(path, encoding="utf-8") as f:
+            stakes = json.load(f)
+    except (OSError, ValueError) as exc:
+        return [f"stakes: {path} is not a readable JSON file: {exc}"]
+    if not isinstance(stakes, list):
+        return [f"stakes: {path} must hold a list, got {type(stakes).__name__}"]
+    config["stakes"] = stakes
+    return []
 
 
 def _feed_file_problems(feed_path: Any) -> list[str]:

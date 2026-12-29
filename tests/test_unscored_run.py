@@ -62,6 +62,15 @@ def test_a_quiet_day_is_still_a_quiet_day(tmp_path, caplog, scored):
     assert "scored none" not in caplog.text
 
 
+def test_a_run_with_stakes_says_so_too(tmp_path, caplog):
+    """Nothing was marked either, so there is no impact to deliver."""
+    stakes = [{"name": "Clinic app", "about": "Telemedicine"}]
+    with caplog.at_level(logging.WARNING):
+        assert _run(tmp_path, scored=0, stakes=stakes) == 1
+    assert FAILED in caplog.text
+    assert QUIET not in caplog.text
+
+
 def test_a_collecting_run_says_so_too(tmp_path, caplog):
     with caplog.at_level(logging.WARNING):
         _run(tmp_path, scored=0, delivery_schedule="weekly")

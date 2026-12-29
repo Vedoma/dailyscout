@@ -335,14 +335,21 @@ def test_a_feed_error_fails_that_catalog(source, caplog, content) -> None:
     assert "Papers: arXiv failed" in caplog.text
 
 
-def test_crossref_is_asked_for_preprints_since_the_window(source) -> None:
+def test_crossref_is_asked_for_preprints_since_the_window(source, monkeypatch) -> None:
+    class HalfPastMidnight(datetime):
+        """A fixed clock: the date asked for must not depend on when tests run."""
+
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 12, 0, 30, tzinfo=tz)
+
+    monkeypatch.setattr(papers_module, "datetime", HalfPastMidnight)
     _fetch(source, "psychology")
 
     [(url, params)] = source._session.calls
     assert url == "https://api.crossref.org/works"
-    start = NOW - timedelta(hours=24)
     assert params["filter"] == (
-        f"prefix:10.31234,type:posted-content,from-created-date:{start:%Y-%m-%d}"
+        "prefix:10.31234,type:posted-content,from-created-date:2026-12-11"
     )
     assert (params["sort"], params["order"], params["cursor"]) == ("created", "desc", "*")
 

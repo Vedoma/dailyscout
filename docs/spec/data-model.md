@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.21 | **Status:** Draft | **Last Updated:** 2026-12-17
+**Version:** 1.26 | **Status:** Draft | **Last Updated:** 2026-12-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -28,8 +28,8 @@ least one article. <!-- AMENDED: AMEND-2026-12-17-01 --> Since version 7 (ADR-00
 and `delivered` (0 for an article kept but never delivered).
 
 <!-- AMENDED: AMEND-2026-12-03-03 -->
-For scheduled delivery (ADR-0025), `collected_articles` holds what a weekly or monthly run
-collected, with every `NewsArticle` field and `collected_at`, keyed by an id and indexed by
+For scheduled delivery (ADR-0025), `collected_articles` holds what a run on any schedule
+but `daily` <!-- AMENDED: AMEND-2026-12-30-02 --> collected, with every `NewsArticle` field and `collected_at`, keyed by an id and indexed by
 `link` and `collected_at`. `deliveries` logs every delivery, `articles` being how many it
 held (0 for an empty one that closed a period). Neither references `runs`: a collected
 article may never be delivered, and an empty delivery has no run. <!-- AMENDED: AMEND-2026-12-17-01 -->
@@ -43,6 +43,21 @@ used one: `recorded_at`, `command`, `model`, `calls`, `input_tokens`, `output_to
 <!-- AMENDED: AMEND-2026-12-04-16 --> Since version 6 each row has a `kind`, `model` (the
 default) or `source`, and a `unit`: a paid source's row (ADR-0028) holds the source's name in
 `model`, its unit (such as `post_read`) in `unit` and the count in `calls`.
+
+<!-- AMENDED: AMEND-2026-12-25-01 -->
+Since version 8, five tables serve the reader's stakes. `impacts` holds one row per event
+and stake (ADR-0034), and `impact_articles` the link, title, source and date of each article
+reporting it, deleted with it. `impacts.repeats` names an earlier impact and is deliberately
+not a foreign key: when that one is pruned, the row must still read as a repeat.
+`impact_checks` holds the outcome for each article marked for a stake, keyed by link, with
+the whole article as JSON only while `outcome` is `pending`. `coverage` holds one row per run
+(ADR-0036), its counts and its sources as JSON. `scored_links` holds the links scored as
+irrelevant and what they were judged by (ADR-0035), or `seen` for
+one that will be scored again, so that the statement of what was checked counts it once. In memory they are `Impact`,
+`ImpactCheck`, `Coverage` and `SourceCheck` in `dailyscout.models`. <!-- AMENDED: AMEND-2026-12-27-03 --> `Briefing`
+holds what one message says (ADR-0035) and is never stored. <!-- AMENDED: AMEND-2026-12-30-01 --> When an impact that was
+only possible has happened, and the reader was not told of it, its `repeats` is set to the new
+impact (`Impact.replaces`, not stored): it becomes a report of that.
 
 ```mermaid
 erDiagram
@@ -59,7 +74,7 @@ erDiagram
         text other_fields "every NewsArticle field, text included"
     }
     SCHEMA_VERSION {
-        int  version      "6"
+        int  version      "8"
     }
     USAGE_LEDGER {
         int  id           "primary key"
@@ -78,6 +93,43 @@ erDiagram
         int  id           "primary key"
         text delivered_at "NOT NULL"
         int  articles     "0 for an empty delivery"
+    }
+    IMPACTS ||--o{ IMPACT_ARTICLES : "reported by"
+    IMPACTS {
+        int  id        "primary key"
+        text found_at  "NOT NULL, indexed"
+        text stake     "the stake's name"
+        text level     "direct or possible"
+        int  confirmed "1 when the quote was found"
+        text effect    "NOT NULL"
+        text quote     "empty when not confirmed"
+        int  repeats   "an earlier impact, not a foreign key"
+        text told_at   "empty until told"
+        text told_by   "alert or digest"
+    }
+    IMPACT_ARTICLES {
+        int  impact_id    "impacts.id, ON DELETE CASCADE"
+        text link         "NOT NULL"
+        text other_fields "title, source, published"
+    }
+    IMPACT_CHECKS {
+        text link       "primary key"
+        text checked_at "NOT NULL, indexed"
+        text stakes     "JSON list of names"
+        text outcome    "impact, aside or pending"
+        text reason     "why it was set aside"
+        text article    "JSON, only while pending"
+    }
+    COVERAGE {
+        int  id      "primary key"
+        text at      "NOT NULL, indexed"
+        text counts  "JSON"
+        text sources "JSON"
+    }
+    SCORED_LINKS {
+        text link        "primary key"
+        text scored_at   "NOT NULL, indexed"
+        text fingerprint "NOT NULL"
     }
     KB_BUILDS ||--o{ KB_EXTRACTED : "sent in"
     KB_BUILDS ||--o{ KB_MENTIONS : "extracted in"
@@ -114,6 +166,8 @@ erDiagram
         str  category        "LLM, nullable"
         str  reasoning       "LLM, nullable"
         str  summary         "LLM, nullable"
+        str  text            "feed or page, nullable"
+        list stakes          "LLM, names of stakes, default empty"
     }
 ```
 
@@ -137,6 +191,7 @@ validators, no `__post_init__`.
 | `reasoning` | `Optional[str]` | `None` | LLM filter | Shown in period reports; not in delivery payloads (ADR-0013) |
 | `summary` | `Optional[str]` | `None` | LLM summarise | Falls back to `description[:200] + "…"` |
 | `text` | `Optional[str]` | `None` | source, or article-text step | The article's own text, capped at `article_text_max_chars`: the feed entry's content when it carries one (ADR-0027), else the page's with `fetch_article_text` (ADR-0017); a paper's abstract (ADR-0030). Stored with the article (ADR-0027) |
+| `stakes` | `list[str]` | `[]` | LLM filter | Names of the reader's stakes it may concern, whatever its score (ADR-0034) <!-- AMENDED: AMEND-2026-12-25-03 --> |
 
 **Two distinct timestamps are conflated.** `published` retains the feed's raw string for
 display, while the *filtering* decision uses feedparser's parsed `published_parsed` tuple
@@ -163,7 +218,7 @@ LLMAdapter.generate_summaries()    → summary set in place (guaranteed non-None
 DeliveryAdapter.format_message()   → read-only projection into a platform payload
 ArticleStore.record_delivery()     → persisted after a successful deliver(); prune() follows
 
-With a weekly or monthly delivery_schedule (ADR-0025):
+On any delivery_schedule but daily (ADR-0025, ADR-0035):
 ArticleStore.has_collected()       → articles already collected are dropped as well
 LLMAdapter.filter_and_categorize() → truncated to collect_max_per_run instead of top_n
 ArticleStore.record_collection()   → the summarised articles kept as collected
@@ -226,8 +281,8 @@ then hard-deleted, with their text.
 There is no soft delete: the store exists to answer "have I shown this?", and a tombstone
 would answer it just as well while growing without bound.
 
-Pruning runs automatically after a successful delivery, and after every weekly or monthly
-run that ends without error (ADR-0025), and removes only records strictly
+Pruning runs automatically after a successful delivery, and, on any schedule but `daily`,
+<!-- AMENDED: AMEND-2026-12-30-02 --> after every run that ends without error (ADR-0025), and removes only records strictly
 older than the bound. A run whose articles have all been pruned is removed with them.
 
 <!-- AMENDED: AMEND-2026-11-30-02 -->
@@ -237,17 +292,19 @@ so that citations outlive history. This is a deliberate exception to bounded gro
 <!-- AMENDED: AMEND-2026-12-03-03 -->
 Collected articles and `usage_ledger` rows are pruned by the same bound. The `deliveries` log is pruned too, except
 its latest row, which is kept whatever its age so that a schedule always knows its last
-delivery.
+delivery. <!-- AMENDED: AMEND-2026-12-25-01 --> The impact, coverage and scored-link tables are pruned by the
+same bound, and scored links after 30 days at the latest.
 
 ## 6. Schema Versioning
 
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03 -->
-The store records a schema version from its first release; the current version is **6**. An
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-25-01 -->
+The store records a schema version from its first release; the current version is **8**. An
 older file is **migrated in place** on open, in one transaction: the tables of every later
 version are created (the `kb_*` tables for 2, `collected_articles` and `deliveries` for 3,
-`usage_ledger` for 4), the `text` column is added to `delivered_articles` and
+`usage_ledger` for 4, the five impact tables for 8), the `text` column is added to `delivered_articles` and
 `collected_articles` where missing (5), and `kind` and `unit` to `usage_ledger` (6),
-`deliveries` is filled with one row per existing run, and the version is updated. No existing
+`region` and `delivered` to `kb_citations` and `kept_only` to `collected_articles` (7, which
+also rebuilds `kb_mentions` to accept topics and places), `deliveries` is filled with one row per existing run, and the version is updated. No existing
 row changes. A file written by a newer version is **refused with an error** rather than
 misread.
 
@@ -269,6 +326,11 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.26 | 2026-12-30 | AMEND-2026-12-30-02: §1, §3, §5 — wording corrected in the CHANGE-0018 audit. |
+| 1.25 | 2026-12-30 | AMEND-2026-12-30-01: §1 — a possible impact that has happened becomes a report of it (#632). |
+| 1.24 | 2026-12-27 | AMEND-2026-12-27-03: (CHANGE-0018): §1 — `Briefing`. |
+| 1.23 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §1, §2.1 — `NewsArticle.stakes`. |
+| 1.22 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §1, §5, §6 — schema version 8. |
 | 1.21 | 2026-12-17 | AMEND-2026-12-17-09: (CHANGE-0017): §2.1 — the update time dates an item without a publication time. |
 | 1.20 | 2026-12-17 | AMEND-2026-12-17-01: (CHANGE-0017): §1 — schema version 7. |
 | 1.19 | 2026-12-12 | AMEND-2026-12-12-06: (CHANGE-0016): §2.1 — papers' fields. |

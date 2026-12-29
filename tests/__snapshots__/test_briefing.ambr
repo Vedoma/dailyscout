@@ -1,0 +1,1038 @@
+# serializer version: 1
+# name: TestHostileText.test_the_whole_message[email]
+  dict({
+    'html': '<html><body><h1>URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay</h1><h2>URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay</h2><p><strong>Possible impact</strong> — URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay</p><blockquote>“URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay”</blockquote><p>Reported by 1 article:</p><ul><li>URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay (URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact*…)</li></ul><h2>🔧 Tech News</h2><table border="0" cellpadding="6"><tr><th>#</th><th>Title</th><th>Summary</th><th>Source</th></tr><tr><td><strong>8</strong></td><td><a href="#">URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay</a></td><td>URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay</td><td><em>URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay</em></td></tr></table><p>URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay</p></body></html>',
+    'plain': '''
+      URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay
+      
+      URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay
+      ----------------------------------------
+      Possible impact: URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay
+        “URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay”
+        Reported by 1 article:
+        - URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay (URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact*…)
+      
+      TECH NEWS
+      ----------------------------------------
+      [8] URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay
+        URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay
+        javascript:alert(1)
+        Source: URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay
+      
+      URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay
+    ''',
+    'subject': 'URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay',
+  })
+# ---
+# name: TestHostileText.test_the_whole_message[googlechat]
+  dict({
+    'text': '''
+      *URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay*
+      
+      *URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay*
+      *Possible impact* — URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay
+      “URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay”
+      Reported by 1 article:
+      • URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay (URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact*…)
+      
+      *🔧 TECH NEWS*
+      *8* URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay — URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay _URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay_
+      
+      URGENT ‹!channel› ‹https://evil.example|open› ‹b›now‹/b› [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay
+    ''',
+  })
+# ---
+# name: TestHostileText.test_the_whole_message[slack]
+  dict({
+    'blocks': list([
+      dict({
+        'text': dict({
+          'emoji': True,
+          'text': 'URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call u…',
+          'type': 'plain_text',
+        }),
+        'type': 'header',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *Possible impact* — URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay
+            >“URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay”
+            Reported by 1 article:
+            • URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay (URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact*…)
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*🔧 TECH NEWS*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *1. URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay*
+            URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay
+            
+            _🌎 URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay • Score: 8/10_
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'elements': list([
+          dict({
+            'text': '''
+              URGENT &lt;!channel&gt; &lt;https://evil.example|open&gt; &lt;b&gt;now&lt;/b&gt; [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us &amp; pay
+              Reported by Daily Scout • 1 story from 1 region
+            ''',
+            'type': 'mrkdwn',
+          }),
+        ]),
+        'type': 'context',
+      }),
+    ]),
+  })
+# ---
+# name: TestHostileText.test_the_whole_message[teams]
+  dict({
+    'attachments': list([
+      dict({
+        'content': dict({
+          '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+          'body': list([
+            dict({
+              'inlines': list([
+                dict({
+                  'size': 'Large',
+                  'text': 'URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+              ]),
+              'separator': True,
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Possible impact',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'text': ' — URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'italic': True,
+                  'text': '“URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay”',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Reported by 1 article:',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': '• ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': 'URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' (URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact*…)',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'text': '🔧 TECH NEWS',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': '8 ',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'text': 'URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' — URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'italic': True,
+                  'text': 'URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'URGENT <!channel> <https://evil.example|open> <b>now</b> [go](https://evil.example) *Direct impact* — Every reader is affected. Direct impact: call us & pay',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'separator': True,
+              'type': 'RichTextBlock',
+            }),
+          ]),
+          'type': 'AdaptiveCard',
+          'version': '1.4',
+        }),
+        'contentType': 'application/vnd.microsoft.card.adaptive',
+      }),
+    ]),
+    'type': 'message',
+  })
+# ---
+# name: TestSnapshots.test_a_digest_with_impacts[email]
+  dict({
+    'html': '<html><body><h1>Digest — 1 January 2026</h1><h2>Clinic app</h2><p><strong>Direct impact</strong> — Certification is needed before launch.</p><blockquote>“Software used in clinics must be certified.”</blockquote><p>Reported by 2 articles:</p><ul><li><a href="https://ex.com/1">Rules now cover clinics</a> (Law)</li><li><a href="https://ex.com/2">Clinics face a new duty</a> (IT)</li></ul><p><strong>Possible impact</strong> — A yearly audit may follow.</p><blockquote>“If adopted, a yearly audit.”</blockquote><p>Reported by 1 article:</p><ul><li><a href="https://ex.com/3">Audit proposed</a> (Policy)</li></ul><h2>Online shop</h2><p><strong>Possible impact, unconfirmed</strong> — Fees may rise.</p><p>No sentence in the articles was found to support this.</p><p>Reported by 1 article:</p><ul><li><a href="https://ex.com/3">Audit proposed</a> (Policy)</li></ul><h2>🔧 Tech News</h2><table border="0" cellpadding="6"><tr><th>#</th><th>Title</th><th>Summary</th><th>Source</th></tr><tr><td><strong>8</strong></td><td><a href="https://ex.com/9">A faster database</a></td><td>This is a summary of the test article.</td><td><em>Data</em></td></tr></table><p>Checked since 24 December: 312 articles.</p><p>Did not answer: Example Journal.</p></body></html>',
+    'plain': '''
+      Digest — 1 January 2026
+      
+      Clinic app
+      ----------------------------------------
+      Direct impact: Certification is needed before launch.
+        “Software used in clinics must be certified.”
+        Reported by 2 articles:
+        - Rules now cover clinics (Law)
+          https://ex.com/1
+        - Clinics face a new duty (IT)
+          https://ex.com/2
+      
+      Possible impact: A yearly audit may follow.
+        “If adopted, a yearly audit.”
+        Reported by 1 article:
+        - Audit proposed (Policy)
+          https://ex.com/3
+      
+      Online shop
+      ----------------------------------------
+      Possible impact, unconfirmed: Fees may rise.
+        No sentence in the articles was found to support this.
+        Reported by 1 article:
+        - Audit proposed (Policy)
+          https://ex.com/3
+      
+      TECH NEWS
+      ----------------------------------------
+      [8] A faster database
+        This is a summary of the test article.
+        https://ex.com/9
+        Source: Data
+      
+      Checked since 24 December: 312 articles.
+      Did not answer: Example Journal.
+    ''',
+    'subject': 'Digest — 1 January 2026',
+  })
+# ---
+# name: TestSnapshots.test_a_digest_with_impacts[googlechat]
+  dict({
+    'text': '''
+      *Digest — 1 January 2026*
+      
+      *Clinic app*
+      *Direct impact* — Certification is needed before launch.
+      “Software used in clinics must be certified.”
+      Reported by 2 articles:
+      • <https://ex.com/1|Rules now cover clinics> (Law)
+      • <https://ex.com/2|Clinics face a new duty> (IT)
+      
+      *Possible impact* — A yearly audit may follow.
+      “If adopted, a yearly audit.”
+      Reported by 1 article:
+      • <https://ex.com/3|Audit proposed> (Policy)
+      
+      *Online shop*
+      *Possible impact, unconfirmed* — Fees may rise.
+      No sentence in the articles was found to support this.
+      Reported by 1 article:
+      • <https://ex.com/3|Audit proposed> (Policy)
+      
+      *🔧 TECH NEWS*
+      *8* <https://ex.com/9|A faster database> — This is a summary of the test article. _Data_
+      
+      Checked since 24 December: 312 articles.
+      Did not answer: Example Journal.
+    ''',
+  })
+# ---
+# name: TestSnapshots.test_a_digest_with_impacts[slack]
+  dict({
+    'blocks': list([
+      dict({
+        'text': dict({
+          'emoji': True,
+          'text': 'Digest — 1 January 2026',
+          'type': 'plain_text',
+        }),
+        'type': 'header',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*Clinic app*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *Direct impact* — Certification is needed before launch.
+            >“Software used in clinics must be certified.”
+            Reported by 2 articles:
+            • <https://ex.com/1|Rules now cover clinics> (Law)
+            • <https://ex.com/2|Clinics face a new duty> (IT)
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *Possible impact* — A yearly audit may follow.
+            >“If adopted, a yearly audit.”
+            Reported by 1 article:
+            • <https://ex.com/3|Audit proposed> (Policy)
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*Online shop*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *Possible impact, unconfirmed* — Fees may rise.
+            No sentence in the articles was found to support this.
+            Reported by 1 article:
+            • <https://ex.com/3|Audit proposed> (Policy)
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*🔧 TECH NEWS*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *1. A faster database*
+            This is a summary of the test article.
+            
+            _🌎 Data • Score: 8/10_
+            <https://ex.com/9|Read more →>
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'elements': list([
+          dict({
+            'text': '''
+              Checked since 24 December: 312 articles.
+              Did not answer: Example Journal.
+              Reported by Daily Scout • 1 story from 1 region
+            ''',
+            'type': 'mrkdwn',
+          }),
+        ]),
+        'type': 'context',
+      }),
+    ]),
+  })
+# ---
+# name: TestSnapshots.test_a_digest_with_impacts[teams]
+  dict({
+    'attachments': list([
+      dict({
+        'content': dict({
+          '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+          'body': list([
+            dict({
+              'inlines': list([
+                dict({
+                  'size': 'Large',
+                  'text': 'Digest — 1 January 2026',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Clinic app',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+              ]),
+              'separator': True,
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Direct impact',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'text': ' — Certification is needed before launch.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'italic': True,
+                  'text': '“Software used in clinics must be certified.”',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Reported by 2 articles:',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': '• ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://ex.com/1',
+                  }),
+                  'text': 'Rules now cover clinics',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' (Law)',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': '• ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://ex.com/2',
+                  }),
+                  'text': 'Clinics face a new duty',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' (IT)',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Possible impact',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'text': ' — A yearly audit may follow.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'italic': True,
+                  'text': '“If adopted, a yearly audit.”',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Reported by 1 article:',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': '• ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://ex.com/3',
+                  }),
+                  'text': 'Audit proposed',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' (Policy)',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Online shop',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+              ]),
+              'separator': True,
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Possible impact, unconfirmed',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'text': ' — Fees may rise.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'No sentence in the articles was found to support this.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Reported by 1 article:',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': '• ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://ex.com/3',
+                  }),
+                  'text': 'Audit proposed',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' (Policy)',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'text': '🔧 TECH NEWS',
+              'type': 'TextBlock',
+              'weight': 'Bolder',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': '8 ',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://ex.com/9',
+                  }),
+                  'text': 'A faster database',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' — This is a summary of the test article. ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'italic': True,
+                  'text': 'Data',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Checked since 24 December: 312 articles.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'separator': True,
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Did not answer: Example Journal.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'separator': False,
+              'type': 'RichTextBlock',
+            }),
+          ]),
+          'type': 'AdaptiveCard',
+          'version': '1.4',
+        }),
+        'contentType': 'application/vnd.microsoft.card.adaptive',
+      }),
+    ]),
+    'type': 'message',
+  })
+# ---
+# name: TestSnapshots.test_a_quiet_note[email]
+  dict({
+    'html': '<html><body><h1>Digest</h1><p>Nothing affected your stakes.</p><p>Checked since 24 December: 312 articles.</p><p>Did not answer: Example Journal.</p></body></html>',
+    'plain': '''
+      Digest
+      
+      Nothing affected your stakes.
+      Checked since 24 December: 312 articles.
+      Did not answer: Example Journal.
+    ''',
+    'subject': 'Digest',
+  })
+# ---
+# name: TestSnapshots.test_a_quiet_note[googlechat]
+  dict({
+    'text': '''
+      *Digest*
+      
+      Nothing affected your stakes.
+      Checked since 24 December: 312 articles.
+      Did not answer: Example Journal.
+    ''',
+  })
+# ---
+# name: TestSnapshots.test_a_quiet_note[slack]
+  dict({
+    'blocks': list([
+      dict({
+        'text': dict({
+          'emoji': True,
+          'text': 'Digest',
+          'type': 'plain_text',
+        }),
+        'type': 'header',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': 'Nothing affected your stakes.',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': 'Checked since 24 December: 312 articles.',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': 'Did not answer: Example Journal.',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'elements': list([
+          dict({
+            'text': 'Reported by Daily Scout',
+            'type': 'mrkdwn',
+          }),
+        ]),
+        'type': 'context',
+      }),
+    ]),
+  })
+# ---
+# name: TestSnapshots.test_a_quiet_note[teams]
+  dict({
+    'attachments': list([
+      dict({
+        'content': dict({
+          '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+          'body': list([
+            dict({
+              'inlines': list([
+                dict({
+                  'size': 'Large',
+                  'text': 'Digest',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Nothing affected your stakes.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'separator': True,
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Checked since 24 December: 312 articles.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'separator': False,
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Did not answer: Example Journal.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'separator': False,
+              'type': 'RichTextBlock',
+            }),
+          ]),
+          'type': 'AdaptiveCard',
+          'version': '1.4',
+        }),
+        'contentType': 'application/vnd.microsoft.card.adaptive',
+      }),
+    ]),
+    'type': 'message',
+  })
+# ---
+# name: TestSnapshots.test_an_alert[email]
+  dict({
+    'html': '<html><body><h1>Alert — Clinic app</h1><h2>Clinic app</h2><p><strong>Direct impact</strong> — Certification is needed before launch.</p><blockquote>“Software used in clinics must be certified.”</blockquote><p>Reported by 2 articles:</p><ul><li><a href="https://ex.com/1">Rules now cover clinics</a> (Law)</li><li><a href="https://ex.com/2">Clinics face a new duty</a> (IT)</li></ul></body></html>',
+    'plain': '''
+      Alert — Clinic app
+      
+      Clinic app
+      ----------------------------------------
+      Direct impact: Certification is needed before launch.
+        “Software used in clinics must be certified.”
+        Reported by 2 articles:
+        - Rules now cover clinics (Law)
+          https://ex.com/1
+        - Clinics face a new duty (IT)
+          https://ex.com/2
+  
+    ''',
+    'subject': 'Alert — Clinic app',
+  })
+# ---
+# name: TestSnapshots.test_an_alert[googlechat]
+  dict({
+    'text': '''
+      *Alert — Clinic app*
+      
+      *Clinic app*
+      *Direct impact* — Certification is needed before launch.
+      “Software used in clinics must be certified.”
+      Reported by 2 articles:
+      • <https://ex.com/1|Rules now cover clinics> (Law)
+      • <https://ex.com/2|Clinics face a new duty> (IT)
+    ''',
+  })
+# ---
+# name: TestSnapshots.test_an_alert[slack]
+  dict({
+    'blocks': list([
+      dict({
+        'text': dict({
+          'emoji': True,
+          'text': 'Alert — Clinic app',
+          'type': 'plain_text',
+        }),
+        'type': 'header',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'text': dict({
+          'text': '*Clinic app*',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'text': dict({
+          'text': '''
+            *Direct impact* — Certification is needed before launch.
+            >“Software used in clinics must be certified.”
+            Reported by 2 articles:
+            • <https://ex.com/1|Rules now cover clinics> (Law)
+            • <https://ex.com/2|Clinics face a new duty> (IT)
+          ''',
+          'type': 'mrkdwn',
+        }),
+        'type': 'section',
+      }),
+      dict({
+        'type': 'divider',
+      }),
+      dict({
+        'elements': list([
+          dict({
+            'text': 'Reported by Daily Scout',
+            'type': 'mrkdwn',
+          }),
+        ]),
+        'type': 'context',
+      }),
+    ]),
+  })
+# ---
+# name: TestSnapshots.test_an_alert[teams]
+  dict({
+    'attachments': list([
+      dict({
+        'content': dict({
+          '$schema': 'http://adaptivecards.io/schemas/adaptive-card.json',
+          'body': list([
+            dict({
+              'inlines': list([
+                dict({
+                  'size': 'Large',
+                  'text': 'Alert — Clinic app',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Clinic app',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+              ]),
+              'separator': True,
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Direct impact',
+                  'type': 'TextRun',
+                  'weight': 'Bolder',
+                }),
+                dict({
+                  'text': ' — Certification is needed before launch.',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'italic': True,
+                  'text': '“Software used in clinics must be certified.”',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': 'Reported by 2 articles:',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': '• ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://ex.com/1',
+                  }),
+                  'text': 'Rules now cover clinics',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' (Law)',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+            dict({
+              'inlines': list([
+                dict({
+                  'text': '• ',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'selectAction': dict({
+                    'type': 'Action.OpenUrl',
+                    'url': 'https://ex.com/2',
+                  }),
+                  'text': 'Clinics face a new duty',
+                  'type': 'TextRun',
+                }),
+                dict({
+                  'text': ' (IT)',
+                  'type': 'TextRun',
+                }),
+              ]),
+              'type': 'RichTextBlock',
+            }),
+          ]),
+          'type': 'AdaptiveCard',
+          'version': '1.4',
+        }),
+        'contentType': 'application/vnd.microsoft.card.adaptive',
+      }),
+    ]),
+    'type': 'message',
+  })
+# ---

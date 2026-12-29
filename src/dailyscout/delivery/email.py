@@ -17,8 +17,9 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from urllib.parse import urlparse
 
-from ..models import NewsArticle
+from ..models import Briefing, NewsArticle
 from ..schedule import daily_title
+from ._briefing import NO_QUOTE, by_stake, one_line, statement, stories
 from .base import DeliveryAdapter
 
 logger = logging.getLogger(__name__)
@@ -125,26 +126,80 @@ class EmailAdapter(DeliveryAdapter):
         # reader: the article is delivered and recorded either way, so
         # dropping it here would lose it for good.
         other_articles = [a for a in articles if a.category not in ("Tech", "Business")]
+        groups = (tech_articles, business_articles, other_articles)
+        return self._message(
+            title, self._plain_text(*groups, title), self._html(*groups, title)
+        )
+
+    def supports_briefing(self) -> bool:
+        """Email shows alerts, digests with impacts and quiet notes."""
+        return True
+
+    def format_briefing(self, briefing: Briefing) -> MIMEMultipart:
+        """Format *briefing* as an email with text and HTML parts (ADR-0035)."""
+        title = one_line(briefing.title)
+        articles = stories(briefing)
+        tech = [a for a in articles if a.category == "Tech"]
+        business = [a for a in articles if a.category == "Business"]
+        other = [a for a in articles if a.category not in ("Tech", "Business")]
+        plain = [title, "", *self._plain_impacts(briefing)]
+        plain.extend(self._plain_news(tech, business, other))
+        plain.extend(statement(briefing))
+        body = f"<h1>{html.escape(title)}</h1>{self._html_impacts(briefing)}"
+        body += self._html_news(tech, business, other)
+        body += "".join(f"<p>{html.escape(p)}</p>" for p in statement(briefing))
+        return self._message(
+            title, "\n".join(plain), f"<html><body>{body}</body></html>"
+        )
+
+    def _message(self, subject: str, plain: str, body: str) -> MIMEMultipart:
         msg = MIMEMultipart("alternative")
-        msg["Subject"] = title
+        msg["Subject"] = subject
         msg["From"] = self._from_addr
         msg["To"] = ", ".join(self._to_addrs)
-
-        msg.attach(
-            MIMEText(
-                self._plain_text(
-                    tech_articles, business_articles, other_articles, title
-                ),
-                "plain",
-            )
-        )
-        msg.attach(
-            MIMEText(
-                self._html(tech_articles, business_articles, other_articles, title),
-                "html",
-            )
-        )
+        msg.attach(MIMEText(plain, "plain"))
+        msg.attach(MIMEText(body, "html"))
         return msg
+
+    @staticmethod
+    def _plain_impacts(briefing: Briefing) -> list[str]:
+        lines = []
+        for stake, entries in by_stake(briefing.impacts):
+            lines.extend([stake, "-" * 40])
+            for entry in entries:
+                lines.append(f"{entry.level}: {entry.effect}")
+                lines.append(f"  {entry.quote or NO_QUOTE}")
+                lines.append(f"  {entry.count}")
+                for report in entry.reports:
+                    lines.append(f"  - {report.title}{report.where}")
+                    if report.link:
+                        lines.append(f"    {report.link}")
+                lines.append("")
+        return lines
+
+    @staticmethod
+    def _html_impacts(briefing: Briefing) -> str:
+        parts = []
+        for stake, entries in by_stake(briefing.impacts):
+            parts.append(f"<h2>{html.escape(stake)}</h2>")
+            for entry in entries:
+                parts.append(
+                    f"<p><strong>{entry.level}</strong> — {html.escape(entry.effect)}</p>"
+                )
+                parts.append(
+                    f"<blockquote>{html.escape(entry.quote)}</blockquote>"
+                    if entry.quote
+                    else f"<p>{NO_QUOTE}</p>"
+                )
+                parts.append(f"<p>{entry.count}</p><ul>")
+                for report in entry.reports:
+                    title = html.escape(report.title)
+                    if report.link:
+                        href = html.escape(report.link, quote=True)
+                        title = f'<a href="{href}">{title}</a>'
+                    parts.append(f"<li>{title}{html.escape(report.where)}</li>")
+                parts.append("</ul>")
+        return "".join(parts)
 
     def deliver(self, message: MIMEMultipart) -> bool:
         """Send the email over implicit TLS on port 465, otherwise STARTTLS.
@@ -194,7 +249,15 @@ class EmailAdapter(DeliveryAdapter):
         other: list[NewsArticle],
         title: str,
     ) -> str:
-        lines = [title, ""]
+        return "\n".join([title, "", *EmailAdapter._plain_news(tech, business, other)])
+
+    @staticmethod
+    def _plain_news(
+        tech: list[NewsArticle],
+        business: list[NewsArticle],
+        other: list[NewsArticle],
+    ) -> list[str]:
+        lines = []
         for heading, group in (
             ("TECH NEWS", tech),
             ("BUSINESS NEWS", business),
@@ -210,7 +273,7 @@ class EmailAdapter(DeliveryAdapter):
                 lines.append(f"  {a.link}")
                 lines.append(f"  Source: {a.source}")
                 lines.append("")
-        return "\n".join(lines)
+        return lines
 
     @staticmethod
     def _safe_href(link: str) -> str:
@@ -228,6 +291,15 @@ class EmailAdapter(DeliveryAdapter):
         business: list[NewsArticle],
         other: list[NewsArticle],
         title: str,
+    ) -> str:
+        news = EmailAdapter._html_news(tech, business, other)
+        return f"<html><body><h1>{html.escape(title)}</h1>{news}</body></html>"
+
+    @staticmethod
+    def _html_news(
+        tech: list[NewsArticle],
+        business: list[NewsArticle],
+        other: list[NewsArticle],
     ) -> str:
         def row(a: NewsArticle) -> str:
             # Every interpolated value originates in feed content or in LLM
@@ -253,11 +325,11 @@ class EmailAdapter(DeliveryAdapter):
                 f"{rows}</table>"
             )
 
-        body = f"<h1>{html.escape(title)}</h1>"
+        body = ""
         if tech:
             body += section("🔧 Tech News", tech)
         if business:
             body += section("💼 Business News", business)
         if other:
             body += section("📰 Other News", other)
-        return f"<html><body>{body}</body></html>"
+        return body

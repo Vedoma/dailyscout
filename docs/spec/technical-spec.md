@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.128 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.140 | **Status:** Draft | **Last Updated:** 2026-12-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -34,10 +34,18 @@ invocations and nothing listens on the network; **the only state between runs is
 article store** (§4.3), which remembers what has been delivered.
 
 <!-- AMENDED: AMEND-2026-12-03-08 -->
-With a weekly or monthly `delivery_schedule` (§2.6, ADR-0025) an invocation still fetches,
-scores and summarises, but keeps the result in the store as **collected**, and posts only
-when a delivery is due: then one digest of the period's best collected articles. The
-reader's scheduler still starts every run; Daily Scout keeps no clock of its own.
+With a weekly or monthly `delivery_schedule` (§2.6, ADR-0025), <!-- AMENDED: AMEND-2026-12-30-02 --> or `once-daily`
+(ADR-0035), an invocation still fetches, scores and summarises, but keeps the result in the
+store as **collected**, and posts only when a delivery is due: then one digest of the
+period's best collected articles. The reader's scheduler still starts every run; Daily Scout
+keeps no clock of its own.
+
+<!-- AMENDED: AMEND-2026-12-30-02 -->
+When the reader declares **stakes** (§2.2, §2.6, ADR-0034), a run also judges what the news
+means for them. A confirmed direct impact is sent at once as an alert, to the digest's
+destination or one of its own (ADR-0035); the rest opens the digest, which ends with what was
+checked, and an empty digest is replaced by a note that says so (ADR-0036). `dailyscout impact`
+lists what was found, with no model.
 
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 A separate invocation, `dailyscout kb build` (§2.8), turns that history into a knowledge base
@@ -66,11 +74,14 @@ flowchart TD
     FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
     SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
+    FILTER -->|"with stakes"| JUDGE["ImpactWatch.judge()<br/>marked articles, quote checked by code"]
+    JUDGE --> ALERT["Alerts.send()<br/>confirmed direct impacts,<br/>within the limit"]
+    JUDGE --> SUBST
     FILTER --> SUBST["add_substack_text()<br/>only with SUBSTACK_SID;<br/>*.substack.com posts in full"]
     SUBST --> VIDEO["watch_videos()<br/>only with youtube_video_analysis;<br/>best-scored videos, bounded"]
     VIDEO --> TEXT["add_article_text()<br/>only if fetch_article_text;<br/>survivors without text, robots.txt honoured"]
     TEXT --> SUM["LLMAdapter.generate_summaries()<br/>single un-batched call"]
-    SUM --> FMT["DeliveryAdapter.format_message()"]
+    SUM --> FMT["DeliveryAdapter.format_message()<br/>format_briefing() with stakes"]
     FMT --> SEND["DeliveryAdapter.deliver()<br/>HTTP 200 or SMTP"]
     SEND --> REC["ArticleStore.record_delivery()<br/>then prune()"]
     REC --> EXIT["exit 0 / 1"]
@@ -89,7 +100,7 @@ rather than after a full fetch.
 | Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
 | HTTP | requests `>=2.33` | Webhook delivery, `timeout=30`; feed download, the Hacker News API, the X API, the papers catalogs (arXiv, HAL, Crossref) and the community price list, `timeout=10` <!-- AMENDED: AMEND-2026-12-12-06 --> |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
-| Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` (`>=1.95`) extras | Lazily imported, guarded `ImportError` |
+| Optional LLMs | `openai` (`>=1.66`), `gemini` (`google-genai`), `litellm` (`>=1.95`) extras | Lazily imported, guarded `ImportError` |
 | Article text | `fulltext` extra (`trafilatura`) | Needed only with `fetch_article_text`; checked before any work (ADR-0017) |
 | MCP server | `mcp` extra (`mcp>=2.3,<3`, the official SDK) | Needed only by `dailyscout kb serve`, the only module that imports it (ADR-0024) |
 | Email | stdlib `smtplib` / `email.mime` | STARTTLS, or implicit TLS on port 465; `timeout=30` |
@@ -103,7 +114,7 @@ rather than after a full fetch.
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 <!-- AMENDED: AMEND-2026-11-30-05, AMEND-2026-12-04-04, AMEND-2026-12-04-13 -->
 <!-- AMENDED: AMEND-2026-12-09-03 -->
-Group `dailyscout` with nine commands, one of them an alias and two of them groups of
+Group `dailyscout` with ten commands, one of them an alias and two of them groups of
 subcommands. Commands exit `0` on success and
 `1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
 
@@ -122,8 +133,9 @@ subcommands. Commands exit `0` on success and
   one is named by its index (`source[1]`). With `fetch_article_text` on, a missing `fulltext`
   extra is a problem naming it. Lists the environment variables the LLM and delivery
   adapters require, each marked set or not set; never prints a credential value. Makes no
-  network call. <!-- AMENDED: AMEND-2026-12-03-06 --> With a weekly or monthly
-  `delivery_schedule`, it also shows the schedule and the next delivery: a date, or "the next
+  network call. <!-- AMENDED: AMEND-2026-12-03-06 --> With any
+  `delivery_schedule` but `daily`, it also shows the schedule and the next delivery: a date
+  (with its hour for `once-daily`), or "the next
   run" when one is due or nothing has been delivered (`@AC-schedule-9`). The last delivery
   is read from the SQLite store's file opened read-only; a missing file is read as no
   delivery, and nothing is created or migrated. <!-- AMENDED: AMEND-2026-12-04-01 --> It
@@ -134,6 +146,20 @@ subcommands. Commands exit `0` on success and
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`), `--with-text`
   (flag; AMEND-2026-12-04-08). Prints a Markdown
   period report from stored history to stdout. See §2.7.
+<!-- AMENDED: AMEND-2026-12-29-08 -->
+- **`impact`** — options `--stake NAME`, `--since PERIOD` (default `90d`, `report`'s syntax),
+  `--near-misses` (flag), `--format text|markdown` and `--config PATH`. Prints what has
+  affected the reader's stakes (ADR-0036, `impact_report.py`, `@AC-coverage-7`), from the store
+  alone: it needs no model key, contacts nothing and writes nothing. Impacts are grouped by
+  stake, those set first and in their order, then those once recorded, newest first in each:
+  the day, the level in words, the effect, the quote or that none was found, and every article
+  with its link. Later reports of an event are listed under it; one whose event is older than
+  the window stands on its own. `--near-misses` prints instead the articles set aside, each
+  with its stakes and the reason (`@AC-coverage-4`). Both end with the coverage statement for
+  the window (§2.6). A stake is named ignoring case, and may have ended or been removed; one
+  neither set nor recorded is an error naming those that are, exit 1. An empty window exits 0.
+  Nothing of a stake but its name is shown. Every text is escaped for the format, and only
+  `http(s)` links are printed (ADR-0019).
 <!-- AMENDED: AMEND-2026-12-04-04 -->
 - **`cost`** — options `--config PATH`, `--since PERIOD` (default `30d`, `report`'s syntax).
   Prints, as plain text, what the usage ledger holds for the window, costed at the prices
@@ -187,6 +213,9 @@ subcommands. Commands exit `0` on success and
 `src/`**, so it changes nothing this application emits; only third-party DEBUG output
 appears. That output can hold the whole requests sent to the model provider, the reader
 profile included. A `run` logs only errors from `urllib3`, with or without `--verbose` (§5).
+<!-- AMENDED: AMEND-2026-12-25-05 -->
+With stakes watched, a `run` keeps the rest of that output off too, since it holds whole
+prompts (§2.6).
 
 ### 2.2 Configuration (`config.py`)
 
@@ -234,9 +263,12 @@ working configuration depends on the old one.
 | `delivery_schedule` | `"daily"` |
 | `delivery_weekday` | `"monday"` |
 | `delivery_day` | `1` |
+| `delivery_hour` | `0` |
 | `collect_max_per_run` | `30` |
+| `quiet_note` | `true` |
 | `youtube_video_analysis` | `false` |
 | `youtube_max_videos_per_run` | `3` |
+| `impact_max_per_run` | `20` |
 
 <!-- AMENDED: AMEND-2026-11-28-05 -->
 `source` is a non-empty string, or a non-empty list of distinct non-empty strings (ADR-0015).
@@ -268,9 +300,10 @@ knowledge base is asked. <!-- AMENDED: AMEND-2026-12-17-06 --> `kb_ask_plan` (a 
 says whether one small call plans the search first (ADR-0032).
 
 <!-- AMENDED: AMEND-2026-12-03-01 -->
-`delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`), `delivery_weekday` (a lowercase
-weekday name), `delivery_day` (1–28) and `collect_max_per_run` (an integer ≥ 1) configure
-scheduled delivery (ADR-0025). They are validated by `check` and read by `run` (§2.6).
+`delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`, <!-- AMENDED: AMEND-2026-12-29-04 --> or
+`"once-daily"`, ADR-0035), `delivery_weekday` (a lowercase weekday name), `delivery_day`
+(1–28), `delivery_hour` (0–23, UTC, for `once-daily`) and `collect_max_per_run` (an integer
+≥ 1) configure scheduled delivery (ADR-0025). They are validated by `check` and read by `run` (§2.6).
 
 <!-- AMENDED: AMEND-2026-12-04-01 -->
 <!-- AMENDED: AMEND-2026-12-04-10 -->
@@ -312,7 +345,7 @@ non-number is an error naming it. **No price is bundled, and no run fetches one*
 Keys that are **read by code but absent from the defaults**, each with a literal fallback at
 its read site: `delivery_platform` (`"slack"`), `batch_sleep_seconds` (`1.0`),
 `model_filter` / `model_summarize` (fall back to `model`), `feed_path` (the bundled feed
-file), `feed_collections` (none; ADR-0033), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
+file), `feed_collections` (none; ADR-0033), `stakes` (none; ADR-0034), `store_path` (`$XDG_DATA_HOME/dailyscout/articles.db`, else
 `~/.local/share/dailyscout/articles.db`), `profile` (absent), the deprecated
 `user_context` (absent), and `kb_path` (beside the store file).
 
@@ -320,6 +353,32 @@ file), `feed_collections` (none; ADR-0033), `store_path` (`$XDG_DATA_HOME/dailys
 strings, and `interests`, `ignore` and `watch` lists of non-empty strings. Unlike unknown
 top-level keys, which warn, **an unknown field inside `profile` is an error** naming it — a
 misspelt field would otherwise silently leave the reader on general-interest scoring.
+
+<!-- AMENDED: AMEND-2026-12-25-02 -->
+**`stakes`** (ADR-0034) is what the reader has at stake: a list of at most 10, or the path of
+a JSON file holding that list, relative to the working directory like `feed_path`. Each has
+a `name` (at most 60 characters, unique ignoring case and spacing) and an `about` (at most
+300), and may have `depends_on` and `changes_if` (lists of at most 10 strings of at most 80
+characters) and `until` (a `YYYY-MM-DD` date). An unknown field is an error, as in `profile`.
+Every problem names the stake and the field and never repeats what a field holds, since
+that describes private plans (`@AC-impact-7`). A file is read when the configuration loads,
+and its list takes the path's place, so a missing or malformed file is reported like any
+other problem.
+
+`stakes.resolve_stakes` returns the stakes watched on a given UTC date. A stake is watched up
+to and including its `until`; after that a run logs a warning that it has ended, naming it
+and nothing else of it (`@AC-impact-8`). `check` lists the watched stakes by name, with their
+last day, and the ended ones. `impact_max_per_run` bounds how many marked articles one run
+judges.
+
+<!-- AMENDED: AMEND-2026-12-29-03 -->
+**`alerts`** (ADR-0035) says how often an impact may interrupt the reader and where:
+`max_per_day` (0 to 20 impacts in any 24 hours, default 3; 0 sends none) and
+`delivery_platform` (a registered delivery adapter, default the digest's). An unknown field is
+an error. With stakes set alerts are on, and without them the setting is inert. `check`
+states the limit and the platform, and lists that platform's credentials when it is not the
+digest's. <!-- AMENDED: AMEND-2026-12-29-07 --> `quiet_note` (a boolean, default `true`; ADR-0036) says whether an empty digest is
+replaced by a note of what was checked. Without stakes it is inert.
 
 Configuration is **validated against a declared schema** (`config_schema.py`) before any
 adapter is built or network call made. Wrong types, out-of-range values, empty strings and
@@ -360,7 +419,7 @@ title lower-cased and stripped, was already seen. The first-listed source's vers
 story therefore wins. A source that raises is logged at ERROR — `Source '<name>' failed and
 was skipped` — and contributes nothing; the others still run. A source that fails by
 returning nothing, as both built-ins do, simply contributes nothing. When no source
-contributes, the run ends as for an empty fetch (exit 1). The merged articles are scored as
+contributes, the run ends as for an empty fetch (exit 1; <!-- AMENDED: AMEND-2026-12-30-02 --> with stakes, §2.6). The merged articles are scored as
 one pool, so `top_n_stories` and `min_relevance_score` apply across sources; there is no
 per-source quota.
 
@@ -446,7 +505,7 @@ link and capped at `hn_max_stories`. Each story becomes an article:
 The request is bounded like a feed download: every socket operation times out after 10
 seconds and the request is abandoned after 30. A network error, timeout, HTTP error status
 or a response without a list of hits is logged at ERROR naming Hacker News, and the adapter
-returns no articles, so the run ends as for an empty fetch (exit 1). The model therefore
+returns no articles, so the run ends as for an empty fetch (exit 1; <!-- AMENDED: AMEND-2026-12-30-02 --> with stakes, §2.6). The model therefore
 judges a story on its title, points and comment count, never the linked page (§2.4).
 
 <!-- AMENDED: AMEND-2026-12-04-17 -->
@@ -576,6 +635,23 @@ than 200, an answer that is not a feed or not Crossref's) is logged at ERROR, `P
 <catalog> failed (<reason>); it contributes nothing this run.`, and the others still run
 (`@AC-paper-9`). Nothing is kept between runs.
 
+<!-- AMENDED: AMEND-2026-12-29-06 -->
+**What answered** (ADR-0036). `SourceAdapter.checks()` says, for the last fetch, what was asked
+and whether it answered: a list of `SourceCheck(name, answered, articles, problem)`.
+
+| Source | One check per | It did not answer when |
+|---|---|---|
+| `rss` | feed | it could not be read, or its answer held no entry at all, as a page that is no longer a feed does; the latter is now also logged |
+| `papers` | catalog, with the discipline in its name when several share one <!-- AMENDED: AMEND-2026-12-30-01 --> | it failed |
+| `x` | account | a request was refused, which ends X's part, or the budget or bound left it unread |
+| `hackernews` | search | it failed |
+
+An answer with nothing new is an answer. A combined source joins its parts' checks, and a part
+that raised did not answer. An adapter that does not implement `checks()` counts as one source
+under its configured name, which answered if its fetch returned (`source_checks`). `problem`
+says why in a few words and never holds an address, because a feed's can be a secret. Which
+articles a source returns does not change.
+
 ### 2.4 LLM adapters (`llm/`)
 
 Four implementations — `claude` (default), `openai`, `gemini`, `litellm` — resolved through
@@ -627,7 +703,8 @@ key is a failure to look, not a quiet day. Exit codes are unchanged.
 entry of a tool answer must name an article of the call by a whole `article_number` from 1
 to the number of articles sent, and only the first entry for an article counts. A score must
 be a number from 0 to 10, rounded to a whole number; a category must be text; a reason or
-summary that is not text is dropped. An entry that fails is logged at WARNING and ignored,
+summary that is not text is dropped. An entry that fails is logged at WARNING, <!-- AMENDED: AMEND-2026-12-30-01 --> without
+its content when the prompt describes the reader's stakes, which an answer may repeat, and ignored,
 leaving its article unscored (so out of the digest) or unsummarised; the rest of the answer
 still applies. An article therefore survives filtering at most once.
 
@@ -649,6 +726,17 @@ Polish/European tech-newsletter audience and scored US-only news down.)
 The deprecated `user_context` is mapped onto a profile — `industry` to `sector`, `region` to
 `region`, `focus` split on commas into `interests` — with a warning, logged once per run and
 shown by `dailyscout check`. When both are set, `profile` wins.
+
+<!-- AMENDED: AMEND-2026-12-25-03 -->
+**Marking stakes** (ADR-0034). With `stakes` watched (§2.2), the scoring call also asks which
+of them each article *may* concern. The system prompt lists each as a numbered `<stake>` with
+its name, `about` and `depends_on`, escaped, before the untrusted-content notice, and says
+that a stake never changes a score or a category; the tool's results gain a required
+`stakes`, a list of those numbers. It costs no extra call. The names go to
+`NewsArticle.stakes` whatever the article's score or category, even a score that is not
+usable, so an article below the threshold can still be judged (`@AC-impact-2`). A number that
+was not listed is ignored and logged. With no stake watched, the prompt and the tool are
+exactly what they were (`@AC-impact-9`). `llm/_mark.py` holds the prompt and the schema.
 
 <!-- AMENDED: AMEND-2026-11-28-10 -->
 <!-- AMENDED: AMEND-2026-11-29-04 -->
@@ -745,6 +833,53 @@ once per name ignoring case, at most 5; anything else is logged and ignored, and
 the answer counts (`@AC-kbinfo-6`). An article without a summary (a kept one) is shown with
 its feed snippet as `<snippet>` in place of `<summary>`. `kb build` stores topics and places
 as mentions of kind `topic` and `place` (`@AC-kbinfo-4`).
+
+<!-- AMENDED: AMEND-2026-12-25-04 -->
+**`assess_impact`** (ADR-0034) judges what articles mean for the reader's stakes. Articles go in
+batches of `batch_size` to `model_summarize`, else `model`, each a forced call of the
+`report_impacts` tool. The prompt holds, as numbered and escaped elements, every watched
+stake (with `changes_if`), at most 20 earlier impacts, newest first, and each article's
+title, source, description and text. The earlier impacts include those found by earlier
+batches of the same call. The system prompt defines **direct** (it has happened or been
+decided, and changes whether, when, how or at what cost the stake can go ahead) and
+**possible** (it would, if something left open came true), and ends with the
+untrusted-content notice.
+
+The model answers with impacts (`stake`, `level`, `effect`, `articles`, `quote`, `repeats`,
+0 for none) and the reason each other article is set aside. Code then decides:
+
+- **The quote** must be in the title, the description or the text of one of the impact's
+  articles, compared ignoring case, whitespace and the style of quotation marks and dashes.
+  What is kept is the article's own words, and that article comes first. A quote that is not
+  found is dropped and lowers the impact one level: a direct one becomes possible and
+  unconfirmed, a possible one is set aside (`@AC-impact-4`). A quote of less than 20
+  characters, or less than half letters and digits, is no evidence and is not usable.
+  <!-- AMENDED: AMEND-2026-12-30-01 --> One copied with the prompt's escapes, such as `&amp;`, is found as well.
+- **An unusable impact** (a number not given, another level, a text missing or outside its
+  bound) is dropped, and the others stand (`@AC-impact-10`). The log gives the reason and
+  never the answer: it describes the reader's private plans, and a scheduled run's log may
+  be public.
+- **One event is one impact** (`@AC-impact-5`). A repeat of an impact found in the same call
+  adds its articles to it, the stronger evidence being kept. A repeat of a recorded one
+  carries its id in `repeats`. An event that was possible and is now confirmed as direct is
+  new, whatever the model says, as is one on another stake. <!-- AMENDED: AMEND-2026-12-30-01 --> The former carries the
+  recorded one's id in `replaces`: while that is untold, recording the new impact makes it a
+  report of the new one, so the reader is not told that something may happen after being told
+  that it has.
+- **An article in no usable entry was not judged.** Neither was one in a batch that failed
+  or carried no tool call. It is absent from the result, so it can be sent again.
+
+The prompt, the batching and the checks are in `llm/_impact.py`. Usage is recorded as for
+scoring.
+
+<!-- AMENDED: AMEND-2026-12-29-11 -->
+**How well impact is judged is measured by hand** (ADR-0034, by ADR-0021's method).
+`scripts/eval_impact.py` runs the configured provider's marking and judging over the invented
+stakes and articles in `evals/impact/` and prints, per model, the mean of what went wrong:
+direct events missed or told as less, possible events missed, false alarms (each would have
+interrupted the reader), other false impacts, events told twice, and articles not marked. A
+failed call ends it with exit 2 instead of counting against the model. No result has been
+recorded, so no target is set and no figure is published.
 
 <!-- AMENDED: AMEND-2026-12-01-04 -->
 **`answer_question`** (ADR-0024) — used only when the knowledge base is asked (§2.8). One
@@ -859,6 +994,31 @@ rather than UTC.
 The email HTML part escapes every interpolated value and restricts `href` to `http` and
 `https`; the plain-text part is not markup and is sent as is.
 
+<!-- AMENDED: AMEND-2026-12-27-03 -->
+**Briefings** (ADR-0035). A `Briefing` says what one message holds: a title, impacts,
+articles and the statement of what was checked. An alert has only impacts, and a quiet note
+only the statement. The four built-in adapters render one with `format_briefing`. With
+stakes set, every digest is one (§2.6).
+
+- **Impacts come first,** grouped by stake, direct before possible. Each gives its level in
+  words (*Direct impact*, *Possible impact*; C6), the effect, the quote, how many articles
+  report the event, and each of them with its source and link (`@AC-alert-1`,
+  `@AC-impact-3`). Without a confirmed quote the level reads *unconfirmed* and the message
+  says that no sentence was found to support it; the quote is never shown (`@AC-impact-4`).
+- **Articles and the statement follow,** the articles rendered as in a digest.
+- **Every text is put on one line,** then escaped as above, so no title or quote can start a
+  line that looks like an impact (`@AC-impact-10`). Teams uses only `TextRun`s here, the
+  heading included.
+- **Length.** Under an impact a title is cut to 200 characters and a source to 100, and a
+  link over 2,000 is left out, because an impact stays untold until its message is accepted
+  and an oversized field would have every later message refused too. <!-- AMENDED: AMEND-2026-12-30-01 --> For the same reason
+  at most 10 articles, and about 8,000 bytes of them, are listed under an impact, which says
+  how many report it and how many of them are listed. Slack's documented
+  limits are kept: a header of 150 characters, sections of 3,000, split where needed, and 50
+  blocks, reached by dropping dividers and then joining sections.
+- **Slack's top-level `text` is not set,** as its screen-reader guidance asks unless the
+  text repeats the whole message.
+
 ### 2.6 Orchestration (`pipeline.py`)
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
@@ -913,6 +1073,13 @@ what it does and stores (`@AC-schedule-1`). **With `weekly` or `monthly`** (ADR-
 - **Not due.** The run logs the date of the next delivery and exits 0.
 - **Afterwards,** history is pruned as for a daily run.
 
+<!-- AMENDED: AMEND-2026-12-29-04 -->
+**With `once-daily`** (ADR-0035) all of that holds with a period of one day, due at
+`delivery_hour` UTC, so runs may be as frequent as the reader likes: every run collects, and
+the first at or after that hour delivers what was collected since the last delivery
+(`@AC-alert-8`). With stakes, a run in between sends its alerts. The digest has the title of a
+daily one, unless missed runs made it cover more than a day, when it names the days.
+
 <!-- AMENDED: AMEND-2026-12-04-16, AMEND-2026-12-11-02 -->
 **Paid sources** (ADR-0028), daily or scheduled. Before fetching, the pipeline takes the
 source's `parts` by configured name, and for each passes `set_budget` its prices from
@@ -926,13 +1093,145 @@ to keep it is a warning. The pipeline names sources only as configuration keys.
 
 `schedule.py` holds the arithmetic of scheduled delivery (ADR-0025), pure, with the clock
 and the last delivery as arguments. A **boundary** is 00:00 UTC of a scheduled day: every
-`delivery_weekday` for `weekly`, every `delivery_day` for `monthly`, every day for `daily`.
+`delivery_weekday` for `weekly`, every `delivery_day` for `monthly`, every day for `daily`, <!-- AMENDED: AMEND-2026-12-29-04 --> and `delivery_hour` UTC of every day for `once-daily`.
 `latest_boundary` is the last one at or before a time and `next_boundary` the first after it.
 A delivery **is due** when there has never been one or the last is older than the latest
 boundary, so a late run still delivers and the next boundary follows the calendar
 (`@AC-schedule-4`). `period_title` names a delivery's schedule and period, for example
 *Daily Scout weekly digest — 24 November – 1 December 2026* or *Daily Scout monthly digest
 — 1 December 2026 – 1 January 2027* (`@AC-wording-2`; CHANGE-0015).
+
+<!-- AMENDED: AMEND-2026-12-25-05 -->
+**Impact on stakes** (ADR-0034). With at least one stake watched (§2.2), `impact.ImpactWatch`
+judges between scoring and summarising, on every schedule:
+
+- **Refusal.** An LLM adapter whose `assess_impact` is the default, or a store whose
+  `supports_impact()` is false, is refused before fetching, by name; exit 1. <!-- AMENDED: AMEND-2026-12-27-04 --> So is a
+  delivery adapter whose `supports_briefing()` is false, except in a dry run.
+- **What is judged.** First the articles an earlier run could not judge, then this run's
+  marked ones, highest score first, below-threshold ones included (`@AC-impact-2`), at most
+  `impact_max_per_run` in all. One already judged is not judged again. What is over the
+  limit is counted and logged. Their text is the feed's, or the page's with
+  `fetch_article_text` or the reader's Substack login; no page is asked for twice in a run.
+- **What the model is shown** of the past: the last 30 days' impacts on the watched stakes,
+  newest first, without those that repeat another in the list (`@AC-impact-6`).
+- **What is recorded:** the impacts, and for each article sent, whether it became an impact,
+  was set aside with its reason, or was not judged. The last are judged by the next run, even
+  one that fetches nothing new (`@AC-impact-11`). One still not judged 3 days after its first
+  attempt is set aside, saying so, so that it does not cost a call on every run for good.
+  <!-- AMENDED: AMEND-2026-12-30-01 --> It counts neither as judged nor as a near miss. An article waiting for a stake that was
+  renamed or removed is judged again once it is marked for another.
+- **Failures.** One while judging is logged and never costs the digest. Impacts that cannot
+  be recorded are logged, the digest is still delivered, and the run exits 1.
+- **`--dry-run`** prints the impacts, and how many marked articles were not judged, and
+  records nothing.
+- **The log** names no stake and quotes no judgement. With `--verbose`, other libraries stay
+  at INFO, because provider SDKs log whole prompts at DEBUG.
+
+With no stake watched, none of this happens: the calls, the messages and the stored rows are
+as before (`@AC-impact-9`).
+
+<!-- AMENDED: AMEND-2026-12-27-04 -->
+**A digest opens with impacts** (ADR-0034, ADR-0035), on every schedule. `ImpactWatch.telling`
+decides what the next message says of the stakes:
+
+- **Which.** Every recorded impact the reader has not been told of, on any stake still set.
+  One found before its stake ended is still told, even when no other stake is watched; one
+  on a stake since removed is not. An impact this run found but could not record is shown too.
+- **Later reports** of an event join its impact while that is untold, and are counted with
+  it (`@AC-impact-5`).
+- **Room.** Impacts take up to about 14,000 bytes of a message, half of what Teams accepts,
+  and at least one is always shown. Direct ones go first, then the longest waiting. The rest
+  stay untold and lead the next digest, and the message says how many wait.
+- **Stories.** An article of a recent impact on a stake still set, whether shown, waiting,
+  told before or a later report of one told, is never a story below. It does not count
+  towards `top_n_stories`: with stakes, the cut is made after judging, not by the scoring
+  adapter.
+- **No story is needed.** A daily run that would end with nothing to deliver, or a scheduled
+  period that collected nothing, still delivers an untold impact, and exits 0. It closes the
+  period like any delivery.
+- **Told once.** Impacts are recorded as told by `digest`, and their articles as delivered,
+  after the destination has accepted the message. <!-- AMENDED: AMEND-2026-12-30-01 --> An article delivered before keeps its
+  record. Of the others the reason kept is the stake they affect, not the score's, and the
+  summary is the description's first 200 characters, since an article told as an impact is not
+  summarised. A refused one leaves them for the next run.
+  If recording fails, the run says that they may be repeated and exits 1.
+- **`--dry-run`** says how many impacts would open the digest, or wait for the next one.
+
+<!-- AMENDED: AMEND-2026-12-29-03 -->
+**Alerts** (ADR-0035, `alerts.py`) tell the reader at once of what may not wait. They are sent
+right after judging, so nothing that fails later in the run can hold one back.
+
+- **What interrupts.** An impact that is direct, whose quote was found, that repeats no
+  earlier one and has not been told. Nothing else does (`@AC-alert-1`, `@AC-alert-2`). One
+  message, *Daily Scout alert — 29 December 2026*, carries all of a run's alerts, without a
+  statement of what was checked.
+- **The limit** counts the impacts told by alert in the last 24 hours (`@AC-alert-3`). When
+  more are found than it leaves room for, those most articles report go first, then the
+  longest waiting; the room in a message is the same as in a digest. What is held back stays
+  untold: the next digest opens with it, or a later run sends it once there is room again,
+  whichever comes first. With a limit of 0 it always waits for the digest (`@AC-alert-6`).
+- **One message, not two.** When a digest is due and goes to the same platform, no alert is
+  sent and the impacts open that digest (`@AC-alert-11`). Every `daily` run is due, so at the
+  same platform only a schedule brings separate alerts. Elsewhere, the alert goes first and
+  the digest leaves its impacts and their articles out (`@AC-alert-7`).
+- **Told once, never lost.** Impacts are recorded as told by `alert`, and their articles as
+  delivered, after the destination has accepted the message, without making a scheduled
+  digest any less due (`@AC-alert-4`). A refused alert leaves them untold, for a digest of
+  the same run or for the next run (`@AC-alert-5`). It never stops the digest, and the run
+  exits 1. So does one that was sent but could not be recorded, saying that it may be
+  repeated.
+- **Exit code.** A `daily` run with nothing left for the digest after its alert exits 0.
+- **Refusal.** A platform for alerts that is unknown, lacks its credentials or cannot show
+  impacts is refused before fetching. It is not needed, and not built, with a limit of 0.
+- **`--dry-run`** prints what would be sent now and where, and what would wait
+  (`@AC-alert-10`). It reads the limit already used, and records nothing.
+
+<!-- AMENDED: AMEND-2026-12-29-07 -->
+**What was checked** (ADR-0036, `coverage.py`). With a stake watched, silence has to mean that
+Daily Scout looked. Every figure is counted by code.
+
+- **The record.** Each run stores one `Coverage`: every source asked and whether it answered
+  (§2.3); how many articles were read, new, scored and not scored; how many were marked for a
+  stake, judged, over `impact_max_per_run` or left unjudged; and the impacts and near misses.
+  A source that raises is recorded as not answering instead of ending the run.
+- **The statement** ends every digest, and covers every run since the last digest or note:
+  *Checked since 24 December, 06:00 UTC: 312 new articles from 44 of 46 sources, in 24 runs. 3
+  came close to a stake; to read them: dailyscout impact --near-misses. Did not answer: Example
+  Agency news, Example Journal.* It counts articles new to a run, since frequent runs read the
+  same items many times, <!-- AMENDED: AMEND-2026-12-30-01 --> and an article that could not be scored or judged only in the
+  first run that failed to. Sources that share a name are counted apart. A source is named when it answered in none of those runs, at most 5
+  and then how many more (`@AC-coverage-2`). Articles that could not be scored, or judged, by
+  the run that read them are stated whenever there are any (`@AC-coverage-5`), and near misses
+  with the command that lists them (`@AC-coverage-4`). It claims no time before the first run
+  recorded. An alert carries none.
+- **The quiet note.** When a digest is due and there is nothing for it, *Daily Scout: nothing
+  new — 30 December 2026* is sent in its place, saying that nothing affected the reader's
+  stakes, or how many impacts they were alerted to since the last digest, then the statement
+  (`@AC-coverage-1`). It closes the period like a digest. With `quiet_note` off the period is
+  closed without a message.
+- **Never quiet when it could not look** (`@AC-coverage-3`). When no source answered in the
+  period, or there were new articles and none could be scored, <!-- AMENDED: AMEND-2026-12-30-01 --> or none of those that may
+  concern a stake could be judged, the note is titled *Daily Scout
+  could not check* and says why. It is sent whatever `quiet_note` says, and the run exits 1.
+- **Exit codes, with stakes.** A run that looked and found nothing for the reader exits 0
+  (`@AC-coverage-6`). One whose own sources all failed, or whose model scored nothing, <!-- AMENDED: AMEND-2026-12-30-01 --> or
+  judged none of the marked articles, exits 1 even when a digest went out or none was due, as does one that could not deliver or could not record.
+- **`--dry-run`** prints the statement, and the heading of the note that would be sent.
+
+Without stakes nothing is recorded or said, and the exit codes are as before.
+
+<!-- AMENDED: AMEND-2026-12-29-05 -->
+**An article is not scored twice** (ADR-0035, `scored.py`, `@AC-alert-9`), with stakes set or
+on `once-daily`. After judging, a run remembers the links it scored as irrelevant: `Skip`, or
+below `min_relevance_score`. One marked for a stake is remembered only once it was judged.
+Later runs drop those links before scoring and log how many, while the fingerprint kept with
+them is the same: a SHA-256 of the resolved profile, the stakes watched, the provider and
+scoring model, and `min_relevance_score`. A change to any of them scores the articles afresh.
+An article the model did not score is not remembered, nor is a relevant one left out for lack
+of room. A dry run drops known links and remembers none. The memory lasts 30 days, or
+`retention_days` if less; a store that cannot keep it scores again, and failing to write it
+is a warning.
 
 ### 2.7 Reporting (`report/`)
 
@@ -1072,6 +1371,21 @@ an ownership conflict, or a build in which no pending article could be extracted
 writing whatever the store already supports). It logs `Knowledge base build finished in N s`
 on exit.
 
+<!-- AMENDED: AMEND-2026-12-29-09 -->
+**What the reader has at stake** (ADR-0036). With a recorded impact, `kb build` also writes
+`stakes/<slug>.md` for each stake that has one, those since removed included: its impacts
+newest first, each with its day, level, effect, quote and articles, and later reports of the
+same event under it (`@AC-coverage-8`). The index lists these pages first, under *At stake*. No
+model is called for them, they show nothing of a stake but its name, and `read_page` serves
+them like any page. Without a recorded impact nothing changes.
+
+**A question that names a stake** (`@AC-coverage-9`), by its whole name and ignoring case, is
+searched for with what the stake depends on as well. Code adds the stake's `depends_on` to the
+search terms, with a plan, without one, and when planning fails. The planning call is given the
+stake's `name`, `about` and `depends_on` as an escaped element, unless the stake has ended, and
+never one the question does not name. Its prompts are otherwise unchanged. As in a run with
+stakes, other libraries then stay at INFO under `--verbose`.
+
 <!-- AMENDED: AMEND-2026-12-01-03 -->
 **Asking** (ADR-0024, `docs/spec/behavior/knowledge-base-asking.feature`) answers a question
 from a selection of the cited articles.
@@ -1159,7 +1473,7 @@ only thing it writes is its usage, to the usage ledger (ADR-0026). `search` and 
 `mcp` extra, §1.2); without it, it logs the install command and exits `1` before loading the
 configuration (`@AC-ask-10`). It then loads the configuration (exit `1` if invalid) and
 serves over **stdio only** until the client disconnects; every log line goes to stderr,
-because stdout carries the protocol. It offers <!-- AMENDED: AMEND-2026-12-18-01 --> four tools, each annotated read-only and
+because stdout carries the protocol. It offers <!-- AMENDED: AMEND-2026-12-29-10 --> five tools, each annotated read-only and
 non-destructive, each described as returning third-party text to be treated as data:
 
 | Tool | Arguments | Returns | Model |
@@ -1168,6 +1482,7 @@ non-destructive, each described as returning third-party text to be treated as d
 | `read_page` | `path` | `path` and `markdown`: the page exactly as `kb build` writes it | none |
 | `ask` | `question` | `status` (`answered`, `nothing` or `unanswered`), `message`, `sentences` (`text`, `sources`), <!-- AMENDED: AMEND-2026-12-17-08 --> `sections` (`heading`, `sentences`), `suggestions` (`text`, `sources`), `figures` (`articles`, `earliest`, `latest`, `by_area`, `no_area`, `missing_areas`, `topics`, `text`; `null` unless answered) and `sources` (`number`, `title`, `link`, `source`, `delivered`, `was_delivered`, `areas`), numbered as `kb ask` prints them | a planning call and one answer at most |
 | `trends` | `since_days`, `about`, `area`, `limit` | what `kb trends` prints, as data (below) <!-- AMENDED: AMEND-2026-12-17-05 --> | none |
+| `impact` | `stake`, `since_days`, `near_misses` | what `dailyscout impact` prints (§2.1), as data: the impacts per stake or the articles set aside, and `checked`, the coverage statement; of a stake, its name alone (`@AC-coverage-10`). It needs no built knowledge base <!-- AMENDED: AMEND-2026-12-29-10 --> | none |
 
 They return what selection, `kb build` and `kb ask` produce for the same request
 (`@AC-ask-8`). **Read-only by construction** (`@AC-ask-9`): each call opens the store, reads
@@ -1222,10 +1537,13 @@ schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
 | Interface | Method | Signature |
 |---|---|---|
 | `SourceAdapter` | `fetch` | `(config: dict[str, Any]) -> list[NewsArticle]` |
+| `SourceAdapter` | `checks` | `() -> list[SourceCheck]`; not abstract (ADR-0036) <!-- AMENDED: AMEND-2026-12-30-02 --> |
 | `LLMAdapter` | `filter_and_categorize` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
 | `LLMAdapter` | `generate_summaries` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
 | `LLMAdapter` | `extract_mentions` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[ArticleMentions]`; not abstract (ADR-0023) |
 | `LLMAdapter` | `answer_question` | `(question: str, articles: list[NewsArticle], config: dict[str, Any]) -> KBAnswer`; not abstract (ADR-0024) |
+| `LLMAdapter` | `assess_impact` | `(articles: list[NewsArticle], stakes: list[Stake], earlier: list[Impact], config: dict[str, Any]) -> list[Impact]`; not abstract (ADR-0034) <!-- AMENDED: AMEND-2026-12-30-02 --> |
+| `DeliveryAdapter` | `supports_briefing`, `format_briefing` | `() -> bool`, `(briefing: Briefing) -> Any`; not abstract (ADR-0035) <!-- AMENDED: AMEND-2026-12-30-02 --> |
 | `DeliveryAdapter` | `format_message` | `(articles: list[NewsArticle]) -> Any` |
 | `DeliveryAdapter` | `deliver` | `(message: Any) -> bool` |
 | `ArticleStore` | `open` | `(config: dict[str, Any]) -> None` |
@@ -1235,6 +1553,7 @@ schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
 | `ArticleStore` | `prune` | `(older_than: datetime) -> int` |
 | `ArticleStore` | `close` | `() -> None` |
 | `ArticleStore` | `kb_pending`, `kb_pending_count`, `kb_record_build`, `kb_snapshot` | see `api-contracts.md` §3.5; not abstract (ADR-0023) |
+| `ArticleStore` | `supports_impact` and the impact, coverage and scored-link methods | see `api-contracts.md` §3.5; not abstract (ADR-0034) <!-- AMENDED: AMEND-2026-12-30-02 --> |
 | *each of the four* | `from_env` | classmethod `() -> Self`; default `cls()` |
 
 Adapters are resolved through registries with lazy built-in registration and entry-point
@@ -1295,9 +1614,9 @@ delivery does not silently lose stories nobody read.
 <!-- AMENDED: AMEND-2026-12-04-07 -->
 Retention defaults to **365 days** (`retention_days`; 90 before ADR-0027) and the location (`store_path`) to
 `$XDG_DATA_HOME/dailyscout/articles.db`, falling back to `~/.local/share/dailyscout/articles.db`
-on every platform. Pruning runs automatically after a successful delivery, and after every
-weekly or monthly run that ends without error, whether or not it delivered; a pruning
-failure is logged and does not fail the run.
+on every platform. Pruning runs automatically after a successful delivery, and, on any
+schedule but `daily`, <!-- AMENDED: AMEND-2026-12-30-02 --> after every run that ends without error, whether or not it
+delivered; a pruning failure is logged and does not fail the run.
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 A store that cannot be opened **fails the run** before anything is fetched, naming the store.
@@ -1307,8 +1626,8 @@ run logs an error naming the store and warning that those articles may be delive
 and exits `1`.
 
 Concurrent runs against one store are not supported: this is a scheduled single-tenant tool.
-<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16, AMEND-2026-12-17-01 -->
-A schema version is recorded from the first release. The current version is **7**: opening
+<!-- AMENDED: AMEND-2026-11-30-02, AMEND-2026-12-03-03, AMEND-2026-12-04-03, AMEND-2026-12-04-07, AMEND-2026-12-04-16, AMEND-2026-12-17-01, AMEND-2026-12-25-01 -->
+A schema version is recorded from the first release. The current version is **8**: opening
 an older file migrates it in place by adding the tables of every later version, the
 `text` column to delivered and collected articles, the ledger's `kind` and `unit`, the
 citations' `region` and `delivered` and the collected articles' `kept_only`, and by
@@ -1354,8 +1673,25 @@ For scheduled delivery (ADR-0025) the store also keeps **collected articles**, w
 field a delivered one has and the time of collection, and a **delivery log** with one row per
 delivery, including an empty one that closed a period with nothing to send. Collected
 articles are pruned by `retention_days` like delivered ones; the delivery log is pruned too,
-except its latest row, so a schedule never forgets its last delivery. A weekly or monthly
-`run` writes and reads them (§2.6).
+except its latest row, so a schedule never forgets its last delivery. A `run` on any schedule
+but `daily` <!-- AMENDED: AMEND-2026-12-30-02 --> writes and reads them (§2.6).
+
+<!-- AMENDED: AMEND-2026-12-25-01 -->
+Since version 8 the store can hold what a run found and looked at for the reader's stakes:
+
+- **impacts** (ADR-0034), each with its articles, whether its quote was confirmed, the
+  earlier impact it repeats, and when and how the reader was told (ADR-0035). One that
+  repeats another is never returned as untold, even once the other has been pruned;
+- **what became of each article marked for a stake:** an impact, set aside with its reason,
+  or not judged yet. The whole article is kept only while it waits to be judged;
+- **coverage** (ADR-0036), one record per run: the sources asked and the counts;
+- **links scored as irrelevant,** each with a fingerprint of what it was judged by
+  (ADR-0035), forgotten after 30 days.
+
+Recording that the reader was told also records those articles as delivered, in one
+transaction, and leaves the delivery log alone, so an alert never makes a digest less due.
+All of it is pruned by `retention_days` and not counted in `prune()`'s result. Nothing is
+written to these tables unless a caller asks for it.
 
 ## 5. Security Specification
 
@@ -1576,10 +1912,29 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.140 | 2026-12-30 | AMEND-2026-12-30-03: api-contracts §5 — version 0.9.0 (no technical-spec section changed). |
+| 1.139 | 2026-12-30 | AMEND-2026-12-30-02: CHANGE-0018 delivered — impact on what the reader has at stake; spec audited (§1, §1.2, §2.3, §3.2, §4.3). |
+| 1.138 | 2026-12-30 | AMEND-2026-12-30-01: §2.3, §2.4, §2.5, §2.6 — corrections after a review of M13 (#632). |
+| 1.137 | 2026-12-29 | AMEND-2026-12-29-11: (CHANGE-0018): §2.4 — `scripts/eval_impact.py`. |
+| 1.136 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §2.8 — the MCP `impact` tool. |
+| 1.135 | 2026-12-29 | AMEND-2026-12-29-09: (CHANGE-0018): §2.8 — stake pages, and questions that name a stake. |
+| 1.134 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §2.1 — `dailyscout impact`. |
+| 1.133 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §2.2, §2.6 — the coverage statement and the quiet note. |
+| 1.132 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §2.3 — sources report what answered. |
+| 1.131 | 2026-12-29 | AMEND-2026-12-29-05: (CHANGE-0018): §2.6 — an article is not scored twice. |
+| 1.130 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2.2, §2.6 — the `once-daily` schedule. |
+| 1.129 | 2026-12-29 | AMEND-2026-12-29-03: (CHANGE-0018): §2.2, §2.6 — alerts. |
 | 1.128 | 2026-12-29 | AMEND-2026-12-29-02: api-contracts §5 — version 0.8.3 (no technical-spec section changed). |
 | 1.127 | 2026-12-29 | AMEND-2026-12-29-01: §2.2, §2.4, §6, §7 — current default models, tool calls forced or asked for, an unscored run says so. |
+| 1.126 | 2026-12-27 | AMEND-2026-12-27-04: (CHANGE-0018): §2.5, §2.6 — a digest opens with the impacts not told yet. |
+| 1.125 | 2026-12-27 | AMEND-2026-12-27-03: (CHANGE-0018): §2.5 — briefings in the four delivery adapters. |
 | 1.124 | 2026-12-27 | AMEND-2026-12-27-02: api-contracts §5 — version 0.8.2 (no technical-spec section changed). |
 | 1.123 | 2026-12-27 | AMEND-2026-12-27-01: §2.1, §5 — a webhook's address never reaches the log; what `--verbose` can hold. |
+| 1.122 | 2026-12-25 | AMEND-2026-12-25-05: (CHANGE-0018): §2.6 — a run judges marked articles and records impacts. |
+| 1.121 | 2026-12-25 | AMEND-2026-12-25-04: (CHANGE-0018): §2.4 — `assess_impact` and the evidence check. |
+| 1.120 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §2.4 — scoring marks stakes. |
+| 1.119 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2.2 — `stakes` and `impact_max_per_run`. |
+| 1.118 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §4.3 — schema version 8: impacts, coverage and scored links. |
 | 1.117 | 2026-12-18 | AMEND-2026-12-18-03: api-contracts §5 — version 0.8.1 (no technical-spec section changed). |
 | 1.116 | 2026-12-18 | AMEND-2026-12-18-02: api-contracts §5 — version 0.8.0 (no technical-spec section changed). |
 | 1.115 | 2026-12-18 | AMEND-2026-12-18-01: CHANGE-0017 delivered — a research assistant; spec audited (§1, §2.1, §2.4, §2.8, §4.3). |

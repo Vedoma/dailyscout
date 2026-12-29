@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.68 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.77 | **Status:** Draft | **Last Updated:** 2026-12-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -35,8 +35,8 @@ not exist is an error** (exit `1`, naming the path).
 
 | Code | Meaning |
 |---|---|
-| `0` | Digest delivered, or `--dry-run` completed |
-| `1` | Invalid configuration or JSON; unknown adapter or store name; missing credential; store cannot be opened; no articles fetched; every fetched article already delivered; nothing survived filtering; `deliver()` returned `False`; or the digest was delivered but could not be recorded |
+| `0` | Digest or alert delivered, or `--dry-run` completed; with stakes, also a run that looked and found nothing for the reader (ADR-0036) |
+| `1` | Invalid configuration or JSON; unknown adapter or store name; missing credential; store cannot be opened; no articles fetched; every fetched article already delivered; nothing survived filtering; `deliver()` returned `False`; an alert was refused, even when the digest was delivered; or a digest or an alert was delivered but could not be recorded |
 | `2` | Command-line usage error (reported by Click) |
 
 An uncaught exception prints a traceback and **also** exits `1`, so the exit code alone does
@@ -46,6 +46,14 @@ not distinguish a handled failure from a crash. A missing credential raises
 **Stdout contract (dry-run only):** a header line
 `[dry-run] {n} articles passed filtering:` followed by one `  [{category}] {title}` line per
 article. Everything else goes to the logger on stderr.
+<!-- AMENDED: AMEND-2026-12-29-03 --> With stakes, lines starting `[dry-run]` before it say which impacts were
+found, which would be sent now as an alert and to which platform, and how many would open the
+digest or wait for the next one (ADR-0035), <!-- AMENDED: AMEND-2026-12-29-07 --> and what was checked (ADR-0036).
+
+**With stakes set,** *no articles fetched*, *already delivered* and *nothing survived filtering*
+are not failures (ADR-0036). A run exits `1` instead when it could not look: when no source
+answered, when there were new articles and the model scored none of them, <!-- AMENDED: AMEND-2026-12-30-01 --> or when it judged
+none of those that may concern a stake.
 
 ### `dailyscout init`
 
@@ -97,6 +105,22 @@ success — **including an empty period**, since
 "nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
 parsed, the configuration is invalid or not valid JSON, the `store` name is unknown, or the
 store cannot be opened or read — each as a one-line error naming the cause.
+
+### `dailyscout impact`
+
+<!-- AMENDED: AMEND-2026-12-29-08 -->
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--stake` | string | *(all)* | Only this stake, ignoring case; it may have ended or been removed |
+| `--since` | period | `90d` | How far back: `30d`, `12w`, `6m` |
+| `--near-misses` | flag | `false` | List instead the articles set aside, each with its reason |
+| `--format` | `text` \| `markdown` | `text` | Plain text, or Markdown to keep |
+| `--config` | path string | `None` | Config file to load |
+
+Prints the impacts recorded for the reader's stakes, and what was checked (ADR-0036). Calls no
+model, contacts nothing and writes nothing. Exits `0` with or without results, and `1` for a
+stake that is neither set nor recorded, naming those that are, for an invalid configuration, or
+for a store that cannot be read or keeps no impacts.
 
 ### `dailyscout discover`
 
@@ -222,6 +246,7 @@ client disconnects. Logs go to stderr. Its tools are a public contract:
 | `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "was_delivered", "statements": [{"organisation", "statement"}], "themes", "topics": [{"topic", "statement"}], "places": [{"place", "statement"}], "areas", "summary", "reason"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 | `read_page` | `path: str` | `{"path", "markdown"}` |
 | `trends` | `since_days: int` (1–3650, default 90), `about: str \| null`, `area: str \| null`, `limit: int` (1–100, default 15) | `{"since_days", "about", "area", "articles_counted", "topics": [{"name", "recent", "earlier", "rise", "latest": [{"title", "link", "source", "date", "delivered"}]}], "organisations": [...]}` <!-- AMENDED: AMEND-2026-12-17-05 --> |
+| `impact` | `stake: str \| null`, `since_days: int` (1–3650, default 90), `near_misses: bool` (default `false`) | `{"since", "until", "stakes": [{"stake", "impacts": [{"date", "level": "direct" \| "possible", "confirmed", "effect", "quote", "articles": [{"title", "source", "link"}], "other_reports": [{"date", "articles"}]}]}], "near_misses": [{"date", "stakes", "article", "reason"}] \| null, "checked"}` <!-- AMENDED: AMEND-2026-12-29-10 --> |
 | `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sections": [{"heading", "sentences": [{"text", "sources"}]}], "suggestions": [{"text", "sources"}], "figures": {"articles", "earliest", "latest", "by_area": [{"area", "articles"}], "no_area", "missing_areas", "topics": [{"topic", "articles"}], "text"} \| null, "sources": [{"number", "title", "link", "source", "delivered", "was_delivered", "areas"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 
 `link` is `null` unless it is `http(s)`; `source`, `summary` and `reason` may be `null`;
@@ -267,13 +292,18 @@ Unknown top-level keys warn rather than fail.
 | `kb_scope` | string | `"delivered"` | What the knowledge base learns from: `"delivered"` articles, or every relevant one a run scored, `"kept"` (ADR-0031) <!-- AMENDED: AMEND-2026-12-17-03 --> |
 | `kb_ask_max_articles` | int | `30` | Most articles one question to the knowledge base sends to the model; ≥ 1 (ADR-0024; 20 before ADR-0032) <!-- AMENDED: AMEND-2026-12-17-07 --> |
 | `kb_ask_plan` | bool | `true` | Whether one small call plans the search before a question is answered (ADR-0032) <!-- AMENDED: AMEND-2026-12-17-06 --> |
-| `delivery_schedule` | string | `"daily"` | When a run delivers: `daily` (every run), `weekly` or `monthly` (ADR-0025) |
+| `delivery_schedule` | string | `"daily"` | When a run delivers: `daily` (every run), `once-daily` (one digest a day, however often it runs; ADR-0035) <!-- AMENDED: AMEND-2026-12-29-04 -->, `weekly` or `monthly` (ADR-0025) |
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday` (ADR-0025) |
 | `delivery_day` | int | `1` | The day of the month of a monthly delivery; 1–28 (ADR-0025) |
-| `collect_max_per_run` | int | `30` | Most relevant articles a weekly or monthly run collects; ≥ 1 (ADR-0025) |
+| `delivery_hour` | int | `0` | The hour of a once-daily delivery, in UTC; 0–23 (ADR-0035) <!-- AMENDED: AMEND-2026-12-29-04 --> |
+| `collect_max_per_run` | int | `30` | Most relevant articles a run collects on any schedule but `daily`; ≥ 1 (ADR-0025) |
 | `youtube_video_analysis` | bool | `false` | Watch relevant YouTube videos with a Gemini model (ADR-0027) |
 | `youtube_video_model` | string | *(absent)* | The Gemini model that watches them; required when analysis is on (ADR-0027) |
 | `youtube_max_videos_per_run` | int | `3` | Most videos watched per run; ≥ 1 (ADR-0027) |
+| `stakes` | list or string | *(absent)* | What the reader has at stake: at most 10 of `{"name", "about", "depends_on", "changes_if", "until"}`, or the path of a JSON file holding that list. `name` (≤ 60 characters, unique) and `about` (≤ 300) are required; `depends_on` and `changes_if` are lists of at most 10 strings (≤ 80); `until` is a `YYYY-MM-DD` date. Unknown fields are errors (ADR-0034) <!-- AMENDED: AMEND-2026-12-25-02 --> |
+| `impact_max_per_run` | int | `20` | Most articles one run judges against the stakes; ≥ 1 (ADR-0034) <!-- AMENDED: AMEND-2026-12-25-02 --> |
+| `alerts` | object | *(absent; as below)* | What may interrupt the reader: `max_per_day` (int, 0–20 impacts in any 24 hours, default 3; 0 sends none) and `delivery_platform` (a registered adapter, default the digest's). Inert without `stakes`. Unknown fields are errors (ADR-0035) <!-- AMENDED: AMEND-2026-12-29-03 --> |
+| `quiet_note` | bool | `true` | Whether an empty digest is replaced by a note of what was checked. Inert without `stakes`; a note that Daily Scout could not check is always sent (ADR-0036) <!-- AMENDED: AMEND-2026-12-29-07 --> |
 | `x` | object | *(absent)* | The X source: `accounts` (`[{"username", "id"}]`), `include_replies`, `include_reposts` (bool, default `false`), `max_posts_per_run` (int ≥ 1, default 100), `monthly_budget` (number ≥ 0, needs `prices.sources.x.post_read`). Unknown fields are errors (ADR-0028) |
 | `papers` | object | *(absent)* | Research papers: `disciplines` (list of ids, required and non-empty with `papers` among the sources; the ids are this contract, the catalogs serving them are not), `max_per_run` (int ≥ 1, default 200), `contact_email` (string, sent to Crossref only). Unknown fields and unknown ids are errors (ADR-0030) |
 | `prices` | object | *(absent)* | The reader's prices: `currency` (three letters, default `USD`), `models` (`{name: {"input": n, "output": n}}`, per million tokens, ≥ 0) and `sources` (`{name: {unit: n}}`, per unit, ≥ 0; ADR-0028). Unknown fields are errors (ADR-0026) |
@@ -314,14 +344,17 @@ def fetch(self, config: dict[str, Any]) -> list[NewsArticle]: ...
 
 Returns articles with source fields populated and LLM fields at their defaults. Implementors
 own recency filtering and within-run deduplication; deduplication across runs is done by the
-pipeline against the article store (§3.5). Implementations: `RSSSource`, `HackerNewsSource`
-and `XSource`, the one paid source (ADR-0028).
+pipeline against the article store (§3.5). Implementations: `RSSSource`, `HackerNewsSource`,
+<!-- AMENDED: AMEND-2026-12-30-02 --> `PapersSource` and `XSource`, the one paid source (ADR-0028).
 
 ```python
 # Paid sources (ADR-0028); not abstract.
 def usage(self) -> dict[str, int]: ...
 def set_budget(self, remaining: float | None, prices: dict[str, float]) -> None: ...
 def parts(self, name: str) -> list[tuple[str, SourceAdapter]]: ...
+
+# Not abstract (ADR-0036); raises NotImplementedError unless overridden.
+def checks(self) -> list[SourceCheck]: ...
 ```
 
 <!-- AMENDED: AMEND-2026-12-04-16 -->
@@ -330,6 +363,8 @@ by default nothing. `set_budget` is called before `fetch` with what is left of t
 monthly budget (`None` without one) and its prices per unit; by default it is ignored, and a
 paid source must not spend past it. `parts` returns the adapter's configured sources by
 name: itself under the given name, or a `CombinedSource`'s listed parts.
+<!-- AMENDED: AMEND-2026-12-29-06 --> `checks` returns one `SourceCheck(name, answered, articles, problem)` for each
+feed, account or catalog the last `fetch` asked (technical-spec §2.3).
 
 ### 3.2 `LLMAdapter`
 
@@ -357,6 +392,10 @@ def answer_question(self, question: str, articles: list[NewsArticle],
 # Not abstract (ADR-0032); raises NotImplementedError unless overridden.
 def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan: ...
 
+# Judging impact (ADR-0034); not abstract.
+def assess_impact(self, articles: list[NewsArticle], stakes: list[Stake],
+                  earlier: list[Impact], config: dict[str, Any]) -> list[Impact]: ...
+
 # Watching a video (ADR-0027); not abstract.
 def describe_video(self, url: str, config: dict[str, Any]) -> str | None: ...
 ```
@@ -368,6 +407,14 @@ characters, areas and a focus area from the seven of ADR-0031, `since_days` from
 or `None`, and a boolean. It raises if the call fails or carries no plan, so asking can fall
 back to the question's own words. The default raises `NotImplementedError` naming the
 adapter; asking then searches without a plan. All four built-in adapters implement it.
+
+<!-- AMENDED: AMEND-2026-12-25-04 -->
+`assess_impact` returns one `Impact` per event and stake, `direct` or `possible`, and one of
+level `none` per article set aside, whose `effect` is the reason and whose `stake` is empty.
+`quote` is set only when it was found in the first of `articles`, and `confirmed` says so.
+`repeats` is the id of a recorded impact in `earlier`. An article in none of them was not
+judged. A failed call is logged, not raised. The default raises `NotImplementedError`
+naming the adapter. All four built-in adapters implement it.
 
 <!-- AMENDED: AMEND-2026-12-04-11 -->
 `describe_video` returns a plain-text account of the public video at `url`, capped at
@@ -419,6 +466,12 @@ count that is not an integer is recorded as missing, never as zero.
 falling back to a truncated description. Implementations: `ClaudeAdapter`, `OpenAIAdapter`,
 `GeminiAdapter`, `LiteLLMAdapter`.
 
+<!-- AMENDED: AMEND-2026-12-25-03 -->
+With `stakes` configured (ADR-0034), `filter_and_categorize` also sets `NewsArticle.stakes`,
+the names of the watched stakes each article may concern, on **every** article it scored,
+returned or not. The built-in adapters all do. An adapter that does not leaves every article
+unmarked, so nothing is judged.
+
 ### 3.3 `DeliveryAdapter`
 
 ```python
@@ -430,6 +483,10 @@ def deliver(self, message: Any) -> bool: ...
 
 # Scheduled delivery (ADR-0025); not abstract.
 def format_period_message(self, articles: list[NewsArticle], title: str) -> Any: ...
+
+# Alerts, digests with impacts and quiet notes (ADR-0035); not abstract.
+def supports_briefing(self) -> bool: ...
+def format_briefing(self, briefing: Briefing) -> Any: ...
 ```
 
 <!-- AMENDED: AMEND-2026-12-03-04 -->
@@ -442,6 +499,14 @@ of their daily heading.
 adapters narrow it to `dict[str, Any]` and `EmailAdapter` to `MIMEMultipart`. `deliver`
 returns success as a bare `bool`; **no error detail reaches the caller**. Implementations:
 `SlackAdapter`, `TeamsAdapter`, `GoogleChatAdapter`, `EmailAdapter`.
+
+<!-- AMENDED: AMEND-2026-12-27-03 -->
+`format_briefing` formats a `Briefing(title, impacts, articles, coverage)` into a payload for
+`deliver`. `supports_briefing` returns `False` and `format_briefing` raises
+`NotImplementedError` unless overridden; the four built-ins override both. An implementation
+shows every impact with its stake, its level in words, its effect, its quote when it has one,
+and every article with its link, and escapes every field. Neither is called unless stakes are
+set, so an adapter written before them is called as before.
 
 ### 3.4 Registration
 
@@ -532,6 +597,23 @@ def record_kept(self, articles: list[NewsArticle], at: datetime | None = None) -
 def record_usage(self, command: str, usage: dict[str, ModelUsage], at: datetime | None = None) -> None: ...
 def usage_between(self, start: datetime, end: datetime) -> list[UsageEntry]: ...
 def record_source_usage(self, command: str, source: str, units: dict[str, int], at: datetime | None = None) -> None: ...
+
+# Impact on the reader's stakes (ADR-0034, ADR-0035, ADR-0036); not abstract.
+def supports_impact(self) -> bool: ...
+def record_impacts(self, impacts: list[Impact], checks: list[ImpactCheck], at: datetime | None = None) -> list[Impact]: ...
+def impacts_between(self, start: datetime, end: datetime, stake: str | None = None) -> list[Impact]: ...
+def untold_impacts(self) -> list[Impact]: ...
+def record_told(self, ids: list[int], by: str, articles: list[NewsArticle], at: datetime | None = None) -> None: ...
+def told_since(self, start: datetime, by: str = "alert") -> int: ...
+def checks_between(self, start: datetime, end: datetime, outcome: str) -> list[ImpactCheck]: ...
+def pending_checks(self) -> list[ImpactCheck]: ...
+def judged_links(self, links: list[str]) -> set[str]: ...
+def record_coverage(self, coverage: Coverage) -> None: ...
+def coverage_between(self, start: datetime, end: datetime) -> list[Coverage]: ...
+
+# Links scored as irrelevant (ADR-0035); not abstract.
+def remember_scored(self, links: list[str], fingerprint: str, at: datetime | None = None) -> None: ...
+def scored_links(self, links: list[str], fingerprint: str) -> set[str]: ...
 ```
 
 <!-- AMENDED: AMEND-2026-12-04-03 -->
@@ -576,12 +658,30 @@ questions, from the knowledge-base statements alone.
 <!-- AMENDED: AMEND-2026-12-03-03 -->
 `supports_collection` returns `False` unless overridden, and the other collection methods
 raise `NotImplementedError` naming the store, so a store written before them keeps working
-and a weekly or monthly schedule can refuse it before fetching. `collected_since(start)`
+and any schedule but `daily` <!-- AMENDED: AMEND-2026-12-30-02 --> can refuse it before fetching. `collected_since(start)`
 returns the articles collected after `start` and never delivered, one per link, highest score
 first, then earliest collected, then by link. `collected_between` returns everything collected
 in `[start, end)`, delivered or not. `last_delivery_at` is the latest delivery, empty or not,
 or `None`; `record_delivery` and `record_empty_delivery` both add to it. Times default to now
 and are compared in UTC.
+
+<!-- AMENDED: AMEND-2026-12-25-01 -->
+`supports_impact` returns `False` unless overridden, and the impact methods raise
+`NotImplementedError` naming the store, so a store written before them keeps working and a
+configuration with stakes can refuse it before fetching. `record_impacts` records a run's
+impacts and checks in one transaction and returns the impacts with their ids; a check
+replaces an earlier one of the same link. `impacts_between` returns the newest first, and
+`untold_impacts` the oldest first, without those that repeat an earlier impact.
+`record_told` marks impacts told by `alert` or `digest` and records `articles` as delivered,
+without adding to the delivery log; an impact already told keeps its first record, <!-- AMENDED: AMEND-2026-12-30-01 --> as does an
+article already delivered. `record_impacts` turns the untold impact named by a new one's
+`replaces` into a report of it.
+`told_since` counts them. `checks_between` takes one of `CHECK_OUTCOMES`: `impact`, `aside`,
+`pending`. `pending_checks` returns each waiting article whole. <!-- AMENDED: AMEND-2026-12-25-05 --> One recorded as
+`pending` again keeps the time it was first, so that a run can stop trying it.
+`remember_scored` and `scored_links` remember nothing by default, so a store without them
+scores an article again, as before. `Impact`, `ImpactCheck`, `Coverage` and `SourceCheck`
+live in `dailyscout.models`.
 
 Remembers what has been delivered (ADR-0011). `open()` and `record_delivery()` raise
 `StoreError`, naming the store; the read methods let the backend's own errors (for SQLite,
@@ -591,7 +691,9 @@ Remembers what has been delivered (ADR-0011). `open()` and `record_delivery()` r
 
 Rendered output is part of the observable contract; Slack and Teams are pinned by syrupy
 snapshots (`tests/__snapshots__/*.ambr`, five scenarios each, frozen clock
-`2026-01-01 12:00:00`). Google Chat and Email have **no snapshot coverage**.
+`2026-01-01 12:00:00`). Google Chat and Email digests have **no snapshot coverage**.
+<!-- AMENDED: AMEND-2026-12-27-03 --> A briefing is pinned on all four: an alert, a digest with impacts, a
+quiet note, and hostile text in every field.
 
 <!-- AMENDED: AMEND-2026-11-29-03 -->
 Every adapter emits the source URL of each article whose link is `http(s)` — Slack
@@ -609,6 +711,7 @@ in the message.
 
 ## 5. Compatibility Notes
 
+<!-- AMENDED: AMEND-2026-12-30-03 -->
 <!-- AMENDED: AMEND-2026-12-29-02 -->
 <!-- AMENDED: AMEND-2026-12-27-02 -->
 <!-- AMENDED: AMEND-2026-12-18-03 -->
@@ -634,16 +737,30 @@ group names; the MCP server's tool names, arguments and result fields (§1). Not
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
-`dailyscout.__version__`, currently `0.8.3`; 0.5.0 was the first release under this rule.
+`dailyscout.__version__`, currently `0.9.0`; 0.5.0 was the first release under this rule.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.77 | 2026-12-30 | AMEND-2026-12-30-03: §5 — the package version is 0.9.0. |
+| 1.76 | 2026-12-30 | AMEND-2026-12-30-02: §3.1, §3.5 — wording corrected in the CHANGE-0018 audit. |
+| 1.75 | 2026-12-30 | AMEND-2026-12-30-01: §1, §3.5 — `other_reports`; an article delivered before keeps its record (#632). |
+| 1.74 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §1 — the MCP `impact` tool. |
+| 1.73 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §1 — `dailyscout impact`. |
+| 1.72 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §1 — exit codes and the dry run with stakes; §2 — `quiet_note`. |
+| 1.71 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §3.1 — `checks`. |
+| 1.70 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2 — `once-daily` and `delivery_hour`. |
+| 1.69 | 2026-12-29 | AMEND-2026-12-29-03: (CHANGE-0018): §1 — what a dry run says of impacts and alerts; §2 — `alerts`. |
 | 1.68 | 2026-12-29 | AMEND-2026-12-29-02: §5 — the package version is 0.8.3. |
 | 1.67 | 2026-12-29 | AMEND-2026-12-29-01: §2 — `model` defaults to the provider's own current model. |
+| 1.66 | 2026-12-27 | AMEND-2026-12-27-03: (CHANGE-0018): §3.3, §4 — `supports_briefing` and `format_briefing`. |
 | 1.65 | 2026-12-27 | AMEND-2026-12-27-02: §5 — the package version is 0.8.2. |
+| 1.64 | 2026-12-25 | AMEND-2026-12-25-04: (CHANGE-0018): §3.2 — `assess_impact`. |
+| 1.63 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §3.2 — `NewsArticle.stakes` set while scoring. |
+| 1.62 | 2026-12-25 | AMEND-2026-12-25-02: (CHANGE-0018): §2 — `stakes` and `impact_max_per_run`. |
+| 1.61 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §3.5 — the store's impact and scored-link methods. |
 | 1.60 | 2026-12-18 | AMEND-2026-12-18-03: §5 — the package version is 0.8.1. |
 | 1.59 | 2026-12-18 | AMEND-2026-12-18-02: §5 — the package version is 0.8.0. |
 | 1.58 | 2026-12-17 | AMEND-2026-12-17-10: (CHANGE-0017): §2 adds `feed_collections`. |

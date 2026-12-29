@@ -39,7 +39,7 @@ SPEC = (ROOT / "docs/spec/technical-spec.md").read_text()
 CONTRACTS = (ROOT / "docs/spec/api-contracts.md").read_text()
 DATA_MODEL = (ROOT / "docs/spec/data-model.md").read_text()
 
-NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine"}
+NUMBER_WORDS = {2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
 
 
 def test_defaults_table_lists_exactly_the_default_keys():
@@ -182,6 +182,11 @@ def test_every_built_in_adapter_name_appears_in_the_spec(registry):
         "Two source implementations ship",  # x (CHANGE-0013)
         "Sole implementation: `RSSSource`",  # three sources (CHANGE-0013)
         "with eight commands, one of them an alias and one a group",  # prices (CHANGE-0014)
+        "Group `dailyscout` with nine commands",  # impact (CHANGE-0018)
+        '| `model` | `"claude-sonnet-4-20250514"` |',  # retired (#616)
+        "The Claude adapter allows 4000 output tokens",  # 16,000 (#617)
+        "no run\ncalls it yet",  # digests are briefings (CHANGE-0018)
+        "Recorded impacts are not yet shown in a digest",  # they are (CHANGE-0018)
         "**No price is bundled or fetched.**",  # prices suggest (CHANGE-0014)
         "exit 1; on YouTube the message suggests",  # exact host match (#439)
         "reads no credential variable itself (it only defaults",  # LITELLM_LOG (#454)

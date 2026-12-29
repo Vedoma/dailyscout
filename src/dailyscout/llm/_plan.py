@@ -13,12 +13,15 @@ are selected, never add one.
 from __future__ import annotations
 
 import logging
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from ..helpers import _call_with_retry
 from ..kb.areas import AREAS
+from ..models import Stake
+from ..stakes import named_stakes
 from ._answer import QUESTION_NOTICE, check_question
+from ._mark import stake_xml
 from ._shared import _escape, _ignore
 from .base import QuestionPlan
 
@@ -51,6 +54,21 @@ PLAN_SYSTEM = (
 )
 
 
+#: Added only when the question names something the reader has at stake.
+STAKES_NOTICE = (
+    "The question names something the reader has at stake. The <stake> elements say "
+    "what it is and what it depends on: give search terms for those as well."
+)
+
+
+def build_plan_system(stakes: Sequence[Stake]) -> str:
+    """The system prompt, still ending with the notice about the question."""
+    if not stakes:
+        return PLAN_SYSTEM
+    planning = PLAN_SYSTEM.removesuffix(QUESTION_NOTICE)
+    return f"{planning}{STAKES_NOTICE}\n\n{QUESTION_NOTICE}"
+
+
 def tool_parameters() -> dict[str, Any]:
     """The tool's JSON schema."""
     return {
@@ -75,35 +93,41 @@ def tool_parameters() -> dict[str, Any]:
     }
 
 
-def format_prompt(question: str) -> str:
-    """The question as an escaped ``<question>`` element."""
-    return f"Call the {TOOL_NAME} tool.\n\n<question>{_escape(question)}</question>"
+def format_prompt(question: str, stakes: Sequence[Stake] = ()) -> str:
+    """The question as an escaped element, then each stake it names as one."""
+    parts = [f"Call the {TOOL_NAME} tool.", f"<question>{_escape(question)}</question>"]
+    return "\n\n".join(
+        [*parts, *(stake_xml(n, stake) for n, stake in enumerate(stakes, 1))]
+    )
 
 
-def apply_plan(raw: Any) -> QuestionPlan:
-    """Validate the model's plan field by field; anything invalid is dropped and logged."""
+def apply_plan(raw: Any, private: bool = False) -> QuestionPlan:
+    """Validate the model's plan field by field; anything invalid is dropped and logged.
+
+    With *private*, when the prompt described a stake, without what it held.
+    """
     plan = QuestionPlan()
     if not isinstance(raw, dict):
-        _ignore("plan", raw, "not an object")
+        _ignore("plan", raw, "not an object", private)
         return plan
     terms = raw.get("terms")
     seen: set[str] = set()
     for term in terms if isinstance(terms, list) else []:
         text = " ".join(term.split()) if isinstance(term, str) else ""
         if not 0 < len(text) <= MAX_TERM:
-            _ignore("plan", term, "search term missing or too long")
+            _ignore("plan", term, "search term missing or too long", private)
             continue
         if text.casefold() in seen:
             continue
         if len(plan.terms) == MAX_TERMS:
-            _ignore("plan", term, f"more than {MAX_TERMS} search terms")
+            _ignore("plan", term, f"more than {MAX_TERMS} search terms", private)
             continue
         seen.add(text.casefold())
         plan.terms.append(text)
     areas = raw.get("areas")
     for area in areas if isinstance(areas, list) else []:
         if area not in AREAS:
-            _ignore("plan", area, "not one of the areas")
+            _ignore("plan", area, "not one of the areas", private)
         elif area not in plan.areas:
             plan.areas.append(area)
     focus = raw.get("focus_area")
@@ -111,7 +135,7 @@ def apply_plan(raw: Any) -> QuestionPlan:
         if focus in AREAS:
             plan.focus_area = focus
         else:
-            _ignore("plan", focus, "focus area not one of the areas")
+            _ignore("plan", focus, "focus area not one of the areas", private)
     days = raw.get("since_days")
     if days not in (None, 0):
         if (
@@ -121,7 +145,12 @@ def apply_plan(raw: Any) -> QuestionPlan:
         ):
             plan.since_days = days
         else:
-            _ignore("plan", days, f"since_days not a whole number from 1 to {MAX_DAYS}")
+            _ignore(
+                "plan",
+                days,
+                f"since_days not a whole number from 1 to {MAX_DAYS}",
+                private,
+            )
     plan.wants_suggestions = raw.get("wants_suggestions") is True
     return plan
 
@@ -143,17 +172,19 @@ def plan_with(
     """
     question = check_question(question)
     max_attempts: int = config.get("retry_max_attempts", 3)
-    prompt = format_prompt(question)
+    # Only a stake the question names is sent, and none that has ended (ADR-0036).
+    stakes, _ = named_stakes(question, config)
+    system, prompt = build_plan_system(stakes), format_prompt(question, stakes)
 
     def _call() -> Any:
-        return request(PLAN_SYSTEM, prompt, model)
+        return request(system, prompt, model)
 
     response = _call_with_retry(_call, max_attempts=max_attempts)
     record(model, response)
     tool_input = parse(response)
     if not tool_input:
         raise RuntimeError("The model's response carried no plan.")
-    plan = apply_plan(tool_input)
+    plan = apply_plan(tool_input, private=bool(stakes))
     logger.info(
         "Planned the search: %d term(s), areas %s%s%s",
         len(plan.terms),

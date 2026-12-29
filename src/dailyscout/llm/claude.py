@@ -15,8 +15,10 @@ from anthropic import Anthropic
 
 from ..default_models import DEFAULT_MODELS
 from ..helpers import _call_with_retry
-from ..models import NewsArticle
-from . import _answer, _extract, _plan
+from ..models import Impact, NewsArticle, Stake
+from ..stakes import resolve_stakes
+from . import _answer, _extract, _impact, _plan
+from ._mark import with_marks, with_stakes
 from ._shared import (
     apply_scores_to_batch,
     apply_summaries,
@@ -165,6 +167,12 @@ class ClaudeAdapter(LLMAdapter):
         top_n: int = config.get("top_n_stories", 10)
         sleep_s: float = config.get("batch_sleep_seconds", 1.0)
 
+        stakes, _ = resolve_stakes(config)
+        system = with_stakes(build_filter_system(config), stakes)
+        tool = {
+            **_FILTER_TOOL,
+            "input_schema": with_marks(_FILTER_TOOL["input_schema"], stakes),
+        }
         filtered: list[NewsArticle] = []
 
         for i in range(0, len(articles), batch_size):
@@ -178,9 +186,7 @@ class ClaudeAdapter(LLMAdapter):
             try:
 
                 def _make_call(p=prompt, m=model):
-                    return self._call_tool(
-                        m, build_filter_system(config), _FILTER_TOOL, p
-                    )
+                    return self._call_tool(m, system, tool, p)
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
                 self._record_response_usage(model, response)
@@ -200,7 +206,7 @@ class ClaudeAdapter(LLMAdapter):
 
                 filtered.extend(
                     apply_scores_to_batch(
-                        batch, tool_input.get("results", []), min_score
+                        batch, tool_input.get("results", []), min_score, stakes
                     )
                 )
                 time.sleep(sleep_s)
@@ -301,6 +307,41 @@ class ClaudeAdapter(LLMAdapter):
 
         return _extract.extract_in_batches(
             articles, config, model, request, parse, self._record_response_usage
+        )
+
+    def assess_impact(
+        self,
+        articles: list[NewsArticle],
+        stakes: list[Stake],
+        earlier: list[Impact],
+        config: dict[str, Any],
+    ) -> list[Impact]:
+        """Judge impact on the stakes with a forced tool call (ADR-0034)."""
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
+        tool = {
+            "name": _impact.TOOL_NAME,
+            "description": _impact.TOOL_DESCRIPTION,
+            "input_schema": _impact.tool_parameters(),
+        }
+
+        def request(system: str, prompt: str, m: str) -> Any:
+            return self._call_tool(m, system, tool, prompt)
+
+        def parse(response: Any) -> dict[str, Any] | None:
+            for block in response.content:
+                if block.type == "tool_use" and block.name == _impact.TOOL_NAME:
+                    return dict(block.input)
+            return None
+
+        return _impact.assess_in_batches(
+            articles,
+            stakes,
+            earlier,
+            config,
+            model,
+            request,
+            parse,
+            self._record_response_usage,
         )
 
     def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:

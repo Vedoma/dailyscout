@@ -66,7 +66,7 @@ The `SlackAdapter` in `src/dailyscout/delivery/slack.py` is the canonical exampl
 - `format_message` returns a `dict[str, Any]` containing Slack Block Kit JSON.
 - `deliver` makes one HTTP POST with `requests.post` and a 30-second timeout, catches all exceptions, and returns a `bool`.
 - Every article it is given appears in the message, each with its link — articles in an unexpected category go in a final *Other* section.
-- Logging uses `logger.error` on failure — never `raise`.
+- Logging uses `logger.error` on failure — never `raise`. It names the kind of error and leaves out its text: `requests` puts the whole webhook address, which is the secret, in every connection error.
 
 ---
 
@@ -173,7 +173,8 @@ class DiscordAdapter(DeliveryAdapter):
             )
             return False
         except Exception as e:
-            logger.error("Error posting to Discord: %s", e)
+            # Only the kind of error: its text holds the webhook's address.
+            logger.error("Error posting to Discord: %s", type(e).__name__)
             return False
 ```
 
@@ -349,6 +350,41 @@ def test_deliver_returns_false_on_exception(articles):
 
 !!! tip "Test both success and error paths"
     Always write tests that verify `deliver` returns `False` for HTTP errors **and** for network exceptions. The pipeline checks the return value to decide whether to exit with a non-zero status code.
+
+---
+
+## Optional: impacts and alerts
+
+When a reader sets [`stakes`](../reference/configuration.md), Daily Scout has more to say than a list of articles. It then calls two more methods, which you can implement when you want your adapter to work with stakes:
+
+```python
+from dailyscout.models import Briefing
+
+def supports_briefing(self) -> bool:
+    return True
+
+def format_briefing(self, briefing: Briefing) -> dict[str, Any]:
+    lines = [f"**{escape(briefing.title)}**"]
+    for impact in briefing.impacts:
+        level = "Direct impact" if impact.level == "direct" else "Possible impact"
+        lines.append(f"**{escape(impact.stake)}** · {level}: {escape(impact.effect)}")
+        if impact.confirmed and impact.quote:
+            lines.append(f"“{escape(impact.quote)}”")
+        else:
+            lines.append("Unconfirmed: no sentence in the articles supports this.")
+        lines += [f"- {escape(a.title)}: {a.link}" for a in impact.articles]
+    lines += [f"- {escape(a.title)}: {a.link}" for a in briefing.articles]
+    lines.append(escape(briefing.coverage))
+    return {"content": "\n".join(lines)}
+```
+
+`escape` stands for your platform's own escaping: an article's title or a quote must not be able to add a link, a mention or a line of its own. A `Briefing` is an alert (only impacts), a digest (impacts and articles) or a quiet note (only `coverage`, the statement of what was checked), so any of its lists can be empty.
+
+- **Show every impact**, with its level in words and a link to each article. An impact counts as told once `deliver` returns `True`.
+- **Never show an unconfirmed quote.** Daily Scout did not find it in the article.
+- **Keep to your platform's size limits.** An impact stays untold until its message is accepted, so a message that is too long would be refused again on the next run.
+
+Without stakes, neither method is called.
 
 ---
 

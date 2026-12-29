@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.128 |
+| **Spec Version** | 1.140 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-29 |
+| **Last Updated** | 2026-12-30 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -154,10 +154,139 @@ change folds its delta into the spec and records the amendment here:
 | 1.115 | AMEND-2026-12-18-01 | 2026-12-18 | Vedoma | CHANGE-0017 delivered: a research assistant; spec audited; M12 met in code | TASK-097 … TASK-109 |
 | 1.116 | AMEND-2026-12-18-02 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.0 | — |
 | 1.117 | AMEND-2026-12-18-03 | 2026-12-18 | Vedoma | api-contracts §5: the package version is 0.8.1 | — |
+| 1.118 | AMEND-2026-12-25-01 | 2026-12-25 | Vedoma | CHANGE-0018, first slice: store schema 8, impacts, coverage and scored links | TASK-110 |
+| 1.119 | AMEND-2026-12-25-02 | 2026-12-25 | Vedoma | CHANGE-0018, second slice: the `stakes` setting | TASK-111 |
+| 1.120 | AMEND-2026-12-25-03 | 2026-12-25 | Vedoma | CHANGE-0018, third slice: scoring marks the stakes an article may concern | TASK-112 |
+| 1.121 | AMEND-2026-12-25-04 | 2026-12-25 | Vedoma | CHANGE-0018, fourth slice: `assess_impact` and the evidence check | TASK-113 |
+| 1.122 | AMEND-2026-12-25-05 | 2026-12-25 | Vedoma | CHANGE-0018, fifth slice: a run judges marked articles and records impacts | TASK-114 |
 | 1.123 | AMEND-2026-12-27-01 | 2026-12-27 | Vedoma | A webhook's address never reaches the log (GHSA-vhp9-g67x-pjx8) | — |
 | 1.124 | AMEND-2026-12-27-02 | 2026-12-27 | Vedoma | api-contracts §5: the package version is 0.8.2 | — |
+| 1.125 | AMEND-2026-12-27-03 | 2026-12-27 | Vedoma | CHANGE-0018, sixth slice: briefings in the four delivery adapters | TASK-115 |
+| 1.126 | AMEND-2026-12-27-04 | 2026-12-27 | Vedoma | CHANGE-0018, seventh slice: a digest opens with the impacts not told yet | TASK-116 |
 | 1.127 | AMEND-2026-12-29-01 | 2026-12-29 | Vedoma | Current default models, and tool calls on models that cannot be forced (#616, #617, #618) | — |
 | 1.128 | AMEND-2026-12-29-02 | 2026-12-29 | Vedoma | api-contracts §5: the package version is 0.8.3 | — |
+| 1.129 | AMEND-2026-12-29-03 | 2026-12-29 | Vedoma | CHANGE-0018, eighth slice: alerts | TASK-117 |
+| 1.130 | AMEND-2026-12-29-04 | 2026-12-29 | Vedoma | CHANGE-0018, ninth slice: the `once-daily` schedule | TASK-118 |
+| 1.131 | AMEND-2026-12-29-05 | 2026-12-29 | Vedoma | CHANGE-0018, tenth slice: an article is not scored twice | TASK-119 |
+| 1.132 | AMEND-2026-12-29-06 | 2026-12-29 | Vedoma | CHANGE-0018, eleventh slice: sources report what answered | TASK-120 |
+| 1.133 | AMEND-2026-12-29-07 | 2026-12-29 | Vedoma | CHANGE-0018, twelfth slice: the coverage statement and the quiet note | TASK-121 |
+| 1.134 | AMEND-2026-12-29-08 | 2026-12-29 | Vedoma | CHANGE-0018, thirteenth slice: `dailyscout impact` | TASK-122 |
+| 1.135 | AMEND-2026-12-29-09 | 2026-12-29 | Vedoma | CHANGE-0018, fourteenth slice: stakes in the knowledge base | TASK-123 |
+| 1.136 | AMEND-2026-12-29-10 | 2026-12-29 | Vedoma | CHANGE-0018, fifteenth slice: the MCP `impact` tool | TASK-124 |
+| 1.137 | AMEND-2026-12-29-11 | 2026-12-29 | Vedoma | CHANGE-0018, sixteenth slice: measuring impact judgements | TASK-125 |
+| 1.138 | AMEND-2026-12-30-01 | 2026-12-30 | Vedoma | Impacts, alerts and the statement corrected after a review of M13 (#632) | — |
+| 1.139 | AMEND-2026-12-30-02 | 2026-12-30 | Vedoma | CHANGE-0018 delivered: impact on what the reader has at stake; spec audited; M13 met in code | TASK-110 … TASK-127 |
+| 1.140 | AMEND-2026-12-30-03 | 2026-12-30 | Vedoma | api-contracts §5: the package version is 0.9.0 | — |
+
+### AMEND-2026-12-30-03
+
+- **Version bump:** 1.139 → 1.140
+- **Change:** api-contracts §5 names the current package version; it is now `0.9.0`, a minor
+  release under ADR-0018 that adds to the public surfaces and breaks none.
+- **Affected tasks:** —
+
+### AMEND-2026-12-30-02
+
+- **Version bump:** 1.138 → 1.139
+- **Change:** CHANGE-0018 folded in and archived. Audited against the running code: §1 and its
+  diagram gain impact, alerts and `once-daily`; §1.2 the `openai` floor; §3.2 the methods this
+  change added; §2.3, §4.3 and data-model §1, §3 and §5 say *any schedule but `daily`* where
+  they said weekly or monthly. api-contracts §3.1 names all four sources. PRD §3.6: US-012 is
+  delivered.
+- **Affected tasks:** TASK-110 … TASK-127
+
+### AMEND-2026-12-30-01
+
+- **Version bump:** 1.137 → 1.138
+- **Change:** An independent review before the release found 12 defects (#632). §2.4: a direct
+  impact that a possible one foretold is linked to it, a quote may be copied with the prompt's
+  escapes, and no rejected answer is logged in a call that describes stakes. §2.5: at most 10
+  reports are listed under an impact. §2.6: what is recorded of an article told, how a period in
+  which nothing could be judged is reported, and figures that count an article once. §2.3: the
+  names of catalogs read for several disciplines. api-contracts §1 names the MCP field
+  `other_reports`; data-model §1 `replaces`.
+- **Affected tasks:** —
+
+### AMEND-2026-12-29-11
+
+- **Version bump:** 1.136 → 1.137
+- **Change:** CHANGE-0018, sixteenth slice (ADR-0034, Compliance). §2.4: how the quality of impact
+  judgements is measured, by hand, with `scripts/eval_impact.py`.
+- **Affected tasks:** TASK-125
+
+### AMEND-2026-12-29-10
+
+- **Version bump:** 1.135 → 1.136
+- **Change:** CHANGE-0018, fifteenth slice (ADR-0036, In the knowledge base and for agents). §2.8
+  and api-contracts §1: the fifth MCP tool, `impact`.
+- **Affected tasks:** TASK-124
+
+### AMEND-2026-12-29-09
+
+- **Version bump:** 1.134 → 1.135
+- **Change:** CHANGE-0018, fourteenth slice (ADR-0036, In the knowledge base and for agents). §2.8:
+  a page per stake with a recorded impact, and questions that name a stake. Settled here: a
+  stake that has ended widens the search but is not sent to a model, as ADR-0034 says of every
+  call; and a question that names a stake keeps `--verbose` from logging whole requests, as a run
+  with stakes does.
+- **Affected tasks:** TASK-123
+
+### AMEND-2026-12-29-08
+
+- **Version bump:** 1.133 → 1.134
+- **Change:** CHANGE-0018, thirteenth slice (ADR-0036, Impact on request). §2.1 and api-contracts
+  §1: the `impact` command. Settled here: a later report whose event is older than the window is
+  shown on its own, and `--near-misses` replaces the list of impacts.
+- **Affected tasks:** TASK-122
+
+### AMEND-2026-12-29-07
+
+- **Version bump:** 1.132 → 1.133
+- **Change:** CHANGE-0018, twelfth slice (ADR-0036, What a run records; The coverage statement; The
+  quiet note; Exit codes). §2.2: `quiet_note`. §2.6: what a run records, what every digest says
+  was checked, the note in place of an empty digest, and when a run has failed. api-contracts §1:
+  exit codes and the dry run's lines; §2: `quiet_note`. Settled here: the statement counts new
+  articles, because hourly runs read the same items again and again; it claims no time before the
+  first recorded run; and after an alert the note says so instead of calling the period quiet.
+- **Affected tasks:** TASK-121
+
+### AMEND-2026-12-29-06
+
+- **Version bump:** 1.131 → 1.132
+- **Change:** CHANGE-0018, eleventh slice (ADR-0036, What a source reports). §2.3: what each source
+  reports after a fetch, and when it counts as having answered. api-contracts §3.1: `checks`.
+  Settled here: an X account left unread for lack of budget did not answer, and the reason kept
+  for a feed never holds its address.
+- **Affected tasks:** TASK-120
+
+### AMEND-2026-12-29-05
+
+- **Version bump:** 1.130 → 1.131
+- **Change:** CHANGE-0018, tenth slice (ADR-0035, An article is not scored twice). §2.6: which
+  articles a run remembers as irrelevant, and what makes it score them afresh. Beyond the ADR,
+  which names only unmarked articles: one marked for a stake is remembered as well once it has
+  been judged, since scoring it again could change nothing.
+- **Affected tasks:** TASK-119
+
+### AMEND-2026-12-29-04
+
+- **Version bump:** 1.129 → 1.130
+- **Change:** CHANGE-0018, ninth slice (ADR-0035, One digest a day from frequent runs). §2.2 and
+  §2.6: `delivery_schedule: "once-daily"` and `delivery_hour`; api-contracts §2 the same. Settled
+  here: the digest is titled like a daily one, unless missed runs made it cover more than a
+  day, when the title names the days.
+- **Affected tasks:** TASK-118
+
+### AMEND-2026-12-29-03
+
+- **Version bump:** 1.128 → 1.129
+- **Change:** CHANGE-0018, eighth slice (ADR-0035, What interrupts; The limit; Told once, never
+  lost; Preview). §2.2: `alerts`. §2.6: what is sent at once, how many, where, and what happens
+  when it is refused. api-contracts §1: the dry run's lines and the exit codes; §2: `alerts`.
+  Settled here, since the ADR leaves it open: an impact held back by the limit is sent as an
+  alert once there is room again, if no digest came first; and a refused alert is carried by a
+  digest of the same run.
+- **Affected tasks:** TASK-117
 
 ### AMEND-2026-12-29-02
 
@@ -177,6 +306,26 @@ change folds its delta into the spec and records the amendment here:
   0.8.3 does not include.
 - **Affected tasks:** none
 
+### AMEND-2026-12-27-04
+
+- **Version bump:** 1.125 → 1.126
+- **Change:** CHANGE-0018, seventh slice (ADR-0034, What is shown; ADR-0035, Told once, never lost).
+  §2.6: which impacts open a digest, how much room they take, which articles are no longer
+  stories, and when an impact counts as told; an adapter that cannot show them is refused.
+  A bound the ADRs do not set: about 14,000 bytes of impacts in one message, the rest
+  leading the next.
+- **Affected tasks:** TASK-116
+
+### AMEND-2026-12-27-03
+
+- **Version bump:** 1.124 → 1.125
+- **Change:** CHANGE-0018, sixth slice (ADR-0035, How messages reach a destination). §2.5: what a briefing
+  says, in which order and words, how hostile text and platform limits are handled.
+  api-contracts §3.3: `supports_briefing` and `format_briefing`; §4: the snapshots.
+  data-model §1: `Briefing`. Bounds the ADR does not set: the length of a title, a source
+  and a link under an impact.
+- **Affected tasks:** TASK-115
+
 ### AMEND-2026-12-27-02
 
 - **Version bump:** 1.123 → 1.124
@@ -193,6 +342,49 @@ change folds its delta into the spec and records the amendment here:
   whole prompts. Numbers 1.118 to 1.122 belong to amendments on `develop` that 0.8.2 does
   not include.
 - **Affected tasks:** none
+
+### AMEND-2026-12-25-05
+
+- **Version bump:** 1.121 → 1.122
+- **Change:** CHANGE-0018, fifth slice (ADR-0034). §2.6: what a run judges, shows the model, records and
+  tries again, what it refuses, and what stays out of the log. A bound the ADR does not set:
+  an article still not judged after 3 days is set aside, saying so.
+- **Affected tasks:** TASK-114
+
+### AMEND-2026-12-25-04
+
+- **Version bump:** 1.120 → 1.121
+- **Change:** CHANGE-0018, fourth slice (ADR-0034, Judging the marked articles; Checking the evidence).
+  §2.4: `assess_impact`, the levels, the quote check, what an unusable answer means, and one
+  event as one impact. api-contracts §3.2: the method.
+- **Affected tasks:** TASK-113
+
+### AMEND-2026-12-25-03
+
+- **Version bump:** 1.119 → 1.120
+- **Change:** CHANGE-0018, third slice (ADR-0034, Marking). §2.4: with stakes, the scoring prompt lists
+  them and each result marks those the article may concern, kept on the article whatever its
+  score; without stakes nothing changes. api-contracts §3.2 and data-model §2.1:
+  `NewsArticle.stakes`.
+- **Affected tasks:** TASK-112
+
+### AMEND-2026-12-25-02
+
+- **Version bump:** 1.118 → 1.119
+- **Change:** CHANGE-0018, second slice (ADR-0034, Declaring stakes). §2.2: `stakes`, as a list or a
+  file, its bounds, what an error may say, when a stake ends and what `check` lists;
+  `impact_max_per_run`. api-contracts §2: both keys.
+- **Affected tasks:** TASK-111
+
+### AMEND-2026-12-25-01
+
+- **Version bump:** 1.117 → 1.118
+- **Change:** CHANGE-0018, first slice (ADR-0034, ADR-0035, ADR-0036). §4.3: schema version 8
+  adds impacts and their articles, the outcome for each marked article, coverage records and
+  scored links. api-contracts §3.5: the store's impact and scored-link methods. data-model
+  §1, §5 and §6: the tables and their pruning; §1 and §6 still named version 6 as the
+  current one and now also describe 7.
+- **Affected tasks:** TASK-110
 
 ### AMEND-2026-12-18-03
 

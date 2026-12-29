@@ -83,6 +83,7 @@ knowledge-base/
 ├── themes/payments.md       the articles matched to your interest "payments"
 ├── topics/telemedicine.md   what each article said about a topic
 ├── areas/europe.md          an area's places, and what each article said happens there
+├── stakes/clinic-app.md      what has affected something you have at stake
 ├── timeline/2026-11.md      November's articles, linked to the pages that cite them
 ├── changelog.md             what each build created and changed, and why
 ├── notes/                   yours
@@ -185,6 +186,13 @@ Planning costs one small call per question, even one the knowledge base cannot a
 `"kb_ask_plan": false` to pick by the question's words alone; then a question that shares no
 word with any stored article costs nothing.
 
+### Asking about a stake
+
+Name one of your [stakes](stakes.md) in a question, as in *"What is new for
+the Clinic app?"*, and the search also looks for everything the stake depends on, so it finds
+the article about your payment provider that never mentions your app. The stake's description
+then goes to the model that plans the search. A question that names no stake sends none.
+
 ## What is rising: trends
 
 ```bash
@@ -238,17 +246,19 @@ In Claude Code, for example: `claude mcp add dailyscout -- dailyscout kb serve -
 /path/to/config.json`.
 
 The client starts the server and talks to it over stdin and stdout; nothing listens on the
-network. It offers four tools:
+network. It offers five tools:
 
 | Tool | What it returns | Model call |
 | --- | --- | --- |
 | `search` | The articles a query picks, as `kb ask` would pick them without a plan, with what each says about each organisation, topic and place, its areas, its interests and its summary | None |
 | `read_page` | A page, exactly as `kb build` writes it; start with `index.md` | None |
 | `trends` | What `kb trends` prints, as data | None |
+| `impact` | What [`dailyscout impact`](../reference/cli.md#dailyscout-impact) prints, as data: what has affected your stakes, or one of them, and what was checked | None |
 | `ask` | The same answer `kb ask` prints, as data: sections, suggestions, figures and sources | A planning call and one answer |
 
-`search`, `read_page` and `trends` are free, so an agent can do its own reading and reasoning with its
-own model. The server only reads: no tool writes anything, and `read_page` can return only
+`search`, `read_page`, `trends` and `impact` are free, so an agent can do its own reading and
+reasoning with its own model. Of a stake, `impact` returns its name alone, never your
+description of it. The server only reads: no tool writes anything, and `read_page` can return only
 the pages the build would write, never `notes/` or any other file, whatever path it is
 given. It needs a built knowledge base, and reads the latest one on every call, so a
 `kb build` while it runs is picked up straight away.
@@ -284,7 +294,7 @@ delivered one; `collect_max_per_run` bounds how many a run keeps.
 A question costs one small planning call (unless `kb_ask_plan` is `false`) and at most one
 call to your summarising model, carrying up to `kb_ask_max_articles` articles. Each
 `kb ask` logs its usage, as a run does. `kb trends` costs nothing, and over MCP, `search`,
-`read_page` and `trends` cost nothing.
+`read_page`, `trends` and `impact` cost nothing.
 
 ## What it does not do
 

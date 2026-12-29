@@ -20,7 +20,9 @@ a user fixing a config one error per run is a poor experience.
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass, field
+from datetime import date
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -48,8 +50,8 @@ class Field:
         return names
 
 
-#: The values of ``delivery_schedule`` (ADR-0025).
-SCHEDULES = ("daily", "weekly", "monthly")
+#: The values of ``delivery_schedule`` (ADR-0025); ``once-daily`` is ADR-0035's.
+SCHEDULES = ("daily", "once-daily", "weekly", "monthly")
 
 #: The values of ``kb_scope`` (ADR-0031).
 KB_SCOPES = ("delivered", "kept")
@@ -102,6 +104,14 @@ SCHEMA: dict[str, Field] = {
     "store_path": Field((str,)),
     "retention_days": Field((int,), minimum=1),
     "profile": Field((dict,), note="validated field by field; see PROFILE_FIELDS"),
+    # What the reader has at stake (ADR-0034). A path is replaced by the list in
+    # that file when the configuration loads.
+    "stakes": Field((list, str), note="validated field by field; see validate_stakes"),
+    "impact_max_per_run": Field((int,), minimum=1),
+    # What may interrupt the reader, and where (ADR-0035); inert without stakes.
+    "alerts": Field((dict,), note="validated field by field; see validate_alerts"),
+    # Whether an empty digest is replaced by a note of what was checked (ADR-0036).
+    "quiet_note": Field((bool,)),
     # The knowledge base (ADR-0023); read only by `dailyscout kb build`.
     "kb_path": Field(
         (str,), note="unset: beside the store file; see kb.resolve_kb_path"
@@ -120,6 +130,8 @@ SCHEMA: dict[str, Field] = {
     "delivery_weekday": Field((str,), choices=WEEKDAYS),
     # 28 at most, so that every month has the day.
     "delivery_day": Field((int,), minimum=1, maximum=28),
+    # The hour, in UTC, of a once-daily delivery (ADR-0035).
+    "delivery_hour": Field((int,), minimum=0, maximum=23),
     "collect_max_per_run": Field((int,), minimum=1),
     # YouTube video analysis (ADR-0027); off by default, and no model is
     # assumed, because model names change faster than releases.
@@ -182,6 +194,133 @@ def validate_profile(profile: dict[str, Any]) -> list[str]:
                     f"profile.{key}[{index}]: expected a non-empty string, got {item!r}"
                 )
     return problems
+
+
+#: Most stakes a configuration may declare (ADR-0034).
+MAX_STAKES = 10
+
+#: The text fields of a stake, all required, with their longest length.
+STAKE_TEXTS = {"name": 60, "about": 300}
+
+#: The list fields of a stake: at most STAKE_LIST_ITEMS of STAKE_ITEM_CHARS each.
+STAKE_LISTS = ("depends_on", "changes_if")
+STAKE_LIST_ITEMS = 10
+STAKE_ITEM_CHARS = 80
+
+STAKE_FIELDS = (*STAKE_TEXTS, *STAKE_LISTS, "until")
+
+
+def validate_stakes(stakes: list[Any]) -> list[str]:
+    """Return one problem per invalid field in ``stakes`` (ADR-0034).
+
+    Each names the stake, by position and by name when it has one, and the
+    field. None repeats what a field holds: the text describes private plans,
+    and the output of ``check`` is meant to be safe to paste into an issue.
+    """
+    problems: list[str] = []
+    if len(stakes) > MAX_STAKES:
+        problems.append(f"stakes: at most {MAX_STAKES}, got {len(stakes)}")
+    seen: dict[str, str] = {}
+    for index, stake in enumerate(stakes):
+        label = f"stakes[{index}]"
+        if not isinstance(stake, dict):
+            problems.append(f"{label}: expected an object, got {type(stake).__name__}")
+            continue
+        name = stake.get("name")
+        if isinstance(name, str) and name.strip():
+            name = " ".join(name.split())
+            if len(name) <= STAKE_TEXTS["name"]:
+                label = f"{label} ({name})"
+            if name.casefold() in seen:
+                problems.append(
+                    f"{label}.name: already used by {seen[name.casefold()]}; "
+                    "each stake needs its own name"
+                )
+            seen.setdefault(name.casefold(), f"stakes[{index}]")
+        for key in sorted(set(stake) - set(STAKE_FIELDS)):
+            problems.append(
+                f"{label}.{key}: unknown field. Expected one of: "
+                + ", ".join(STAKE_FIELDS)
+            )
+        for key, longest in STAKE_TEXTS.items():
+            if key not in stake:
+                problems.append(f"{label}.{key}: required but missing")
+            else:
+                problems.extend(_text_problems(f"{label}.{key}", stake[key], longest))
+        for key in STAKE_LISTS:
+            if key in stake:
+                problems.extend(_stake_list_problems(f"{label}.{key}", stake[key]))
+        if "until" in stake and not _is_iso_date(stake["until"]):
+            problems.append(f"{label}.until: expected a date such as 2027-06-30")
+    return problems
+
+
+#: The fields of ``alerts`` (ADR-0035).
+ALERT_FIELDS = ("max_per_day", "delivery_platform")
+
+#: Most impacts a configuration may let interrupt the reader in 24 hours.
+MAX_ALERTS_PER_DAY = 20
+
+
+def validate_alerts(alerts: dict[str, Any]) -> list[str]:
+    """Return one problem per invalid field in ``alerts`` (ADR-0035).
+
+    An unknown field is an error, as in ``profile``: a misspelt limit would
+    otherwise interrupt the reader more often than they asked.
+    """
+    problems = [
+        f"alerts.{key}: unknown field. Expected one of: " + ", ".join(ALERT_FIELDS)
+        for key in sorted(set(alerts) - set(ALERT_FIELDS))
+    ]
+    limit = alerts.get("max_per_day", 0)
+    if isinstance(limit, bool) or not isinstance(limit, int):
+        problems.append(f"alerts.max_per_day: expected int, got {type(limit).__name__}")
+    elif not 0 <= limit <= MAX_ALERTS_PER_DAY:
+        problems.append(
+            f"alerts.max_per_day: must be between 0 and {MAX_ALERTS_PER_DAY}, "
+            f"got {limit}"
+        )
+    platform = alerts.get("delivery_platform", "slack")
+    if not isinstance(platform, str):
+        problems.append(
+            "alerts.delivery_platform: expected a string, "
+            f"got {type(platform).__name__}"
+        )
+    elif not platform.strip():
+        problems.append("alerts.delivery_platform: must not be empty")
+    return problems
+
+
+def _text_problems(label: str, value: Any, longest: int) -> list[str]:
+    if not isinstance(value, str):
+        return [f"{label}: expected a string, got {type(value).__name__}"]
+    if not value.strip():
+        return [f"{label}: must not be empty"]
+    if len(value) > longest:
+        return [f"{label}: at most {longest} characters, got {len(value)}"]
+    return []
+
+
+def _stake_list_problems(label: str, value: Any) -> list[str]:
+    if not isinstance(value, list):
+        return [f"{label}: expected a list of strings, got {type(value).__name__}"]
+    problems = []
+    if len(value) > STAKE_LIST_ITEMS:
+        problems.append(f"{label}: at most {STAKE_LIST_ITEMS} items, got {len(value)}")
+    for index, item in enumerate(value):
+        problems.extend(_text_problems(f"{label}[{index}]", item, STAKE_ITEM_CHARS))
+    return problems
+
+
+def _is_iso_date(value: Any) -> bool:
+    # The pattern first: fromisoformat also takes forms such as 2027-W26-3.
+    if not isinstance(value, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
 
 
 #: The fields of ``prices`` (ADR-0026); ``sources`` prices paid sources (ADR-0028).
@@ -485,6 +624,10 @@ def validate(config: dict[str, Any]) -> list[str]:
 
         if key == "profile":
             problems.extend(validate_profile(value))
+        if key == "stakes" and isinstance(value, list):
+            problems.extend(validate_stakes(value))
+        if key == "alerts":
+            problems.extend(validate_alerts(value))
         if key == "prices":
             problems.extend(validate_prices(value))
         if key == "x":
@@ -550,6 +693,12 @@ def required_credentials(config: dict[str, Any]) -> dict[str, list[str]]:
         "llm": (config.get("llm_provider", "claude"), _LLM_CREDENTIALS),
         "delivery": (config.get("delivery_platform", "slack"), _DELIVERY_CREDENTIALS),
     }
+    from .alerts import alert_limit, alert_platform, digest_platform
+
+    if config.get("stakes") and alert_limit(config):
+        platform = alert_platform(config)
+        if platform != digest_platform(config):
+            wanted["alerts"] = (platform, _DELIVERY_CREDENTIALS)
     result: dict[str, list[str]] = {}
     for kind, (name, table) in wanted.items():
         result[f"{kind}:{name}"] = list(table.get(name, []))
