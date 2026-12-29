@@ -59,7 +59,7 @@ class TestFilterAndCategorize:
         "min_relevance_score": 5,
         "top_n_stories": 10,
         "retry_max_attempts": 1,
-        "model": "claude-sonnet-4-20250514",
+        "model": "claude-sonnet-5-6",
     }
 
     def test_happy_path_scores_and_filters(self, adapter):
@@ -126,7 +126,7 @@ class TestFilterAndCategorize:
 # generate_summaries
 
 class TestGenerateSummaries:
-    _config = {"retry_max_attempts": 1, "model": "claude-sonnet-4-20250514"}
+    _config = {"retry_max_attempts": 1, "model": "claude-sonnet-5-6"}
 
     def test_happy_path_sets_summaries(self, adapter):
         articles = [_make_article(title="A1"), _make_article(title="A2")]
@@ -185,31 +185,31 @@ class TestModelResolution:
 
     def test_filter_uses_model_filter_key(self, adapter):
         adapter._client.messages.create.return_value = _make_response(self._score_block())
-        config = {**self._base_config, "model_filter": "claude-haiku-4-5-20251001", "model": "claude-sonnet-4-20250514"}
+        config = {**self._base_config, "model_filter": "claude-haiku-5-5", "model": "claude-sonnet-5-6"}
         adapter.filter_and_categorize([_make_article()], config)
         call_kwargs = adapter._client.messages.create.call_args[1]
-        assert call_kwargs["model"] == "claude-haiku-4-5-20251001"
+        assert call_kwargs["model"] == "claude-haiku-5-5"
 
     def test_filter_falls_back_to_model_key(self, adapter):
         adapter._client.messages.create.return_value = _make_response(self._score_block())
-        config = {**self._base_config, "model": "claude-sonnet-4-20250514"}
+        config = {**self._base_config, "model": "claude-sonnet-5-6"}
         adapter.filter_and_categorize([_make_article()], config)
         call_kwargs = adapter._client.messages.create.call_args[1]
-        assert call_kwargs["model"] == "claude-sonnet-4-20250514"
+        assert call_kwargs["model"] == "claude-sonnet-5-6"
 
     def test_summarize_uses_model_summarize_key(self, adapter):
         adapter._client.messages.create.return_value = _make_response(self._summary_block())
-        config = {**self._base_config, "model_summarize": "claude-sonnet-4-20250514", "model": "claude-haiku-4-5-20251001"}
+        config = {**self._base_config, "model_summarize": "claude-sonnet-5-6", "model": "claude-haiku-5-5"}
         adapter.generate_summaries([_make_article()], config)
         call_kwargs = adapter._client.messages.create.call_args[1]
-        assert call_kwargs["model"] == "claude-sonnet-4-20250514"
+        assert call_kwargs["model"] == "claude-sonnet-5-6"
 
     def test_summarize_falls_back_to_model_key(self, adapter):
         adapter._client.messages.create.return_value = _make_response(self._summary_block())
-        config = {**self._base_config, "model": "claude-sonnet-4-20250514"}
+        config = {**self._base_config, "model": "claude-sonnet-5-6"}
         adapter.generate_summaries([_make_article()], config)
         call_kwargs = adapter._client.messages.create.call_args[1]
-        assert call_kwargs["model"] == "claude-sonnet-4-20250514"
+        assert call_kwargs["model"] == "claude-sonnet-5-6"
 
 
 # batch_sleep_seconds
