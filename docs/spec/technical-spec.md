@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.127 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.128 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1576,6 +1576,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.128 | 2026-12-29 | AMEND-2026-12-29-02: api-contracts §5 — version 0.8.3 (no technical-spec section changed). |
 | 1.127 | 2026-12-29 | AMEND-2026-12-29-01: §2.2, §2.4, §6, §7 — current default models, tool calls forced or asked for, an unscored run says so. |
 | 1.124 | 2026-12-27 | AMEND-2026-12-27-02: api-contracts §5 — version 0.8.2 (no technical-spec section changed). |
 | 1.123 | 2026-12-27 | AMEND-2026-12-27-01: §2.1, §5 — a webhook's address never reaches the log; what `--verbose` can hold. |

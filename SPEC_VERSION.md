@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.127 |
+| **Spec Version** | 1.128 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
@@ -157,6 +157,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.123 | AMEND-2026-12-27-01 | 2026-12-27 | Vedoma | A webhook's address never reaches the log (GHSA-vhp9-g67x-pjx8) | — |
 | 1.124 | AMEND-2026-12-27-02 | 2026-12-27 | Vedoma | api-contracts §5: the package version is 0.8.2 | — |
 | 1.127 | AMEND-2026-12-29-01 | 2026-12-29 | Vedoma | Current default models, and tool calls on models that cannot be forced (#616, #617, #618) | — |
+| 1.128 | AMEND-2026-12-29-02 | 2026-12-29 | Vedoma | api-contracts §5: the package version is 0.8.3 | — |
+
+### AMEND-2026-12-29-02
+
+- **Version bump:** 1.127 → 1.128
+- **Change:** api-contracts §5 names the current package version; it is now `0.8.3`, a patch
+  release under ADR-0018 that breaks no covered surface.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-29-01
 
