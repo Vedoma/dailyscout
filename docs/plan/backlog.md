@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.130 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.131 | **Last Updated:** 2026-12-29
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2570,13 +2570,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | TASK-110, TASK-112, TASK-118 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** An irrelevant article stays within `hours_back` for a day, and every hourly run would pay to score it.
 
 **Acceptance Criteria:**
-- [ ] With stakes or on `once-daily`, links scored as irrelevant and marked for no stake are remembered with a fingerprint of the profile, stakes, model and `min_relevance_score`, and are not scored again while it is the same, per `@AC-alert-9`
-- [ ] A changed profile or stake scores them afresh; an article whose scoring failed is not remembered
+- [x] With stakes or on `once-daily`, links scored as irrelevant and marked for no stake are remembered with a fingerprint of the profile, stakes, model and `min_relevance_score`, and are not scored again while it is the same, per `@AC-alert-9`
+- [x] A changed profile or stake scores them afresh; an article whose scoring failed is not remembered
 
 **Do Not:** store the profile or the stakes themselves in the fingerprint.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 8 |
+| To Do | 7 |
 | In Progress | 0 |
-| Done | 101 |
+| Done | 102 |
 | Blocked | 0 |

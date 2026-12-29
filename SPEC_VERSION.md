@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.130 |
+| **Spec Version** | 1.131 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
@@ -167,6 +167,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.128 | AMEND-2026-12-29-02 | 2026-12-29 | Vedoma | api-contracts §5: the package version is 0.8.3 | — |
 | 1.129 | AMEND-2026-12-29-03 | 2026-12-29 | Vedoma | CHANGE-0018, eighth slice: alerts | TASK-117 |
 | 1.130 | AMEND-2026-12-29-04 | 2026-12-29 | Vedoma | CHANGE-0018, ninth slice: the `once-daily` schedule | TASK-118 |
+| 1.131 | AMEND-2026-12-29-05 | 2026-12-29 | Vedoma | CHANGE-0018, tenth slice: an article is not scored twice | TASK-119 |
+
+### AMEND-2026-12-29-05
+
+- **Version bump:** 1.130 → 1.131
+- **Change:** CHANGE-0018, tenth slice (ADR-0035, An article is not scored twice). §2.6: which
+  articles a run remembers as irrelevant, and what makes it score them afresh. Beyond the ADR,
+  which names only unmarked articles: one marked for a stake is remembered as well once it has
+  been judged, since scoring it again could change nothing.
+- **Affected tasks:** TASK-119
 
 ### AMEND-2026-12-29-04
 

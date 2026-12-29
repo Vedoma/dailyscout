@@ -422,7 +422,9 @@ instead and run Daily Scout as often as you like, up to once an hour:
 ```
 
 Every run collects, as above, and the first one at or after `delivery_hour` (UTC) sends one
-digest of everything since the last. This is the schedule for [`stakes`](#all-configuration-keys):
+digest of everything since the last. Looking often costs little more than looking once: an
+article found irrelevant is not scored again until your profile, stakes, scoring model or
+`min_relevance_score` change. This is the schedule for [`stakes`](#all-configuration-keys):
 the runs in between send you an alert when something directly affects one, and the digest
 brings the rest.
 
