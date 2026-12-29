@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.73 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.74 | **Status:** Draft | **Last Updated:** 2026-12-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -245,6 +245,7 @@ client disconnects. Logs go to stderr. Its tools are a public contract:
 | `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "was_delivered", "statements": [{"organisation", "statement"}], "themes", "topics": [{"topic", "statement"}], "places": [{"place", "statement"}], "areas", "summary", "reason"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 | `read_page` | `path: str` | `{"path", "markdown"}` |
 | `trends` | `since_days: int` (1–3650, default 90), `about: str \| null`, `area: str \| null`, `limit: int` (1–100, default 15) | `{"since_days", "about", "area", "articles_counted", "topics": [{"name", "recent", "earlier", "rise", "latest": [{"title", "link", "source", "date", "delivered"}]}], "organisations": [...]}` <!-- AMENDED: AMEND-2026-12-17-05 --> |
+| `impact` | `stake: str \| null`, `since_days: int` (1–3650, default 90), `near_misses: bool` (default `false`) | `{"since", "until", "stakes": [{"stake", "impacts": [{"date", "level": "direct" \| "possible", "confirmed", "effect", "quote", "articles": [{"title", "source", "link"}], "reported_again": [{"date", "articles"}]}]}], "near_misses": [{"date", "stakes", "article", "reason"}] \| null, "checked"}` <!-- AMENDED: AMEND-2026-12-29-10 --> |
 | `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sections": [{"heading", "sentences": [{"text", "sources"}]}], "suggestions": [{"text", "sources"}], "figures": {"articles", "earliest", "latest", "by_area": [{"area", "articles"}], "no_area", "missing_areas", "topics": [{"topic", "articles"}], "text"} \| null, "sources": [{"number", "title", "link", "source", "delivered", "was_delivered", "areas"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 
 `link` is `null` unless it is `http(s)`; `source`, `summary` and `reason` may be `null`;
@@ -739,6 +740,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.74 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §1 — the MCP `impact` tool. |
 | 1.73 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §1 — `dailyscout impact`. |
 | 1.72 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §1 — exit codes and the dry run with stakes; §2 — `quiet_note`. |
 | 1.71 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §3.1 — `checks`. |

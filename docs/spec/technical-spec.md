@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.135 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.136 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1439,7 +1439,7 @@ only thing it writes is its usage, to the usage ledger (ADR-0026). `search` and 
 `mcp` extra, §1.2); without it, it logs the install command and exits `1` before loading the
 configuration (`@AC-ask-10`). It then loads the configuration (exit `1` if invalid) and
 serves over **stdio only** until the client disconnects; every log line goes to stderr,
-because stdout carries the protocol. It offers <!-- AMENDED: AMEND-2026-12-18-01 --> four tools, each annotated read-only and
+because stdout carries the protocol. It offers <!-- AMENDED: AMEND-2026-12-29-10 --> five tools, each annotated read-only and
 non-destructive, each described as returning third-party text to be treated as data:
 
 | Tool | Arguments | Returns | Model |
@@ -1448,6 +1448,7 @@ non-destructive, each described as returning third-party text to be treated as d
 | `read_page` | `path` | `path` and `markdown`: the page exactly as `kb build` writes it | none |
 | `ask` | `question` | `status` (`answered`, `nothing` or `unanswered`), `message`, `sentences` (`text`, `sources`), <!-- AMENDED: AMEND-2026-12-17-08 --> `sections` (`heading`, `sentences`), `suggestions` (`text`, `sources`), `figures` (`articles`, `earliest`, `latest`, `by_area`, `no_area`, `missing_areas`, `topics`, `text`; `null` unless answered) and `sources` (`number`, `title`, `link`, `source`, `delivered`, `was_delivered`, `areas`), numbered as `kb ask` prints them | a planning call and one answer at most |
 | `trends` | `since_days`, `about`, `area`, `limit` | what `kb trends` prints, as data (below) <!-- AMENDED: AMEND-2026-12-17-05 --> | none |
+| `impact` | `stake`, `since_days`, `near_misses` | what `dailyscout impact` prints (§2.1), as data: the impacts per stake or the articles set aside, and `checked`, the coverage statement; of a stake, its name alone (`@AC-coverage-10`). It needs no built knowledge base <!-- AMENDED: AMEND-2026-12-29-10 --> | none |
 
 They return what selection, `kb build` and `kb ask` produce for the same request
 (`@AC-ask-8`). **Read-only by construction** (`@AC-ask-9`): each call opens the store, reads
@@ -1873,6 +1874,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.136 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §2.8 — the MCP `impact` tool. |
 | 1.135 | 2026-12-29 | AMEND-2026-12-29-09: (CHANGE-0018): §2.8 — stake pages, and questions that name a stake. |
 | 1.134 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §2.1 — `dailyscout impact`. |
 | 1.133 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §2.2, §2.6 — the coverage statement and the quiet note. |

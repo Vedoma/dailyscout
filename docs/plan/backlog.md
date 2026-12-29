@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.135 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.136 | **Last Updated:** 2026-12-29
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2682,13 +2682,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-122 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** A connected agent can ask what has affected a stake.
 
 **Acceptance Criteria:**
-- [ ] A read-only `impact` tool returns what `dailyscout impact` prints, framed as data, per `@AC-coverage-10`
-- [ ] It calls no model and changes nothing, pinned by a test
+- [x] A read-only `impact` tool returns what `dailyscout impact` prints, framed as data, per `@AC-coverage-10`
+- [x] It calls no model and changes nothing, pinned by a test
 
 **Do Not:** return a stake's `about` or `depends_on`.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 3 |
+| To Do | 2 |
 | In Progress | 0 |
-| Done | 106 |
+| Done | 107 |
 | Blocked | 0 |
