@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.75 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.76 | **Status:** Draft | **Last Updated:** 2026-12-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -344,8 +344,8 @@ def fetch(self, config: dict[str, Any]) -> list[NewsArticle]: ...
 
 Returns articles with source fields populated and LLM fields at their defaults. Implementors
 own recency filtering and within-run deduplication; deduplication across runs is done by the
-pipeline against the article store (§3.5). Implementations: `RSSSource`, `HackerNewsSource`
-and `XSource`, the one paid source (ADR-0028).
+pipeline against the article store (§3.5). Implementations: `RSSSource`, `HackerNewsSource`,
+<!-- AMENDED: AMEND-2026-12-30-02 --> `PapersSource` and `XSource`, the one paid source (ADR-0028).
 
 ```python
 # Paid sources (ADR-0028); not abstract.
@@ -658,7 +658,7 @@ questions, from the knowledge-base statements alone.
 <!-- AMENDED: AMEND-2026-12-03-03 -->
 `supports_collection` returns `False` unless overridden, and the other collection methods
 raise `NotImplementedError` naming the store, so a store written before them keeps working
-and a weekly or monthly schedule can refuse it before fetching. `collected_since(start)`
+and any schedule but `daily` <!-- AMENDED: AMEND-2026-12-30-02 --> can refuse it before fetching. `collected_since(start)`
 returns the articles collected after `start` and never delivered, one per link, highest score
 first, then earliest collected, then by link. `collected_between` returns everything collected
 in `[start, end)`, delivered or not. `last_delivery_at` is the latest delivery, empty or not,
@@ -743,6 +743,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.76 | 2026-12-30 | AMEND-2026-12-30-02: §3.1, §3.5 — wording corrected in the CHANGE-0018 audit. |
 | 1.75 | 2026-12-30 | AMEND-2026-12-30-01: §1, §3.5 — `other_reports`; an article delivered before keeps its record (#632). |
 | 1.74 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §1 — the MCP `impact` tool. |
 | 1.73 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §1 — `dailyscout impact`. |

@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.25 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.26 | **Status:** Draft | **Last Updated:** 2026-12-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -28,8 +28,8 @@ least one article. <!-- AMENDED: AMEND-2026-12-17-01 --> Since version 7 (ADR-00
 and `delivered` (0 for an article kept but never delivered).
 
 <!-- AMENDED: AMEND-2026-12-03-03 -->
-For scheduled delivery (ADR-0025), `collected_articles` holds what a weekly or monthly run
-collected, with every `NewsArticle` field and `collected_at`, keyed by an id and indexed by
+For scheduled delivery (ADR-0025), `collected_articles` holds what a run on any schedule
+but `daily` <!-- AMENDED: AMEND-2026-12-30-02 --> collected, with every `NewsArticle` field and `collected_at`, keyed by an id and indexed by
 `link` and `collected_at`. `deliveries` logs every delivery, `articles` being how many it
 held (0 for an empty one that closed a period). Neither references `runs`: a collected
 article may never be delivered, and an empty delivery has no run. <!-- AMENDED: AMEND-2026-12-17-01 -->
@@ -218,7 +218,7 @@ LLMAdapter.generate_summaries()    → summary set in place (guaranteed non-None
 DeliveryAdapter.format_message()   → read-only projection into a platform payload
 ArticleStore.record_delivery()     → persisted after a successful deliver(); prune() follows
 
-With a weekly or monthly delivery_schedule (ADR-0025):
+On any delivery_schedule but daily (ADR-0025, ADR-0035):
 ArticleStore.has_collected()       → articles already collected are dropped as well
 LLMAdapter.filter_and_categorize() → truncated to collect_max_per_run instead of top_n
 ArticleStore.record_collection()   → the summarised articles kept as collected
@@ -281,8 +281,8 @@ then hard-deleted, with their text.
 There is no soft delete: the store exists to answer "have I shown this?", and a tombstone
 would answer it just as well while growing without bound.
 
-Pruning runs automatically after a successful delivery, and after every weekly or monthly
-run that ends without error (ADR-0025), and removes only records strictly
+Pruning runs automatically after a successful delivery, and, on any schedule but `daily`,
+<!-- AMENDED: AMEND-2026-12-30-02 --> after every run that ends without error (ADR-0025), and removes only records strictly
 older than the bound. A run whose articles have all been pruned is removed with them.
 
 <!-- AMENDED: AMEND-2026-11-30-02 -->
@@ -326,6 +326,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.26 | 2026-12-30 | AMEND-2026-12-30-02: §1, §3, §5 — wording corrected in the CHANGE-0018 audit. |
 | 1.25 | 2026-12-30 | AMEND-2026-12-30-01: §1 — a possible impact that has happened becomes a report of it (#632). |
 | 1.24 | 2026-12-27 | AMEND-2026-12-27-03: (CHANGE-0018): §1 — `Briefing`. |
 | 1.23 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §1, §2.1 — `NewsArticle.stakes`. |

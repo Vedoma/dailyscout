@@ -1,6 +1,6 @@
 # CHANGE-0018: Impact on what the reader has at stake
 
-**Status:** Approved
+**Status:** Delivered
 **Author:** Vedoma | **Date:** 2026-12-25
 
 ## Why

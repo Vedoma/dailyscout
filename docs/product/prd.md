@@ -1,6 +1,6 @@
 # Product Requirements Document: Daily Scout
 
-**Version:** 1.6 | **Status:** Draft | **Last Updated:** 2026-12-04
+**Version:** 1.7 | **Status:** Draft | **Last Updated:** 2026-12-30
 **Brief Reference:** [docs/product/brief.md](./brief.md) | **Author:** Vedoma
 
 > **Scope (C11).** The Apache 2.0 core only. Hosting, multi-tenancy and commercial
@@ -170,15 +170,23 @@ assume more.
   (issues #66, #67).
 - A missing credential fails before fetching rather than after. **SHIPPED**
 
-### 3.6 Deliberately deferred
+### 3.6 What affects the reader
 
-- **US-012 (deferred)** — As a sector watcher, I want to be notified when something
-  individually significant happens, rather than waiting for the next report.
+- **US-012** — As a sector watcher, I want to be notified when something individually
+  significant happens, rather than waiting for the next report. **SHIPPED** (CHANGE-0018)
 
-  Deferred, not rejected. It requires a defensible definition of "significant" and enough
-  retained history to calibrate one, so it cannot be specified honestly before memory
-  (§3.3) exists. Recorded here so the sequencing is a decision on the record rather than an
-  omission a later reader has to infer.
+  Deferred until "significant" had a defensible definition. It has one since
+  [`brief-impact.md`](./brief-impact.md): a confirmed, direct impact on something the reader
+  has declared to be at stake (ADR-0034, ADR-0035).
+
+#### Acceptance Criteria — US-012
+- Only a direct impact whose quote code found in the article interrupts, at most
+  `alerts.max_per_day` times in 24 hours, and it is told once. `@AC-alert-1` … `@AC-alert-6`
+  **SHIPPED**
+- Silence can be relied on: every digest says what was checked, and a run that could not
+  look says so. `@AC-coverage-1` … `@AC-coverage-3` **SHIPPED**
+- How well a model judges is measured by hand (`scripts/eval_impact.py`). No result is
+  recorded yet, so no target is set.
 
 ## 4. Non-Functional Requirements
 
@@ -223,8 +231,7 @@ assume more.
 
 As the brief: no general assistant capabilities, no hosted service, no multi-tenancy, no web
 UI, no crawling beyond declared sources, no autonomous action on the user's behalf, and no
-per-user state — teams share one configuration. Interruptive alerting is deferred rather than
-excluded (§3.6). Nothing here describes or plans a commercial product built on this core
+per-user state — teams share one configuration. Nothing here describes or plans a commercial product built on this core
 (C11).
 
 ## 8. Revision History
@@ -238,3 +245,4 @@ excluded (§3.6). Nothing here describes or plans a commercial product built on 
 | 1.4 | 2026-11-30 | AMEND-2026-11-30-06: NFR-009 records the knowledge base's exception to pruning (ADR-0023, CHANGE-0008). |
 | 1.6 | 2026-12-04 | AMEND-2026-12-04-07: US-006's retention default is 365 days (ADR-0027, CHANGE-0012). |
 | 1.5 | 2026-12-04 | AMEND-2026-12-04-05: NFR-008 is costed from the reader's prices (ADR-0026, CHANGE-0011); its target stays open. |
+| 1.7 | 2026-12-30 | AMEND-2026-12-30-02: US-012 is delivered (ADR-0034 to ADR-0036, CHANGE-0018); alerting is no longer out of scope. |

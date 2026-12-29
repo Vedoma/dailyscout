@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.138 | **Last Updated:** 2026-12-30
+**Spec Version:** 1.139 | **Last Updated:** 2026-12-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -438,7 +438,11 @@ found in the article. Such an impact is sent at once, at most `alerts.max_per_da
 article once. Every digest ends with what was checked and what did not answer; a quiet period
 says it was quiet, and a run that could not look says that instead. `dailyscout impact`, the
 knowledge base and the MCP server answer what has affected a stake without a model. Without
-stakes, prompts, calls, messages, store and exit codes are unchanged.
+stakes, prompts, calls, messages, store and exit codes are unchanged. **Met in code and
+tests** — CHANGE-0018 (#603 onwards). Every criterion is exercised offline, the 24 hourly runs
+with a simulated clock; the bundled feeds were read for real once, and 69 of 70 answered. No
+real model has judged an impact yet, so how often it misses one is unknown
+(`scripts/eval_impact.py` measures it), and no reader has lived with the alerts.
 
 ### Deliverables
 

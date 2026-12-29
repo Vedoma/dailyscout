@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.138 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.139 | **Status:** Draft | **Last Updated:** 2026-12-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -34,10 +34,18 @@ invocations and nothing listens on the network; **the only state between runs is
 article store** (§4.3), which remembers what has been delivered.
 
 <!-- AMENDED: AMEND-2026-12-03-08 -->
-With a weekly or monthly `delivery_schedule` (§2.6, ADR-0025) an invocation still fetches,
-scores and summarises, but keeps the result in the store as **collected**, and posts only
-when a delivery is due: then one digest of the period's best collected articles. The
-reader's scheduler still starts every run; Daily Scout keeps no clock of its own.
+With a weekly or monthly `delivery_schedule` (§2.6, ADR-0025), <!-- AMENDED: AMEND-2026-12-30-02 --> or `once-daily`
+(ADR-0035), an invocation still fetches, scores and summarises, but keeps the result in the
+store as **collected**, and posts only when a delivery is due: then one digest of the
+period's best collected articles. The reader's scheduler still starts every run; Daily Scout
+keeps no clock of its own.
+
+<!-- AMENDED: AMEND-2026-12-30-02 -->
+When the reader declares **stakes** (§2.2, §2.6, ADR-0034), a run also judges what the news
+means for them. A confirmed direct impact is sent at once as an alert, to the digest's
+destination or one of its own (ADR-0035); the rest opens the digest, which ends with what was
+checked, and an empty digest is replaced by a note that says so (ADR-0036). `dailyscout impact`
+lists what was found, with no model.
 
 <!-- AMENDED: AMEND-2026-11-30-06 -->
 A separate invocation, `dailyscout kb build` (§2.8), turns that history into a knowledge base
@@ -66,11 +74,14 @@ flowchart TD
     FETCH --> SEEN["ArticleStore.has_delivered()<br/>drop already-delivered links"]
     SEEN --> FILTER["LLMAdapter.filter_and_categorize()<br/>batched, retried, scored 0-10"]
     FILTER -->|"--dry-run"| PRINT["print to stdout, exit 0"]
+    FILTER -->|"with stakes"| JUDGE["ImpactWatch.judge()<br/>marked articles, quote checked by code"]
+    JUDGE --> ALERT["Alerts.send()<br/>confirmed direct impacts,<br/>within the limit"]
+    JUDGE --> SUBST
     FILTER --> SUBST["add_substack_text()<br/>only with SUBSTACK_SID;<br/>*.substack.com posts in full"]
     SUBST --> VIDEO["watch_videos()<br/>only with youtube_video_analysis;<br/>best-scored videos, bounded"]
     VIDEO --> TEXT["add_article_text()<br/>only if fetch_article_text;<br/>survivors without text, robots.txt honoured"]
     TEXT --> SUM["LLMAdapter.generate_summaries()<br/>single un-batched call"]
-    SUM --> FMT["DeliveryAdapter.format_message()"]
+    SUM --> FMT["DeliveryAdapter.format_message()<br/>format_briefing() with stakes"]
     FMT --> SEND["DeliveryAdapter.deliver()<br/>HTTP 200 or SMTP"]
     SEND --> REC["ArticleStore.record_delivery()<br/>then prune()"]
     REC --> EXIT["exit 0 / 1"]
@@ -89,7 +100,7 @@ rather than after a full fetch.
 | Feed parsing | feedparser `>=6.0` | Parses bytes; it does not fetch |
 | HTTP | requests `>=2.33` | Webhook delivery, `timeout=30`; feed download, the Hacker News API, the X API, the papers catalogs (arXiv, HAL, Crossref) and the community price list, `timeout=10` <!-- AMENDED: AMEND-2026-12-12-06 --> |
 | Default LLM | anthropic `>=0.40` | **Core dependency, not optional** |
-| Optional LLMs | `openai`, `gemini` (`google-genai`), `litellm` (`>=1.95`) extras | Lazily imported, guarded `ImportError` |
+| Optional LLMs | `openai` (`>=1.66`), `gemini` (`google-genai`), `litellm` (`>=1.95`) extras | Lazily imported, guarded `ImportError` |
 | Article text | `fulltext` extra (`trafilatura`) | Needed only with `fetch_article_text`; checked before any work (ADR-0017) |
 | MCP server | `mcp` extra (`mcp>=2.3,<3`, the official SDK) | Needed only by `dailyscout kb serve`, the only module that imports it (ADR-0024) |
 | Email | stdlib `smtplib` / `email.mime` | STARTTLS, or implicit TLS on port 465; `timeout=30` |
@@ -408,7 +419,7 @@ title lower-cased and stripped, was already seen. The first-listed source's vers
 story therefore wins. A source that raises is logged at ERROR — `Source '<name>' failed and
 was skipped` — and contributes nothing; the others still run. A source that fails by
 returning nothing, as both built-ins do, simply contributes nothing. When no source
-contributes, the run ends as for an empty fetch (exit 1). The merged articles are scored as
+contributes, the run ends as for an empty fetch (exit 1; <!-- AMENDED: AMEND-2026-12-30-02 --> with stakes, §2.6). The merged articles are scored as
 one pool, so `top_n_stories` and `min_relevance_score` apply across sources; there is no
 per-source quota.
 
@@ -494,7 +505,7 @@ link and capped at `hn_max_stories`. Each story becomes an article:
 The request is bounded like a feed download: every socket operation times out after 10
 seconds and the request is abandoned after 30. A network error, timeout, HTTP error status
 or a response without a list of hits is logged at ERROR naming Hacker News, and the adapter
-returns no articles, so the run ends as for an empty fetch (exit 1). The model therefore
+returns no articles, so the run ends as for an empty fetch (exit 1; <!-- AMENDED: AMEND-2026-12-30-02 --> with stakes, §2.6). The model therefore
 judges a story on its title, points and comment count, never the linked page (§2.4).
 
 <!-- AMENDED: AMEND-2026-12-04-17 -->
@@ -1526,10 +1537,13 @@ schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
 | Interface | Method | Signature |
 |---|---|---|
 | `SourceAdapter` | `fetch` | `(config: dict[str, Any]) -> list[NewsArticle]` |
+| `SourceAdapter` | `checks` | `() -> list[SourceCheck]`; not abstract (ADR-0036) <!-- AMENDED: AMEND-2026-12-30-02 --> |
 | `LLMAdapter` | `filter_and_categorize` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
 | `LLMAdapter` | `generate_summaries` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[NewsArticle]` |
 | `LLMAdapter` | `extract_mentions` | `(articles: list[NewsArticle], config: dict[str, Any]) -> list[ArticleMentions]`; not abstract (ADR-0023) |
 | `LLMAdapter` | `answer_question` | `(question: str, articles: list[NewsArticle], config: dict[str, Any]) -> KBAnswer`; not abstract (ADR-0024) |
+| `LLMAdapter` | `assess_impact` | `(articles: list[NewsArticle], stakes: list[Stake], earlier: list[Impact], config: dict[str, Any]) -> list[Impact]`; not abstract (ADR-0034) <!-- AMENDED: AMEND-2026-12-30-02 --> |
+| `DeliveryAdapter` | `supports_briefing`, `format_briefing` | `() -> bool`, `(briefing: Briefing) -> Any`; not abstract (ADR-0035) <!-- AMENDED: AMEND-2026-12-30-02 --> |
 | `DeliveryAdapter` | `format_message` | `(articles: list[NewsArticle]) -> Any` |
 | `DeliveryAdapter` | `deliver` | `(message: Any) -> bool` |
 | `ArticleStore` | `open` | `(config: dict[str, Any]) -> None` |
@@ -1539,6 +1553,7 @@ schema, and (c) four abstract base classes — `SourceAdapter`, `LLMAdapter`,
 | `ArticleStore` | `prune` | `(older_than: datetime) -> int` |
 | `ArticleStore` | `close` | `() -> None` |
 | `ArticleStore` | `kb_pending`, `kb_pending_count`, `kb_record_build`, `kb_snapshot` | see `api-contracts.md` §3.5; not abstract (ADR-0023) |
+| `ArticleStore` | `supports_impact` and the impact, coverage and scored-link methods | see `api-contracts.md` §3.5; not abstract (ADR-0034) <!-- AMENDED: AMEND-2026-12-30-02 --> |
 | *each of the four* | `from_env` | classmethod `() -> Self`; default `cls()` |
 
 Adapters are resolved through registries with lazy built-in registration and entry-point
@@ -1599,9 +1614,9 @@ delivery does not silently lose stories nobody read.
 <!-- AMENDED: AMEND-2026-12-04-07 -->
 Retention defaults to **365 days** (`retention_days`; 90 before ADR-0027) and the location (`store_path`) to
 `$XDG_DATA_HOME/dailyscout/articles.db`, falling back to `~/.local/share/dailyscout/articles.db`
-on every platform. Pruning runs automatically after a successful delivery, and after every
-weekly or monthly run that ends without error, whether or not it delivered; a pruning
-failure is logged and does not fail the run.
+on every platform. Pruning runs automatically after a successful delivery, and, on any
+schedule but `daily`, <!-- AMENDED: AMEND-2026-12-30-02 --> after every run that ends without error, whether or not it
+delivered; a pruning failure is logged and does not fail the run.
 
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 A store that cannot be opened **fails the run** before anything is fetched, naming the store.
@@ -1658,8 +1673,8 @@ For scheduled delivery (ADR-0025) the store also keeps **collected articles**, w
 field a delivered one has and the time of collection, and a **delivery log** with one row per
 delivery, including an empty one that closed a period with nothing to send. Collected
 articles are pruned by `retention_days` like delivered ones; the delivery log is pruned too,
-except its latest row, so a schedule never forgets its last delivery. A weekly or monthly
-`run` writes and reads them (§2.6).
+except its latest row, so a schedule never forgets its last delivery. A `run` on any schedule
+but `daily` <!-- AMENDED: AMEND-2026-12-30-02 --> writes and reads them (§2.6).
 
 <!-- AMENDED: AMEND-2026-12-25-01 -->
 Since version 8 the store can hold what a run found and looked at for the reader's stakes:
@@ -1897,6 +1912,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.139 | 2026-12-30 | AMEND-2026-12-30-02: CHANGE-0018 delivered — impact on what the reader has at stake; spec audited (§1, §1.2, §2.3, §3.2, §4.3). |
 | 1.138 | 2026-12-30 | AMEND-2026-12-30-01: §2.3, §2.4, §2.5, §2.6 — corrections after a review of M13 (#632). |
 | 1.137 | 2026-12-29 | AMEND-2026-12-29-11: (CHANGE-0018): §2.4 — `scripts/eval_impact.py`. |
 | 1.136 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §2.8 — the MCP `impact` tool. |
