@@ -20,6 +20,7 @@ from typing import Any
 
 from .alerts import Alerts
 from .article_text import add_article_text, add_substack_text
+from .coverage import Look
 from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
 from .models import Impact, ImpactCheck, NewsArticle, Stake
@@ -62,19 +63,24 @@ class Telling:
         waiting: How many had no room and wait for the next message.
         links: Articles that are never shown as stories: those of every recent
             impact, whether shown now, waiting, or told before.
+        checked: The statement of what was checked (ADR-0036).
     """
 
     impacts: list[Impact] = field(default_factory=list)
     waiting: int = 0
     links: set[str] = field(default_factory=set)
+    checked: str = ""
 
     @property
     def note(self) -> str:
-        """What to say of the impacts left out, if any."""
-        if not self.waiting:
-            return ""
-        more = "impact is" if self.waiting == 1 else "impacts are"
-        return f"{self.waiting} more {more} waiting for the next digest."
+        """What was checked, then what to say of the impacts left out, if any."""
+        paragraphs = [self.checked] if self.checked else []
+        if self.waiting:
+            more = "impact is" if self.waiting == 1 else "impacts are"
+            paragraphs.append(
+                f"{self.waiting} more {more} waiting for the next digest."
+            )
+        return "\n".join(paragraphs)
 
     @property
     def reports(self) -> list[NewsArticle]:
@@ -120,6 +126,7 @@ class ImpactWatch:
         text_sought: ids of the articles whose page text was already sought, so
             that no page is read twice in a run.
         alerts: What sends the run's alerts, or ``None`` to send none.
+        look: What the run looked at, for the statement of what was checked.
     """
 
     def __init__(
@@ -134,6 +141,7 @@ class ImpactWatch:
         self.failed = False
         self.text_sought: set[int] = set()
         self.alerts: Alerts | None = None
+        self.look: Look | None = None
         self._told: set[object] = set()
         self._llm = llm
         self._store = store
@@ -210,7 +218,12 @@ class ImpactWatch:
         # leads the next message.
         untold.sort(key=lambda i: i.level != "direct")
         chosen = _fitting(untold)
-        return Telling(impacts=chosen, waiting=len(untold) - len(chosen), links=links)
+        return Telling(
+            impacts=chosen,
+            waiting=len(untold) - len(chosen),
+            links=links,
+            checked=self.look.statement() if self.look is not None else "",
+        )
 
     def alerting(self, limit: int, known: Iterable[NewsArticle] = ()) -> Telling:
         """What may interrupt the reader now, at most *limit* in 24 hours.

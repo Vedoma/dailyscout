@@ -13,7 +13,9 @@ from .alerts import Alerts, alert_limit, alert_platform, digest_platform
 from .article_text import add_article_text, add_substack_text, missing_extra
 from .config import ConfigError, load_config
 from .cost import cost_lines, month_spend, source_lines, source_prices
+from .coverage import Look
 from .delivery.base import DeliveryAdapter
+from .helpers import error_name
 from .impact import ImpactWatch, Telling, unsupported
 from .llm.base import LLMAdapter
 from .models import Briefing, NewsArticle
@@ -36,7 +38,7 @@ from .schedule import (
     schedule_of,
 )
 from .scored import ScoredBefore
-from .sources.base import SourceAdapter
+from .sources.base import SourceAdapter, source_checks
 from .stakes import resolve_stakes
 from .store.base import ArticleStore, StoreError
 from .video import create_video_llm, watch_videos
@@ -168,6 +170,9 @@ def main(
                 logger.error("%s", problem)
                 return 1
         watch.alerts = Alerts(config, alerting, store)
+        watch.look = Look(
+            store, datetime.now(timezone.utc), store.last_delivery_at(), not dry_run
+        )
         _keep_prompts_out_of_the_log()
 
     run = _collect_and_deliver if is_scheduled(config) else _run
@@ -204,7 +209,7 @@ def _run(
     watch: ImpactWatch | None = None,
 ) -> int:
     """Fetch, score, summarise and deliver with adapters already built."""
-    articles = _fetch(config, source, store)
+    articles = _fetch(config, source, store, watch)
     if not articles:
         _judge_waiting(watch, config, llm, store, dry_run)
         return _without_stories("No articles found.", watch, delivery, store, config)
@@ -317,9 +322,12 @@ def _without_stories(
     """
     if telling is None and watch is not None:
         telling = watch.telling()
+    if watch is not None and not (telling is not None and telling.impacts):
+        logger.info("%s", reason)
+        return _quiet(watch, delivery, store, config)
     if telling is None or not telling.impacts:
         logger.warning("%s Exiting.", reason)
-        return 0 if watch is not None and watch.alerted else 1
+        return 1
     if delivery is None:  # a dry run, which has printed the impacts
         return 0
     logger.info("%s The digest holds only impacts on your stakes.", reason)
@@ -329,6 +337,37 @@ def _without_stories(
     store.close()
     logger.info("Done!")
     return 0
+
+
+def _quiet(
+    watch: ImpactWatch,
+    delivery: DeliveryAdapter | None,
+    store: ArticleStore,
+    config: dict[str, Any],
+) -> int:
+    """Say what was checked when a digest is due and there is nothing for it.
+
+    So the reader hears from Daily Scout every period, and silence means that it
+    did not run (ADR-0036). A period it could not check is never called quiet,
+    is always reported, and fails the run (``@AC-coverage-3``).
+    """
+    assert watch.look is not None  # nosec B101 - set with the watch; narrows the type
+    heading, text, looked = watch.look.note(datetime.now().date())
+    code = 0 if looked else 1
+    wanted = config.get("quiet_note", True) or not looked
+    if delivery is None:
+        print(f"[dry-run] {heading if wanted else 'Nothing new, and no note of it'}.")
+        return code
+    if wanted:
+        message = delivery.format_briefing(Briefing(heading, coverage=text))
+        if not delivery.deliver(message):
+            return 1
+    if not _record_sent(store, [], None):
+        return 1
+    logger.info("There was nothing to put in a digest.")
+    _prune(store, config)
+    store.close()
+    return code
 
 
 def _send(
@@ -415,7 +454,7 @@ def _collect_and_deliver(
     now = datetime.now(timezone.utc)
     last = store.last_delivery_at()
     due = is_due(config, last, now)
-    articles = _fetch(config, source, store)
+    articles = _fetch(config, source, store, watch)
     if not articles:
         logger.warning("No articles found.")
 
@@ -485,6 +524,8 @@ def _collect_and_deliver(
     telling = watch.telling(period) if watch is not None else None
     if telling is not None:
         period = telling.stories(period)
+    if watch is not None and not period and not (telling and telling.impacts):
+        return _quiet(watch, delivery, store, config)
     if not period and not (telling is not None and telling.impacts):
         # Closing the period keeps the next run from delivering a one-day
         # digest mid-period (@AC-schedule-8).
@@ -568,6 +609,12 @@ def _judge(
     what would be told, when and where, and records nothing (``@AC-alert-10``).
     """
     found = watch.judge(articles, datetime.now(timezone.utc), record=not dry_run)
+    if watch.look is not None:
+        if not watch.look.saw(articles, found):
+            watch.failed = True
+        if why := watch.look.blind:
+            logger.error("Daily Scout could not check your stakes: %s.", why)
+            watch.failed = True
     if not dry_run:
         if watch.alerts is not None:
             watch.alerts.send(watch, articles, digest_due)
@@ -584,6 +631,8 @@ def _judge(
     rest = watch.telling(articles)
     when = "would open the digest" if digest_due else "would wait for the next digest"
     print(f"[dry-run] {len(rest.impacts) + rest.waiting} impact(s) {when}.")
+    if rest.checked:
+        print(f"[dry-run] {rest.checked}")
 
 
 def _judge_waiting(
@@ -611,13 +660,19 @@ def _source_name(config: dict[str, Any]) -> str:
 
 
 def _fetch(
-    config: dict[str, Any], source: SourceAdapter, store: ArticleStore
+    config: dict[str, Any],
+    source: SourceAdapter,
+    store: ArticleStore,
+    watch: ImpactWatch | None = None,
 ) -> list[NewsArticle]:
     """Fetch with each paid source bounded by its budget, and keep its usage.
 
     Sources are named only as configuration keys: ``<name>.monthly_budget``
     and ``prices.sources.<name>`` (ADR-0028). A source's month-to-date spend
     comes from the usage ledger, at today's prices.
+
+    With stakes, what answered is noted as well, and a source that raises is
+    reported as not answering instead of ending the run (ADR-0036).
     """
     now = datetime.now(timezone.utc)
     month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
@@ -640,7 +695,17 @@ def _fetch(
             remaining = max(0.0, budget - spent)
         part.set_budget(remaining, source_prices(config, name))
 
-    articles = source.fetch(config)
+    if watch is None or watch.look is None:
+        articles = source.fetch(config)
+    else:
+        error = None
+        try:
+            articles = source.fetch(config)
+        except Exception as exc:  # noqa: BLE001 - the reader is told, below
+            logger.error("The source failed: %s", error_name(exc))
+            articles, error = [], exc
+        checks = source_checks(_source_name(config), source, articles, error)
+        watch.look.fetched(articles, checks)
 
     for name, part in parts:
         units = part.usage()

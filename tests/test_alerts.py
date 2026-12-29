@@ -289,8 +289,10 @@ class TestWhere:
         alerts = _place()
         config = {**ELSEWHERE, "delivery_schedule": "daily"}
         assert h.run([_article(1)], alerts_to=alerts, **config) == 0
-        h.delivery.deliver.assert_not_called()
         alerts.deliver.assert_called_once()
+        # The digest's place hears that there is nothing else, and why not.
+        assert _said(h.delivery) == [("Daily Scout: nothing new", [], [])]
+        assert "You were alerted to 1 impact since" in h.briefing.coverage
 
 
 class TestBeforeFetching:

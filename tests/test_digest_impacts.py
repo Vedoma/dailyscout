@@ -122,8 +122,8 @@ class TestADigestOfImpactsAlone:
         assert "Could not keep" not in caplog.text
         assert h.read("usage_between", *ALWAYS)
 
-    def test_without_an_impact_the_run_ends_as_before(self, h, caplog) -> None:
-        assert h.run([]) == 1
+    def test_without_stakes_an_empty_run_ends_as_before(self, h, caplog) -> None:
+        assert h.run([], stakes=[]) == 1
         h.delivery.deliver.assert_not_called()
         assert "No articles found. Exiting." in caplog.text
 
@@ -224,15 +224,14 @@ class TestRoom:
         h.read("record_impacts", many, [])
         seen: list[str] = []
         for _ in range(10):
-            if h.run([]) != 0:
+            h.run([])
+            if not h.briefing.impacts:
                 break
             waiting = 30 - len(seen) - len(h.briefing.impacts)
             expected = (
                 f"{waiting} more impact{'s are' if waiting > 1 else ' is'} waiting"
             )
-            assert (
-                expected in h.briefing.coverage if waiting else not h.briefing.coverage
-            )
+            assert (expected in h.briefing.coverage) == bool(waiting)
             card = TeamsAdapter("u").format_briefing(h.briefing)
             assert len(json.dumps(card)) < 28 * 1024 / 2
             seen += [e[:2] for e in _effects(h)]
