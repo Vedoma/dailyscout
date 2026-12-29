@@ -24,6 +24,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from ..config import ConfigError, load_config
+from ..impact_report import recorded_stakes
 from ..safe_text import is_web_link
 from ..store.base import ArticleStore
 from . import ask as asking
@@ -62,7 +63,8 @@ SEARCH_DESCRIPTION = (
 READ_PAGE_DESCRIPTION = (
     "Read one knowledge-base page as Markdown, exactly as `dailyscout kb build` "
     "writes it. Start with index.md, which links every other page by its path, "
-    "such as organisations/acme.md, themes/payments.md or timeline/2026-11.md. "
+    "such as organisations/acme.md, themes/payments.md, timeline/2026-11.md or, "
+    "for what the reader has at stake, stakes/clinic-app.md. "
     "Calls no model. " + UNTRUSTED
 )
 TRENDS_DESCRIPTION = (
@@ -183,7 +185,8 @@ def read_page_result(config: dict[str, Any], path: str) -> dict[str, Any]:
             snapshot = store.kb_snapshot()
         except NotImplementedError as exc:
             raise asking.AskError(f"{exc}.") from None
-    files = render_for_config(snapshot, config)
+        stakes = recorded_stakes(store)
+    files = render_for_config(snapshot, config, stakes)
     if not files:
         raise asking.AskError(asking.NO_KNOWLEDGE_BASE)
     if path not in files:

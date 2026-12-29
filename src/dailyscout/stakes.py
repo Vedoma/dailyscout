@@ -14,6 +14,7 @@ Only a stake's name is ever put in a message. The rest describes private plans.
 
 from __future__ import annotations
 
+import re
 from datetime import date, datetime, timezone
 from typing import Any
 
@@ -35,6 +36,39 @@ def stake_names(config: dict[str, Any]) -> set[str]:
     return {name.casefold() for name in all_stake_names(config)}
 
 
+def named_stakes(
+    question: str, config: dict[str, Any], today: date | None = None
+) -> tuple[list[Stake], list[Stake]]:
+    """The stakes *question* names, as whole words ignoring case (ADR-0036).
+
+    Those watched *today*, whose description may go to a model, and those that
+    have ended, which may not.
+    """
+    today = today or datetime.now(timezone.utc).date()
+    asked = _clean(question).casefold()
+    named = [
+        stake
+        for stake in _stakes(config)
+        if re.search(rf"(?<!\w){re.escape(stake.name.casefold())}(?!\w)", asked)
+    ]
+    ended = [s for s in named if s.until is not None and s.until < today]
+    return [s for s in named if s not in ended], ended
+
+
+def _stakes(config: dict[str, Any]) -> list[Stake]:
+    """Every stake set, ended ones included, in order."""
+    return [
+        Stake(
+            name=_clean(entry["name"]),
+            about=_clean(entry["about"]),
+            depends_on=tuple(_clean(i) for i in entry.get("depends_on") or []),
+            changes_if=tuple(_clean(i) for i in entry.get("changes_if") or []),
+            until=date.fromisoformat(entry["until"]) if entry.get("until") else None,
+        )
+        for entry in config.get("stakes") or []
+    ]
+
+
 def resolve_stakes(
     config: dict[str, Any], today: date | None = None
 ) -> tuple[list[Stake], list[str]]:
@@ -46,14 +80,7 @@ def resolve_stakes(
     today = today or datetime.now(timezone.utc).date()
     watched: list[Stake] = []
     ended: list[str] = []
-    for entry in config.get("stakes") or []:
-        stake = Stake(
-            name=_clean(entry["name"]),
-            about=_clean(entry["about"]),
-            depends_on=tuple(_clean(i) for i in entry.get("depends_on") or []),
-            changes_if=tuple(_clean(i) for i in entry.get("changes_if") or []),
-            until=date.fromisoformat(entry["until"]) if entry.get("until") else None,
-        )
+    for stake in _stakes(config):
         if stake.until is not None and stake.until < today:
             ended.append(
                 f"The stake {stake.name!r} ended on {stake.until.isoformat()} and is "

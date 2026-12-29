@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.134 |
+| **Spec Version** | 1.135 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
@@ -171,6 +171,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.132 | AMEND-2026-12-29-06 | 2026-12-29 | Vedoma | CHANGE-0018, eleventh slice: sources report what answered | TASK-120 |
 | 1.133 | AMEND-2026-12-29-07 | 2026-12-29 | Vedoma | CHANGE-0018, twelfth slice: the coverage statement and the quiet note | TASK-121 |
 | 1.134 | AMEND-2026-12-29-08 | 2026-12-29 | Vedoma | CHANGE-0018, thirteenth slice: `dailyscout impact` | TASK-122 |
+| 1.135 | AMEND-2026-12-29-09 | 2026-12-29 | Vedoma | CHANGE-0018, fourteenth slice: stakes in the knowledge base | TASK-123 |
+
+### AMEND-2026-12-29-09
+
+- **Version bump:** 1.134 → 1.135
+- **Change:** CHANGE-0018, fourteenth slice (ADR-0036, In the knowledge base and for agents). §2.8:
+  a page per stake with a recorded impact, and questions that name a stake. Settled here: a
+  stake that has ended widens the search but is not sent to a model, as ADR-0034 says of every
+  call; and a question that names a stake keeps `--verbose` from logging whole requests, as a run
+  with stakes does.
+- **Affected tasks:** TASK-123
 
 ### AMEND-2026-12-29-08
 
