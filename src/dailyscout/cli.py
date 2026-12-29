@@ -122,6 +122,13 @@ def check(config: str | None) -> None:
                 registry.get(name)
             except AdapterNotFoundError as exc:
                 problems.append(f"{key}: {exc}")
+        if not any(problem.startswith("alerts") for problem in problems):
+            platform = resolved.get("alerts", {}).get("delivery_platform")
+            try:
+                if platform is not None:
+                    DELIVERY_REGISTRY.get(platform)
+            except AdapterNotFoundError as exc:
+                problems.append(f"alerts.delivery_platform: {exc}")
 
     if resolved is not None and not problems:
         from .article_text import missing_extra
@@ -157,6 +164,7 @@ def check(config: str | None) -> None:
     else:
         click.echo("\nNo reader profile: articles are judged for general interest.")
     if resolved.get("stakes"):
+        from .alerts import alert_limit, alert_platform
         from .stakes import resolve_stakes
 
         watched, ended = resolve_stakes(resolved)
@@ -166,6 +174,12 @@ def check(config: str | None) -> None:
             click.echo(f"  {stake.name}{until}")
         for message in ended:
             click.echo(f"! {message}")
+        if limit := alert_limit(resolved):
+            click.echo(
+                f"Alerts: at most {limit} in 24 hours, to {alert_platform(resolved)}."
+            )
+        else:
+            click.echo("Alerts: off. Every impact waits for the digest.")
     from .cost import currency_of, model_prices, unpriced_models
 
     if "prices" in resolved:
