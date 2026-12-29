@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.133 |
+| **Spec Version** | 1.134 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
@@ -170,6 +170,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.131 | AMEND-2026-12-29-05 | 2026-12-29 | Vedoma | CHANGE-0018, tenth slice: an article is not scored twice | TASK-119 |
 | 1.132 | AMEND-2026-12-29-06 | 2026-12-29 | Vedoma | CHANGE-0018, eleventh slice: sources report what answered | TASK-120 |
 | 1.133 | AMEND-2026-12-29-07 | 2026-12-29 | Vedoma | CHANGE-0018, twelfth slice: the coverage statement and the quiet note | TASK-121 |
+| 1.134 | AMEND-2026-12-29-08 | 2026-12-29 | Vedoma | CHANGE-0018, thirteenth slice: `dailyscout impact` | TASK-122 |
+
+### AMEND-2026-12-29-08
+
+- **Version bump:** 1.133 → 1.134
+- **Change:** CHANGE-0018, thirteenth slice (ADR-0036, Impact on request). §2.1 and api-contracts
+  §1: the `impact` command. Settled here: a later report whose event is older than the window is
+  shown on its own, and `--near-misses` replaces the list of impacts.
+- **Affected tasks:** TASK-122
 
 ### AMEND-2026-12-29-07
 

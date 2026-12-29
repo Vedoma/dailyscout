@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.72 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.73 | **Status:** Draft | **Last Updated:** 2026-12-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -104,6 +104,22 @@ success — **including an empty period**, since
 "nothing was delivered" is an answer rather than a failure — and `1` when the period cannot be
 parsed, the configuration is invalid or not valid JSON, the `store` name is unknown, or the
 store cannot be opened or read — each as a one-line error naming the cause.
+
+### `dailyscout impact`
+
+<!-- AMENDED: AMEND-2026-12-29-08 -->
+| Option | Type | Default | Behaviour |
+|---|---|---|---|
+| `--stake` | string | *(all)* | Only this stake, ignoring case; it may have ended or been removed |
+| `--since` | period | `90d` | How far back: `30d`, `12w`, `6m` |
+| `--near-misses` | flag | `false` | List instead the articles set aside, each with its reason |
+| `--format` | `text` \| `markdown` | `text` | Plain text, or Markdown to keep |
+| `--config` | path string | `None` | Config file to load |
+
+Prints the impacts recorded for the reader's stakes, and what was checked (ADR-0036). Calls no
+model, contacts nothing and writes nothing. Exits `0` with or without results, and `1` for a
+stake that is neither set nor recorded, naming those that are, for an invalid configuration, or
+for a store that cannot be read or keeps no impacts.
 
 ### `dailyscout discover`
 
@@ -723,6 +739,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.73 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §1 — `dailyscout impact`. |
 | 1.72 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §1 — exit codes and the dry run with stakes; §2 — `quiet_note`. |
 | 1.71 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §3.1 — `checks`. |
 | 1.70 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2 — `once-daily` and `delivery_hour`. |
