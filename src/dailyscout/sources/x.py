@@ -21,13 +21,14 @@ import requests
 
 from .. import __version__
 from ..helpers import run_with_deadline
-from ..models import NewsArticle
+from ..models import NewsArticle, SourceCheck
 from .base import SourceAdapter
 
 logger = logging.getLogger(__name__)
 
 API_URL = "https://api.x.com/2"
 POST_URL = "https://x.com/{username}/status/{id}"
+SOURCE_NAME = "X · @{username}"
 
 #: X's page size: at least 5 posts and at most 100 per request.
 MIN_PAGE = 5
@@ -68,6 +69,11 @@ class XSource(SourceAdapter):
         self._remaining: float | None = None
         self._prices: dict[str, float] = {}
         self._read = 0
+        self._checks: list[SourceCheck] = []
+
+    def checks(self) -> list[SourceCheck]:
+        """One per account; one not read, for lack of budget too, did not answer."""
+        return list(self._checks)
 
     def set_budget(self, remaining: float | None, prices: dict[str, float]) -> None:
         self._remaining = remaining
@@ -96,6 +102,7 @@ class XSource(SourceAdapter):
         settings = config.get("x", {})
         accounts = settings.get("accounts", [])
         self._read = 0
+        self._checks = []
         if not accounts:
             logger.warning("X: no accounts are configured in x.accounts.")
             return []
@@ -105,6 +112,7 @@ class XSource(SourceAdapter):
                 "X: budget reached; no posts read (a request reads at least %d).",
                 MIN_PAGE,
             )
+            self._not_read(accounts, "not read: the budget was reached")
             return []
         start = datetime.now(timezone.utc) - timedelta(
             hours=config.get("hours_back", 24)
@@ -126,6 +134,7 @@ class XSource(SourceAdapter):
         limit: int = config.get("article_text_max_chars", 4000)
 
         articles: list[NewsArticle] = []
+        index = 0
         try:
             for index, account in enumerate(accounts):
                 if allowance - self._read < MIN_PAGE:
@@ -135,12 +144,25 @@ class XSource(SourceAdapter):
                         allowance,
                         len(accounts) - index,
                     )
+                    self._not_read(accounts[index:], "not read: the bound was reached")
                     break
-                articles += self._account(account, params, allowance, limit)
+                posts = self._account(account, params, allowance, limit)
+                articles += posts
+                name = SOURCE_NAME.format(username=account["username"])
+                self._checks.append(SourceCheck(name, True, len(posts)))
         except XRequestError as exc:
             logger.error("X: %s; X's part of this run ends.", exc)
+            self._not_read(accounts[index:], str(exc))
         logger.info("X: %d post(s) from %d account(s)", len(articles), len(accounts))
         return articles
+
+    def _not_read(self, accounts: list[dict[str, str]], problem: str) -> None:
+        self._checks += [
+            SourceCheck(
+                SOURCE_NAME.format(username=a["username"]), False, problem=problem
+            )
+            for a in accounts
+        ]
 
     def _account(
         self,
@@ -202,7 +224,7 @@ class XSource(SourceAdapter):
             link=POST_URL.format(username=username, id=post.get("id", "")),
             description=" ".join(text.split())[:DESCRIPTION_LIMIT],
             published=post.get("created_at", ""),
-            source=f"X · @{username}",
+            source=SOURCE_NAME.format(username=username),
             region="X",
             text=text[:limit] or None,
         )

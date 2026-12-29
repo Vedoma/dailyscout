@@ -19,8 +19,9 @@ from __future__ import annotations
 import logging
 import re
 import time
+from collections import Counter
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlsplit
@@ -29,8 +30,8 @@ import feedparser
 import requests
 
 from .. import __version__
-from ..helpers import html_to_text, run_with_deadline
-from ..models import NewsArticle
+from ..helpers import error_name, html_to_text, run_with_deadline
+from ..models import NewsArticle, SourceCheck
 from .base import SourceAdapter
 from .papers_catalog import Catalog, CrossrefQuery, load_disciplines
 
@@ -172,6 +173,11 @@ class PapersSource(SourceAdapter):
         self._pacer = _Pacer(clock, sleep)
         self._contact: str | None = None
         self._limit = DEFAULT_MAX_PER_RUN
+        self._checks: list[SourceCheck] = []
+
+    def checks(self) -> list[SourceCheck]:
+        """One per catalog, with the papers it gave after the run's bound."""
+        return list(self._checks)
 
     def fetch(self, config: dict[str, Any]) -> list[NewsArticle]:
         """Read every picked discipline's catalogs once, then keep the bound by turns."""
@@ -183,6 +189,7 @@ class PapersSource(SourceAdapter):
         self._limit = settings.get("max_per_run", DEFAULT_MAX_PER_RUN)
         self._contact = settings.get("contact_email")
 
+        self._checks = []
         shares: list[tuple[Catalog, list[Paper]]] = []
         seen: set[str] = set()
         for catalog, region in self._catalogs(settings.get("disciplines") or []):
@@ -194,12 +201,17 @@ class PapersSource(SourceAdapter):
                     catalog.name,
                     exc,
                 )
+                self._checks.append(SourceCheck(catalog.name, False, problem=_why(exc)))
                 continue
+            self._checks.append(SourceCheck(catalog.name, True))
             fresh = [p for p in papers if p.article.link not in seen]
             seen.update(p.article.link for p in fresh)
             fresh.sort(key=lambda p: p.listed, reverse=True)
             shares.append((catalog, fresh))
-        return _by_turns(shares, self._limit)
+        articles = _by_turns(shares, self._limit)
+        given = Counter(article.source for article in articles)
+        self._checks = [replace(c, articles=given[c.name]) for c in self._checks]
+        return articles
 
     @staticmethod
     def _catalogs(ids: list[str]) -> list[tuple[Catalog, str]]:
@@ -418,6 +430,11 @@ def _by_turns(
     else:
         logger.info("Papers: %d paper(s) in all", len(articles))
     return articles
+
+
+def _why(exc: Exception) -> str:
+    """Why a catalog gave nothing; ours say it in words, others by their kind."""
+    return str(exc)[:200] if isinstance(exc, PaperCatalogError) else error_name(exc)
 
 
 def _created(record: dict[str, Any]) -> datetime:

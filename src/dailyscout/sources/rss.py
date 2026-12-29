@@ -15,8 +15,8 @@ import feedparser
 import requests
 
 from ..config import load_feed_sources
-from ..helpers import html_to_text, run_with_deadline, strip_html
-from ..models import NewsArticle
+from ..helpers import error_name, html_to_text, run_with_deadline, strip_html
+from ..models import NewsArticle, SourceCheck
 from .base import SourceAdapter
 
 logger = logging.getLogger(__name__)
@@ -46,6 +46,11 @@ class RSSSource(SourceAdapter):
                 defaults to the feed file bundled with the package.
         """
         self._feed_path = feed_path
+        self._checks: list[SourceCheck] = []
+
+    def checks(self) -> list[SourceCheck]:
+        """One per feed: answered when what came back held an entry, new or not."""
+        return list(self._checks)
 
     def fetch(self, config: dict[str, Any]) -> list[NewsArticle]:
         """Fetch articles from all configured RSS feeds.
@@ -70,7 +75,10 @@ class RSSSource(SourceAdapter):
         # failing that the feed file bundled with the package is used.
         feed_path = self._feed_path or config.get("feed_path")
         sources = load_feed_sources(feed_path, config.get("feed_collections"))
-        return _fetch_articles(sources, hours_back, entries_per_feed, text_limit)
+        self._checks = []
+        return _fetch_articles(
+            sources, hours_back, entries_per_feed, text_limit, self._checks
+        )
 
 
 def _parse_feed(url: str) -> Any:
@@ -142,6 +150,7 @@ def _fetch_articles(
     hours_back: int,
     entries_per_feed: int,
     text_limit: int = 4000,
+    checks: list[SourceCheck] | None = None,
 ) -> list[NewsArticle]:
     """Fetch and de-duplicate articles across all feeds.
 
@@ -152,6 +161,7 @@ def _fetch_articles(
         entries_per_feed: Maximum entries to read from each feed.
         text_limit: Longest text kept from an entry's own content
             (``article_text_max_chars``).
+        checks: Gains one entry per feed, saying whether it answered (ADR-0036).
 
     Returns:
         De-duplicated list of :class:`~dailyscout.models.NewsArticle` instances.
@@ -165,9 +175,15 @@ def _fetch_articles(
         logger.info("Fetching from %s sources…", region)
 
         for feed_config in feeds:
+            before = len(articles)
+            problem = ""
             try:
                 logger.info("  - %s", feed_config["name"])
                 feed = _parse_feed(feed_config["url"])
+                if not feed.entries:
+                    # A page that is not a feed parses without an error.
+                    problem = "no entries; it may no longer be a feed"
+                    logger.warning("%s: %s", feed_config["name"], problem)
 
                 for entry in feed.entries[:entries_per_feed]:
                     pub_date = None
@@ -213,7 +229,14 @@ def _fetch_articles(
                     )
 
             except Exception as e:
+                problem = error_name(e)
                 logger.warning("Error fetching %s: %s", feed_config["name"], e)
+
+            if checks is not None:
+                found = len(articles) - before
+                checks.append(
+                    SourceCheck(feed_config["name"], not problem, found, problem)
+                )
 
     logger.info("Total articles fetched: %d", len(articles))
     return articles
