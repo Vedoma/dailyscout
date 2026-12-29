@@ -171,10 +171,16 @@ def _score_with(provider: str, config: dict) -> tuple[list[NewsArticle], str, di
         return articles, sent["system"], sent["tools"][0]["input_schema"]
     if provider == "openai":
         adapter._client = client
-        create = client.chat.completions.create
-    else:
-        adapter._litellm = client
-        create = client.completion
+        create = client.responses.create
+        call = SimpleNamespace(
+            type="function_call", name="score_articles", arguments=json.dumps(ANSWER)
+        )
+        create.return_value = SimpleNamespace(output=[call], usage=None)
+        adapter.filter_and_categorize(articles, config)
+        sent = create.call_args.kwargs
+        return articles, sent["instructions"], sent["tools"][0]["parameters"]
+    adapter._litellm = client
+    create = client.completion
     call = SimpleNamespace(function=SimpleNamespace(arguments=json.dumps(ANSWER)))
     choice = SimpleNamespace(message=SimpleNamespace(tool_calls=[call]))
     create.return_value = SimpleNamespace(choices=[choice], usage=None)

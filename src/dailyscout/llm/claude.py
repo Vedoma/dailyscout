@@ -13,6 +13,7 @@ from typing import Any
 
 from anthropic import Anthropic
 
+from ..default_models import DEFAULT_MODELS
 from ..helpers import _call_with_retry
 from ..models import Impact, NewsArticle, Stake
 from ..stakes import resolve_stakes
@@ -27,9 +28,17 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
+from ._tool_choice import ToolChoice
 from .base import ArticleMentions, KBAnswer, LLMAdapter, QuestionPlan
 
 logger = logging.getLogger(__name__)
+
+_DEFAULT_MODEL = DEFAULT_MODELS["claude"]
+
+#: The most one answer may take, thinking included: current models think before
+#: they answer, and it counts. A ceiling, not a target. Above about 21,000 the
+#: SDK refuses a request that is not streamed.
+_MAX_TOKENS = 16_000
 
 _FILTER_TOOL: dict[str, Any] = {
     "name": "score_articles",
@@ -84,8 +93,9 @@ _SUMMARIZE_TOOL: dict[str, Any] = {
 class ClaudeAdapter(LLMAdapter):
     """LLM adapter backed by Anthropic Claude.
 
-    Uses ``tool_choice`` to force structured JSON output via Claude's native
-    tool-calling mechanism.  Supports per-task model routing through
+    Structured output comes from Claude's native tool calling, forced through
+    ``tool_choice`` on the models that accept it and asked for on those that do
+    not (:class:`ToolChoice`).  Supports per-task model routing through
     ``config["model_filter"]`` and ``config["model_summarize"]``.
     """
 
@@ -103,6 +113,33 @@ class ClaudeAdapter(LLMAdapter):
             api_key: Anthropic API key (typically from ``ANTHROPIC_API_KEY``).
         """
         self._client = Anthropic(api_key=api_key)
+        # The default model refuses a forced call; others are found by trying.
+        self._tool_choice = ToolChoice(refusing=[_DEFAULT_MODEL])
+
+    def _call_tool(
+        self, model: str, system: str, tool: dict[str, Any], prompt: str
+    ) -> Any:
+        """One request that *tool* answers; *prompt* must name the tool."""
+
+        def request(tool_choice: dict[str, Any]) -> Any:
+            # Anthropic SDK overloads require typed-dict tool/message params;
+            # our plain-dict schemas match at runtime but are not statically
+            # inferable as ToolParam/MessageParam.
+            return self._client.messages.create(  # type: ignore[call-overload]
+                model=model,
+                max_tokens=_MAX_TOKENS,
+                system=system,
+                tools=[tool],
+                tool_choice=tool_choice,
+                messages=[{"role": "user", "content": prompt}],
+            )
+
+        return self._tool_choice.call(
+            model,
+            forced=lambda: request({"type": "tool", "name": tool["name"]}),
+            # One call: only the first is read, so the answer may not be split.
+            asked=lambda: request({"type": "auto", "disable_parallel_tool_use": True}),
+        )
 
     def filter_and_categorize(
         self,
@@ -124,9 +161,7 @@ class ClaudeAdapter(LLMAdapter):
         logger.info("Filtering articles with Claude…")
 
         batch_size: int = config.get("batch_size", 5)
-        model: str = config.get(
-            "model_filter", config.get("model", "claude-haiku-4-5-20251001")
-        )
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
         min_score: int = config.get("min_relevance_score", 5)
         max_attempts: int = config.get("retry_max_attempts", 3)
         top_n: int = config.get("top_n_stories", 10)
@@ -151,17 +186,7 @@ class ClaudeAdapter(LLMAdapter):
             try:
 
                 def _make_call(p=prompt, m=model):
-                    # Anthropic SDK overloads require typed-dict tool/message
-                    # params; our plain-dict schemas match at runtime but are
-                    # not statically inferable as ToolParam/MessageParam.
-                    return self._client.messages.create(  # type: ignore[call-overload]
-                        model=m,
-                        max_tokens=2000,
-                        system=system,
-                        tools=[tool],
-                        tool_choice={"type": "tool", "name": "score_articles"},
-                        messages=[{"role": "user", "content": p}],
-                    )
+                    return self._call_tool(m, system, tool, p)
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
                 self._record_response_usage(model, response)
@@ -217,9 +242,7 @@ class ClaudeAdapter(LLMAdapter):
         """
         logger.info("Generating summaries with Claude…")
 
-        model: str = config.get(
-            "model_summarize", config.get("model", "claude-sonnet-4-20250514")
-        )
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
         max_attempts: int = config.get("retry_max_attempts", 3)
 
         prompt = (
@@ -231,16 +254,8 @@ class ClaudeAdapter(LLMAdapter):
         try:
 
             def _make_call(p=prompt, m=model):
-                # Anthropic SDK overloads require typed-dict tool/message
-                # params; our plain-dict schemas match at runtime but are
-                # not statically inferable as ToolParam/MessageParam.
-                return self._client.messages.create(  # type: ignore[call-overload]
-                    model=m,
-                    max_tokens=3000,
-                    system=build_summarize_system(config),
-                    tools=[_SUMMARIZE_TOOL],
-                    tool_choice={"type": "tool", "name": "summarize_articles"},
-                    messages=[{"role": "user", "content": p}],
+                return self._call_tool(
+                    m, build_summarize_system(config), _SUMMARIZE_TOOL, p
                 )
 
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
@@ -274,9 +289,7 @@ class ClaudeAdapter(LLMAdapter):
         config: dict[str, Any],
     ) -> list[ArticleMentions]:
         """Extract mentions for the knowledge base with a forced tool call (ADR-0023)."""
-        model: str = config.get(
-            "model_filter", config.get("model", "claude-haiku-4-5-20251001")
-        )
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
         tool = {
             "name": _extract.TOOL_NAME,
             "description": _extract.TOOL_DESCRIPTION,
@@ -284,14 +297,7 @@ class ClaudeAdapter(LLMAdapter):
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.messages.create(  # type: ignore[call-overload]
-                model=m,
-                max_tokens=4000,
-                system=system,
-                tools=[tool],
-                tool_choice={"type": "tool", "name": _extract.TOOL_NAME},
-                messages=[{"role": "user", "content": prompt}],
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
             for block in response.content:
@@ -311,9 +317,7 @@ class ClaudeAdapter(LLMAdapter):
         config: dict[str, Any],
     ) -> list[Impact]:
         """Judge impact on the stakes with a forced tool call (ADR-0034)."""
-        model: str = config.get(
-            "model_summarize", config.get("model", "claude-sonnet-4-20250514")
-        )
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
         tool = {
             "name": _impact.TOOL_NAME,
             "description": _impact.TOOL_DESCRIPTION,
@@ -321,14 +325,7 @@ class ClaudeAdapter(LLMAdapter):
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.messages.create(  # type: ignore[call-overload]
-                model=m,
-                max_tokens=4000,
-                system=system,
-                tools=[tool],
-                tool_choice={"type": "tool", "name": _impact.TOOL_NAME},
-                messages=[{"role": "user", "content": prompt}],
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
             for block in response.content:
@@ -349,9 +346,7 @@ class ClaudeAdapter(LLMAdapter):
 
     def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:
         """Plan the knowledge-base search with one small forced call (ADR-0032)."""
-        model: str = config.get(
-            "model_filter", config.get("model", "claude-haiku-4-5-20251001")
-        )
+        model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
         tool = {
             "name": _plan.TOOL_NAME,
             "description": _plan.TOOL_DESCRIPTION,
@@ -359,14 +354,7 @@ class ClaudeAdapter(LLMAdapter):
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.messages.create(  # type: ignore[call-overload]
-                model=m,
-                max_tokens=800,
-                system=system,
-                tools=[tool],
-                tool_choice={"type": "tool", "name": _plan.TOOL_NAME},
-                messages=[{"role": "user", "content": prompt}],
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
             for block in response.content:
@@ -390,9 +378,7 @@ class ClaudeAdapter(LLMAdapter):
         config: dict[str, Any],
     ) -> KBAnswer:
         """Answer from the knowledge base with one forced tool call (ADR-0024)."""
-        model: str = config.get(
-            "model_summarize", config.get("model", "claude-sonnet-4-20250514")
-        )
+        model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
         tool = {
             "name": _answer.TOOL_NAME,
             "description": _answer.TOOL_DESCRIPTION,
@@ -400,14 +386,7 @@ class ClaudeAdapter(LLMAdapter):
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.messages.create(  # type: ignore[call-overload]
-                model=m,
-                max_tokens=4000,
-                system=system,
-                tools=[tool],
-                tool_choice={"type": "tool", "name": _answer.TOOL_NAME},
-                messages=[{"role": "user", "content": prompt}],
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
             for block in response.content:

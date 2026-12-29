@@ -23,7 +23,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
 | Key | Type | Default | Description |
 |---|---|---|---|
 | `llm_provider` | string | `"claude"` | LLM backend. One of: `claude`, `openai`, `gemini`, `litellm`. |
-| `model` | string | `"claude-sonnet-4-20250514"` | Model identifier. Used as fallback when `model_filter` / `model_summarize` are not set. |
+| `model` | string | your provider's [default model](#default-models) | Model identifier. Used as fallback when `model_filter` / `model_summarize` are not set. |
 | `model_filter` | string | _(unset)_ | Model used for the relevance-filtering step. Falls back to `model` if omitted. See [Model routing](#model-routing). |
 | `model_summarize` | string | _(unset)_ | Model used for summary generation. Falls back to `model` if omitted. See [Model routing](#model-routing). |
 | `delivery_platform` | string | `"slack"` | Delivery backend. One of: `slack`, `teams`, `googlechat`, `email`. |
@@ -72,6 +72,26 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
     default. Keys starting with `_` are ignored, so comment keys are safe. An unrecognised key
     is a warning rather than an error. Run `dailyscout check` to validate without running.
 
+## Default models
+
+Without `model`, Daily Scout uses the newest general model in your provider's middle price
+tier, as of December 2026:
+
+| `llm_provider` | Default model |
+|---|---|
+| `claude` | `claude-sonnet-5-6` |
+| `openai` | `gpt-6.2-sol` |
+| `gemini` | `gemini-3.8-flash` |
+| `litellm` | `anthropic/claude-sonnet-5-6` |
+
+These models think before they answer, and providers bill that as output. For scoring, a
+smaller model usually does and costs much less; see [Model routing](#model-routing).
+
+Providers retire models. When the one you use goes, every request fails and the run says
+that the model scored none of the new articles. Set `model` to a current one, or remove it
+to use the default, and set `model_filter` and `model_summarize` the same way if you have
+them.
+
 ## LLM provider examples
 
 === "Claude"
@@ -79,7 +99,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
     ```json
     {
       "llm_provider": "claude",
-      "model": "claude-sonnet-4-20250514"
+      "model": "claude-sonnet-5-6"
     }
     ```
 
@@ -92,7 +112,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
     ```json
     {
       "llm_provider": "openai",
-      "model": "gpt-4o"
+      "model": "gpt-6.2-sol"
     }
     ```
 
@@ -105,7 +125,7 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
     ```json
     {
       "llm_provider": "gemini",
-      "model": "gemini-2.0-flash"
+      "model": "gemini-3.8-flash"
     }
     ```
 
@@ -149,6 +169,20 @@ Use `dailyscout init` to scaffold a starter `config.json` from the built-in defa
     ```
 
     Get a free key at <https://console.groq.com>.
+
+=== "LiteLLM / OpenAI"
+
+    OpenAI's current models take Daily Scout's requests only through its Responses API, so
+    put `openai/responses/` before the model's name:
+
+    ```json
+    {
+      "llm_provider": "litellm",
+      "model": "openai/responses/gpt-6.2-sol"
+    }
+    ```
+
+    With `"llm_provider": "openai"` this is done for you.
 
     Required env var: `GROQ_API_KEY`
 
@@ -233,9 +267,9 @@ Both keys fall back to `model` if unset, so single-model setups continue to work
 
 ```json
 {
-  "model": "claude-sonnet-4-20250514",
-  "model_filter": "claude-haiku-4-5-20251001",
-  "model_summarize": "claude-sonnet-4-20250514"
+  "model": "claude-sonnet-5-6",
+  "model_filter": "claude-haiku-5-5",
+  "model_summarize": "claude-sonnet-5-6"
 }
 ```
 
@@ -398,8 +432,8 @@ tokens:
   "prices": {
     "currency": "USD",
     "models": {
-      "claude-sonnet-4-20250514": {"input": 3.00, "output": 15.00},
-      "claude-haiku-4-5": {"input": 1.00, "output": 5.00}
+      "claude-sonnet-5-6": {"input": 2.00, "output": 10.00},
+      "claude-haiku-5-5": {"input": 0.10, "output": 0.50}
     }
   }
 }
@@ -416,9 +450,9 @@ is converted. A misspelt field, or a negative or missing price, is an error.
 Every `run`, `kb build` and `kb ask` then logs its cost after its usage:
 
 ```
-LLM usage: claude-sonnet-4-20250514 — 3 call(s), 12,400 input / 2,100 output tokens
-LLM cost: claude-sonnet-4-20250514 — 0.0687 USD
-Total cost: 0.0687 USD
+LLM usage: claude-sonnet-5-6 — 3 call(s), 12,400 input / 2,100 output tokens
+LLM cost: claude-sonnet-5-6 — 0.0458 USD
+Total cost: 0.0458 USD
 ```
 
 A model without a price is named as `no price configured` and left out of the total, never

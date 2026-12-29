@@ -101,7 +101,7 @@ class TestFilterAndCategorize:
         "min_relevance_score": 5,
         "top_n_stories": 10,
         "retry_max_attempts": 1,
-        "model": "gemini-2.0-flash",
+        "model": "gemini-3.8-flash",
     }
 
     def test_happy_path_scores_and_filters(self, adapter):
@@ -171,7 +171,7 @@ class TestFilterAndCategorize:
 
 
 class TestGenerateSummaries:
-    _config = {"retry_max_attempts": 1, "model": "gemini-2.0-flash"}
+    _config = {"retry_max_attempts": 1, "model": "gemini-3.8-flash"}
 
     def test_happy_path_sets_summaries(self, adapter):
         articles = [_make_article(title="A1"), _make_article(title="A2")]
@@ -232,31 +232,31 @@ class TestModelResolution:
 
     def test_filter_uses_model_filter_key(self, adapter):
         adapter._client.models.generate_content.return_value = _make_response(self._score_part())
-        config = {**self._base_config, "model_filter": "gemini-2.0-flash-lite", "model": "gemini-2.0-flash"}
+        config = {**self._base_config, "model_filter": "gemini-3.5-flash-lite", "model": "gemini-3.8-flash"}
         adapter.filter_and_categorize([_make_article()], config)
         call_kwargs = adapter._client.models.generate_content.call_args[1]
-        assert call_kwargs["model"] == "gemini-2.0-flash-lite"
+        assert call_kwargs["model"] == "gemini-3.5-flash-lite"
 
     def test_filter_falls_back_to_model_key(self, adapter):
         adapter._client.models.generate_content.return_value = _make_response(self._score_part())
-        config = {**self._base_config, "model": "gemini-2.0-flash"}
+        config = {**self._base_config, "model": "gemini-3.8-flash"}
         adapter.filter_and_categorize([_make_article()], config)
         call_kwargs = adapter._client.models.generate_content.call_args[1]
-        assert call_kwargs["model"] == "gemini-2.0-flash"
+        assert call_kwargs["model"] == "gemini-3.8-flash"
 
     def test_summarize_uses_model_summarize_key(self, adapter):
         adapter._client.models.generate_content.return_value = _make_response(self._summary_part())
-        config = {**self._base_config, "model_summarize": "gemini-2.0-flash", "model": "gemini-2.0-flash-lite"}
+        config = {**self._base_config, "model_summarize": "gemini-3.8-flash", "model": "gemini-3.5-flash-lite"}
         adapter.generate_summaries([_make_article()], config)
         call_kwargs = adapter._client.models.generate_content.call_args[1]
-        assert call_kwargs["model"] == "gemini-2.0-flash"
+        assert call_kwargs["model"] == "gemini-3.8-flash"
 
     def test_summarize_falls_back_to_model_key(self, adapter):
         adapter._client.models.generate_content.return_value = _make_response(self._summary_part())
-        config = {**self._base_config, "model": "gemini-2.0-flash"}
+        config = {**self._base_config, "model": "gemini-3.8-flash"}
         adapter.generate_summaries([_make_article()], config)
         call_kwargs = adapter._client.models.generate_content.call_args[1]
-        assert call_kwargs["model"] == "gemini-2.0-flash"
+        assert call_kwargs["model"] == "gemini-3.8-flash"
 
 
 # batch_sleep_seconds

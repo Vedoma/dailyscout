@@ -6,7 +6,6 @@
 @AC-impact-3, @AC-impact-4, @AC-impact-5 and @AC-impact-10, at the adapter.
 """
 
-import json
 import logging
 import sys
 from importlib import reload
@@ -15,6 +14,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
+from src.dailyscout.default_models import DEFAULT_MODELS
 from src.dailyscout.llm import _impact
 from src.dailyscout.llm._impact import (
     IMPACT_SYSTEM,
@@ -27,6 +27,7 @@ from src.dailyscout.llm._impact import (
 )
 from src.dailyscout.llm.base import LLMAdapter
 from src.dailyscout.models import Impact, NewsArticle, Stake
+from tests.openai_style import adapter_answering, assert_forced
 
 CLINIC = Stake("Clinic app", "Telemedicine", ("Device rules",), ("a new duty",))
 MOVE = Stake("Moving house", "Buying a flat")
@@ -385,14 +386,16 @@ class TestBatches:
         )
 
 
-def _check(found, usage, article) -> None:
+def _check(found, usage, article, model="big") -> None:
     assert [(i.stake, i.level, i.confirmed) for i in found] == [
         ("Clinic app", "direct", True)
     ]
-    assert found[0].articles == [article] and usage["big"].calls == 1
+    assert found[0].articles == [article] and usage[model].calls == 1
 
 
-def test_claude_judges_with_the_summary_model() -> None:
+@pytest.mark.parametrize("model", ["big", DEFAULT_MODELS["claude"]])
+def test_claude_judges_with_the_summary_model(model) -> None:
+    """Forced where the model allows it; the default model is asked (#617)."""
     with patch.dict(sys.modules, {"anthropic": MagicMock()}):
         import src.dailyscout.llm.claude as mod
 
@@ -405,41 +408,28 @@ def test_claude_judges_with_the_summary_model() -> None:
     create = adapter._client.messages.create
     create.return_value = SimpleNamespace(content=[block], usage=None)
     article = art()
-    found = adapter.assess_impact([article], STAKES, [], CONFIG)
-    sent = create.call_args.kwargs
-    assert sent["tool_choice"] == {"type": "tool", "name": "report_impacts"}
-    assert sent["model"] == "big" and sent["system"] == IMPACT_SYSTEM
-    _check(found, adapter.usage(), article)
+    config = {**CONFIG, "model_summarize": model}
+    found = adapter.assess_impact([article], STAKES, [], config)
+    (call,) = create.call_args_list
+    sent = call.kwargs
+    forced = {"type": "tool", "name": "report_impacts"}
+    asked = {"type": "auto", "disable_parallel_tool_use": True}
+    assert sent["tool_choice"] == (forced if model == "big" else asked)
+    assert "report_impacts" in sent["messages"][0]["content"]
+    assert sent["model"] == model and sent["system"] == IMPACT_SYSTEM
+    _check(found, adapter.usage(), article, model)
 
 
 @pytest.mark.parametrize("provider", ["openai", "litellm"])
 def test_openai_style_adapters_judge_with_the_summary_model(provider) -> None:
-    client = MagicMock()
-    with patch.dict(sys.modules, {provider: MagicMock()}):
-        if provider == "openai":
-            import src.dailyscout.llm.openai as mod
-
-            reload(mod)
-            adapter = mod.OpenAIAdapter(api_key="k")
-            adapter._client, create = client, client.chat.completions.create
-        else:
-            import src.dailyscout.llm.litellm as mod
-
-            reload(mod)
-            adapter = mod.LiteLLMAdapter()
-            adapter._litellm, create = client, client.completion
-    function = SimpleNamespace(
-        name="report_impacts", arguments=json.dumps(answer(claim()))
-    )
-    message = SimpleNamespace(tool_calls=[SimpleNamespace(function=function)])
-    create.return_value = SimpleNamespace(
-        choices=[SimpleNamespace(message=message)], usage=None
-    )
+    adapter, create = adapter_answering(provider, "report_impacts", answer(claim()))
     article = art()
+
     found = adapter.assess_impact([article], STAKES, [], CONFIG)
-    sent = create.call_args.kwargs
-    assert sent["tool_choice"]["function"] == {"name": "report_impacts"}
-    assert sent["model"] == "big"
+
+    schema = _impact.tool_parameters()
+    assert_forced(provider, create, "report_impacts", IMPACT_SYSTEM, schema)
+    assert create.call_args.kwargs["model"] == "big"
     _check(found, adapter.usage(), article)
 
 

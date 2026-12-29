@@ -7,10 +7,10 @@ Requires the ``litellm`` extra:
     uv sync --extra litellm
 
 The model is set via config["model"] using LiteLLM's model string format:
-    "gpt-4o"                      -> OpenAI       (needs OPENAI_API_KEY)
-    "claude-sonnet-4-6"           -> Anthropic    (needs ANTHROPIC_API_KEY)
-    "gemini/gemini-2.0-flash"     -> Google       (needs GEMINI_API_KEY)
-    "ollama/llama3.2"             -> Ollama local (no key needed)
+    "anthropic/claude-sonnet-5-6"  -> Anthropic    (needs ANTHROPIC_API_KEY)
+    "openai/responses/gpt-6.2-sol" -> OpenAI       (needs OPENAI_API_KEY)
+    "gemini/gemini-3.8-flash"      -> Google       (needs GEMINI_API_KEY)
+    "ollama/llama3.2"              -> Ollama local (no key needed)
 
 See https://docs.litellm.ai/docs/providers for the full list.
 
@@ -42,6 +42,7 @@ import os
 import time
 from typing import Any
 
+from ..default_models import DEFAULT_MODELS
 from ..helpers import _call_with_retry
 from ..models import Impact, NewsArticle, Stake
 from ..stakes import resolve_stakes
@@ -56,11 +57,12 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
+from ._tool_choice import ToolChoice
 from .base import ArticleMentions, KBAnswer, LLMAdapter, QuestionPlan
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_MODEL = "gpt-4o"
+_DEFAULT_MODEL = DEFAULT_MODELS["litellm"]
 
 # LiteLLM logs every call at INFO through its own handler, which sends records
 # below WARNING to stdout - the stream `run --dry-run` and `report` print to.
@@ -147,13 +149,17 @@ class LiteLLMAdapter(LLMAdapter):
     """
 
     def __init__(self) -> None:
+        # The default model refuses a forced call; others are found by trying.
+        self._tool_choice = ToolChoice(refusing=[_DEFAULT_MODEL])
         # LiteLLM downloads its model cost map from raw.githubusercontent.com
-        # at import time unless told otherwise. Daily Scout uses no cost
-        # tracking, and a self-hosted tool should not make an undisclosed
-        # outbound call to a third party on every run, so the bundled copy is
-        # used instead. A user who sets the variable themselves keeps their
+        # at import time, and a list of Anthropic's beta headers on the first
+        # call to a Claude model, unless told otherwise. Daily Scout uses
+        # neither, and a self-hosted tool should not make an undisclosed
+        # outbound call to a third party on every run, so the bundled copies are
+        # used instead. A user who sets a variable themselves keeps their
         # choice - setdefault never overrides it.
         os.environ.setdefault("LITELLM_LOCAL_MODEL_COST_MAP", "True")
+        os.environ.setdefault("LITELLM_LOCAL_ANTHROPIC_BETA_HEADERS", "True")
         try:
             import litellm as _litellm
 
@@ -164,6 +170,30 @@ class LiteLLMAdapter(LLMAdapter):
                 "litellm package is required for LiteLLMAdapter. "
                 'Install it with: pip install "dailyscout[litellm]" (in a source checkout: uv sync --extra litellm)'
             ) from exc
+
+    def _call_tool(
+        self, model: str, system: str, tool: dict[str, Any], prompt: str
+    ) -> Any:
+        """One request that *tool* answers; *prompt* must name the tool."""
+
+        def request(**choice: Any) -> Any:
+            return self._litellm.completion(
+                model=model,
+                messages=[
+                    {"role": "system", "content": system},
+                    {"role": "user", "content": prompt},
+                ],
+                tools=[tool],
+                **choice,
+            )
+
+        name = {"name": tool["function"]["name"]}
+        return self._tool_choice.call(
+            model,
+            forced=lambda: request(tool_choice={"type": "function", "function": name}),
+            # One call: only the first is read, so the answer may not be split.
+            asked=lambda: request(tool_choice="auto", parallel_tool_calls=False),
+        )
 
     def filter_and_categorize(
         self,
@@ -214,18 +244,7 @@ class LiteLLMAdapter(LLMAdapter):
             try:
 
                 def _make_call(p=prompt, m=model):
-                    return self._litellm.completion(
-                        model=m,
-                        messages=[
-                            {"role": "system", "content": system},
-                            {"role": "user", "content": p},
-                        ],
-                        tools=[tool],
-                        tool_choice={
-                            "type": "function",
-                            "function": {"name": "score_articles"},
-                        },
-                    )
+                    return self._call_tool(m, system, tool, p)
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
                 self._record_response_usage(model, response)
@@ -291,17 +310,8 @@ class LiteLLMAdapter(LLMAdapter):
         try:
 
             def _make_call(p=prompt, m=model):
-                return self._litellm.completion(
-                    model=m,
-                    messages=[
-                        {"role": "system", "content": build_summarize_system(config)},
-                        {"role": "user", "content": p},
-                    ],
-                    tools=[_SUMMARIZE_TOOL],
-                    tool_choice={
-                        "type": "function",
-                        "function": {"name": "summarize_articles"},
-                    },
+                return self._call_tool(
+                    m, build_summarize_system(config), _SUMMARIZE_TOOL, p
                 )
 
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
@@ -345,18 +355,7 @@ class LiteLLMAdapter(LLMAdapter):
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._litellm.completion(  # type: ignore[call-overload]
-                model=m,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": prompt},
-                ],
-                tools=[tool],
-                tool_choice={
-                    "type": "function",
-                    "function": {"name": _extract.TOOL_NAME},
-                },
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
             calls = response.choices[0].message.tool_calls
@@ -388,18 +387,7 @@ class LiteLLMAdapter(LLMAdapter):
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._litellm.completion(  # type: ignore[call-overload]
-                model=m,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": prompt},
-                ],
-                tools=[tool],
-                tool_choice={
-                    "type": "function",
-                    "function": {"name": _impact.TOOL_NAME},
-                },
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
             calls = response.choices[0].message.tool_calls
@@ -432,18 +420,7 @@ class LiteLLMAdapter(LLMAdapter):
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._litellm.completion(  # type: ignore[call-overload]
-                model=m,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": prompt},
-                ],
-                tools=[tool],
-                tool_choice={
-                    "type": "function",
-                    "function": {"name": _plan.TOOL_NAME},
-                },
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
             calls = response.choices[0].message.tool_calls
@@ -479,18 +456,7 @@ class LiteLLMAdapter(LLMAdapter):
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._litellm.completion(  # type: ignore[call-overload]
-                model=m,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": prompt},
-                ],
-                tools=[tool],
-                tool_choice={
-                    "type": "function",
-                    "function": {"name": _answer.TOOL_NAME},
-                },
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
             calls = response.choices[0].message.tool_calls

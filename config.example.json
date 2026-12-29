@@ -4,24 +4,24 @@
   "llm_provider": "claude",
   "_llm_provider_options": [
     "claude   — Anthropic Claude (needs ANTHROPIC_API_KEY)",
-    "openai   — OpenAI Chat Completions (needs OPENAI_API_KEY)",
+    "openai   — OpenAI (needs OPENAI_API_KEY)",
     "gemini   — Google Gemini (needs GOOGLE_API_KEY)",
     "litellm  — LiteLLM catch-all: set 'model' to any LiteLLM model string"
   ],
 
-  "model": "claude-sonnet-4-20250514",
+  "model": "claude-sonnet-5-6",
   "_model_examples": {
-    "claude":  "claude-sonnet-4-20250514",
-    "openai":  "gpt-4o",
-    "gemini":  "gemini-2.0-flash",
+    "claude":  "claude-sonnet-5-6",
+    "openai":  "gpt-6.2-sol",
+    "gemini":  "gemini-3.8-flash",
     "litellm": "ollama/llama3"
   },
 
   "_litellm_free_comment": "Zero-cost setups via LiteLLM. Local (Ollama): set llm_provider=litellm, model_filter=ollama/llama3.2, model_summarize=ollama/mistral, batch_sleep_seconds=0.0 — install Ollama from https://ollama.com. Free cloud (Groq): model_filter=groq/llama-3.1-8b-instant, model_summarize=groq/llama-3.3-70b-versatile, batch_sleep_seconds=2.0 — get a free key at https://console.groq.com and set GROQ_API_KEY.",
 
   "_model_routing_comment": "Optional: use a cheaper model for filtering (classification) and a better one for summarisation (prose). Falls back to 'model' if not set.",
-  "model_filter":    "claude-haiku-4-5-20251001",
-  "model_summarize": "claude-sonnet-4-20250514",
+  "model_filter":    "claude-haiku-5-5",
+  "model_summarize": "claude-sonnet-5-6",
 
   "_profile_comment": "Optional: describe who is reading, so articles are judged against your situation rather than general interest. Every field is optional; omit the whole object for general-interest scoring with no country, region or industry assumed. 'ignore' lists topics to treat as not relevant; 'watch' lists organisations whose appearance makes an article relevant. This example reproduces the persona that was the built-in default before profiles existed. Replaces the deprecated 'user_context'.",
   "profile": {
@@ -77,7 +77,7 @@
   "delivery_weekday": "monday",
   "delivery_day": 1,
   "collect_max_per_run": 30,
-  "_prices_comment": "Optional: your prices per million tokens, so each run states its cost. Daily Scout bundles none: look up your provider's current prices and key each model by its name as the log shows it. currency is a label only. Example: \"prices\": {\"currency\": \"USD\", \"models\": {\"claude-sonnet-4-20250514\": {\"input\": 3.0, \"output\": 15.0}}}. See dailyscout cost.",
+  "_prices_comment": "Optional: your prices per million tokens, so each run states its cost. Daily Scout bundles none: look up your provider's current prices and key each model by its name as the log shows it. currency is a label only. Example: \"prices\": {\"currency\": \"USD\", \"models\": {\"claude-sonnet-5-6\": {\"input\": 2.0, \"output\": 10.0}}}. See dailyscout cost.",
   "_batch_sleep_comment": "Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. 2.0 for Groq). Set to 0.0 for local Ollama.",
   "batch_sleep_seconds": 1.0,
 
