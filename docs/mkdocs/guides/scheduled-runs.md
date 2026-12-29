@@ -49,6 +49,26 @@ delivery is. See [Delivery schedule](../reference/configuration.md#delivery-sche
 Keep `retention_days` longer than your schedule's period, so a monthly report can see the
 whole month.
 
+## One digest a day, with alerts in between
+
+To be told soon after something directly affects one of your
+[stakes](../reference/configuration.md#all-configuration-keys), run Daily Scout every hour
+and keep one digest a day:
+
+```json
+{
+  "delivery_schedule": "once-daily",
+  "delivery_hour": 7
+}
+```
+
+```cron
+5 * * * * cd /opt/dailyscout && /opt/dailyscout/.venv/bin/dailyscout run --config config.json >> /var/log/dailyscout.log 2>&1
+```
+
+The hour is in UTC. Do not run more often than hourly, out of courtesy to the publishers
+whose feeds you read.
+
 ## cron
 
 ```cron

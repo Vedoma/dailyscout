@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.129 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.130 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -122,8 +122,9 @@ subcommands. Commands exit `0` on success and
   one is named by its index (`source[1]`). With `fetch_article_text` on, a missing `fulltext`
   extra is a problem naming it. Lists the environment variables the LLM and delivery
   adapters require, each marked set or not set; never prints a credential value. Makes no
-  network call. <!-- AMENDED: AMEND-2026-12-03-06 --> With a weekly or monthly
-  `delivery_schedule`, it also shows the schedule and the next delivery: a date, or "the next
+  network call. <!-- AMENDED: AMEND-2026-12-03-06 --> With any
+  `delivery_schedule` but `daily`, it also shows the schedule and the next delivery: a date
+  (with its hour for `once-daily`), or "the next
   run" when one is due or nothing has been delivered (`@AC-schedule-9`). The last delivery
   is read from the SQLite store's file opened read-only; a missing file is read as no
   delivery, and nothing is created or migrated. <!-- AMENDED: AMEND-2026-12-04-01 --> It
@@ -237,6 +238,7 @@ working configuration depends on the old one.
 | `delivery_schedule` | `"daily"` |
 | `delivery_weekday` | `"monday"` |
 | `delivery_day` | `1` |
+| `delivery_hour` | `0` |
 | `collect_max_per_run` | `30` |
 | `youtube_video_analysis` | `false` |
 | `youtube_max_videos_per_run` | `3` |
@@ -272,9 +274,10 @@ knowledge base is asked. <!-- AMENDED: AMEND-2026-12-17-06 --> `kb_ask_plan` (a 
 says whether one small call plans the search first (ADR-0032).
 
 <!-- AMENDED: AMEND-2026-12-03-01 -->
-`delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`), `delivery_weekday` (a lowercase
-weekday name), `delivery_day` (1–28) and `collect_max_per_run` (an integer ≥ 1) configure
-scheduled delivery (ADR-0025). They are validated by `check` and read by `run` (§2.6).
+`delivery_schedule` (`"daily"`, `"weekly"` or `"monthly"`, <!-- AMENDED: AMEND-2026-12-29-04 --> or
+`"once-daily"`, ADR-0035), `delivery_weekday` (a lowercase weekday name), `delivery_day`
+(1–28), `delivery_hour` (0–23, UTC, for `once-daily`) and `collect_max_per_run` (an integer
+≥ 1) configure scheduled delivery (ADR-0025). They are validated by `check` and read by `run` (§2.6).
 
 <!-- AMENDED: AMEND-2026-12-04-01 -->
 <!-- AMENDED: AMEND-2026-12-04-10 -->
@@ -1010,6 +1013,13 @@ what it does and stores (`@AC-schedule-1`). **With `weekly` or `monthly`** (ADR-
 - **Not due.** The run logs the date of the next delivery and exits 0.
 - **Afterwards,** history is pruned as for a daily run.
 
+<!-- AMENDED: AMEND-2026-12-29-04 -->
+**With `once-daily`** (ADR-0035) all of that holds with a period of one day, due at
+`delivery_hour` UTC, so runs may be as frequent as the reader likes: every run collects, and
+the first at or after that hour delivers what was collected since the last delivery
+(`@AC-alert-8`). With stakes, a run in between sends its alerts. The digest has the title of a
+daily one, unless missed runs made it cover more than a day, when it names the days.
+
 <!-- AMENDED: AMEND-2026-12-04-16, AMEND-2026-12-11-02 -->
 **Paid sources** (ADR-0028), daily or scheduled. Before fetching, the pipeline takes the
 source's `parts` by configured name, and for each passes `set_budget` its prices from
@@ -1023,7 +1033,7 @@ to keep it is a warning. The pipeline names sources only as configuration keys.
 
 `schedule.py` holds the arithmetic of scheduled delivery (ADR-0025), pure, with the clock
 and the last delivery as arguments. A **boundary** is 00:00 UTC of a scheduled day: every
-`delivery_weekday` for `weekly`, every `delivery_day` for `monthly`, every day for `daily`.
+`delivery_weekday` for `weekly`, every `delivery_day` for `monthly`, every day for `daily`, <!-- AMENDED: AMEND-2026-12-29-04 --> and `delivery_hour` UTC of every day for `once-daily`.
 `latest_boundary` is the last one at or before a time and `next_boundary` the first after it.
 A delivery **is due** when there has never been one or the last is older than the latest
 boundary, so a late run still delivers and the next boundary follows the calendar
@@ -1771,6 +1781,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.130 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2.2, §2.6 — the `once-daily` schedule. |
 | 1.129 | 2026-12-29 | AMEND-2026-12-29-03: (CHANGE-0018): §2.2, §2.6 — alerts. |
 | 1.128 | 2026-12-29 | AMEND-2026-12-29-02: api-contracts §5 — version 0.8.3 (no technical-spec section changed). |
 | 1.127 | 2026-12-29 | AMEND-2026-12-29-01: §2.2, §2.4, §6, §7 — current default models, tool calls forced or asked for, an unscored run says so. |
