@@ -188,7 +188,7 @@ word with any stored article costs nothing.
 
 ### Asking about a stake
 
-Name one of your [stakes](../reference/configuration.md) in a question, as in *"What is new for
+Name one of your [stakes](stakes.md) in a question, as in *"What is new for
 the Clinic app?"*, and the search also looks for everything the stake depends on, so it finds
 the article about your payment provider that never mentions your app. The stake's description
 then goes to the model that plans the search. A question that names no stake sends none.

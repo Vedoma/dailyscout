@@ -23,6 +23,8 @@
   "model_filter":    "claude-haiku-5-5",
   "model_summarize": "claude-sonnet-5-6",
 
+  "_stakes_comment": "Optional: what you have at stake, so each run tells you when the news affects it, as an alert or at the top of the digest. Up to 10; name and about are required, depends_on, changes_if and until (YYYY-MM-DD) optional. Or the path of a JSON file holding the list. They are sent to your model provider and their names appear in your messages. Example: \"stakes\": [{\"name\": \"Clinic app\", \"about\": \"A video-consultation app for small clinics, launching in Germany in spring 2027\", \"depends_on\": [\"rules for medical software\", \"our payment provider\"], \"changes_if\": [\"a new certification duty\"], \"until\": \"2027-06-30\"}], \"alerts\": {\"max_per_day\": 3}. See the guide, Stakes and alerts.",
+
   "_profile_comment": "Optional: describe who is reading, so articles are judged against your situation rather than general interest. Every field is optional; omit the whole object for general-interest scoring with no country, region or industry assumed. 'ignore' lists topics to treat as not relevant; 'watch' lists organisations whose appearance makes an article relevant. This example reproduces the persona that was the built-in default before profiles existed. Replaces the deprecated 'user_context'.",
   "profile": {
     "role": "Editor of a newsletter for the Polish and European tech ecosystem",

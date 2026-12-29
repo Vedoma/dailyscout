@@ -231,3 +231,9 @@
 .md-typeset h1.ds-sr-only + .ds-eyebrow {
   margin-top: 0;
 }
+
+/* A setting's name in the first column of a table never breaks in the middle;
+   on a narrow screen the table scrolls instead. */
+.md-typeset td:first-child code {
+  word-break: normal;
+}

@@ -51,9 +51,8 @@ whole month.
 
 ## One digest a day, with alerts in between
 
-To be told soon after something directly affects one of your
-[stakes](../reference/configuration.md#all-configuration-keys), run Daily Scout every hour
-and keep one digest a day:
+To be told soon after something directly affects one of your [stakes](stakes.md), run Daily
+Scout every hour and keep one digest a day:
 
 ```json
 {
