@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.66 | **Status:** Draft | **Last Updated:** 2026-12-27
+**Version:** 1.68 | **Status:** Draft | **Last Updated:** 2026-12-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -243,7 +243,7 @@ Unknown top-level keys warn rather than fail.
 | `batch_size` | int | `5` | LLM filter — articles per call |
 | `entries_per_feed` | int | `20` | RSS — per-feed cap |
 | `llm_provider` | string | `"claude"` | `claude` \| `openai` \| `gemini` \| `litellm` |
-| `model` | string | `"claude-sonnet-4-20250514"` | Both LLM tasks unless overridden |
+| `model` | string | the provider's own (technical-spec §2.2); `"claude-sonnet-5-6"` for `claude` | Both LLM tasks unless overridden |
 | `retry_max_attempts` | int | `3` | LLM calls **only** |
 | `delivery_platform` | string | *(absent; falls back to `"slack"`)* | `slack` \| `teams` \| `googlechat` \| `email` |
 | `batch_sleep_seconds` | float | *(absent; falls back to `1.0`)* | Pause between successful batches |
@@ -676,6 +676,7 @@ in the message.
 
 ## 5. Compatibility Notes
 
+<!-- AMENDED: AMEND-2026-12-29-02 -->
 <!-- AMENDED: AMEND-2026-12-27-02 -->
 <!-- AMENDED: AMEND-2026-12-18-03 -->
 <!-- AMENDED: AMEND-2026-12-18-02 -->
@@ -700,13 +701,15 @@ group names; the MCP server's tool names, arguments and result fields (§1). Not
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
-`dailyscout.__version__`, currently `0.8.2`; 0.5.0 was the first release under this rule.
+`dailyscout.__version__`, currently `0.8.3`; 0.5.0 was the first release under this rule.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.68 | 2026-12-29 | AMEND-2026-12-29-02: §5 — the package version is 0.8.3. |
+| 1.67 | 2026-12-29 | AMEND-2026-12-29-01: §2 — `model` defaults to the provider's own current model. |
 | 1.66 | 2026-12-27 | AMEND-2026-12-27-03: (CHANGE-0018): §3.3, §4 — `supports_briefing` and `format_briefing`. |
 | 1.65 | 2026-12-27 | AMEND-2026-12-27-02: §5 — the package version is 0.8.2. |
 | 1.64 | 2026-12-25 | AMEND-2026-12-25-04: (CHANGE-0018): §3.2 — `assess_impact`. |

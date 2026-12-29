@@ -8,7 +8,6 @@
 @AC-research-10: with planning off, a question that matches nothing costs nothing.
 """
 
-import json
 import logging
 import sys
 from datetime import datetime, timezone
@@ -31,6 +30,7 @@ from src.dailyscout.llm._plan import (
 )
 from src.dailyscout.llm.base import AnswerSentence, KBAnswer, LLMAdapter, QuestionPlan
 from src.dailyscout.store.sqlite import SQLiteArticleStore
+from tests.openai_style import adapter_answering, assert_forced
 
 GOOD = {
     "terms": ["companion animals", "canine vaccines"],
@@ -130,34 +130,11 @@ def test_claude_forces_the_planning_tool_with_the_filter_model() -> None:
 
 @pytest.mark.parametrize("provider", ["openai", "litellm"])
 def test_openai_style_adapters_force_the_planning_tool(provider) -> None:
-    with patch.dict(sys.modules, {provider: MagicMock()}):
-        if provider == "openai":
-            import src.dailyscout.llm.openai as mod
-
-            reload(mod)
-            adapter = mod.OpenAIAdapter(api_key="k")
-            create = (client := MagicMock()).chat.completions.create
-            adapter._client = client
-        else:
-            import src.dailyscout.llm.litellm as mod
-
-            reload(mod)
-            adapter = mod.LiteLLMAdapter()
-            create = (client := MagicMock()).completion
-            adapter._litellm = client
-    message = SimpleNamespace(
-        tool_calls=[SimpleNamespace(function=SimpleNamespace(arguments=json.dumps(GOOD)))]
-    )
-    response = MagicMock()
-    response.choices = [SimpleNamespace(message=message)]
-    response.usage = SimpleNamespace(prompt_tokens=10, completion_tokens=5)
-    create.return_value = response
+    adapter, create = adapter_answering(provider, "plan_search", GOOD)
 
     plan = adapter.plan_question("What is new in pet health?", CONFIG)
 
-    kwargs = create.call_args.kwargs
-    assert kwargs["tool_choice"] == {"type": "function", "function": {"name": "plan_search"}}
-    assert kwargs["tools"][0]["function"]["parameters"] == tool_parameters()
+    assert_forced(provider, create, "plan_search", PLAN_SYSTEM, tool_parameters())
     _check(plan, adapter.usage())
 
 

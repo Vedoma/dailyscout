@@ -13,6 +13,7 @@ from importlib import resources
 from typing import Any
 
 from .config_schema import strip_documentation_keys, validate
+from .default_models import DEFAULT_MODELS
 
 _DEFAULT_CONFIG: dict[str, Any] = {
     "top_n_stories": 10,
@@ -22,7 +23,7 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "entries_per_feed": 20,
     "source": "rss",
     "llm_provider": "claude",
-    "model": "claude-sonnet-4-20250514",
+    "model": DEFAULT_MODELS["claude"],
     "retry_max_attempts": 3,
     "store": "sqlite",
     "retention_days": 365,
@@ -107,6 +108,10 @@ def load_config(config_path: str | None = None) -> dict[str, Any]:
         with open(config_path) as f:
             user_config = json.load(f)
         merged = {**_DEFAULT_CONFIG, **strip_documentation_keys(user_config)}
+        if "model" not in user_config:
+            # The default above is Claude's; another provider has its own.
+            provider = str(merged["llm_provider"])
+            merged["model"] = DEFAULT_MODELS.get(provider, merged["model"])
         problems = _read_stakes_file(merged)
         problems += validate(merged)
         problems += _feed_file_problems(merged.get("feed_path"))

@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.126 |
+| **Spec Version** | 1.128 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-27 |
+| **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -163,6 +163,26 @@ change folds its delta into the spec and records the amendment here:
 | 1.124 | AMEND-2026-12-27-02 | 2026-12-27 | Vedoma | api-contracts §5: the package version is 0.8.2 | — |
 | 1.125 | AMEND-2026-12-27-03 | 2026-12-27 | Vedoma | CHANGE-0018, sixth slice: briefings in the four delivery adapters | TASK-115 |
 | 1.126 | AMEND-2026-12-27-04 | 2026-12-27 | Vedoma | CHANGE-0018, seventh slice: a digest opens with the impacts not told yet | TASK-116 |
+| 1.127 | AMEND-2026-12-29-01 | 2026-12-29 | Vedoma | Current default models, and tool calls on models that cannot be forced (#616, #617, #618) | — |
+| 1.128 | AMEND-2026-12-29-02 | 2026-12-29 | Vedoma | api-contracts §5: the package version is 0.8.3 | — |
+
+### AMEND-2026-12-29-02
+
+- **Version bump:** 1.127 → 1.128
+- **Change:** api-contracts §5 names the current package version; it is now `0.8.3`, a patch
+  release under ADR-0018 that breaks no covered surface.
+- **Affected tasks:** none
+
+### AMEND-2026-12-29-01
+
+- **Version bump:** 1.124 → 1.127
+- **Change:** technical-spec §2.2 and §2.4: each provider has its own default model, a
+  current one; a model that refuses a forced tool call is asked for it; the OpenAI adapter
+  uses the Responses API, unstored; a run whose model scored nothing says so; Gemini's
+  thinking tokens count as output. §7: LiteLLM's second download is off. api-contracts §2:
+  the default of `model`. Numbers 1.125 and 1.126 belong to amendments on `develop` that
+  0.8.3 does not include.
+- **Affected tasks:** none
 
 ### AMEND-2026-12-27-04
 

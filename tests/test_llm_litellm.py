@@ -71,7 +71,7 @@ class TestFilterAndCategorize:
         "min_relevance_score": 5,
         "top_n_stories": 10,
         "retry_max_attempts": 1,
-        "model": "gpt-4o",
+        "model": "openai/responses/gpt-6.2-sol",
     }
 
     def test_happy_path_scores_and_filters(self, adapter):
@@ -138,7 +138,7 @@ class TestFilterAndCategorize:
 # generate_summaries
 
 class TestGenerateSummaries:
-    _config = {"retry_max_attempts": 1, "model": "gpt-4o"}
+    _config = {"retry_max_attempts": 1, "model": "openai/responses/gpt-6.2-sol"}
 
     def test_happy_path_sets_summaries(self, adapter):
         articles = [_make_article(title="A1"), _make_article(title="A2")]
@@ -197,31 +197,31 @@ class TestModelResolution:
 
     def test_filter_uses_model_filter_key(self, adapter):
         adapter._litellm.completion.return_value = _make_response(self._score_tool_call())
-        config = {**self._base_config, "model_filter": "ollama/llama3.2", "model": "gpt-4o"}
+        config = {**self._base_config, "model_filter": "ollama/llama3.2", "model": "openai/responses/gpt-6.2-sol"}
         adapter.filter_and_categorize([_make_article()], config)
         call_kwargs = adapter._litellm.completion.call_args[1]
         assert call_kwargs["model"] == "ollama/llama3.2"
 
     def test_filter_falls_back_to_model_key(self, adapter):
         adapter._litellm.completion.return_value = _make_response(self._score_tool_call())
-        config = {**self._base_config, "model": "gpt-4o"}
+        config = {**self._base_config, "model": "openai/responses/gpt-6.2-sol"}
         adapter.filter_and_categorize([_make_article()], config)
         call_kwargs = adapter._litellm.completion.call_args[1]
-        assert call_kwargs["model"] == "gpt-4o"
+        assert call_kwargs["model"] == "openai/responses/gpt-6.2-sol"
 
     def test_summarize_uses_model_summarize_key(self, adapter):
         adapter._litellm.completion.return_value = _make_response(self._summary_tool_call())
-        config = {**self._base_config, "model_summarize": "ollama/mistral", "model": "gpt-4o-mini"}
+        config = {**self._base_config, "model_summarize": "ollama/mistral", "model": "openai/responses/gpt-6-luna"}
         adapter.generate_summaries([_make_article()], config)
         call_kwargs = adapter._litellm.completion.call_args[1]
         assert call_kwargs["model"] == "ollama/mistral"
 
     def test_summarize_falls_back_to_model_key(self, adapter):
         adapter._litellm.completion.return_value = _make_response(self._summary_tool_call())
-        config = {**self._base_config, "model": "gpt-4o"}
+        config = {**self._base_config, "model": "openai/responses/gpt-6.2-sol"}
         adapter.generate_summaries([_make_article()], config)
         call_kwargs = adapter._litellm.completion.call_args[1]
-        assert call_kwargs["model"] == "gpt-4o"
+        assert call_kwargs["model"] == "openai/responses/gpt-6.2-sol"
 
 
 # batch_sleep_seconds
@@ -267,17 +267,18 @@ def guard(self, address):
 socket.socket.connect = guard
 {setup}
 from dailyscout.llm.litellm import LiteLLMAdapter
-LiteLLMAdapter()
+adapter = LiteLLMAdapter()
+{use}
 print(f"{{len(attempts)}}|{{os.environ.get('LITELLM_LOCAL_MODEL_COST_MAP')}}")
 """
 
-    def _run(self, setup: str = "") -> tuple[int, str]:
+    def _run(self, setup: str = "", use: str = "") -> tuple[int, str]:
         import pathlib
         import subprocess
         import sys
 
         result = subprocess.run(
-            [sys.executable, "-c", self._PROBE.format(setup=setup)],
+            [sys.executable, "-c", self._PROBE.format(setup=setup, use=use)],
             capture_output=True,
             text=True,
             cwd=pathlib.Path(__file__).resolve().parents[1],
@@ -289,6 +290,25 @@ print(f"{{len(attempts)}}|{{os.environ.get('LITELLM_LOCAL_MODEL_COST_MAP')}}")
     def test_constructing_the_adapter_makes_no_network_call(self) -> None:
         attempts, _ = self._run()
         assert attempts == 0, "LiteLLMAdapter reached the network on construction"
+
+    def test_a_claude_model_contacts_only_its_provider(self) -> None:
+        """#618: its first call also fetched a header list from GitHub."""
+        attempts, _ = self._run(
+            setup="os.environ.update(ANTHROPIC_API_KEY='k', "
+            "ANTHROPIC_API_BASE='http://192.0.2.1')",
+            use="""
+try:
+    adapter._litellm.completion(
+        model='anthropic/claude-sonnet-5-6', max_retries=0,
+        messages=[{'role': 'user', 'content': 'hi'}],
+    )
+except Exception:
+    pass
+assert attempts, 'the provider was never called'
+attempts[:] = [a for a in attempts if a[0] != '192.0.2.1']
+""",
+        )
+        assert attempts == 0, "LiteLLM contacted someone other than the provider"
 
     def test_a_users_own_setting_is_respected(self) -> None:
         _, value = self._run(setup="os.environ['LITELLM_LOCAL_MODEL_COST_MAP'] = 'False'")

@@ -3,7 +3,6 @@
 
 """Answering a question with cited sentences (TASK-048, ADR-0024 Answering)."""
 
-import json
 import logging
 import sys
 from importlib import reload
@@ -28,6 +27,7 @@ from src.dailyscout.llm._answer import (
 from src.dailyscout.llm._shared import UNTRUSTED_NOTICE
 from src.dailyscout.llm.base import AnswerSection, AnswerSentence, KBAnswer, LLMAdapter
 from src.dailyscout.models import NewsArticle
+from tests.openai_style import adapter_answering, assert_forced
 
 
 def _article(n: int, **kwargs) -> NewsArticle:
@@ -294,38 +294,13 @@ def test_claude_forces_the_answer_tool() -> None:
 
 @pytest.mark.parametrize("provider", ["openai", "litellm"])
 def test_openai_style_adapters_force_the_answer_tool(provider) -> None:
-    with patch.dict(sys.modules, {provider: MagicMock()}):
-        if provider == "openai":
-            import src.dailyscout.llm.openai as mod
-
-            reload(mod)
-            adapter = mod.OpenAIAdapter(api_key="k")
-            client = adapter._client = MagicMock()
-            create = client.chat.completions.create
-        else:
-            import src.dailyscout.llm.litellm as mod
-
-            reload(mod)
-            adapter = mod.LiteLLMAdapter()
-            client = adapter._litellm = MagicMock()
-            create = client.completion
-    message = SimpleNamespace(
-        tool_calls=[SimpleNamespace(function=SimpleNamespace(arguments=json.dumps(ANSWER)))]
-    )
-    response = MagicMock()
-    response.choices = [SimpleNamespace(message=message)]
-    response.usage = SimpleNamespace(prompt_tokens=10, completion_tokens=5)
-    create.return_value = response
+    adapter, create = adapter_answering(provider, "answer_question", ANSWER)
 
     answer = adapter.answer_question("What did Acme do?", ARTICLES, CONFIG)
 
-    kwargs = create.call_args.kwargs
-    assert kwargs["tool_choice"] == {"type": "function", "function": {"name": "answer_question"}}
-    assert kwargs["messages"][0] == {
-        "role": "system",
-        "content": build_answer_system(CONFIG),
-    }
-    assert kwargs["model"] == "writer"
+    system = build_answer_system(CONFIG)
+    assert_forced(provider, create, "answer_question", system, tool_parameters())
+    assert create.call_args.kwargs["model"] == "writer"
     _check(answer, adapter.usage())
 
 

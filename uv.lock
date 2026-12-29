@@ -997,7 +997,7 @@ requires-dist = [
     { name = "google-genai", marker = "extra == 'gemini'", specifier = ">=1.0.0" },
     { name = "litellm", marker = "extra == 'litellm'", specifier = ">=1.95.0" },
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.3,<3" },
-    { name = "openai", marker = "extra == 'openai'", specifier = ">=1.0.0" },
+    { name = "openai", marker = "extra == 'openai'", specifier = ">=1.66.0" },
     { name = "requests", specifier = ">=2.33.0" },
     { name = "trafilatura", marker = "extra == 'fulltext'", specifier = ">=2.0" },
 ]

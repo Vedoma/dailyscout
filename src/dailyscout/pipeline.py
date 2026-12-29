@@ -250,6 +250,8 @@ def _run(
 
     if not filtered:
         reason = "No relevant articles after filtering."
+        if _report_unscored(articles):
+            reason = "No article could be judged."
         return _without_stories(reason, watch, delivery, store, config, telling)
     # Past this point dry_run is False, so delivery was assigned above.
     if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
@@ -411,6 +413,7 @@ def _collect_and_deliver(
             filtered = llm.filter_and_categorize(articles, collecting)
             if watch is not None:
                 _judge(watch, articles, dry_run)
+            _report_unscored(articles)
             if dry_run:
                 print(f"[dry-run] {len(filtered)} articles would be collected:")
                 for article in filtered:
@@ -602,6 +605,22 @@ def _fetch(
             except Exception as exc:  # noqa: BLE001 - housekeeping, like model usage
                 logger.warning("Could not keep %s's usage: %s", name, exc)
     return articles
+
+
+def _report_unscored(articles: list[NewsArticle]) -> bool:
+    """Log an error when the model scored none of *articles*, and say whether.
+
+    A retired model, a wrong key or an outage leaves every article without a
+    score. That is a failure to look, not a day without relevant news.
+    """
+    if any(article.category is not None for article in articles):
+        return False
+    logger.error(
+        "The model scored none of the %d new article(s), so none could be judged. "
+        "The errors above say why; check that the configured model is still served.",
+        len(articles),
+    )
+    return True
 
 
 def _log_usage(
