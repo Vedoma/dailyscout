@@ -192,7 +192,16 @@ class PapersSource(SourceAdapter):
         self._checks = []
         shares: list[tuple[Catalog, list[Paper]]] = []
         seen: set[str] = set()
-        for catalog, region in self._catalogs(settings.get("disciplines") or []):
+        catalogs = self._catalogs(settings.get("disciplines") or [])
+        named = Counter(catalog.name for catalog, _ in catalogs)
+        gave: list[tuple[SourceCheck, list[Paper]]] = []
+        for catalog, region in catalogs:
+            # arXiv is a catalog of its own in several disciplines.
+            name = (
+                catalog.name
+                if named[catalog.name] == 1
+                else f"{catalog.name} ({region})"
+            )
             try:
                 papers = self._read(catalog, region, start, text_limit)
             except Exception as exc:
@@ -201,16 +210,19 @@ class PapersSource(SourceAdapter):
                     catalog.name,
                     exc,
                 )
-                self._checks.append(SourceCheck(catalog.name, False, problem=_why(exc)))
+                gave.append((SourceCheck(name, False, problem=_why(exc)), []))
                 continue
-            self._checks.append(SourceCheck(catalog.name, True))
             fresh = [p for p in papers if p.article.link not in seen]
             seen.update(p.article.link for p in fresh)
             fresh.sort(key=lambda p: p.listed, reverse=True)
             shares.append((catalog, fresh))
+            gave.append((SourceCheck(name, True), fresh))
         articles = _by_turns(shares, self._limit)
-        given = Counter(article.source for article in articles)
-        self._checks = [replace(c, articles=given[c.name]) for c in self._checks]
+        kept = {id(article) for article in articles}
+        self._checks = [
+            replace(check, articles=sum(1 for p in papers if id(p.article) in kept))
+            for check, papers in gave
+        ]
         return articles
 
     @staticmethod
