@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.136 |
+| **Spec Version** | 1.137 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
@@ -173,6 +173,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.134 | AMEND-2026-12-29-08 | 2026-12-29 | Vedoma | CHANGE-0018, thirteenth slice: `dailyscout impact` | TASK-122 |
 | 1.135 | AMEND-2026-12-29-09 | 2026-12-29 | Vedoma | CHANGE-0018, fourteenth slice: stakes in the knowledge base | TASK-123 |
 | 1.136 | AMEND-2026-12-29-10 | 2026-12-29 | Vedoma | CHANGE-0018, fifteenth slice: the MCP `impact` tool | TASK-124 |
+| 1.137 | AMEND-2026-12-29-11 | 2026-12-29 | Vedoma | CHANGE-0018, sixteenth slice: measuring impact judgements | TASK-125 |
+
+### AMEND-2026-12-29-11
+
+- **Version bump:** 1.136 → 1.137
+- **Change:** CHANGE-0018, sixteenth slice (ADR-0034, Compliance). §2.4: how the quality of impact
+  judgements is measured, by hand, with `scripts/eval_impact.py`.
+- **Affected tasks:** TASK-125
 
 ### AMEND-2026-12-29-10
 

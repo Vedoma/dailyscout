@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.136 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.137 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -855,6 +855,15 @@ The model answers with impacts (`stake`, `level`, `effect`, `articles`, `quote`,
 
 The prompt, the batching and the checks are in `llm/_impact.py`. Usage is recorded as for
 scoring.
+
+<!-- AMENDED: AMEND-2026-12-29-11 -->
+**How well impact is judged is measured by hand** (ADR-0034, by ADR-0021's method).
+`scripts/eval_impact.py` runs the configured provider's marking and judging over the invented
+stakes and articles in `evals/impact/` and prints, per model, the mean of what went wrong:
+direct events missed or told as less, possible events missed, false alarms (each would have
+interrupted the reader), other false impacts, events told twice, and articles not marked. A
+failed call ends it with exit 2 instead of counting against the model. No result has been
+recorded, so no target is set and no figure is published.
 
 <!-- AMENDED: AMEND-2026-12-01-04 -->
 **`answer_question`** (ADR-0024) — used only when the knowledge base is asked (§2.8). One
@@ -1874,6 +1883,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.137 | 2026-12-29 | AMEND-2026-12-29-11: (CHANGE-0018): §2.4 — `scripts/eval_impact.py`. |
 | 1.136 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §2.8 — the MCP `impact` tool. |
 | 1.135 | 2026-12-29 | AMEND-2026-12-29-09: (CHANGE-0018): §2.8 — stake pages, and questions that name a stake. |
 | 1.134 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §2.1 — `dailyscout impact`. |

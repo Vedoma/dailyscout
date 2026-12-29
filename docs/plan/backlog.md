@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.136 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.137 | **Last Updated:** 2026-12-29
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2704,13 +2704,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | TASK-112, TASK-113 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Nobody knows yet how often a model misses an impact or raises a false one.
 
 **Acceptance Criteria:**
-- [ ] `scripts/eval_impact.py` runs marking and judging over invented, labelled stakes and articles and reports missed impacts and false alarms per model
-- [ ] It runs by hand and never in CI; its scoring code is tested offline, and the fixture names no real person, organisation or project
+- [x] `scripts/eval_impact.py` runs marking and judging over invented, labelled stakes and articles and reports missed impacts and false alarms per model
+- [x] It runs by hand and never in CI; its scoring code is tested offline, and the fixture names no real person, organisation or project
 
 **Do Not:** publish a figure that no recorded run supports.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 2 |
+| To Do | 1 |
 | In Progress | 0 |
-| Done | 107 |
+| Done | 108 |
 | Blocked | 0 |
