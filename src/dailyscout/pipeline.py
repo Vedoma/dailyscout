@@ -9,6 +9,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from .alerts import Alerts, alert_limit, alert_platform, digest_platform
 from .article_text import add_article_text, add_substack_text, missing_extra
 from .config import ConfigError, load_config
 from .cost import cost_lines, month_spend, source_lines, source_prices
@@ -154,11 +155,17 @@ def main(
     # With stakes, an adapter that cannot judge, keep or show impacts would drop
     # them in silence, so it is refused before fetching (ADR-0034, ADR-0035).
     watch = ImpactWatch.of(config, llm, store)
-    if watch is not None and (problem := unsupported(llm, store, delivery)):
-        logger.error("%s", problem)
-        return 1
-
     if watch is not None:
+        try:
+            alerting = None if dry_run else _alert_delivery(config, delivery)
+        except (AdapterNotFoundError, MissingCredentialError, ImportError) as exc:
+            logger.error("alerts.delivery_platform: %s", exc)
+            return 1
+        for used in (delivery, alerting):
+            if problem := unsupported(llm, store, used):
+                logger.error("%s", problem)
+                return 1
+        watch.alerts = Alerts(config, alerting, store)
         _keep_prompts_out_of_the_log()
 
     run = _collect_and_deliver if is_scheduled(config) else _run
@@ -169,6 +176,19 @@ def main(
         return 1 if watch is not None and watch.failed else code
     finally:
         logger.info("Run finished in %d s", round(time.monotonic() - started))
+
+
+def _alert_delivery(
+    config: dict[str, Any], delivery: DeliveryAdapter | None
+) -> DeliveryAdapter | None:
+    """The adapter alerts go to: the digest's own unless they go elsewhere."""
+    platform = alert_platform(config)
+    if platform == digest_platform(config) or alert_limit(config) == 0:
+        return delivery
+    adapter: DeliveryAdapter = create_delivery(
+        {**config, "delivery_platform": platform}
+    )
+    return adapter
 
 
 def _run(
@@ -226,8 +246,6 @@ def _run(
         if keeping:
             filtered, kept = filtered[:top_n], filtered[top_n:]
 
-        if dry_run and telling is not None:
-            print(f"[dry-run] {len(telling.impacts)} impact(s) would open the digest.")
         if dry_run and filtered:
             print(f"[dry-run] {len(filtered)} articles passed filtering:")
             for article in filtered:
@@ -294,7 +312,7 @@ def _without_stories(
         telling = watch.telling()
     if telling is None or not telling.impacts:
         logger.warning("%s Exiting.", reason)
-        return 1
+        return 0 if watch is not None and watch.alerted else 1
     if delivery is None:  # a dry run, which has printed the impacts
         return 0
     logger.info("%s The digest holds only impacts on your stakes.", reason)
@@ -388,6 +406,8 @@ def _collect_and_deliver(
     stay collected, for reports, and never reach a later digest (ADR-0025).
     """
     now = datetime.now(timezone.utc)
+    last = store.last_delivery_at()
+    due = is_due(config, last, now)
     articles = _fetch(config, source, store)
     if not articles:
         logger.warning("No articles found.")
@@ -412,7 +432,7 @@ def _collect_and_deliver(
         try:
             filtered = llm.filter_and_categorize(articles, collecting)
             if watch is not None:
-                _judge(watch, articles, dry_run)
+                _judge(watch, articles, dry_run, due)
             _report_unscored(articles)
             if dry_run:
                 print(f"[dry-run] {len(filtered)} articles would be collected:")
@@ -434,14 +454,13 @@ def _collect_and_deliver(
         logger.info("Collected %d article(s)", len(summarized))
     elif dry_run:
         print("[dry-run] 0 articles would be collected.")
-        _judge_waiting(watch, config, llm, store, dry_run)
+        _judge_waiting(watch, config, llm, store, dry_run, due)
         return 0
     else:
         logger.info("Nothing new to collect.")
-        _judge_waiting(watch, config, llm, store, dry_run)
+        _judge_waiting(watch, config, llm, store, dry_run, due)
 
-    last = store.last_delivery_at()
-    if not is_due(config, last, now):
+    if not due:
         logger.info(
             "Next %s delivery is due on %s.",
             schedule_of(config),
@@ -526,10 +545,21 @@ def _add_text(
         add_article_text(unread, config)
 
 
-def _judge(watch: ImpactWatch, articles: list[NewsArticle], dry_run: bool) -> None:
-    """Judge impact on the stakes; a dry run prints it and records nothing."""
+def _judge(
+    watch: ImpactWatch,
+    articles: list[NewsArticle],
+    dry_run: bool,
+    digest_due: bool = True,
+) -> None:
+    """Judge impact on the stakes, and send at once what may not wait.
+
+    Alerts go out before anything else can fail (ADR-0035). A dry run prints
+    what would be told, when and where, and records nothing (``@AC-alert-10``).
+    """
     found = watch.judge(articles, datetime.now(timezone.utc), record=not dry_run)
     if not dry_run:
+        if watch.alerts is not None:
+            watch.alerts.send(watch, articles, digest_due)
         return
     print(f"[dry-run] {len(found.impacts)} impact(s) on your stakes:")
     for impact in found.impacts:
@@ -538,6 +568,11 @@ def _judge(watch: ImpactWatch, articles: list[NewsArticle], dry_run: bool) -> No
     # "0 impacts" must not read as "nothing affects you" when it was not judged.
     if left := found.unjudged + found.over_limit:
         print(f"  {left} marked article(s) were not judged.")
+    if watch.alerts is not None:
+        watch.alerts.send(watch, articles, digest_due)
+    rest = watch.telling(articles)
+    when = "would open the digest" if digest_due else "would wait for the next digest"
+    print(f"[dry-run] {len(rest.impacts) + rest.waiting} impact(s) {when}.")
 
 
 def _judge_waiting(
@@ -546,6 +581,7 @@ def _judge_waiting(
     llm: LLMAdapter,
     store: ArticleStore,
     dry_run: bool,
+    digest_due: bool = True,
 ) -> None:
     """Judge what an earlier run could not, when this one has nothing new.
 
@@ -553,7 +589,7 @@ def _judge_waiting(
     """
     if watch is None:
         return
-    _judge(watch, [], dry_run)
+    _judge(watch, [], dry_run, digest_due)
     if llm.usage():
         _log_usage(llm, config, store, "run")
 

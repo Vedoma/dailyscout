@@ -18,6 +18,7 @@ from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta, timezone
 from typing import Any
 
+from .alerts import Alerts
 from .article_text import add_article_text, add_substack_text
 from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
@@ -118,6 +119,7 @@ class ImpactWatch:
         failed: Whether the result could not be recorded, which fails the run.
         text_sought: ids of the articles whose page text was already sought, so
             that no page is read twice in a run.
+        alerts: What sends the run's alerts, or ``None`` to send none.
     """
 
     def __init__(
@@ -131,6 +133,8 @@ class ImpactWatch:
         self.findings = Findings()
         self.failed = False
         self.text_sought: set[int] = set()
+        self.alerts: Alerts | None = None
+        self._told: set[object] = set()
         self._llm = llm
         self._store = store
         self._config = config
@@ -196,10 +200,45 @@ class ImpactWatch:
         return found
 
     def telling(self, known: Iterable[NewsArticle] = ()) -> Telling:
-        """What the next message tells of the stakes.
+        """What the next digest tells of the stakes.
 
         *known* are articles held in full: the store keeps only the link,
         title, source and date of an impact's.
+        """
+        untold, links = self._tellable(known)
+        # Direct first, then the longest waiting: what had no room last time
+        # leads the next message.
+        untold.sort(key=lambda i: i.level != "direct")
+        chosen = _fitting(untold)
+        return Telling(impacts=chosen, waiting=len(untold) - len(chosen), links=links)
+
+    def alerting(self, limit: int, known: Iterable[NewsArticle] = ()) -> Telling:
+        """What may interrupt the reader now, at most *limit* in 24 hours.
+
+        Only a direct impact whose quote was found, on an event that is new and
+        not told (ADR-0035). The most reported go first, then the longest
+        waiting. The rest stay untold.
+        """
+        now = datetime.now(timezone.utc)
+        sent = self._store.told_since(now - timedelta(hours=24), "alert")
+        untold, links = self._tellable(known)
+        urgent = [i for i in untold if i.level == "direct" and i.confirmed]
+        urgent.sort(key=lambda i: -len(i.articles))
+        chosen = _fitting(urgent[: max(0, limit - sent)])
+        return Telling(impacts=chosen, waiting=len(urgent) - len(chosen), links=links)
+
+    @property
+    def alerted(self) -> bool:
+        """Whether this run has already told the reader something."""
+        return bool(self._told)
+
+    def told(self, impacts: list[Impact]) -> None:
+        """Leave *impacts* out of what the rest of this run tells."""
+        self._told |= {_key(impact) for impact in impacts}
+
+    def _tellable(self, known: Iterable[NewsArticle]) -> tuple[list[Impact], set[str]]:
+        """The untold impacts, oldest first, each with every report of its event,
+        and the links of the articles that belong to any recent impact.
         """
         now = datetime.now(timezone.utc)
         names = stake_names(self._config)
@@ -218,29 +257,16 @@ class ImpactWatch:
                 later.setdefault(impact.repeats, []).extend(impact.articles)
 
         full = {article.link: article for article in known if article.link}
-        untold = []
-        for impact in self._untold():
+        untold, found = [], self._untold()
+        for impact in found:
+            if _key(impact) in self._told:
+                continue
             reports = [*impact.articles, *later.get(impact.id, [])]
             once = {a.link or str(id(a)): full.get(a.link, a) for a in reports}
             untold.append(replace(impact, articles=list(once.values())))
 
-        # Direct first, then the longest waiting: what had no room last time
-        # leads the next message.
-        untold.sort(key=lambda i: i.level != "direct")
-        chosen: list[Impact] = []
-        room = MESSAGE_BYTES
-        for impact in untold:
-            room -= _size(impact)
-            if chosen and room < 0:
-                break
-            chosen.append(impact)
-        stakes = list(dict.fromkeys(i.stake for i in chosen))
-        chosen.sort(key=lambda i: stakes.index(i.stake))
-        return Telling(
-            impacts=chosen,
-            waiting=len(untold) - len(chosen),
-            links={a.link for i in [*recent, *untold] for a in i.articles if a.link},
-        )
+        links = {a.link for i in [*recent, *found] for a in i.articles if a.link}
+        return untold, links
 
     def _untold(self) -> list[Impact]:
         """The impacts not told yet on any stake set, ended or not, oldest first."""
@@ -348,6 +374,25 @@ class ImpactWatch:
                 "Impact: %d article(s) could not be judged; the next run tries again",
                 found.unjudged,
             )
+
+
+def _key(impact: Impact) -> object:
+    """What identifies *impact* in one run; one not recorded has no id."""
+    return impact.id if impact.id is not None else (impact.stake, impact.effect)
+
+
+def _fitting(impacts: list[Impact]) -> list[Impact]:
+    """As many of *impacts* as one message has room for, grouped by stake."""
+    chosen: list[Impact] = []
+    room = MESSAGE_BYTES
+    for impact in impacts:
+        room -= _size(impact)
+        if chosen and room < 0:
+            break
+        chosen.append(impact)
+    stakes = list(dict.fromkeys(i.stake for i in chosen))
+    chosen.sort(key=lambda i: stakes.index(i.stake))
+    return chosen
 
 
 def _size(impact: Impact) -> int:
