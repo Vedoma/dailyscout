@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.137 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.138 | **Status:** Draft | **Last Updated:** 2026-12-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -631,7 +631,7 @@ and whether it answered: a list of `SourceCheck(name, answered, articles, proble
 | Source | One check per | It did not answer when |
 |---|---|---|
 | `rss` | feed | it could not be read, or its answer held no entry at all, as a page that is no longer a feed does; the latter is now also logged |
-| `papers` | catalog | it failed |
+| `papers` | catalog, with the discipline in its name when several share one <!-- AMENDED: AMEND-2026-12-30-01 --> | it failed |
 | `x` | account | a request was refused, which ends X's part, or the budget or bound left it unread |
 | `hackernews` | search | it failed |
 
@@ -692,7 +692,8 @@ key is a failure to look, not a quiet day. Exit codes are unchanged.
 entry of a tool answer must name an article of the call by a whole `article_number` from 1
 to the number of articles sent, and only the first entry for an article counts. A score must
 be a number from 0 to 10, rounded to a whole number; a category must be text; a reason or
-summary that is not text is dropped. An entry that fails is logged at WARNING and ignored,
+summary that is not text is dropped. An entry that fails is logged at WARNING, <!-- AMENDED: AMEND-2026-12-30-01 --> without
+its content when the prompt describes the reader's stakes, which an answer may repeat, and ignored,
 leaving its article unscored (so out of the digest) or unsummarised; the rest of the answer
 still applies. An article therefore survives filtering at most once.
 
@@ -842,6 +843,7 @@ The model answers with impacts (`stake`, `level`, `effect`, `articles`, `quote`,
   found is dropped and lowers the impact one level: a direct one becomes possible and
   unconfirmed, a possible one is set aside (`@AC-impact-4`). A quote of less than 20
   characters, or less than half letters and digits, is no evidence and is not usable.
+  <!-- AMENDED: AMEND-2026-12-30-01 --> One copied with the prompt's escapes, such as `&amp;`, is found as well.
 - **An unusable impact** (a number not given, another level, a text missing or outside its
   bound) is dropped, and the others stand (`@AC-impact-10`). The log gives the reason and
   never the answer: it describes the reader's private plans, and a scheduled run's log may
@@ -849,7 +851,10 @@ The model answers with impacts (`stake`, `level`, `effect`, `articles`, `quote`,
 - **One event is one impact** (`@AC-impact-5`). A repeat of an impact found in the same call
   adds its articles to it, the stronger evidence being kept. A repeat of a recorded one
   carries its id in `repeats`. An event that was possible and is now confirmed as direct is
-  new, whatever the model says, as is one on another stake.
+  new, whatever the model says, as is one on another stake. <!-- AMENDED: AMEND-2026-12-30-01 --> The former carries the
+  recorded one's id in `replaces`: while that is untold, recording the new impact makes it a
+  report of the new one, so the reader is not told that something may happen after being told
+  that it has.
 - **An article in no usable entry was not judged.** Neither was one in a batch that failed
   or carried no tool call. It is absent from the result, so it can be sent again.
 
@@ -995,7 +1000,9 @@ stakes set, every digest is one (§2.6).
   heading included.
 - **Length.** Under an impact a title is cut to 200 characters and a source to 100, and a
   link over 2,000 is left out, because an impact stays untold until its message is accepted
-  and an oversized field would have every later message refused too. Slack's documented
+  and an oversized field would have every later message refused too. <!-- AMENDED: AMEND-2026-12-30-01 --> For the same reason
+  at most 10 articles, and about 8,000 bytes of them, are listed under an impact, which says
+  how many report it and how many of them are listed. Slack's documented
   limits are kept: a header of 150 characters, sections of 3,000, split where needed, and 50
   blocks, reached by dropping dividers and then joining sections.
 - **Slack's top-level `text` is not set,** as its screen-reader guidance asks unless the
@@ -1101,6 +1108,8 @@ judges between scoring and summarising, on every schedule:
   was set aside with its reason, or was not judged. The last are judged by the next run, even
   one that fetches nothing new (`@AC-impact-11`). One still not judged 3 days after its first
   attempt is set aside, saying so, so that it does not cost a call on every run for good.
+  <!-- AMENDED: AMEND-2026-12-30-01 --> It counts neither as judged nor as a near miss. An article waiting for a stake that was
+  renamed or removed is judged again once it is marked for another.
 - **Failures.** One while judging is logged and never costs the digest. Impacts that cannot
   be recorded are logged, the digest is still delivered, and the run exits 1.
 - **`--dry-run`** prints the impacts, and how many marked articles were not judged, and
@@ -1131,7 +1140,10 @@ decides what the next message says of the stakes:
   period that collected nothing, still delivers an untold impact, and exits 0. It closes the
   period like any delivery.
 - **Told once.** Impacts are recorded as told by `digest`, and their articles as delivered,
-  after the destination has accepted the message. A refused one leaves them for the next run.
+  after the destination has accepted the message. <!-- AMENDED: AMEND-2026-12-30-01 --> An article delivered before keeps its
+  record. Of the others the reason kept is the stake they affect, not the score's, and the
+  summary is the description's first 200 characters, since an article told as an impact is not
+  summarised. A refused one leaves them for the next run.
   If recording fails, the run says that they may be repeated and exits 1.
 - **`--dry-run`** says how many impacts would open the digest, or wait for the next one.
 
@@ -1176,7 +1188,8 @@ Daily Scout looked. Every figure is counted by code.
   *Checked since 24 December, 06:00 UTC: 312 new articles from 44 of 46 sources, in 24 runs. 3
   came close to a stake; to read them: dailyscout impact --near-misses. Did not answer: Example
   Agency news, Example Journal.* It counts articles new to a run, since frequent runs read the
-  same items many times. A source is named when it answered in none of those runs, at most 5
+  same items many times, <!-- AMENDED: AMEND-2026-12-30-01 --> and an article that could not be scored or judged only in the
+  first run that failed to. Sources that share a name are counted apart. A source is named when it answered in none of those runs, at most 5
   and then how many more (`@AC-coverage-2`). Articles that could not be scored, or judged, by
   the run that read them are stated whenever there are any (`@AC-coverage-5`), and near misses
   with the command that lists them (`@AC-coverage-4`). It claims no time before the first run
@@ -1187,11 +1200,12 @@ Daily Scout looked. Every figure is counted by code.
   (`@AC-coverage-1`). It closes the period like a digest. With `quiet_note` off the period is
   closed without a message.
 - **Never quiet when it could not look** (`@AC-coverage-3`). When no source answered in the
-  period, or there were new articles and none could be scored, the note is titled *Daily Scout
+  period, or there were new articles and none could be scored, <!-- AMENDED: AMEND-2026-12-30-01 --> or none of those that may
+  concern a stake could be judged, the note is titled *Daily Scout
   could not check* and says why. It is sent whatever `quiet_note` says, and the run exits 1.
 - **Exit codes, with stakes.** A run that looked and found nothing for the reader exits 0
-  (`@AC-coverage-6`). One whose own sources all failed, or whose model scored nothing, exits 1
-  even when no digest was due, as does one that could not deliver or could not record.
+  (`@AC-coverage-6`). One whose own sources all failed, or whose model scored nothing, <!-- AMENDED: AMEND-2026-12-30-01 --> or
+  judged none of the marked articles, exits 1 even when a digest went out or none was due, as does one that could not deliver or could not record.
 - **`--dry-run`** prints the statement, and the heading of the note that would be sent.
 
 Without stakes nothing is recorded or said, and the exit codes are as before.
@@ -1883,6 +1897,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.138 | 2026-12-30 | AMEND-2026-12-30-01: §2.3, §2.4, §2.5, §2.6 — corrections after a review of M13 (#632). |
 | 1.137 | 2026-12-29 | AMEND-2026-12-29-11: (CHANGE-0018): §2.4 — `scripts/eval_impact.py`. |
 | 1.136 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §2.8 — the MCP `impact` tool. |
 | 1.135 | 2026-12-29 | AMEND-2026-12-29-09: (CHANGE-0018): §2.8 — stake pages, and questions that name a stake. |

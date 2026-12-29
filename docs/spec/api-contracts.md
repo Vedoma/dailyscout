@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.74 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.75 | **Status:** Draft | **Last Updated:** 2026-12-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -52,7 +52,8 @@ digest or wait for the next one (ADR-0035), <!-- AMENDED: AMEND-2026-12-29-07 --
 
 **With stakes set,** *no articles fetched*, *already delivered* and *nothing survived filtering*
 are not failures (ADR-0036). A run exits `1` instead when it could not look: when no source
-answered, or when there were new articles and the model scored none of them.
+answered, when there were new articles and the model scored none of them, <!-- AMENDED: AMEND-2026-12-30-01 --> or when it judged
+none of those that may concern a stake.
 
 ### `dailyscout init`
 
@@ -245,7 +246,7 @@ client disconnects. Logs go to stderr. Its tools are a public contract:
 | `search` | `query: str`, `limit: int \| null` | `{"articles": [{"number", "title", "link", "source", "delivered", "was_delivered", "statements": [{"organisation", "statement"}], "themes", "topics": [{"topic", "statement"}], "places": [{"place", "statement"}], "areas", "summary", "reason"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 | `read_page` | `path: str` | `{"path", "markdown"}` |
 | `trends` | `since_days: int` (1–3650, default 90), `about: str \| null`, `area: str \| null`, `limit: int` (1–100, default 15) | `{"since_days", "about", "area", "articles_counted", "topics": [{"name", "recent", "earlier", "rise", "latest": [{"title", "link", "source", "date", "delivered"}]}], "organisations": [...]}` <!-- AMENDED: AMEND-2026-12-17-05 --> |
-| `impact` | `stake: str \| null`, `since_days: int` (1–3650, default 90), `near_misses: bool` (default `false`) | `{"since", "until", "stakes": [{"stake", "impacts": [{"date", "level": "direct" \| "possible", "confirmed", "effect", "quote", "articles": [{"title", "source", "link"}], "reported_again": [{"date", "articles"}]}]}], "near_misses": [{"date", "stakes", "article", "reason"}] \| null, "checked"}` <!-- AMENDED: AMEND-2026-12-29-10 --> |
+| `impact` | `stake: str \| null`, `since_days: int` (1–3650, default 90), `near_misses: bool` (default `false`) | `{"since", "until", "stakes": [{"stake", "impacts": [{"date", "level": "direct" \| "possible", "confirmed", "effect", "quote", "articles": [{"title", "source", "link"}], "other_reports": [{"date", "articles"}]}]}], "near_misses": [{"date", "stakes", "article", "reason"}] \| null, "checked"}` <!-- AMENDED: AMEND-2026-12-29-10 --> |
 | `ask` | `question: str` | `{"status": "answered" \| "nothing" \| "unanswered", "message", "sentences": [{"text", "sources": [int]}], "sections": [{"heading", "sentences": [{"text", "sources"}]}], "suggestions": [{"text", "sources"}], "figures": {"articles", "earliest", "latest", "by_area": [{"area", "articles"}], "no_area", "missing_areas", "topics": [{"topic", "articles"}], "text"} \| null, "sources": [{"number", "title", "link", "source", "delivered", "was_delivered", "areas"}]}` <!-- AMENDED: AMEND-2026-12-17-08 --> |
 
 `link` is `null` unless it is `http(s)`; `source`, `summary` and `reason` may be `null`;
@@ -672,7 +673,9 @@ impacts and checks in one transaction and returns the impacts with their ids; a 
 replaces an earlier one of the same link. `impacts_between` returns the newest first, and
 `untold_impacts` the oldest first, without those that repeat an earlier impact.
 `record_told` marks impacts told by `alert` or `digest` and records `articles` as delivered,
-without adding to the delivery log; an impact already told keeps its first record.
+without adding to the delivery log; an impact already told keeps its first record, <!-- AMENDED: AMEND-2026-12-30-01 --> as does an
+article already delivered. `record_impacts` turns the untold impact named by a new one's
+`replaces` into a report of it.
 `told_since` counts them. `checks_between` takes one of `CHECK_OUTCOMES`: `impact`, `aside`,
 `pending`. `pending_checks` returns each waiting article whole. <!-- AMENDED: AMEND-2026-12-25-05 --> One recorded as
 `pending` again keeps the time it was first, so that a run can stop trying it.
@@ -740,6 +743,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.75 | 2026-12-30 | AMEND-2026-12-30-01: §1, §3.5 — `other_reports`; an article delivered before keeps its record (#632). |
 | 1.74 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §1 — the MCP `impact` tool. |
 | 1.73 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §1 — `dailyscout impact`. |
 | 1.72 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §1 — exit codes and the dry run with stakes; §2 — `quiet_note`. |

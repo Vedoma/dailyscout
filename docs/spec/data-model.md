@@ -1,6 +1,6 @@
 # Data Model: Daily Scout
 
-**Version:** 1.24 | **Status:** Draft | **Last Updated:** 2026-12-27
+**Version:** 1.25 | **Status:** Draft | **Last Updated:** 2026-12-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §4](./technical-spec.md)
 
 > **Brownfield baseline.** Began as the model at v0.4.0 and is kept true as changes fold in;
@@ -52,9 +52,12 @@ not a foreign key: when that one is pruned, the row must still read as a repeat.
 `impact_checks` holds the outcome for each article marked for a stake, keyed by link, with
 the whole article as JSON only while `outcome` is `pending`. `coverage` holds one row per run
 (ADR-0036), its counts and its sources as JSON. `scored_links` holds the links scored as
-irrelevant and what they were judged by (ADR-0035). In memory they are `Impact`,
+irrelevant and what they were judged by (ADR-0035), or `seen` for
+one that will be scored again, so that the statement of what was checked counts it once. In memory they are `Impact`,
 `ImpactCheck`, `Coverage` and `SourceCheck` in `dailyscout.models`. <!-- AMENDED: AMEND-2026-12-27-03 --> `Briefing`
-holds what one message says (ADR-0035) and is never stored.
+holds what one message says (ADR-0035) and is never stored. <!-- AMENDED: AMEND-2026-12-30-01 --> When an impact that was
+only possible has happened, and the reader was not told of it, its `repeats` is set to the new
+impact (`Impact.replaces`, not stored): it becomes a report of that.
 
 ```mermaid
 erDiagram
@@ -323,6 +326,7 @@ batch.
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
 | 1.1 | 2026-09-16 | CHANGE-0002: retention replaces the soft-delete section, schema versioning replaces the migration section, and the model is now durable. |
+| 1.25 | 2026-12-30 | AMEND-2026-12-30-01: §1 — a possible impact that has happened becomes a report of it (#632). |
 | 1.24 | 2026-12-27 | AMEND-2026-12-27-03: (CHANGE-0018): §1 — `Briefing`. |
 | 1.23 | 2026-12-25 | AMEND-2026-12-25-03: (CHANGE-0018): §1, §2.1 — `NewsArticle.stakes`. |
 | 1.22 | 2026-12-25 | AMEND-2026-12-25-01: (CHANGE-0018): §1, §5, §6 — schema version 8. |

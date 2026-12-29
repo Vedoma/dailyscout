@@ -65,7 +65,8 @@ Options:
 
 With [`stakes`](../guides/stakes.md) set, a run that looked and found nothing for you exits `0`,
 and sends a note of what it checked when a digest is due. It exits `1` when it could not look:
-when no source answered, or the model scored none of the new articles. If a script of yours
+when no source answered, or the model scored none of the new articles or judged none of those
+that may concern a stake. If a script of yours
 takes `1` to mean *nothing new*, adapt it before you add stakes.
 
 With a weekly or monthly [delivery schedule](configuration.md#delivery-schedule), `run`
@@ -185,7 +186,7 @@ Clinic app in Germany
     “Clinic software now needs a certificate before it is sold.”
     - Agency tightens rules for clinic software (Example News)
       https://example.org/rules
-    Reported again on 2026-12-29:
+    Also reported on 2026-12-29:
       - What the new certificate means (Example Journal)
         https://example.org/certificate
 

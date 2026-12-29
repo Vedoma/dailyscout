@@ -141,7 +141,7 @@ Every digest ends with what was checked since the last one:
 
 - **A quiet day** brings a short note, *Daily Scout: nothing new*, with the same statement.
 - **A day it could not look** brings *Daily Scout could not check*, and why: no source answered,
-  or your model scored nothing. It never says that all is quiet when it did not look.
+  or your model scored nothing, or it judged nothing that may concern a stake. It never says that all is quiet when it did not look.
 - **So a missing message means that Daily Scout did not run.** Check your scheduler.
 
 If you do not want the note on quiet days, set `"quiet_note": false`. You then no longer notice
