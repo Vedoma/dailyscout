@@ -193,16 +193,16 @@ Options:
 ```
 Daily Scout cost: 2026-11-04 to 2026-12-04
 
-Total: 2.1840 USD
+Total: 1.4373 USD
 
 By model:
-  claude-sonnet-4-20250514: 93 call(s), 412,000 input / 61,000 output tokens — 2.1510 USD
-  claude-haiku-4-5: 4 call(s), 21,000 input / 2,400 output tokens — 0.0330 USD
+  claude-sonnet-5-6: 93 call(s), 412,000 input / 61,000 output tokens — 1.4340 USD
+  claude-haiku-5-5: 4 call(s), 21,000 input / 2,400 output tokens — 0.0033 USD
 
 By command:
-  run: 1.9020 USD
-  kb build: 0.2490 USD
-  kb ask: 0.0330 USD
+  run: 1.2520 USD
+  kb build: 0.1640 USD
+  kb ask: 0.0213 USD
 
 Average per day: 0.0728 USD over 30 day(s).
 A 30-day month at that average: 2.1840 USD.

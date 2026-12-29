@@ -28,17 +28,16 @@ def _make_article(**kwargs) -> NewsArticle:
 
 
 def _make_tool_call(name: str, arguments: dict) -> SimpleNamespace:
-    """Build a mock OpenAI tool_call object."""
-    fn = SimpleNamespace(name=name, arguments=json.dumps(arguments))
-    return SimpleNamespace(function=fn)
+    """Build a mock function call, as the Responses API returns it."""
+    return SimpleNamespace(
+        type="function_call", name=name, arguments=json.dumps(arguments)
+    )
 
 
 def _make_response(*tool_calls) -> MagicMock:
-    """Build a mock OpenAI chat completion response."""
-    message = SimpleNamespace(tool_calls=list(tool_calls))
-    choice = SimpleNamespace(message=message)
+    """Build a mock Responses API response: the model's reasoning, then its calls."""
     response = MagicMock()
-    response.choices = [choice]
+    response.output = [SimpleNamespace(type="reasoning"), *tool_calls]
     return response
 
 
@@ -73,7 +72,7 @@ class TestFilterAndCategorize:
         "min_relevance_score": 5,
         "top_n_stories": 10,
         "retry_max_attempts": 1,
-        "model": "gpt-4o",
+        "model": "gpt-6.2-sol",
     }
 
     def test_happy_path_scores_and_filters(self, adapter):
@@ -84,7 +83,7 @@ class TestFilterAndCategorize:
             {"article_number": 2, "score": 3, "category": "Skip", "reasoning": "r2"},
             {"article_number": 3, "score": 7, "category": "Business", "reasoning": "r3"},
         ]})
-        adapter._client.chat.completions.create.return_value = _make_response(tool_call)
+        adapter._client.responses.create.return_value = _make_response(tool_call)
 
         result = adapter.filter_and_categorize(articles, self._config)
 
@@ -96,14 +95,14 @@ class TestFilterAndCategorize:
 
     def test_skips_batch_when_no_tool_call(self, adapter):
         articles = [_make_article()]
-        adapter._client.chat.completions.create.return_value = _make_response()
+        adapter._client.responses.create.return_value = _make_response()
 
         result = adapter.filter_and_categorize(articles, self._config)
         assert result == []
 
     def test_skips_batch_on_api_error(self, adapter):
         articles = [_make_article()]
-        adapter._client.chat.completions.create.side_effect = RuntimeError("API error")
+        adapter._client.responses.create.side_effect = RuntimeError("API error")
 
         result = adapter.filter_and_categorize(articles, self._config)
         assert result == []
@@ -116,7 +115,7 @@ class TestFilterAndCategorize:
             {"article_number": i + 1, "score": 6, "category": "Tech", "reasoning": "r"}
             for i in range(5)
         ]})
-        adapter._client.chat.completions.create.return_value = _make_response(tool_call)
+        adapter._client.responses.create.return_value = _make_response(tool_call)
 
         result = adapter.filter_and_categorize(articles, config)
         assert len(result) == 2
@@ -130,7 +129,7 @@ class TestFilterAndCategorize:
             {"article_number": 2, "score": 9, "category": "Tech", "reasoning": "r"},
             {"article_number": 3, "score": 7, "category": "Tech", "reasoning": "r"},
         ]})
-        adapter._client.chat.completions.create.return_value = _make_response(tool_call)
+        adapter._client.responses.create.return_value = _make_response(tool_call)
 
         result = adapter.filter_and_categorize(articles, config)
         scores = [a.relevance_score for a in result]
@@ -140,7 +139,7 @@ class TestFilterAndCategorize:
 # generate_summaries
 
 class TestGenerateSummaries:
-    _config = {"retry_max_attempts": 1, "model": "gpt-4o"}
+    _config = {"retry_max_attempts": 1, "model": "gpt-6.2-sol"}
 
     def test_happy_path_sets_summaries(self, adapter):
         articles = [_make_article(title="A1"), _make_article(title="A2")]
@@ -149,7 +148,7 @@ class TestGenerateSummaries:
             {"article_number": 1, "summary": "Summary one."},
             {"article_number": 2, "summary": "Summary two."},
         ]})
-        adapter._client.chat.completions.create.return_value = _make_response(tool_call)
+        adapter._client.responses.create.return_value = _make_response(tool_call)
 
         result = adapter.generate_summaries(articles, self._config)
         assert result[0].summary == "Summary one."
@@ -157,14 +156,14 @@ class TestGenerateSummaries:
 
     def test_falls_back_to_description_when_no_tool_call(self, adapter):
         article = _make_article(description="Fallback text")
-        adapter._client.chat.completions.create.return_value = _make_response()
+        adapter._client.responses.create.return_value = _make_response()
 
         result = adapter.generate_summaries([article], self._config)
         assert result[0].summary.startswith("Fallback text")
 
     def test_falls_back_to_description_on_api_error(self, adapter):
         article = _make_article(description="Fallback on error")
-        adapter._client.chat.completions.create.side_effect = RuntimeError("fail")
+        adapter._client.responses.create.side_effect = RuntimeError("fail")
 
         result = adapter.generate_summaries([article], self._config)
         assert result[0].summary.startswith("Fallback on error")
@@ -176,7 +175,7 @@ class TestGenerateSummaries:
         tool_call = _make_tool_call("summarize_articles", {"summaries": [
             {"article_number": 1, "summary": "Only this one."},
         ]})
-        adapter._client.chat.completions.create.return_value = _make_response(tool_call)
+        adapter._client.responses.create.return_value = _make_response(tool_call)
 
         result = adapter.generate_summaries(articles, self._config)
         assert all(a.summary for a in result)
@@ -198,32 +197,32 @@ class TestModelResolution:
         ]})
 
     def test_filter_uses_model_filter_key(self, adapter):
-        adapter._client.chat.completions.create.return_value = _make_response(self._score_tool_call())
-        config = {**self._base_config, "model_filter": "gpt-4o-mini", "model": "gpt-4o"}
+        adapter._client.responses.create.return_value = _make_response(self._score_tool_call())
+        config = {**self._base_config, "model_filter": "gpt-6-luna", "model": "gpt-6.2-sol"}
         adapter.filter_and_categorize([_make_article()], config)
-        call_kwargs = adapter._client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "gpt-4o-mini"
+        call_kwargs = adapter._client.responses.create.call_args[1]
+        assert call_kwargs["model"] == "gpt-6-luna"
 
     def test_filter_falls_back_to_model_key(self, adapter):
-        adapter._client.chat.completions.create.return_value = _make_response(self._score_tool_call())
-        config = {**self._base_config, "model": "gpt-4o"}
+        adapter._client.responses.create.return_value = _make_response(self._score_tool_call())
+        config = {**self._base_config, "model": "gpt-6.2-sol"}
         adapter.filter_and_categorize([_make_article()], config)
-        call_kwargs = adapter._client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "gpt-4o"
+        call_kwargs = adapter._client.responses.create.call_args[1]
+        assert call_kwargs["model"] == "gpt-6.2-sol"
 
     def test_summarize_uses_model_summarize_key(self, adapter):
-        adapter._client.chat.completions.create.return_value = _make_response(self._summary_tool_call())
-        config = {**self._base_config, "model_summarize": "gpt-4o", "model": "gpt-4o-mini"}
+        adapter._client.responses.create.return_value = _make_response(self._summary_tool_call())
+        config = {**self._base_config, "model_summarize": "gpt-6.2-sol", "model": "gpt-6-luna"}
         adapter.generate_summaries([_make_article()], config)
-        call_kwargs = adapter._client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "gpt-4o"
+        call_kwargs = adapter._client.responses.create.call_args[1]
+        assert call_kwargs["model"] == "gpt-6.2-sol"
 
     def test_summarize_falls_back_to_model_key(self, adapter):
-        adapter._client.chat.completions.create.return_value = _make_response(self._summary_tool_call())
-        config = {**self._base_config, "model": "gpt-4o"}
+        adapter._client.responses.create.return_value = _make_response(self._summary_tool_call())
+        config = {**self._base_config, "model": "gpt-6.2-sol"}
         adapter.generate_summaries([_make_article()], config)
-        call_kwargs = adapter._client.chat.completions.create.call_args[1]
-        assert call_kwargs["model"] == "gpt-4o"
+        call_kwargs = adapter._client.responses.create.call_args[1]
+        assert call_kwargs["model"] == "gpt-6.2-sol"
 
 
 # batch_sleep_seconds
@@ -236,13 +235,13 @@ class TestBatchSleep:
         ]})
 
     def test_default_sleep_is_one_second(self, adapter):
-        adapter._client.chat.completions.create.return_value = _make_response(self._score_tool_call())
+        adapter._client.responses.create.return_value = _make_response(self._score_tool_call())
         with patch("src.dailyscout.llm.openai.time.sleep") as mock_sleep:
             adapter.filter_and_categorize([_make_article()], self._base_config)
         mock_sleep.assert_called_once_with(1.0)
 
     def test_custom_sleep_is_respected(self, adapter):
-        adapter._client.chat.completions.create.return_value = _make_response(self._score_tool_call())
+        adapter._client.responses.create.return_value = _make_response(self._score_tool_call())
         config = {**self._base_config, "batch_sleep_seconds": 0.0}
         with patch("src.dailyscout.llm.openai.time.sleep") as mock_sleep:
             adapter.filter_and_categorize([_make_article()], config)

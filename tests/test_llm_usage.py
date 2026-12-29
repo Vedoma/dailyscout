@@ -82,9 +82,7 @@ class TestSdkFields:
             (
                 "openai",
                 "OpenAIAdapter",
-                SimpleNamespace(
-                    usage=SimpleNamespace(prompt_tokens=7, completion_tokens=3)
-                ),
+                SimpleNamespace(usage=SimpleNamespace(input_tokens=7, output_tokens=3)),
             ),
             (
                 "litellm",
@@ -98,7 +96,9 @@ class TestSdkFields:
                 "GeminiAdapter",
                 SimpleNamespace(
                     usage_metadata=SimpleNamespace(
-                        prompt_token_count=7, candidates_token_count=3
+                        prompt_token_count=7,
+                        candidates_token_count=1,
+                        thoughts_token_count=2,  # billed as output too
                     )
                 ),
             ),

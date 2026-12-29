@@ -10,6 +10,21 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.8.3] - 2026-12-29 - Current models
+
+### Fixed
+
+- **The default models work again.** Anthropic retired the default Claude model on 15 June 2026 and Google's shutdown date for Gemini's was 1 June, so a new setup delivered nothing. The defaults are now `claude-sonnet-5-6`, `gpt-6.2-sol` and `gemini-3.8-flash`, and `anthropic/claude-sonnet-5-6` through LiteLLM. **Upgrading does not change your `config.json`.** If `model` or `model_summarize` in it is `claude-sonnet-4-20250514`, which `dailyscout init` wrote until now, set both to `claude-sonnet-5-6`. OpenAI shuts down `gpt-4o` on 14 January 2027: replace it with `gpt-6.2-sol`, or `gpt-6-luna`, which costs less
+- **Current Claude and OpenAI models work.** Claude Sonnet 5.5, Opus 5.5 and later refuse a request that forces them to answer through a tool, as every request of ours did. They are now asked instead, and models that can be forced still are. OpenAI's current models take such requests only through its Responses API, which `"llm_provider": "openai"` now uses, telling OpenAI not to store them. It needs `openai` 1.66 or later. If you pointed `OPENAI_BASE_URL` at a server that offers only Chat Completions, use `litellm` for it
+- **Each provider gets its own default model.** With `"llm_provider": "openai"` or `"gemini"` and no `model`, the provider was sent the name of a Claude model
+- **A model that cannot be reached no longer looks like a quiet day.** When every scoring request failed, the run ended with `No relevant articles after filtering`. It now logs an error that the model scored none of the new articles, and to check that it is still served
+- **The cost of Gemini models includes their thinking.** Google bills it as output and reports it apart, and it was left out of the tokens and the cost
+- **LiteLLM no longer downloads a file from GitHub** the first time a run calls a Claude model
+
+### Changed
+
+- **What a run costs changes with the default model.** By list price per million input and output tokens: Claude 2 and 10 USD (the old default: 3 and 15), Gemini 0.75 and 3.75 until 31 December 2026, then 1.50 and 7.50 (the old default: 0.10 and 0.40). The new models also think before they answer, which is billed as output. For less, score with a smaller model, such as `"model_filter": "claude-haiku-5-5"` or `"gemini-3.5-flash-lite"`; see [Default models](docs/mkdocs/reference/configuration.md#default-models)
+
 ## [0.8.2] - 2026-12-27 - Security: webhook addresses stay out of the log
 
 ### Security

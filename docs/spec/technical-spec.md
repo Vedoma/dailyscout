@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.124 | **Status:** Draft | **Last Updated:** 2026-12-27
+**Version:** 1.128 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -196,6 +196,16 @@ removed, then validates it — a **shallow, one-level merge**. The nested object
 `user_context`) have no defaults and are taken as supplied; there is no deep merge. With no
 file present, a copy of the defaults is returned.
 
+<!-- AMENDED: AMEND-2026-12-29-01 -->
+**`model` defaults to the provider's own.** When the file sets no `model`, it becomes the
+default of the configured `llm_provider` from `default_models.py`: `claude-sonnet-5-6`,
+`gpt-6.2-sol`, `gemini-3.8-flash`, or `anthropic/claude-sonnet-5-6` for `litellm`. Any other
+provider gets Claude's, as before. (Until 0.8.3 every provider got Claude's, so naming only
+`openai` or `gemini` sent that provider a model it does not have.) Each default is the
+provider's newest general model in its middle price tier when the release was made. Moving to
+a current model once the old one is retired is a fix, not a breaking change (ADR-0018): no
+working configuration depends on the old one.
+
 <!-- AMENDED: AMEND-2026-11-28-02, AMEND-2026-11-30-01, AMEND-2026-12-01-01, AMEND-2026-12-03-01 -->
 `_DEFAULT_CONFIG` (the complete set):
 
@@ -208,7 +218,7 @@ file present, a copy of the defaults is returned.
 | `entries_per_feed` | `20` |
 | `source` | `"rss"` |
 | `llm_provider` | `"claude"` |
-| `model` | `"claude-sonnet-4-20250514"` |
+| `model` | `"claude-sonnet-5-6"` |
 | `retry_max_attempts` | `3` |
 | `store` | `"sqlite"` |
 | `retention_days` | `365` |
@@ -582,6 +592,24 @@ defaults, which Daily Scout does not override — and LiteLLM after its default 
 Gemini SDK's default is no timeout, so the Gemini adapter sets 600 seconds explicitly. A
 timed-out request fails like any other and is retried up to `retry_max_attempts`.
 
+<!-- AMENDED: AMEND-2026-12-29-01 -->
+**Tool calls are forced where the model allows it, and asked for where it does not.** Every
+answer is the input of one tool, and every prompt names it. The call is forced: `tool_choice`
+names the tool, and Gemini's mode is `ANY`. Current Claude models refuse that with HTTP 400,
+so when a forced request gets a 400 the Claude, OpenAI and LiteLLM adapters send it once more
+with `tool_choice` `auto` and parallel calls off, and ask that model straight away for the
+rest of the command. Claude's default model is known to refuse and is never tried. If the
+second request fails too, its error is the failure and nothing is remembered. A response
+without the tool call is handled as each call below describes. "Forced" there means this.
+
+**Room to think.** Current models think before they answer, and it counts towards the answer's
+limit, so the Claude adapter allows 16,000 output tokens on every call. The others set none.
+
+**OpenAI requests use the Responses API**, because OpenAI's current models do not take
+function calls through Chat Completions, or only without reasoning. Each request sets
+`store: false`, since that API otherwise keeps responses, and sends the tool as not strict,
+since answers are validated here (ADR-0019).
+
 <!-- AMENDED: AMEND-2026-11-29-02 -->
 **`filter_and_categorize`** — articles are processed in batches of `batch_size`. Each batch
 is a forced tool call (`tool_choice` pinned to the filter tool) returning, per article, a
@@ -590,6 +618,10 @@ score `0..10`, a category `Tech | Business | Skip`, and a reason. An article sur
 descending score and truncated to `top_n_stories`. `time.sleep(batch_sleep_seconds)` runs
 **only on the success path**. A failed batch is logged and **skipped**, not retried beyond
 the adapter-level retry, and not surfaced to the caller.
+<!-- AMENDED: AMEND-2026-12-29-01 -->
+When no article came back with a category, the pipeline logs at ERROR that the model scored
+none of them, instead of *No relevant articles after filtering*: a retired model or a wrong
+key is a failure to look, not a quiet day. Exit codes are unchanged.
 
 **Answers are validated before they are applied** (ADR-0019, `@AC-untrusted-2`, `-3`). Each
 entry of a tool answer must name an article of the call by a whole `article_number` from 1
@@ -750,7 +782,7 @@ asks for none. Every sentence and suggestion is validated as above, and one left
 citation of the call is dropped and logged (`@AC-research-6`); a heading that is not one
 line within its bound is dropped and its section kept; a section left with no sentence is
 dropped. An answer in the earlier `sentences` shape is read as one section without a
-heading. The Claude adapter allows 4000 output tokens for it.
+heading.
 
 <!-- AMENDED: AMEND-2026-12-04-11 -->
 **`describe_video`** (ADR-0027) — only the Gemini adapter implements it; the default raises
@@ -1405,8 +1437,9 @@ adapters logs `Run finished in N s` on exit, and once its model work is over (af
 summarising, or after filtering in a dry run or when nothing survived) one line per model:
 `LLM usage: <model> — <calls> call(s), <input> input / <output> output tokens`. The counts
 are the provider's own, recorded by each built-in adapter from its SDK's response
-(ADR-0020); a response without counts is reported as missing, and an adapter that records
-nothing is logged as `LLM usage: not reported by this provider`. <!-- AMENDED: AMEND-2026-12-04-02 -->
+(ADR-0020), with <!-- AMENDED: AMEND-2026-12-29-01 --> thinking as output, which is how providers bill it (Gemini
+reports it apart); a response without counts is reported as missing, and an adapter that
+records nothing is logged as `LLM usage: not reported by this provider`. <!-- AMENDED: AMEND-2026-12-04-02 -->
 After the usage lines, the cost (ADR-0026, `cost.py`): with `prices` configured, one line per
 model, `LLM cost: <model> — <amount> <currency>` (four decimals) or `— no price configured`,
 then `Total cost: <amount> <currency>`, adding `(leaves out unpriced: …)` when a model has no
@@ -1478,7 +1511,8 @@ from the measured runs above (NFR-008).
 
 `LiteLLMAdapter` reads no credential variable itself. It only defaults
 `LITELLM_LOCAL_MODEL_COST_MAP=True`, so LiteLLM does not download its price list on import,
-and, unless `LITELLM_LOG` is set, holds LiteLLM's own loggers at WARNING, so its per-call
+<!-- AMENDED: AMEND-2026-12-29-01 --> `LITELLM_LOCAL_ANTHROPIC_BETA_HEADERS=True`, so it does
+not download a header list for Claude models, and, unless `LITELLM_LOG` is set, holds LiteLLM's own loggers at WARNING, so its per-call
 INFO lines reach neither stdout nor the run log. LiteLLM resolves provider credentials internally,
 so **the `litellm` path performs no key check** and fails later than the others.
 
@@ -1542,6 +1576,8 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.128 | 2026-12-29 | AMEND-2026-12-29-02: api-contracts §5 — version 0.8.3 (no technical-spec section changed). |
+| 1.127 | 2026-12-29 | AMEND-2026-12-29-01: §2.2, §2.4, §6, §7 — current default models, tool calls forced or asked for, an unscored run says so. |
 | 1.124 | 2026-12-27 | AMEND-2026-12-27-02: api-contracts §5 — version 0.8.2 (no technical-spec section changed). |
 | 1.123 | 2026-12-27 | AMEND-2026-12-27-01: §2.1, §5 — a webhook's address never reaches the log; what `--verbose` can hold. |
 | 1.117 | 2026-12-18 | AMEND-2026-12-18-03: api-contracts §5 — version 0.8.1 (no technical-spec section changed). |

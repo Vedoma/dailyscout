@@ -4,7 +4,8 @@
 """OpenAI LLM adapter.
 
 Uses the OpenAI Python SDK with function calling for structured scoring
-and summarization output.
+and summarization output, through the Responses API: OpenAI's current models
+do not take function calls through Chat Completions, or only without reasoning.
 
 Requires the ``openai`` extra::
 
@@ -16,6 +17,7 @@ import logging
 import time
 from typing import Any
 
+from ..default_models import DEFAULT_MODELS
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from . import _answer, _extract, _plan
@@ -28,78 +30,74 @@ from ._shared import (
     format_articles_for_filtering,
     format_articles_for_summarizing,
 )
+from ._tool_choice import ToolChoice
 from .base import ArticleMentions, KBAnswer, LLMAdapter, QuestionPlan
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_MODEL = "gpt-4o"
+_DEFAULT_MODEL = DEFAULT_MODELS["openai"]
 
-_FILTER_TOOL = {
-    "type": "function",
-    "function": {
-        "name": "score_articles",
-        "description": "Return relevance scores and categories for each article.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "results": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "article_number": {"type": "integer"},
-                            "score": {"type": "integer", "minimum": 0, "maximum": 10},
-                            "category": {
-                                "type": "string",
-                                "enum": ["Tech", "Business", "Skip"],
-                            },
-                            "reasoning": {"type": "string"},
+_FILTER_TOOL: dict[str, Any] = {
+    "name": "score_articles",
+    "description": "Return relevance scores and categories for each article.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "results": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "article_number": {"type": "integer"},
+                        "score": {"type": "integer", "minimum": 0, "maximum": 10},
+                        "category": {
+                            "type": "string",
+                            "enum": ["Tech", "Business", "Skip"],
                         },
-                        "required": [
-                            "article_number",
-                            "score",
-                            "category",
-                            "reasoning",
-                        ],
+                        "reasoning": {"type": "string"},
                     },
-                }
-            },
-            "required": ["results"],
+                    "required": [
+                        "article_number",
+                        "score",
+                        "category",
+                        "reasoning",
+                    ],
+                },
+            }
         },
+        "required": ["results"],
     },
 }
 
-_SUMMARIZE_TOOL = {
-    "type": "function",
-    "function": {
-        "name": "summarize_articles",
-        "description": "Return 2-3 sentence summaries for each article.",
-        "parameters": {
-            "type": "object",
-            "properties": {
-                "summaries": {
-                    "type": "array",
-                    "items": {
-                        "type": "object",
-                        "properties": {
-                            "article_number": {"type": "integer"},
-                            "summary": {"type": "string"},
-                        },
-                        "required": ["article_number", "summary"],
+_SUMMARIZE_TOOL: dict[str, Any] = {
+    "name": "summarize_articles",
+    "description": "Return 2-3 sentence summaries for each article.",
+    "parameters": {
+        "type": "object",
+        "properties": {
+            "summaries": {
+                "type": "array",
+                "items": {
+                    "type": "object",
+                    "properties": {
+                        "article_number": {"type": "integer"},
+                        "summary": {"type": "string"},
                     },
-                }
-            },
-            "required": ["summaries"],
+                    "required": ["article_number", "summary"],
+                },
+            }
         },
+        "required": ["summaries"],
     },
 }
 
 
 class OpenAIAdapter(LLMAdapter):
-    """LLM adapter backed by OpenAI Chat Completions.
+    """LLM adapter backed by OpenAI's Responses API.
 
-    Uses ``tool_choice`` to force structured JSON output via OpenAI's
-    function-calling mechanism.  Supports per-task model routing through
+    Structured output comes from OpenAI's function calling, forced through
+    ``tool_choice`` on the models that accept it and asked for on those that do
+    not (:class:`ToolChoice`).  Supports per-task model routing through
     ``config["model_filter"]`` and ``config["model_summarize"]``.
     """
 
@@ -119,6 +117,44 @@ class OpenAIAdapter(LLMAdapter):
                 'Install it with: pip install "dailyscout[openai]" (in a source checkout: uv sync --extra openai)'
             ) from exc
         self._client = OpenAI(api_key=api_key)
+        self._tool_choice = ToolChoice()
+
+    def _call_tool(
+        self, model: str, system: str, tool: dict[str, Any], prompt: str
+    ) -> Any:
+        """One request that *tool* answers; *prompt* must name the tool."""
+        # Not strict: every answer is validated by our code, and a strict schema
+        # may not leave a field optional, as some of ours do.
+        definition: Any = {"type": "function", "strict": False, **tool}
+
+        def request(**choice: Any) -> Any:
+            return self._client.responses.create(
+                model=model,
+                instructions=system,
+                input=prompt,
+                tools=[definition],
+                # This API keeps every response for 30 days unless told not to.
+                store=False,
+                **choice,
+            )
+
+        return self._tool_choice.call(
+            model,
+            forced=lambda: request(
+                tool_choice={"type": "function", "name": tool["name"]}
+            ),
+            # One call: only the first is read, so the answer may not be split.
+            asked=lambda: request(tool_choice="auto", parallel_tool_calls=False),
+        )
+
+    @staticmethod
+    def _tool_input(response: Any, name: str) -> dict[str, Any] | None:
+        """What the model passed to the tool *name*, or ``None`` if it did not."""
+        for item in response.output:
+            if item.type == "function_call" and item.name == name:
+                arguments = json.loads(item.arguments)
+                return arguments if isinstance(arguments, dict) else None
+        return None
 
     def filter_and_categorize(
         self,
@@ -159,36 +195,20 @@ class OpenAIAdapter(LLMAdapter):
             try:
 
                 def _make_call(p=prompt, m=model):
-                    # OpenAI SDK overloads require typed-dict tool/message
-                    # params; our plain-dict schemas match at runtime but are
-                    # not statically inferable as the SDK TypedDicts.
-                    return self._client.chat.completions.create(  # type: ignore[call-overload]
-                        model=m,
-                        messages=[
-                            {"role": "system", "content": build_filter_system(config)},
-                            {"role": "user", "content": p},
-                        ],
-                        tools=[_FILTER_TOOL],
-                        tool_choice={
-                            "type": "function",
-                            "function": {"name": "score_articles"},
-                        },
+                    return self._call_tool(
+                        m, build_filter_system(config), _FILTER_TOOL, p
                     )
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
                 self._record_response_usage(model, response)
 
-                tool_call = None
-                if response.choices[0].message.tool_calls:
-                    tool_call = response.choices[0].message.tool_calls[0]
-
-                if not tool_call:
+                tool_input = self._tool_input(response, _FILTER_TOOL["name"])
+                if tool_input is None:
                     logger.error(
                         "No tool_call in response for batch at index %d — skipping", i
                     )
                     continue
 
-                tool_input = json.loads(tool_call.function.arguments)
                 filtered.extend(
                     apply_scores_to_batch(
                         batch, tool_input.get("results", []), min_score
@@ -239,31 +259,15 @@ class OpenAIAdapter(LLMAdapter):
         try:
 
             def _make_call(p=prompt, m=model):
-                # OpenAI SDK overloads require typed-dict tool/message
-                # params; our plain-dict schemas match at runtime but are
-                # not statically inferable as the SDK TypedDicts.
-                return self._client.chat.completions.create(  # type: ignore[call-overload]
-                    model=m,
-                    messages=[
-                        {"role": "system", "content": build_summarize_system(config)},
-                        {"role": "user", "content": p},
-                    ],
-                    tools=[_SUMMARIZE_TOOL],
-                    tool_choice={
-                        "type": "function",
-                        "function": {"name": "summarize_articles"},
-                    },
+                return self._call_tool(
+                    m, build_summarize_system(config), _SUMMARIZE_TOOL, p
                 )
 
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
             self._record_response_usage(model, response)
 
-            tool_call = None
-            if response.choices[0].message.tool_calls:
-                tool_call = response.choices[0].message.tool_calls[0]
-
-            if tool_call:
-                tool_input = json.loads(tool_call.function.arguments)
+            tool_input = self._tool_input(response, _SUMMARIZE_TOOL["name"])
+            if tool_input is not None:
                 apply_summaries(articles, tool_input.get("summaries", []))
             else:
                 logger.error(
@@ -286,35 +290,17 @@ class OpenAIAdapter(LLMAdapter):
     ) -> list[ArticleMentions]:
         """Extract mentions for the knowledge base with a forced tool call (ADR-0023)."""
         model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
-        tool = {
-            "type": "function",
-            "function": {
-                "name": _extract.TOOL_NAME,
-                "description": _extract.TOOL_DESCRIPTION,
-                "parameters": _extract.tool_parameters(config),
-            },
+        tool: dict[str, Any] = {
+            "name": _extract.TOOL_NAME,
+            "description": _extract.TOOL_DESCRIPTION,
+            "parameters": _extract.tool_parameters(config),
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.chat.completions.create(  # type: ignore[call-overload]
-                model=m,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": prompt},
-                ],
-                tools=[tool],
-                tool_choice={
-                    "type": "function",
-                    "function": {"name": _extract.TOOL_NAME},
-                },
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
-            calls = response.choices[0].message.tool_calls
-            if not calls:
-                return None
-            arguments = json.loads(calls[0].function.arguments)
-            return arguments if isinstance(arguments, dict) else None
+            return self._tool_input(response, tool["name"])
 
         return _extract.extract_in_batches(
             articles, config, model, request, parse, self._record_response_usage
@@ -323,35 +309,17 @@ class OpenAIAdapter(LLMAdapter):
     def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:
         """Plan the knowledge-base search with one small forced call (ADR-0032)."""
         model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
-        tool = {
-            "type": "function",
-            "function": {
-                "name": _plan.TOOL_NAME,
-                "description": _plan.TOOL_DESCRIPTION,
-                "parameters": _plan.tool_parameters(),
-            },
+        tool: dict[str, Any] = {
+            "name": _plan.TOOL_NAME,
+            "description": _plan.TOOL_DESCRIPTION,
+            "parameters": _plan.tool_parameters(),
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.chat.completions.create(  # type: ignore[call-overload]
-                model=m,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": prompt},
-                ],
-                tools=[tool],
-                tool_choice={
-                    "type": "function",
-                    "function": {"name": _plan.TOOL_NAME},
-                },
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
-            calls = response.choices[0].message.tool_calls
-            if not calls:
-                return None
-            arguments = json.loads(calls[0].function.arguments)
-            return arguments if isinstance(arguments, dict) else None
+            return self._tool_input(response, tool["name"])
 
         return _plan.plan_with(
             question,
@@ -370,35 +338,17 @@ class OpenAIAdapter(LLMAdapter):
     ) -> KBAnswer:
         """Answer from the knowledge base with one forced tool call (ADR-0024)."""
         model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
-        tool = {
-            "type": "function",
-            "function": {
-                "name": _answer.TOOL_NAME,
-                "description": _answer.TOOL_DESCRIPTION,
-                "parameters": _answer.tool_parameters(),
-            },
+        tool: dict[str, Any] = {
+            "name": _answer.TOOL_NAME,
+            "description": _answer.TOOL_DESCRIPTION,
+            "parameters": _answer.tool_parameters(),
         }
 
         def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.chat.completions.create(  # type: ignore[call-overload]
-                model=m,
-                messages=[
-                    {"role": "system", "content": system},
-                    {"role": "user", "content": prompt},
-                ],
-                tools=[tool],
-                tool_choice={
-                    "type": "function",
-                    "function": {"name": _answer.TOOL_NAME},
-                },
-            )
+            return self._call_tool(m, system, tool, prompt)
 
         def parse(response: Any) -> dict[str, Any] | None:
-            calls = response.choices[0].message.tool_calls
-            if not calls:
-                return None
-            arguments = json.loads(calls[0].function.arguments)
-            return arguments if isinstance(arguments, dict) else None
+            return self._tool_input(response, tool["name"])
 
         return _answer.answer_with(
             question,
@@ -415,6 +365,6 @@ class OpenAIAdapter(LLMAdapter):
         counts = getattr(response, "usage", None)
         self._record_usage(
             model,
-            getattr(counts, "prompt_tokens", None),
-            getattr(counts, "completion_tokens", None),
+            getattr(counts, "input_tokens", None),
+            getattr(counts, "output_tokens", None),
         )

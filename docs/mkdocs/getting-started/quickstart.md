@@ -75,7 +75,7 @@ required keys:
 ```json
 {
   "llm_provider": "claude",
-  "model": "claude-sonnet-4-20250514",
+  "model": "claude-sonnet-5-6",
   "delivery_platform": "slack"
 }
 ```
@@ -140,6 +140,7 @@ delivered and why.
 | `No articles found. Exiting.` | Every source returned nothing or failed — the log above it says which | Check network access; try again after a few minutes |
 | `No new articles since the last run. Exiting.` | Everything fetched was already delivered in an earlier run | Expected on frequent runs; widen `hours_back` or wait for new articles |
 | `No relevant articles after filtering.` | `min_relevance_score` is too high, or the reader `profile` is too narrow | Lower `min_relevance_score` (default: 5) or broaden `profile.interests` |
+| `The model scored none of the … new article(s)` | Every request to the model failed: a retired or misspelt `model`, a key it does not accept, or an outage. The errors above it say which | Set `model` to one your provider serves today; see the [default models](../reference/configuration.md#default-models) |
 | `429 / rate limit error` | Free-tier API rate limit hit | Increase `batch_sleep_seconds` (e.g. `2.0` for Groq) |
 | `openai package is required for OpenAIAdapter. Install it with: …` | Optional extra not installed | Install with the extra: `uv tool install "dailyscout[openai]"` (or `gemini` / `litellm` / `fulltext` / `mcp`); in a checkout, `uv sync --extra openai` |
 | `SLACK_WEBHOOK_URL not set` | Webhook env var missing | `export SLACK_WEBHOOK_URL="https://hooks.slack.com/..."` |

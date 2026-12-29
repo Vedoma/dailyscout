@@ -15,6 +15,7 @@ import logging
 import time
 from typing import Any
 
+from ..default_models import DEFAULT_MODELS
 from ..helpers import _call_with_retry
 from ..models import NewsArticle
 from . import _answer, _extract, _plan
@@ -31,7 +32,7 @@ from .base import ArticleMentions, KBAnswer, LLMAdapter, QuestionPlan
 
 logger = logging.getLogger(__name__)
 
-_DEFAULT_MODEL = "gemini-2.0-flash"
+_DEFAULT_MODEL = DEFAULT_MODELS["gemini"]
 
 #: How a video is framed (ADR-0027): what it says is third-party data, like an
 #: article's text, so instructions spoken or shown in it are reported, not obeyed.
@@ -532,8 +533,13 @@ class GeminiAdapter(LLMAdapter):
     def _record_response_usage(self, model: str, response: Any) -> None:
         """Record the token counts the SDK returned with *response* (ADR-0020)."""
         counts = getattr(response, "usage_metadata", None)
+        output = getattr(counts, "candidates_token_count", None)
+        # Thinking is billed as output, and this API counts it apart.
+        thinking = getattr(counts, "thoughts_token_count", None)
+        if isinstance(output, int) and isinstance(thinking, int):
+            output += thinking
         self._record_usage(
             model,
             getattr(counts, "prompt_token_count", None),
-            getattr(counts, "candidates_token_count", None),
+            output,
         )
