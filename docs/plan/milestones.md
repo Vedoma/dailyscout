@@ -1,6 +1,6 @@
 # Milestones: Daily Scout
 
-**Spec Version:** 1.130 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.131 | **Last Updated:** 2026-12-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md](../spec/technical-spec.md)
 **PRD Reference:** [docs/product/prd.md](../product/prd.md)
 **Total Timeline:** not fixed — this is a sequence, not a schedule
@@ -447,7 +447,7 @@ stakes, prompts, calls, messages, store and exit codes are unchanged.
 - [x] Judged impacts with checked quotes
 - [x] Briefings on the four delivery platforms
 - [x] Impacts in the digest, and alerts
-- [ ] `once-daily`, and articles scored once
+- [x] `once-daily`, and articles scored once
 - [ ] Source checks, the coverage statement and the quiet note
 - [ ] `dailyscout impact`, stake pages, stake-aware `kb ask` and the MCP `impact` tool
 - [ ] An evaluation of impact judgements

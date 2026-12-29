@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.130 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.131 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1122,6 +1122,18 @@ right after judging, so nothing that fails later in the run can hold one back.
 - **`--dry-run`** prints what would be sent now and where, and what would wait
   (`@AC-alert-10`). It reads the limit already used, and records nothing.
 
+<!-- AMENDED: AMEND-2026-12-29-05 -->
+**An article is not scored twice** (ADR-0035, `scored.py`, `@AC-alert-9`), with stakes set or
+on `once-daily`. After judging, a run remembers the links it scored as irrelevant: `Skip`, or
+below `min_relevance_score`. One marked for a stake is remembered only once it was judged.
+Later runs drop those links before scoring and log how many, while the fingerprint kept with
+them is the same: a SHA-256 of the resolved profile, the stakes watched, the provider and
+scoring model, and `min_relevance_score`. A change to any of them scores the articles afresh.
+An article the model did not score is not remembered, nor is a relevant one left out for lack
+of room. A dry run drops known links and remembers none. The memory lasts 30 days, or
+`retention_days` if less; a store that cannot keep it scores again, and failing to write it
+is a warning.
+
 ### 2.7 Reporting (`report/`)
 
 A **report** answers "what happened over this period" from stored history. It is distinct
@@ -1781,6 +1793,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.131 | 2026-12-29 | AMEND-2026-12-29-05: (CHANGE-0018): §2.6 — an article is not scored twice. |
 | 1.130 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2.2, §2.6 — the `once-daily` schedule. |
 | 1.129 | 2026-12-29 | AMEND-2026-12-29-03: (CHANGE-0018): §2.2, §2.6 — alerts. |
 | 1.128 | 2026-12-29 | AMEND-2026-12-29-02: api-contracts §5 — version 0.8.3 (no technical-spec section changed). |
