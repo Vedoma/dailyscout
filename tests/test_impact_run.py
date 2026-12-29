@@ -91,6 +91,7 @@ class Harness:
         store=None,
         delivery=None,
         alerts_to=None,
+        source=None,
         **config,
     ) -> int:
         """One run. *alerts_to* receives what goes to another platform."""
@@ -106,8 +107,10 @@ class Harness:
             same = wanted.get("delivery_platform", "slack") == digest
             return self.delivery if same else alerts_to
 
-        self.source = MagicMock()
-        self.source.fetch.return_value = list(articles)
+        if source is None:
+            source = MagicMock()
+            source.fetch.return_value = list(articles)
+        self.source = source
         module = "src.dailyscout.pipeline"
         with (
             patch(f"{module}.load_config", return_value=merged),

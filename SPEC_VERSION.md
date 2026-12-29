@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.132 |
+| **Spec Version** | 1.133 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
@@ -169,6 +169,18 @@ change folds its delta into the spec and records the amendment here:
 | 1.130 | AMEND-2026-12-29-04 | 2026-12-29 | Vedoma | CHANGE-0018, ninth slice: the `once-daily` schedule | TASK-118 |
 | 1.131 | AMEND-2026-12-29-05 | 2026-12-29 | Vedoma | CHANGE-0018, tenth slice: an article is not scored twice | TASK-119 |
 | 1.132 | AMEND-2026-12-29-06 | 2026-12-29 | Vedoma | CHANGE-0018, eleventh slice: sources report what answered | TASK-120 |
+| 1.133 | AMEND-2026-12-29-07 | 2026-12-29 | Vedoma | CHANGE-0018, twelfth slice: the coverage statement and the quiet note | TASK-121 |
+
+### AMEND-2026-12-29-07
+
+- **Version bump:** 1.132 → 1.133
+- **Change:** CHANGE-0018, twelfth slice (ADR-0036, What a run records; The coverage statement; The
+  quiet note; Exit codes). §2.2: `quiet_note`. §2.6: what a run records, what every digest says
+  was checked, the note in place of an empty digest, and when a run has failed. api-contracts §1:
+  exit codes and the dry run's lines; §2: `quiet_note`. Settled here: the statement counts new
+  articles, because hourly runs read the same items again and again; it claims no time before the
+  first recorded run; and after an alert the note says so instead of calling the period quiet.
+- **Affected tasks:** TASK-121
 
 ### AMEND-2026-12-29-06
 

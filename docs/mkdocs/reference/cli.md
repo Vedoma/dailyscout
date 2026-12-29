@@ -62,6 +62,11 @@ Options:
 | `0` | Pipeline completed successfully; digest delivered (or dry-run printed). With a weekly or monthly schedule, also a run that only collected, or found nothing new. |
 | `1` | An error occurred — missing API key, no articles found, LLM failure, or delivery failure. Details are logged to stderr. With a weekly or monthly schedule, finding no articles is not an error. |
 
+With [`stakes`](configuration.md) set, a run that looked and found nothing for you exits `0`,
+and sends a note of what it checked when a digest is due. It exits `1` when it could not look:
+when no source answered, or the model scored none of the new articles. If a script of yours
+takes `1` to mean *nothing new*, adapt it before you add stakes.
+
 With a weekly or monthly [delivery schedule](configuration.md#delivery-schedule), `run`
 collects on every run and delivers only when a delivery is due; its log says how many
 articles it collected and when the next delivery is. A dry run prints what would be

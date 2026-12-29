@@ -110,6 +110,8 @@ SCHEMA: dict[str, Field] = {
     "impact_max_per_run": Field((int,), minimum=1),
     # What may interrupt the reader, and where (ADR-0035); inert without stakes.
     "alerts": Field((dict,), note="validated field by field; see validate_alerts"),
+    # Whether an empty digest is replaced by a note of what was checked (ADR-0036).
+    "quiet_note": Field((bool,)),
     # The knowledge base (ADR-0023); read only by `dailyscout kb build`.
     "kb_path": Field(
         (str,), note="unset: beside the store file; see kb.resolve_kb_path"

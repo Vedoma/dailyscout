@@ -41,6 +41,7 @@ _DEFAULT_CONFIG: dict[str, Any] = {
     "delivery_day": 1,
     "delivery_hour": 0,
     "collect_max_per_run": 30,
+    "quiet_note": True,
     "youtube_video_analysis": False,
     "youtube_max_videos_per_run": 3,
     "impact_max_per_run": 20,
