@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.134 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.135 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1337,6 +1337,21 @@ an ownership conflict, or a build in which no pending article could be extracted
 writing whatever the store already supports). It logs `Knowledge base build finished in N s`
 on exit.
 
+<!-- AMENDED: AMEND-2026-12-29-09 -->
+**What the reader has at stake** (ADR-0036). With a recorded impact, `kb build` also writes
+`stakes/<slug>.md` for each stake that has one, those since removed included: its impacts
+newest first, each with its day, level, effect, quote and articles, and later reports of the
+same event under it (`@AC-coverage-8`). The index lists these pages first, under *At stake*. No
+model is called for them, they show nothing of a stake but its name, and `read_page` serves
+them like any page. Without a recorded impact nothing changes.
+
+**A question that names a stake** (`@AC-coverage-9`), by its whole name and ignoring case, is
+searched for with what the stake depends on as well. Code adds the stake's `depends_on` to the
+search terms, with a plan, without one, and when planning fails. The planning call is given the
+stake's `name`, `about` and `depends_on` as an escaped element, unless the stake has ended, and
+never one the question does not name. Its prompts are otherwise unchanged. As in a run with
+stakes, other libraries then stay at INFO under `--verbose`.
+
 <!-- AMENDED: AMEND-2026-12-01-03 -->
 **Asking** (ADR-0024, `docs/spec/behavior/knowledge-base-asking.feature`) answers a question
 from a selection of the cited articles.
@@ -1858,6 +1873,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.135 | 2026-12-29 | AMEND-2026-12-29-09: (CHANGE-0018): §2.8 — stake pages, and questions that name a stake. |
 | 1.134 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §2.1 — `dailyscout impact`. |
 | 1.133 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §2.2, §2.6 — the coverage statement and the quiet note. |
 | 1.132 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §2.3 — sources report what answered. |

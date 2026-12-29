@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.134 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.135 | **Last Updated:** 2026-12-29
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2660,13 +2660,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | TASK-114 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** The knowledge base should know what the reader has at stake.
 
 **Acceptance Criteria:**
-- [ ] `kb build` writes `stakes/<slug>.md` for each stake with a recorded impact and lists the pages in the index, calling no model for them, per `@AC-coverage-8`
-- [ ] `kb ask` gives the planning call a named stake's `about` and `depends_on`, and code adds `depends_on` to the search terms with or without a plan, per `@AC-coverage-9`
+- [x] `kb build` writes `stakes/<slug>.md` for each stake with a recorded impact and lists the pages in the index, calling no model for them, per `@AC-coverage-8`
+- [x] `kb ask` gives the planning call a named stake's `about` and `depends_on`, and code adds `depends_on` to the search terms with or without a plan, per `@AC-coverage-9`
 
 **Do Not:** send a stake the question does not name.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 4 |
+| To Do | 3 |
 | In Progress | 0 |
-| Done | 105 |
+| Done | 106 |
 | Blocked | 0 |

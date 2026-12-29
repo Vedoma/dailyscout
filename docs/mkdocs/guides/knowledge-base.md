@@ -83,6 +83,7 @@ knowledge-base/
 ├── themes/payments.md       the articles matched to your interest "payments"
 ├── topics/telemedicine.md   what each article said about a topic
 ├── areas/europe.md          an area's places, and what each article said happens there
+├── stakes/clinic-app.md      what has affected something you have at stake
 ├── timeline/2026-11.md      November's articles, linked to the pages that cite them
 ├── changelog.md             what each build created and changed, and why
 ├── notes/                   yours
@@ -184,6 +185,13 @@ behind them. Read the sources before acting on one.
 Planning costs one small call per question, even one the knowledge base cannot answer. Set
 `"kb_ask_plan": false` to pick by the question's words alone; then a question that shares no
 word with any stored article costs nothing.
+
+### Asking about a stake
+
+Name one of your [stakes](../reference/configuration.md) in a question, as in *"What is new for
+the Clinic app?"*, and the search also looks for everything the stake depends on, so it finds
+the article about your payment provider that never mentions your app. The stake's description
+then goes to the model that plans the search. A question that names no stake sends none.
 
 ## What is rising: trends
 
