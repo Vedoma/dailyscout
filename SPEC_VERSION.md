@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.139 |
+| **Spec Version** | 1.140 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-30 |
 | **Spec Owner** | Vedoma |
@@ -176,6 +176,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.137 | AMEND-2026-12-29-11 | 2026-12-29 | Vedoma | CHANGE-0018, sixteenth slice: measuring impact judgements | TASK-125 |
 | 1.138 | AMEND-2026-12-30-01 | 2026-12-30 | Vedoma | Impacts, alerts and the statement corrected after a review of M13 (#632) | — |
 | 1.139 | AMEND-2026-12-30-02 | 2026-12-30 | Vedoma | CHANGE-0018 delivered: impact on what the reader has at stake; spec audited; M13 met in code | TASK-110 … TASK-127 |
+| 1.140 | AMEND-2026-12-30-03 | 2026-12-30 | Vedoma | api-contracts §5: the package version is 0.9.0 | — |
+
+### AMEND-2026-12-30-03
+
+- **Version bump:** 1.139 → 1.140
+- **Change:** api-contracts §5 names the current package version; it is now `0.9.0`, a minor
+  release under ADR-0018 that adds to the public surfaces and breaks none.
+- **Affected tasks:** —
 
 ### AMEND-2026-12-30-02
 
