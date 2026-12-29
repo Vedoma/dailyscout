@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -574,6 +574,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Delivery schedule">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-digest-a-day-from-frequent-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One digest a day from frequent runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -806,6 +823,34 @@
     
   
     Research Papers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/stakes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stakes and Alerts
   
 
     
@@ -1279,6 +1324,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Delivery schedule">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#one-digest-a-day-from-frequent-runs" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One digest a day from frequent runs
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1574,7 +1636,7 @@ the <code>DAILYSCOUT_CONFIG</code> environment variable.</p>
 <td><code>delivery_schedule</code></td>
 <td>string</td>
 <td><code>"daily"</code></td>
-<td>When <code>run</code> delivers: <code>daily</code> (every run), <code>weekly</code> or <code>monthly</code>. See <a href="#delivery-schedule">Delivery schedule</a>.</td>
+<td>When <code>run</code> delivers: <code>daily</code> (every run), <code>once-daily</code> (one digest a day, however often it runs), <code>weekly</code> or <code>monthly</code>. See <a href="#delivery-schedule">Delivery schedule</a>.</td>
 </tr>
 <tr>
 <td><code>delivery_weekday</code></td>
@@ -1589,10 +1651,16 @@ the <code>DAILYSCOUT_CONFIG</code> environment variable.</p>
 <td>The day of the month of a monthly delivery. Range 1–28, so every month has it.</td>
 </tr>
 <tr>
+<td><code>delivery_hour</code></td>
+<td>integer</td>
+<td><code>0</code></td>
+<td>The hour of a once-daily delivery, in UTC. Range 0–23.</td>
+</tr>
+<tr>
 <td><code>collect_max_per_run</code></td>
 <td>integer</td>
 <td><code>30</code></td>
-<td>With a weekly or monthly schedule, the most relevant articles one run keeps; with <code>kb_scope: "kept"</code> on a daily schedule, the most it keeps beyond the digest. At least 1.</td>
+<td>With any schedule but <code>daily</code>, the most relevant articles one run keeps; with <code>kb_scope: "kept"</code> on a daily schedule, the most it keeps beyond the digest. At least 1.</td>
 </tr>
 <tr>
 <td><code>youtube_video_analysis</code></td>
@@ -1611,6 +1679,30 @@ the <code>DAILYSCOUT_CONFIG</code> environment variable.</p>
 <td>integer</td>
 <td><code>3</code></td>
 <td>Most videos watched per run, highest score first. At least 1.</td>
+</tr>
+<tr>
+<td><code>stakes</code></td>
+<td>list or path</td>
+<td><em>(unset)</em></td>
+<td>Up to 10 things you have at stake, or the path of a JSON file listing them. Each has a <code>name</code> and an <code>about</code>, and optionally <code>depends_on</code>, <code>changes_if</code> and an <code>until</code> date. With them, each digest opens with what affects them. They are sent to your model provider, and their names appear in your messages. See <a href="../../guides/stakes/">Stakes and alerts</a>.</td>
+</tr>
+<tr>
+<td><code>impact_max_per_run</code></td>
+<td>integer</td>
+<td><code>20</code></td>
+<td>Most articles one run judges against your stakes. At least 1.</td>
+</tr>
+<tr>
+<td><code>alerts</code></td>
+<td>object</td>
+<td><em>(on with <code>stakes</code>)</em></td>
+<td>How often something that directly affects a stake may interrupt you, and where. <code>max_per_day</code> is the most impacts in any 24 hours (default <code>3</code>, <code>0</code> for none), and <code>delivery_platform</code> sends alerts somewhere other than your digest, such as Slack while the digest goes to email. What is over the limit opens your next digest.</td>
+</tr>
+<tr>
+<td><code>quiet_note</code></td>
+<td>boolean</td>
+<td><code>true</code></td>
+<td>With <code>stakes</code>, a digest with nothing to say is replaced by a short note of what was checked, so that silence always means Daily Scout did not run. <code>false</code> drops the note on quiet days. When Daily Scout could not check, it always says so.</td>
 </tr>
 <tr>
 <td><code>x</code></td>
@@ -2050,6 +2142,20 @@ instead, set a schedule and keep running Daily Scout every day (ADR-0025):</p>
   not send a one-day digest.</li>
 </ul>
 <p><code>dailyscout check</code> shows the schedule and the date of the next delivery.</p>
+<h3 id="one-digest-a-day-from-frequent-runs">One digest a day from frequent runs<a class="headerlink" href="#one-digest-a-day-from-frequent-runs" title="Permanent link">&para;</a></h3>
+<p>With <code>daily</code>, every run sends a digest, so running every hour would send 24. Set <code>once-daily</code>
+instead and run Daily Scout as often as you like, up to once an hour:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="p">{</span>
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="nt">"delivery_schedule"</span><span class="p">:</span><span class="w"> </span><span class="s2">"once-daily"</span><span class="p">,</span>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">  </span><span class="nt">"delivery_hour"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span>
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>Every run collects, as above, and the first one at or after <code>delivery_hour</code> (UTC) sends one
+digest of everything since the last. Looking often costs little more than looking once: an
+article found irrelevant is not scored again until your profile, stakes, scoring model or
+<code>min_relevance_score</code> change. This is the schedule for <a href="../../guides/stakes/">stakes</a>:
+the runs in between send you an alert when something directly affects one, and the digest
+brings the rest.</p>
 <div class="admonition note">
 <p class="admonition-title">What collecting costs</p>
 <p>A collecting run summarises up to <code>collect_max_per_run</code> articles where a daily run
@@ -2069,15 +2175,15 @@ does not is refused before anything is fetched.</p>
 table and no run fetches one: providers change prices without notice and contracts differ,
 so any bundled number would be wrong. Set your provider's current prices per million
 tokens:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a><span class="p">{</span>
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a><span class="w">  </span><span class="nt">"prices"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a><span class="w">    </span><span class="nt">"currency"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USD"</span><span class="p">,</span>
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a><span class="w">    </span><span class="nt">"models"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a><span class="w">      </span><span class="nt">"claude-sonnet-5-6"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.00</span><span class="p">,</span><span class="w"> </span><span class="nt">"output"</span><span class="p">:</span><span class="w"> </span><span class="mf">10.00</span><span class="p">},</span>
-<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a><span class="w">      </span><span class="nt">"claude-haiku-5-5"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.10</span><span class="p">,</span><span class="w"> </span><span class="nt">"output"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.50</span><span class="p">}</span>
-<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-17-8" name="__codelineno-17-8" href="#__codelineno-17-8"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-17-9" name="__codelineno-17-9" href="#__codelineno-17-9"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a><span class="p">{</span>
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a><span class="w">  </span><span class="nt">"prices"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a><span class="w">    </span><span class="nt">"currency"</span><span class="p">:</span><span class="w"> </span><span class="s2">"USD"</span><span class="p">,</span>
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a><span class="w">    </span><span class="nt">"models"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a><span class="w">      </span><span class="nt">"claude-sonnet-5-6"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="mf">2.00</span><span class="p">,</span><span class="w"> </span><span class="nt">"output"</span><span class="p">:</span><span class="w"> </span><span class="mf">10.00</span><span class="p">},</span>
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a><span class="w">      </span><span class="nt">"claude-haiku-5-5"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"input"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.10</span><span class="p">,</span><span class="w"> </span><span class="nt">"output"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.50</span><span class="p">}</span>
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a><span class="p">}</span>
 </code></pre></div>
 <p>The figures above are an example only. To fill in current ones, run
 <a href="../cli/#dailyscout-prices-suggest"><code>dailyscout prices suggest</code></a>. It looks your models up in
@@ -2087,9 +2193,9 @@ be late, and it knows no negotiated price (ADR-0029). Key each model by its name
 the log's <code>LLM usage:</code> lines show it. <code>currency</code> is a label (three letters, <code>USD</code> by default); nothing
 is converted. A misspelt field, or a negative or missing price, is an error.</p>
 <p>Every <code>run</code>, <code>kb build</code> and <code>kb ask</code> then logs its cost after its usage:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>LLM usage: claude-sonnet-5-6 — 3 call(s), 12,400 input / 2,100 output tokens
-<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>LLM cost: claude-sonnet-5-6 — 0.0458 USD
-<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>Total cost: 0.0458 USD
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>LLM usage: claude-sonnet-5-6 — 3 call(s), 12,400 input / 2,100 output tokens
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>LLM cost: claude-sonnet-5-6 — 0.0458 USD
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Total cost: 0.0458 USD
 </code></pre></div>
 <p>A model without a price is named as <code>no price configured</code> and left out of the total, never
 counted as zero. <code>dailyscout check</code> warns about each configured model that has no price.</p>
@@ -2103,12 +2209,12 @@ MCP server's <code>ask</code> tool is not counted.</p>
 summarised from it with nothing more to set up. Otherwise the model summarises each article
 from its source's description — an RSS item's teaser, or a Hacker News story's points and
 comment count. To have those summaries written from the article's own page:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>fulltext<span class="w">      </span><span class="c1"># or: pip install "dailyscout[fulltext]"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>uv<span class="w"> </span>sync<span class="w"> </span>--extra<span class="w"> </span>fulltext<span class="w">      </span><span class="c1"># or: pip install "dailyscout[fulltext]"</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="p">{</span>
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a><span class="w">  </span><span class="nt">"fetch_article_text"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
-<a id="__codelineno-20-3" name="__codelineno-20-3" href="#__codelineno-20-3"></a><span class="w">  </span><span class="nt">"article_text_max_chars"</span><span class="p">:</span><span class="w"> </span><span class="mi">4000</span>
-<a id="__codelineno-20-4" name="__codelineno-20-4" href="#__codelineno-20-4"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="p">{</span>
+<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span><span class="nt">"fetch_article_text"</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="p">,</span>
+<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="w">  </span><span class="nt">"article_text_max_chars"</span><span class="p">:</span><span class="w"> </span><span class="mi">4000</span>
+<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="p">}</span>
 </code></pre></div>
 <ul>
 <li><strong>Articles that already have text from their feed are not read again.</strong></li>
@@ -2131,9 +2237,9 @@ comment count. To have those summaries written from the article's own page:</p>
 <p><code>source</code> names one source, or lists several to combine in one digest. The built-in sources
 are <code>rss</code>, <code>hackernews</code>, <code>x</code> (see <a href="../../guides/sources/#x">X</a>) and <code>papers</code> (see
 <a href="../../guides/research-papers/">Research papers</a>):</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="p">{</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rss"</span><span class="p">,</span><span class="w"> </span><span class="s2">"hackernews"</span><span class="p">]</span>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="p">{</span>
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"rss"</span><span class="p">,</span><span class="w"> </span><span class="s2">"hackernews"</span><span class="p">]</span>
+<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="p">}</span>
 </code></pre></div>
 <p>With a list:</p>
 <ul>
@@ -2154,12 +2260,12 @@ are <code>rss</code>, <code>hackernews</code>, <code>x</code> (see <a href="../.
   makes.</li>
 </ul>
 <h3 id="hacker-news">Hacker News<a class="headerlink" href="#hacker-news" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="p">{</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"hackernews"</span><span class="p">,</span>
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a><span class="w">  </span><span class="nt">"hours_back"</span><span class="p">:</span><span class="w"> </span><span class="mi">24</span><span class="p">,</span>
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a><span class="w">  </span><span class="nt">"hn_min_points"</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="p">,</span>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="w">  </span><span class="nt">"hn_max_stories"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="p">{</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span><span class="nt">"source"</span><span class="p">:</span><span class="w"> </span><span class="s2">"hackernews"</span><span class="p">,</span>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">  </span><span class="nt">"hours_back"</span><span class="p">:</span><span class="w"> </span><span class="mi">24</span><span class="p">,</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">  </span><span class="nt">"hn_min_points"</span><span class="p">:</span><span class="w"> </span><span class="mi">150</span><span class="p">,</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="w">  </span><span class="nt">"hn_max_stories"</span><span class="p">:</span><span class="w"> </span><span class="mi">20</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="p">}</span>
 </code></pre></div>
 <p>Fetches stories posted within <code>hours_back</code> that reached <code>hn_min_points</code>, most popular first,
 at most <code>hn_max_stories</code> of them, with one request to the
@@ -2177,22 +2283,22 @@ at most <code>hn_max_stories</code> of them, with one request to the
 <h3 id="rss-feeds">RSS feeds<a class="headerlink" href="#rss-feeds" title="Permanent link">&para;</a></h3>
 <p>RSS feeds are loaded from a feed file bundled with the package, or from your own file via
 <code>feed_path</code>. The file maps region names to lists of feed objects:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="p">{</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span><span class="nt">"EMEA"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TechEU"</span><span class="p">,</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://tech.eu/feed"</span><span class="p">,</span>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"European tech startup news"</span>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="w">  </span><span class="p">],</span>
-<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a><span class="w">  </span><span class="nt">"US/NORAM"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a><span class="w">    </span><span class="p">{</span>
-<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TechCrunch"</span><span class="p">,</span>
-<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://techcrunch.com/feed/"</span><span class="p">,</span>
-<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a><span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Tech startup news and analysis"</span>
-<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a><span class="w">  </span><span class="p">]</span>
-<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="p">{</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a><span class="w">  </span><span class="nt">"EMEA"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TechEU"</span><span class="p">,</span>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://tech.eu/feed"</span><span class="p">,</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a><span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"European tech startup news"</span>
+<a id="__codelineno-24-7" name="__codelineno-24-7" href="#__codelineno-24-7"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-24-8" name="__codelineno-24-8" href="#__codelineno-24-8"></a><span class="w">  </span><span class="p">],</span>
+<a id="__codelineno-24-9" name="__codelineno-24-9" href="#__codelineno-24-9"></a><span class="w">  </span><span class="nt">"US/NORAM"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-24-10" name="__codelineno-24-10" href="#__codelineno-24-10"></a><span class="w">    </span><span class="p">{</span>
+<a id="__codelineno-24-11" name="__codelineno-24-11" href="#__codelineno-24-11"></a><span class="w">      </span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"TechCrunch"</span><span class="p">,</span>
+<a id="__codelineno-24-12" name="__codelineno-24-12" href="#__codelineno-24-12"></a><span class="w">      </span><span class="nt">"url"</span><span class="p">:</span><span class="w"> </span><span class="s2">"https://techcrunch.com/feed/"</span><span class="p">,</span>
+<a id="__codelineno-24-13" name="__codelineno-24-13" href="#__codelineno-24-13"></a><span class="w">      </span><span class="nt">"description"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Tech startup news and analysis"</span>
+<a id="__codelineno-24-14" name="__codelineno-24-14" href="#__codelineno-24-14"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-24-15" name="__codelineno-24-15" href="#__codelineno-24-15"></a><span class="w">  </span><span class="p">]</span>
+<a id="__codelineno-24-16" name="__codelineno-24-16" href="#__codelineno-24-16"></a><span class="p">}</span>
 </code></pre></div>
 <p>The bundled feed file includes feeds across three regions: <strong>APAC</strong>, <strong>EMEA</strong>, and
 <strong>US/NORAM</strong>. To add, remove or replace feeds, write your own file in the same shape and set

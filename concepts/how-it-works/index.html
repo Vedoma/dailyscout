@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -446,6 +446,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-affects-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What affects you
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#daily-weekly-or-monthly" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -708,6 +719,34 @@
     
   
     Research Papers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/stakes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stakes and Alerts
   
 
     
@@ -1081,6 +1120,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#what-affects-you" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        What affects you
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#daily-weekly-or-monthly" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1169,7 +1219,7 @@
 
 
 <h1 id="how-it-works">How it works<a class="headerlink" href="#how-it-works" title="Permanent link">&para;</a></h1>
-<p>Daily Scout is one command, <code>dailyscout run</code>, that you schedule once a day. This page
+<p>Daily Scout is one command, <code>dailyscout run</code>, that you schedule once a day or more often. This page
 follows an article from the moment it is read to the moment it appears in your digest and
 your knowledge base, and links the guide for each step.</p>
 <h2 id="the-daily-run">The daily run<a class="headerlink" href="#the-daily-run" title="Permanent link">&para;</a></h2>
@@ -1196,6 +1246,21 @@ your knowledge base, and links the guide for each step.</p>
 </ol>
 <p><code>dailyscout run --dry-run --verbose</code> runs the first three steps and shows what would be
 sent, without sending anything.</p>
+<h2 id="what-affects-you">What affects you<a class="headerlink" href="#what-affects-you" title="Permanent link">&para;</a></h2>
+<figure class="ds-figure">
+  <a href="../../assets/diagrams/stakes.svg"><img alt="You describe a stake. Every new article is marked for the stakes it may concern, judged, and its quote checked by code. A direct impact is an alert, a possible one opens the next digest, a near miss is counted, and every digest says what was checked" src="../../assets/diagrams/stakes.svg#only-light" /></a>
+  <a href="../../assets/diagrams/stakes-dark.svg"><img alt="You describe a stake. Every new article is marked for the stakes it may concern, judged, and its quote checked by code. A direct impact is an alert, a possible one opens the next digest, a near miss is counted, and every digest says what was checked" src="../../assets/diagrams/stakes-dark.svg#only-dark" /></a>
+</figure>
+<p>Describe what you have at stake (a project, a plan, a supplier) and every run also asks what
+the news means for it. While scoring, the model marks the stakes an article may concern, also
+for articles your interests alone would have dropped. The marked ones are judged: how the
+stake is affected, whether directly or only possibly, and which sentence says so. Daily Scout
+then looks for that sentence in the article itself, and calls the impact <em>unconfirmed</em> when it
+is not there.</p>
+<p>A confirmed direct impact is sent at once, a few times a day at most. Everything else opens
+the next digest, which also says how many articles and sources were checked and which sources
+did not answer. On a day with nothing to report you get a short note, so silence only ever
+means that Daily Scout did not run. See <a href="../../guides/stakes/">Stakes and alerts</a>.</p>
 <h2 id="daily-weekly-or-monthly">Daily, weekly or monthly<a class="headerlink" href="#daily-weekly-or-monthly" title="Permanent link">&para;</a></h2>
 <figure class="ds-figure">
   <a href="../../assets/diagrams/schedule.svg"><img alt="Daily, each run sends a digest. Weekly, runs collect relevant articles until the delivery day; a missed Monday run is delivered by Tuesday's run" src="../../assets/diagrams/schedule.svg#only-light" /></a>
@@ -1204,7 +1269,9 @@ sent, without sending anything.</p>
 <p>Run Daily Scout every day, whatever the schedule. With <code>delivery_schedule</code> set to <code>weekly</code>
 or <code>monthly</code>, the runs in between collect relevant articles. The first run on or after the
 delivery day then sends the best of the period, so a missed run delays the digest instead
-of losing it. See <a href="../../guides/scheduled-runs/#weekly-or-monthly-delivery">Scheduled runs</a>.</p>
+of losing it. See <a href="../../guides/scheduled-runs/#weekly-or-monthly-delivery">Scheduled runs</a>.
+With <code>once-daily</code>, you can run it as often as every hour and still get one digest a day, with
+alerts in between.</p>
 <h2 id="what-it-remembers">What it remembers<a class="headerlink" href="#what-it-remembers" title="Permanent link">&para;</a></h2>
 <p>Delivered and collected articles are kept in one SQLite file, the store, together with
 their text, for <code>retention_days</code> (365 by default). That memory lets Daily Scout:</p>
@@ -1213,7 +1280,8 @@ their text, for <code>retention_days</code> (365 by default). That memory lets D
 <li>show what was delivered over any past window, and why each article was picked
   (<code>dailyscout report --since 2w</code>);</li>
 <li>show what a period cost, per model and per command (<code>dailyscout cost --since 30d</code>), once
-  you set your <a href="../../reference/configuration/#cost">prices</a>.</li>
+  you set your <a href="../../reference/configuration/#cost">prices</a>;</li>
+<li>show what has affected each of your stakes (<code>dailyscout impact</code>).</li>
 </ul>
 <p>Keep the store between runs, on a volume or in a cache. See
 <a href="../../guides/scheduled-runs/#why-the-store-matters">why the store matters</a>.</p>

@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -561,6 +561,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#dailyscout-impact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dailyscout impact
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dailyscout-discover" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -839,6 +850,34 @@
     
   
     Research Papers
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/stakes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stakes and Alerts
   
 
     
@@ -1271,6 +1310,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#dailyscout-impact" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        dailyscout impact
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#dailyscout-discover" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1442,12 +1492,13 @@ when you run <code>uv sync</code>.</p>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a>  check     Validate a config file without running the pipeline.
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>  cost      Show what Daily Scout cost over a past period, at your prices.
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a>  discover  Find the RSS or Atom feeds a page announces, as feed-file entries.
-<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  init      Scaffold a starter config.json in the current directory.
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  kb        Build, ask and serve the knowledge base of what has been delivered.
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  prices    Prices for the models you use, so each run states its cost.
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  report    Report what was delivered over a past period.
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  run       Execute the full pipeline: fetch → filter → summarise → deliver.
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  validate  Alias for check.
+<a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>  impact    Show what has affected your stakes, and what was checked.
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a>  init      Scaffold a starter config.json in the current directory.
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>  kb        Build, ask and serve the knowledge base of what has been delivered.
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a>  prices    Prices for the models you use, so each run states its cost.
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>  report    Report what was delivered over a past period.
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a>  run       Execute the full pipeline: fetch → filter → summarise → deliver.
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>  validate  Alias for check.
 </code></pre></div>
 <h2 id="dailyscout-run"><code>dailyscout run</code><a class="headerlink" href="#dailyscout-run" title="Permanent link">&para;</a></h2>
 <p>Execute the full pipeline: fetch articles from RSS feeds, filter by relevance using an LLM,
@@ -1480,12 +1531,12 @@ generate summaries, and deliver the digest to the configured platform.</p>
 <tr>
 <td><code>--dry-run</code></td>
 <td>flag</td>
-<td>Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made.</td>
+<td>Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. With <a href="../configuration/"><code>stakes</code></a> set, it also judges the news against them and prints what would be sent now as an alert, and what would wait for the digest.</td>
 </tr>
 <tr>
 <td><code>--verbose</code></td>
 <td>flag</td>
-<td>Set the log level to <code>DEBUG</code>. Daily Scout itself emits little at that level, so the extra output comes mostly from libraries, such as the HTTP client. It can include the whole requests sent to your model, with your reader profile and the articles in them, so keep a verbose log private.</td>
+<td>Set the log level to <code>DEBUG</code>. Daily Scout itself emits little at that level, so the extra output comes mostly from libraries, such as the HTTP client. It can include the whole requests sent to your model, with your reader profile and the articles in them, so keep a verbose log private. With <a href="../configuration/"><code>stakes</code></a> set, that output stays off.</td>
 </tr>
 <tr>
 <td><code>--help</code></td>
@@ -1522,6 +1573,11 @@ generate summaries, and deliver the digest to the configured platform.</p>
 </tr>
 </tbody>
 </table>
+<p>With <a href="../../guides/stakes/"><code>stakes</code></a> set, a run that looked and found nothing for you exits <code>0</code>,
+and sends a note of what it checked when a digest is due. It exits <code>1</code> when it could not look:
+when no source answered, or the model scored none of the new articles or judged none of those
+that may concern a stake. If a script of yours
+takes <code>1</code> to mean <em>nothing new</em>, adapt it before you add stakes.</p>
 <p>With a weekly or monthly <a href="../configuration/#delivery-schedule">delivery schedule</a>, <code>run</code>
 collects on every run and delivers only when a delivery is due; its log says how many
 articles it collected and when the next delivery is. A dry run prints what would be
@@ -1589,12 +1645,44 @@ silently understating the period. <code>m</code> means 30 days.</p>
 <p><code>--with-text</code> adds each article's stored text below its summary, quoted and escaped, so you
 can read the post itself; see
 <a href="../../guides/sources/#reading-the-full-text-later">Reading the full text later</a>.</p>
+<h2 id="dailyscout-impact"><code>dailyscout impact</code><a class="headerlink" href="#dailyscout-impact" title="Permanent link">&para;</a></h2>
+<p>Show what has affected your <a href="../../guides/stakes/">stakes</a>, from what past runs recorded. It calls
+no model, so it costs nothing and needs no key.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Usage: dailyscout impact [OPTIONS]
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>Options:
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>  --stake TEXT              Only this stake, by its name.
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>  --since TEXT              How far back: 30d, 12w, 6m. Default 90d.
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>  --near-misses             List the articles that seemed to concern a stake
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>                            and were set aside.
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a>  --format [text|markdown]  Plain text (default), or Markdown to keep.
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a>  --config TEXT             Path to config file.
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>What affected your stakes, 2026-10-01 to 2026-12-30
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a>Clinic app in Germany
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>  2026-12-28  Direct impact: The app needs a certificate before it can launch.
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>    “Clinic software now needs a certificate before it is sold.”
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a>    - Agency tightens rules for clinic software (Example News)
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>      https://example.org/rules
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    Also reported on 2026-12-29:
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>      - What the new certificate means (Example Journal)
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>        https://example.org/certificate
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>Checked since 1 October, 00:00 UTC: 9,412 new articles from 46 of 46 sources, in 2,160
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>runs. 31 came close to a stake; to read them: dailyscout impact --near-misses.
+</code></pre></div>
+<p>A stake that has ended, or that you removed, can still be asked about with <code>--stake</code>.
+<code>--near-misses</code> shows each article that seemed to concern a stake and was judged not to affect
+it, with the reason. If one of them should have been reported, describe the stake more
+precisely: add what it depends on, or what would change your plan. A window without results
+exits <code>0</code>; a stake that was never set or recorded exits <code>1</code> and names those that were.</p>
 <h2 id="dailyscout-discover"><code>dailyscout discover</code><a class="headerlink" href="#dailyscout-discover" title="Permanent link">&para;</a></h2>
 <p>Find the feeds a page announces, so you can add a blog, a Substack publication or a YouTube
 channel to your feed file.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a>Usage: dailyscout discover URL
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Usage: dailyscout discover URL
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>discover<span class="w"> </span>https://www.platformer.news/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>discover<span class="w"> </span>https://www.platformer.news/
 </code></pre></div>
 <p>It prints a JSON list of feed-file entries (<code>name</code>, <code>url</code>, <code>description</code>). It reads one page,
 with the same time and size limits as a feed, and writes nothing. A feed's own address is
@@ -1607,27 +1695,27 @@ a consent page instead of the channel, so use the channel's <code>/channel/</cod
 one paid read on X, and it says so. See <a href="../../guides/sources/#x">X</a>.</p>
 <h2 id="dailyscout-cost"><code>dailyscout cost</code><a class="headerlink" href="#dailyscout-cost" title="Permanent link">&para;</a></h2>
 <p>Show what Daily Scout cost over a past period, at your <a href="../configuration/#cost">prices</a>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>Usage: dailyscout cost [OPTIONS]
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a>Options:
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a>  --config TEXT  Path to config file.
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a>  --since TEXT   How far back to cost: 7d, 2w, 3m. Default 30d.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Usage: dailyscout cost [OPTIONS]
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Options:
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>  --config TEXT  Path to config file.
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a>  --since TEXT   How far back to cost: 7d, 2w, 3m. Default 30d.
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a>Daily Scout cost: 2026-11-04 to 2026-12-04
-<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a>
-<a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a>Total: 1.4373 USD
-<a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a>
-<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a>By model:
-<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a>  claude-sonnet-5-6: 93 call(s), 412,000 input / 61,000 output tokens — 1.4340 USD
-<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a>  claude-haiku-5-5: 4 call(s), 21,000 input / 2,400 output tokens — 0.0033 USD
-<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a>
-<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a>By command:
-<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a>  run: 1.2520 USD
-<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a>  kb build: 0.1640 USD
-<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a>  kb ask: 0.0213 USD
-<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a>
-<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a>Average per day: 0.0728 USD over 30 day(s).
-<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a>A 30-day month at that average: 2.1840 USD.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Daily Scout cost: 2026-11-04 to 2026-12-04
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Total: 1.4373 USD
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>By model:
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  claude-sonnet-5-6: 93 call(s), 412,000 input / 61,000 output tokens — 1.4340 USD
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  claude-haiku-5-5: 4 call(s), 21,000 input / 2,400 output tokens — 0.0033 USD
+<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>By command:
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  run: 1.2520 USD
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>  kb build: 0.1640 USD
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>  kb ask: 0.0213 USD
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>Average per day: 0.0728 USD over 30 day(s).
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>A 30-day month at that average: 2.1840 USD.
 </code></pre></div>
 <p>It reads the usage that <code>run</code>, <code>kb build</code> and <code>kb ask</code> kept in the store, and costs it at the
 prices configured now. A paid source such as X is listed under <code>By source:</code> with its units
@@ -1638,26 +1726,26 @@ reaches past <code>retention_days</code>. A period with no usage exits <code>0</
 <h2 id="dailyscout-prices-suggest"><code>dailyscout prices suggest</code><a class="headerlink" href="#dailyscout-prices-suggest" title="Permanent link">&para;</a></h2>
 <p>Suggest <a href="../configuration/#cost">prices</a> for the models in your configuration, from
 LiteLLM's public price list.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a>Usage: dailyscout prices suggest [OPTIONS]
-<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a>
-<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a>Options:
-<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a>  --config TEXT  Path to config file.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Usage: dailyscout prices suggest [OPTIONS]
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>Options:
+<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>  --config TEXT  Path to config file.
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a>Suggested prices from LiteLLM's community price list
-<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a>(https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json, read 2026-12-09 21:50 UTC).
-<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a>Check them against your provider's pricing page before you paste them.
-<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a>
-<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a>"prices": {
-<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a>  "currency": "USD",
-<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a>  "models": {
-<a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a>    "claude-haiku-5-5":  {"input": 0.1, "output": 0.5},
-<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a>    "claude-sonnet-5-5": {"input": 2, "output": 10}
-<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a>  }
-<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a>}
-<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a>
-<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a>Merge it into your prices: models and sources not listed here keep theirs.
-<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a>! claude-haiku-5-5: the list prices prompts above 100K tokens higher; this is the base rate.
-<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a>! claude-sonnet-5-5: you set input 3, output 15; the list says 2, 10.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Suggested prices from LiteLLM's community price list
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>(https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json, read 2026-12-09 21:50 UTC).
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Check them against your provider's pricing page before you paste them.
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>
+<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>"prices": {
+<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>  "currency": "USD",
+<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>  "models": {
+<a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a>    "claude-haiku-5-5":  {"input": 0.1, "output": 0.5},
+<a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a>    "claude-sonnet-5-5": {"input": 2, "output": 10}
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a>  }
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a>}
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a>Merge it into your prices: models and sources not listed here keep theirs.
+<a id="__codelineno-15-14" name="__codelineno-15-14" href="#__codelineno-15-14"></a>! claude-haiku-5-5: the list prices prompts above 100K tokens higher; this is the base rate.
+<a id="__codelineno-15-15" name="__codelineno-15-15" href="#__codelineno-15-15"></a>! claude-sonnet-5-5: you set input 3, output 15; the list says 2, 10.
 </code></pre></div>
 <p>The figures above are an example of the output, not current prices.</p>
 <ul>
@@ -1679,11 +1767,11 @@ the reason; a list that knows none of your models exits <code>0</code> and says 
 <h2 id="dailyscout-kb-build"><code>dailyscout kb build</code><a class="headerlink" href="#dailyscout-kb-build" title="Permanent link">&para;</a></h2>
 <p>Build or update the <a href="../../guides/knowledge-base/">knowledge base</a> from delivered articles,
 and with <code>kb_scope: "kept"</code> from the relevant articles runs kept for it.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a>Usage: dailyscout kb build [OPTIONS]
-<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a>
-<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a>Options:
-<a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a>  --config TEXT  Path to config file.
-<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a>  --verbose      Set log level to DEBUG.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Usage: dailyscout kb build [OPTIONS]
+<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
+<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>Options:
+<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>  --config TEXT  Path to config file.
+<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>  --verbose      Set log level to DEBUG.
 </code></pre></div>
 <p>Sends each delivered article not yet extracted to the scoring model, at most
 <code>kb_max_articles_per_build</code> per build, then writes every page from the store into
@@ -1714,13 +1802,13 @@ and with <code>kb_scope: "kept"</code> from the relevant articles runs kept for 
 <h2 id="dailyscout-kb-ask"><code>dailyscout kb ask</code><a class="headerlink" href="#dailyscout-kb-ask" title="Permanent link">&para;</a></h2>
 <p>Answer a question from the <a href="../../guides/knowledge-base/#asking-it-a-question">knowledge base</a>,
 citing the articles each sentence and suggestion comes from.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a>Usage: dailyscout kb ask [OPTIONS] QUESTION
-<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a>
-<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a>Options:
-<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a>  --format [text|markdown]  Plain text (default), or Markdown to keep the
-<a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a>                            answer.
-<a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a>  --config TEXT             Path to config file.
-<a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a>  --verbose                 Set log level to DEBUG.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Usage: dailyscout kb ask [OPTIONS] QUESTION
+<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
+<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Options:
+<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>  --format [text|markdown]  Plain text (default), or Markdown to keep the
+<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>                            answer.
+<a id="__codelineno-17-6" name="__codelineno-17-6" href="#__codelineno-17-6"></a>  --config TEXT             Path to config file.
+<a id="__codelineno-17-7" name="__codelineno-17-7" href="#__codelineno-17-7"></a>  --verbose                 Set log level to DEBUG.
 </code></pre></div>
 <p>Plans the search with one small call to your scoring model (unless <code>kb_ask_plan</code> is
 <code>false</code>), picks at most <code>kb_ask_max_articles</code> stored articles, recent ones first and a share
@@ -1754,18 +1842,18 @@ characters.</p>
 <h2 id="dailyscout-kb-trends"><code>dailyscout kb trends</code><a class="headerlink" href="#dailyscout-kb-trends" title="Permanent link">&para;</a></h2>
 <p>Show which topics and organisations are rising in the
 <a href="../../guides/knowledge-base/#what-is-rising-trends">knowledge base</a>. Calls no model.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-16-1" name="__codelineno-16-1" href="#__codelineno-16-1"></a>Usage: dailyscout kb trends [OPTIONS]
-<a id="__codelineno-16-2" name="__codelineno-16-2" href="#__codelineno-16-2"></a>
-<a id="__codelineno-16-3" name="__codelineno-16-3" href="#__codelineno-16-3"></a>Options:
-<a id="__codelineno-16-4" name="__codelineno-16-4" href="#__codelineno-16-4"></a>  --since TEXT           The window to compare with the one before: 30d, 12w,
-<a id="__codelineno-16-5" name="__codelineno-16-5" href="#__codelineno-16-5"></a>                         6m. Default 90d.
-<a id="__codelineno-16-6" name="__codelineno-16-6" href="#__codelineno-16-6"></a>  --about TEXT           Count only the articles these words select.
-<a id="__codelineno-16-7" name="__codelineno-16-7" href="#__codelineno-16-7"></a>  --area [europe|north america|...]
-<a id="__codelineno-16-8" name="__codelineno-16-8" href="#__codelineno-16-8"></a>                         Count only the articles concerning this world area.
-<a id="__codelineno-16-9" name="__codelineno-16-9" href="#__codelineno-16-9"></a>  --limit INTEGER RANGE  Most topics and organisations to list, each. Default
-<a id="__codelineno-16-10" name="__codelineno-16-10" href="#__codelineno-16-10"></a>                         15.  [1&lt;=x&lt;=100]
-<a id="__codelineno-16-11" name="__codelineno-16-11" href="#__codelineno-16-11"></a>  --config TEXT          Path to config file.
-<a id="__codelineno-16-12" name="__codelineno-16-12" href="#__codelineno-16-12"></a>  --verbose              Set log level to DEBUG.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>Usage: dailyscout kb trends [OPTIONS]
+<a id="__codelineno-18-2" name="__codelineno-18-2" href="#__codelineno-18-2"></a>
+<a id="__codelineno-18-3" name="__codelineno-18-3" href="#__codelineno-18-3"></a>Options:
+<a id="__codelineno-18-4" name="__codelineno-18-4" href="#__codelineno-18-4"></a>  --since TEXT           The window to compare with the one before: 30d, 12w,
+<a id="__codelineno-18-5" name="__codelineno-18-5" href="#__codelineno-18-5"></a>                         6m. Default 90d.
+<a id="__codelineno-18-6" name="__codelineno-18-6" href="#__codelineno-18-6"></a>  --about TEXT           Count only the articles these words select.
+<a id="__codelineno-18-7" name="__codelineno-18-7" href="#__codelineno-18-7"></a>  --area [europe|north america|...]
+<a id="__codelineno-18-8" name="__codelineno-18-8" href="#__codelineno-18-8"></a>                         Count only the articles concerning this world area.
+<a id="__codelineno-18-9" name="__codelineno-18-9" href="#__codelineno-18-9"></a>  --limit INTEGER RANGE  Most topics and organisations to list, each. Default
+<a id="__codelineno-18-10" name="__codelineno-18-10" href="#__codelineno-18-10"></a>                         15.  [1&lt;=x&lt;=100]
+<a id="__codelineno-18-11" name="__codelineno-18-11" href="#__codelineno-18-11"></a>  --config TEXT          Path to config file.
+<a id="__codelineno-18-12" name="__codelineno-18-12" href="#__codelineno-18-12"></a>  --verbose              Set log level to DEBUG.
 </code></pre></div>
 <p>Counts, for each topic and organisation, the articles that named it in the last window and
 in the one before, and lists those named by at least two recent articles, by how much they
@@ -1798,14 +1886,14 @@ Sub-Saharan Africa or Worldwide, in any case.</p>
 <p>Offer the knowledge base to an MCP client over stdio, read-only
 (<a href="../../guides/knowledge-base/#from-another-agent-or-editor-mcp">guide</a>). Needs the <code>mcp</code>
 extra: <code>pip install "dailyscout[mcp]"</code>.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-17-1" name="__codelineno-17-1" href="#__codelineno-17-1"></a>Usage: dailyscout kb serve [OPTIONS]
-<a id="__codelineno-17-2" name="__codelineno-17-2" href="#__codelineno-17-2"></a>
-<a id="__codelineno-17-3" name="__codelineno-17-3" href="#__codelineno-17-3"></a>Options:
-<a id="__codelineno-17-4" name="__codelineno-17-4" href="#__codelineno-17-4"></a>  --config TEXT  Path to config file.
-<a id="__codelineno-17-5" name="__codelineno-17-5" href="#__codelineno-17-5"></a>  --verbose      Set log level to DEBUG.
+<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>Usage: dailyscout kb serve [OPTIONS]
+<a id="__codelineno-19-2" name="__codelineno-19-2" href="#__codelineno-19-2"></a>
+<a id="__codelineno-19-3" name="__codelineno-19-3" href="#__codelineno-19-3"></a>Options:
+<a id="__codelineno-19-4" name="__codelineno-19-4" href="#__codelineno-19-4"></a>  --config TEXT  Path to config file.
+<a id="__codelineno-19-5" name="__codelineno-19-5" href="#__codelineno-19-5"></a>  --verbose      Set log level to DEBUG.
 </code></pre></div>
-<p>Runs until the client disconnects; logs go to stderr. Its tools are <code>search</code>, <code>read_page</code>
-and <code>trends</code>, which call no model, and <code>ask</code>.</p>
+<p>Runs until the client disconnects; logs go to stderr. Its tools are <code>search</code>, <code>read_page</code>,
+<code>trends</code> and <code>impact</code>, which call no model, and <code>ask</code>.</p>
 <table>
 <thead>
 <tr>
@@ -1830,19 +1918,19 @@ and <code>trends</code>, which call no model, and <code>ask</code>.</p>
 </table>
 <h2 id="common-use-cases">Common use cases<a class="headerlink" href="#common-use-cases" title="Permanent link">&para;</a></h2>
 <h3 id="dry-run-verify-setup-without-delivering">Dry run (verify setup without delivering)<a class="headerlink" href="#dry-run-verify-setup-without-delivering" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-18-1" name="__codelineno-18-1" href="#__codelineno-18-1"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>run<span class="w"> </span>--dry-run<span class="w"> </span>--verbose
+<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>run<span class="w"> </span>--dry-run<span class="w"> </span>--verbose
 </code></pre></div>
 <p>Useful when first setting up the pipeline or after changing your <code>profile</code> — you can
 inspect which articles pass filtering before they reach your team channel.</p>
 <h3 id="custom-config-file">Custom config file<a class="headerlink" href="#custom-config-file" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-19-1" name="__codelineno-19-1" href="#__codelineno-19-1"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>run<span class="w"> </span>--config<span class="w"> </span>/etc/dailyscout/production.json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>run<span class="w"> </span>--config<span class="w"> </span>/etc/dailyscout/production.json
 </code></pre></div>
 <p>Useful when running multiple instances (e.g. one digest per team) from a single installation.</p>
 <h3 id="ci-cron-with-dailyscout_config">CI / cron with <code>DAILYSCOUT_CONFIG</code><a class="headerlink" href="#ci-cron-with-dailyscout_config" title="Permanent link">&para;</a></h3>
 <p>Set the config path via an environment variable to avoid hardcoding paths in cron expressions
 or CI workflow files:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-20-1" name="__codelineno-20-1" href="#__codelineno-20-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">DAILYSCOUT_CONFIG</span><span class="o">=</span>/etc/dailyscout/config.json
-<a id="__codelineno-20-2" name="__codelineno-20-2" href="#__codelineno-20-2"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>run
+<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">DAILYSCOUT_CONFIG</span><span class="o">=</span>/etc/dailyscout/config.json
+<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>run
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Persist the article store between runs</p>
@@ -1854,35 +1942,35 @@ caches the store between runs, and the <a href="../../guides/scheduled-runs/">sc
 covers cron, systemd and Docker.</p>
 </div>
 <p>GitHub Actions example (daily digest at 08:00 UTC), without persistence:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-21-1" name="__codelineno-21-1" href="#__codelineno-21-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Daily Digest</span>
-<a id="__codelineno-21-2" name="__codelineno-21-2" href="#__codelineno-21-2"></a>
-<a id="__codelineno-21-3" name="__codelineno-21-3" href="#__codelineno-21-3"></a><span class="nt">on</span><span class="p">:</span>
-<a id="__codelineno-21-4" name="__codelineno-21-4" href="#__codelineno-21-4"></a><span class="w">  </span><span class="nt">schedule</span><span class="p">:</span>
-<a id="__codelineno-21-5" name="__codelineno-21-5" href="#__codelineno-21-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">cron</span><span class="p">:</span><span class="w"> </span><span class="s">"0</span><span class="nv"> </span><span class="s">8</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">1-5"</span><span class="w">   </span><span class="c1"># weekdays at 08:00 UTC</span>
-<a id="__codelineno-21-6" name="__codelineno-21-6" href="#__codelineno-21-6"></a><span class="w">  </span><span class="nt">workflow_dispatch</span><span class="p">:</span><span class="w">         </span><span class="c1"># allow manual trigger</span>
-<a id="__codelineno-21-7" name="__codelineno-21-7" href="#__codelineno-21-7"></a>
-<a id="__codelineno-21-8" name="__codelineno-21-8" href="#__codelineno-21-8"></a><span class="nt">permissions</span><span class="p">:</span>
-<a id="__codelineno-21-9" name="__codelineno-21-9" href="#__codelineno-21-9"></a><span class="w">  </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
-<a id="__codelineno-21-10" name="__codelineno-21-10" href="#__codelineno-21-10"></a>
-<a id="__codelineno-21-11" name="__codelineno-21-11" href="#__codelineno-21-11"></a><span class="nt">jobs</span><span class="p">:</span>
-<a id="__codelineno-21-12" name="__codelineno-21-12" href="#__codelineno-21-12"></a><span class="w">  </span><span class="nt">digest</span><span class="p">:</span>
-<a id="__codelineno-21-13" name="__codelineno-21-13" href="#__codelineno-21-13"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
-<a id="__codelineno-21-14" name="__codelineno-21-14" href="#__codelineno-21-14"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
-<a id="__codelineno-21-15" name="__codelineno-21-15" href="#__codelineno-21-15"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
-<a id="__codelineno-21-16" name="__codelineno-21-16" href="#__codelineno-21-16"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
-<a id="__codelineno-21-17" name="__codelineno-21-17" href="#__codelineno-21-17"></a><span class="w">          </span><span class="nt">persist-credentials</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
-<a id="__codelineno-21-18" name="__codelineno-21-18" href="#__codelineno-21-18"></a>
-<a id="__codelineno-21-19" name="__codelineno-21-19" href="#__codelineno-21-19"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Set up uv</span>
-<a id="__codelineno-21-20" name="__codelineno-21-20" href="#__codelineno-21-20"></a><span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">astral-sh/setup-uv@v7</span>
-<a id="__codelineno-21-21" name="__codelineno-21-21" href="#__codelineno-21-21"></a>
-<a id="__codelineno-21-22" name="__codelineno-21-22" href="#__codelineno-21-22"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Install dependencies</span>
-<a id="__codelineno-21-23" name="__codelineno-21-23" href="#__codelineno-21-23"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv sync</span>
-<a id="__codelineno-21-24" name="__codelineno-21-24" href="#__codelineno-21-24"></a>
-<a id="__codelineno-21-25" name="__codelineno-21-25" href="#__codelineno-21-25"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run digest</span>
-<a id="__codelineno-21-26" name="__codelineno-21-26" href="#__codelineno-21-26"></a><span class="w">        </span><span class="nt">env</span><span class="p">:</span>
-<a id="__codelineno-21-27" name="__codelineno-21-27" href="#__codelineno-21-27"></a><span class="w">          </span><span class="nt">ANTHROPIC_API_KEY</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.ANTHROPIC_API_KEY }}</span>
-<a id="__codelineno-21-28" name="__codelineno-21-28" href="#__codelineno-21-28"></a><span class="w">          </span><span class="nt">SLACK_WEBHOOK_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.SLACK_WEBHOOK_URL }}</span>
-<a id="__codelineno-21-29" name="__codelineno-21-29" href="#__codelineno-21-29"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv run dailyscout run</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Daily Digest</span>
+<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a>
+<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="nt">on</span><span class="p">:</span>
+<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">  </span><span class="nt">schedule</span><span class="p">:</span>
+<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="w">    </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">cron</span><span class="p">:</span><span class="w"> </span><span class="s">"0</span><span class="nv"> </span><span class="s">8</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">*</span><span class="nv"> </span><span class="s">1-5"</span><span class="w">   </span><span class="c1"># weekdays at 08:00 UTC</span>
+<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="w">  </span><span class="nt">workflow_dispatch</span><span class="p">:</span><span class="w">         </span><span class="c1"># allow manual trigger</span>
+<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a>
+<a id="__codelineno-23-8" name="__codelineno-23-8" href="#__codelineno-23-8"></a><span class="nt">permissions</span><span class="p">:</span>
+<a id="__codelineno-23-9" name="__codelineno-23-9" href="#__codelineno-23-9"></a><span class="w">  </span><span class="nt">contents</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">read</span>
+<a id="__codelineno-23-10" name="__codelineno-23-10" href="#__codelineno-23-10"></a>
+<a id="__codelineno-23-11" name="__codelineno-23-11" href="#__codelineno-23-11"></a><span class="nt">jobs</span><span class="p">:</span>
+<a id="__codelineno-23-12" name="__codelineno-23-12" href="#__codelineno-23-12"></a><span class="w">  </span><span class="nt">digest</span><span class="p">:</span>
+<a id="__codelineno-23-13" name="__codelineno-23-13" href="#__codelineno-23-13"></a><span class="w">    </span><span class="nt">runs-on</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ubuntu-latest</span>
+<a id="__codelineno-23-14" name="__codelineno-23-14" href="#__codelineno-23-14"></a><span class="w">    </span><span class="nt">steps</span><span class="p">:</span>
+<a id="__codelineno-23-15" name="__codelineno-23-15" href="#__codelineno-23-15"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">actions/checkout@v7</span>
+<a id="__codelineno-23-16" name="__codelineno-23-16" href="#__codelineno-23-16"></a><span class="w">        </span><span class="nt">with</span><span class="p">:</span>
+<a id="__codelineno-23-17" name="__codelineno-23-17" href="#__codelineno-23-17"></a><span class="w">          </span><span class="nt">persist-credentials</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">false</span>
+<a id="__codelineno-23-18" name="__codelineno-23-18" href="#__codelineno-23-18"></a>
+<a id="__codelineno-23-19" name="__codelineno-23-19" href="#__codelineno-23-19"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Set up uv</span>
+<a id="__codelineno-23-20" name="__codelineno-23-20" href="#__codelineno-23-20"></a><span class="w">        </span><span class="nt">uses</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">astral-sh/setup-uv@v7</span>
+<a id="__codelineno-23-21" name="__codelineno-23-21" href="#__codelineno-23-21"></a>
+<a id="__codelineno-23-22" name="__codelineno-23-22" href="#__codelineno-23-22"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Install dependencies</span>
+<a id="__codelineno-23-23" name="__codelineno-23-23" href="#__codelineno-23-23"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv sync</span>
+<a id="__codelineno-23-24" name="__codelineno-23-24" href="#__codelineno-23-24"></a>
+<a id="__codelineno-23-25" name="__codelineno-23-25" href="#__codelineno-23-25"></a><span class="w">      </span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">name</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Run digest</span>
+<a id="__codelineno-23-26" name="__codelineno-23-26" href="#__codelineno-23-26"></a><span class="w">        </span><span class="nt">env</span><span class="p">:</span>
+<a id="__codelineno-23-27" name="__codelineno-23-27" href="#__codelineno-23-27"></a><span class="w">          </span><span class="nt">ANTHROPIC_API_KEY</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.ANTHROPIC_API_KEY }}</span>
+<a id="__codelineno-23-28" name="__codelineno-23-28" href="#__codelineno-23-28"></a><span class="w">          </span><span class="nt">SLACK_WEBHOOK_URL</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">${{ secrets.SLACK_WEBHOOK_URL }}</span>
+<a id="__codelineno-23-29" name="__codelineno-23-29" href="#__codelineno-23-29"></a><span class="w">        </span><span class="nt">run</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">uv run dailyscout run</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Never store secrets in config.json</p>
@@ -1891,21 +1979,21 @@ not written into <code>config.json</code>. See the
 <a href="../configuration/#environment-variables">Environment variables</a> table.</p>
 </div>
 <h3 id="using-a-free-llm-provider-locally">Using a free LLM provider locally<a class="headerlink" href="#using-a-free-llm-provider-locally" title="Permanent link">&para;</a></h3>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-22-1" name="__codelineno-22-1" href="#__codelineno-22-1"></a><span class="c1"># Pull models with Ollama first</span>
-<a id="__codelineno-22-2" name="__codelineno-22-2" href="#__codelineno-22-2"></a>ollama<span class="w"> </span>pull<span class="w"> </span>llama3.2
-<a id="__codelineno-22-3" name="__codelineno-22-3" href="#__codelineno-22-3"></a>ollama<span class="w"> </span>pull<span class="w"> </span>mistral
-<a id="__codelineno-22-4" name="__codelineno-22-4" href="#__codelineno-22-4"></a>
-<a id="__codelineno-22-5" name="__codelineno-22-5" href="#__codelineno-22-5"></a><span class="c1"># Run with zero API cost</span>
-<a id="__codelineno-22-6" name="__codelineno-22-6" href="#__codelineno-22-6"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>run<span class="w"> </span>--dry-run
+<div class="highlight"><pre><span></span><code><a id="__codelineno-24-1" name="__codelineno-24-1" href="#__codelineno-24-1"></a><span class="c1"># Pull models with Ollama first</span>
+<a id="__codelineno-24-2" name="__codelineno-24-2" href="#__codelineno-24-2"></a>ollama<span class="w"> </span>pull<span class="w"> </span>llama3.2
+<a id="__codelineno-24-3" name="__codelineno-24-3" href="#__codelineno-24-3"></a>ollama<span class="w"> </span>pull<span class="w"> </span>mistral
+<a id="__codelineno-24-4" name="__codelineno-24-4" href="#__codelineno-24-4"></a>
+<a id="__codelineno-24-5" name="__codelineno-24-5" href="#__codelineno-24-5"></a><span class="c1"># Run with zero API cost</span>
+<a id="__codelineno-24-6" name="__codelineno-24-6" href="#__codelineno-24-6"></a>uv<span class="w"> </span>run<span class="w"> </span>dailyscout<span class="w"> </span>run<span class="w"> </span>--dry-run
 </code></pre></div>
 <p>With <code>config.json</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-23-1" name="__codelineno-23-1" href="#__codelineno-23-1"></a><span class="p">{</span>
-<a id="__codelineno-23-2" name="__codelineno-23-2" href="#__codelineno-23-2"></a><span class="w">  </span><span class="nt">"llm_provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"litellm"</span><span class="p">,</span>
-<a id="__codelineno-23-3" name="__codelineno-23-3" href="#__codelineno-23-3"></a><span class="w">  </span><span class="nt">"model_filter"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ollama/llama3.2"</span><span class="p">,</span>
-<a id="__codelineno-23-4" name="__codelineno-23-4" href="#__codelineno-23-4"></a><span class="w">  </span><span class="nt">"model_summarize"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ollama/mistral"</span><span class="p">,</span>
-<a id="__codelineno-23-5" name="__codelineno-23-5" href="#__codelineno-23-5"></a><span class="w">  </span><span class="nt">"batch_sleep_seconds"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
-<a id="__codelineno-23-6" name="__codelineno-23-6" href="#__codelineno-23-6"></a><span class="w">  </span><span class="nt">"delivery_platform"</span><span class="p">:</span><span class="w"> </span><span class="s2">"slack"</span>
-<a id="__codelineno-23-7" name="__codelineno-23-7" href="#__codelineno-23-7"></a><span class="p">}</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-25-1" name="__codelineno-25-1" href="#__codelineno-25-1"></a><span class="p">{</span>
+<a id="__codelineno-25-2" name="__codelineno-25-2" href="#__codelineno-25-2"></a><span class="w">  </span><span class="nt">"llm_provider"</span><span class="p">:</span><span class="w"> </span><span class="s2">"litellm"</span><span class="p">,</span>
+<a id="__codelineno-25-3" name="__codelineno-25-3" href="#__codelineno-25-3"></a><span class="w">  </span><span class="nt">"model_filter"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ollama/llama3.2"</span><span class="p">,</span>
+<a id="__codelineno-25-4" name="__codelineno-25-4" href="#__codelineno-25-4"></a><span class="w">  </span><span class="nt">"model_summarize"</span><span class="p">:</span><span class="w"> </span><span class="s2">"ollama/mistral"</span><span class="p">,</span>
+<a id="__codelineno-25-5" name="__codelineno-25-5" href="#__codelineno-25-5"></a><span class="w">  </span><span class="nt">"batch_sleep_seconds"</span><span class="p">:</span><span class="w"> </span><span class="mf">0.0</span><span class="p">,</span>
+<a id="__codelineno-25-6" name="__codelineno-25-6" href="#__codelineno-25-6"></a><span class="w">  </span><span class="nt">"delivery_platform"</span><span class="p">:</span><span class="w"> </span><span class="s2">"slack"</span>
+<a id="__codelineno-25-7" name="__codelineno-25-7" href="#__codelineno-25-7"></a><span class="p">}</span>
 </code></pre></div>
 
 

@@ -13,7 +13,7 @@
         <link rel="canonical" href="https://vedoma.github.io/dailyscout/guides/scheduled-runs/">
       
       
-        <link rel="prev" href="../research-papers/">
+        <link rel="prev" href="../stakes/">
       
       
         <link rel="next" href="../docker-deployment/">
@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -599,6 +599,34 @@
                 
   
   
+  
+  
+    <li class="md-nav__item">
+      <a href="../stakes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stakes and Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -677,6 +705,17 @@
     <span class="md-ellipsis">
       
         Weekly or monthly delivery
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#one-digest-a-day-with-alerts-in-between" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One digest a day, with alerts in between
       
     </span>
   </a>
@@ -1088,6 +1127,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#one-digest-a-day-with-alerts-in-between" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        One digest a day, with alerts in between
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#cron" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1198,54 +1248,66 @@ delivery day delivers on the next run instead. <code>dailyscout check</code> sho
 delivery is. See <a href="../../reference/configuration/#delivery-schedule">Delivery schedule</a>.</p>
 <p>Keep <code>retention_days</code> longer than your schedule's period, so a monthly report can see the
 whole month.</p>
+<h2 id="one-digest-a-day-with-alerts-in-between">One digest a day, with alerts in between<a class="headerlink" href="#one-digest-a-day-with-alerts-in-between" title="Permanent link">&para;</a></h2>
+<p>To be told soon after something directly affects one of your <a href="../stakes/">stakes</a>, run Daily
+Scout every hour and keep one digest a day:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"delivery_schedule"</span><span class="p">:</span><span class="w"> </span><span class="s2">"once-daily"</span><span class="p">,</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">  </span><span class="nt">"delivery_hour"</span><span class="p">:</span><span class="w"> </span><span class="mi">7</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="p">}</span>
+</code></pre></div>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>5 * * * * cd /opt/dailyscout &amp;&amp; /opt/dailyscout/.venv/bin/dailyscout run --config config.json &gt;&gt; /var/log/dailyscout.log 2&gt;&amp;1
+</code></pre></div>
+<p>The hour is in UTC. Do not run more often than hourly, out of courtesy to the publishers
+whose feeds you read.</p>
 <h2 id="cron">cron<a class="headerlink" href="#cron" title="Permanent link">&para;</a></h2>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>0 7 * * * cd /opt/dailyscout &amp;&amp; /opt/dailyscout/.venv/bin/dailyscout run --config config.json &gt;&gt; /var/log/dailyscout.log 2&gt;&amp;1
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>0 7 * * * cd /opt/dailyscout &amp;&amp; /opt/dailyscout/.venv/bin/dailyscout run --config config.json &gt;&gt; /var/log/dailyscout.log 2&gt;&amp;1
 </code></pre></div>
 <p>cron runs with a minimal environment, so credentials must be set explicitly — in the crontab,
 or by sourcing a file the cron user can read and nobody else can:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>0 7 * * * . /etc/dailyscout/env &amp;&amp; cd /opt/dailyscout &amp;&amp; ...
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>0 7 * * * . /etc/dailyscout/env &amp;&amp; cd /opt/dailyscout &amp;&amp; ...
 </code></pre></div>
 <p>To keep a <a href="../knowledge-base/">knowledge base</a>, add <code>dailyscout kb build</code> after the run, for
 example <code>... run --config config.json &amp;&amp; .venv/bin/dailyscout kb build --config config.json</code>.</p>
 <p>Validate before scheduling. <code>dailyscout check</code> makes no network call and no LLM call, so it
 costs nothing to run first:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>dailyscout<span class="w"> </span>check<span class="w"> </span>--config<span class="w"> </span>config.json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dailyscout<span class="w"> </span>check<span class="w"> </span>--config<span class="w"> </span>config.json
 </code></pre></div>
 <h2 id="docker">Docker<a class="headerlink" href="#docker" title="Permanent link">&para;</a></h2>
 <p>Mount a volume on <code>/data</code>, where the image keeps the store, or it disappears with the
 container:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span>-v<span class="w"> </span>/etc/dailyscout/config.json:/app/config.json:ro<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span>-v<span class="w"> </span>dailyscout-data:/data<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">  </span>-e<span class="w"> </span>ANTHROPIC_API_KEY<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">  </span>-e<span class="w"> </span>SLACK_WEBHOOK_URL<span class="w"> </span><span class="se">\</span>
-<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest<span class="w"> </span>run<span class="w"> </span>--config<span class="w"> </span>/app/config.json
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>docker<span class="w"> </span>run<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="w">  </span>-v<span class="w"> </span>/etc/dailyscout/config.json:/app/config.json:ro<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span>-v<span class="w"> </span>dailyscout-data:/data<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="w">  </span>-e<span class="w"> </span>ANTHROPIC_API_KEY<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="w">  </span>-e<span class="w"> </span>SLACK_WEBHOOK_URL<span class="w"> </span><span class="se">\</span>
+<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="w">  </span>ghcr.io/vedoma/dailyscout:latest<span class="w"> </span>run<span class="w"> </span>--config<span class="w"> </span>/app/config.json
 </code></pre></div>
 <p>No <code>store_path</code> is needed. The container runs as uid <code>10001</code>; see
 <a href="../docker-deployment/#your-data-lives-on-a-volume">Docker deployment</a> for bind mounts and
 for a volume an earlier, root-run image wrote.</p>
 <h2 id="systemd-timer">systemd timer<a class="headerlink" href="#systemd-timer" title="Permanent link">&para;</a></h2>
 <p>Preferable to cron where available: real logs, and no surprises about the environment.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="c1"># /etc/systemd/system/dailyscout.service</span>
-<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="k">[Unit]</span>
-<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="na">Description</span><span class="o">=</span><span class="s">Daily Scout digest</span>
-<a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a>
-<a id="__codelineno-6-5" name="__codelineno-6-5" href="#__codelineno-6-5"></a><span class="k">[Service]</span>
-<a id="__codelineno-6-6" name="__codelineno-6-6" href="#__codelineno-6-6"></a><span class="na">Type</span><span class="o">=</span><span class="s">oneshot</span>
-<a id="__codelineno-6-7" name="__codelineno-6-7" href="#__codelineno-6-7"></a><span class="na">EnvironmentFile</span><span class="o">=</span><span class="s">/etc/dailyscout/env</span>
-<a id="__codelineno-6-8" name="__codelineno-6-8" href="#__codelineno-6-8"></a><span class="na">WorkingDirectory</span><span class="o">=</span><span class="s">/opt/dailyscout</span>
-<a id="__codelineno-6-9" name="__codelineno-6-9" href="#__codelineno-6-9"></a><span class="na">ExecStart</span><span class="o">=</span><span class="s">/opt/dailyscout/.venv/bin/dailyscout run --config config.json</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="c1"># /etc/systemd/system/dailyscout.service</span>
+<a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="k">[Unit]</span>
+<a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="na">Description</span><span class="o">=</span><span class="s">Daily Scout digest</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="k">[Service]</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="na">Type</span><span class="o">=</span><span class="s">oneshot</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="na">EnvironmentFile</span><span class="o">=</span><span class="s">/etc/dailyscout/env</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="na">WorkingDirectory</span><span class="o">=</span><span class="s">/opt/dailyscout</span>
+<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="na">ExecStart</span><span class="o">=</span><span class="s">/opt/dailyscout/.venv/bin/dailyscout run --config config.json</span>
 </code></pre></div>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="c1"># /etc/systemd/system/dailyscout.timer</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="k">[Unit]</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="na">Description</span><span class="o">=</span><span class="s">Run Daily Scout daily</span>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a><span class="k">[Timer]</span>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="na">OnCalendar</span><span class="o">=</span><span class="s">*-*-* 07:00:00</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="na">Persistent</span><span class="o">=</span><span class="s">true</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a><span class="k">[Install]</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a><span class="na">WantedBy</span><span class="o">=</span><span class="s">timers.target</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="c1"># /etc/systemd/system/dailyscout.timer</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="k">[Unit]</span>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="na">Description</span><span class="o">=</span><span class="s">Run Daily Scout daily</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="k">[Timer]</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="na">OnCalendar</span><span class="o">=</span><span class="s">*-*-* 07:00:00</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="na">Persistent</span><span class="o">=</span><span class="s">true</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="k">[Install]</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="na">WantedBy</span><span class="o">=</span><span class="s">timers.target</span>
 </code></pre></div>
 <p><code>Persistent=true</code> matters: if the machine was off at 07:00, the run happens at next boot
 rather than being skipped.</p>
@@ -1297,7 +1359,7 @@ job, serialise them — the shipped workflow uses a <code>concurrency</code> gro
       <nav class="md-footer__inner md-grid" aria-label="Footer" >
         
           
-          <a href="../research-papers/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Research Papers">
+          <a href="../stakes/" class="md-footer__link md-footer__link--prev" aria-label="Previous: Stakes and Alerts">
             <div class="md-footer__button md-icon">
               
               <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 11v2H8l5.5 5.5-1.42 1.42L4.16 12l7.92-7.92L13.5 5.5 8 11z"/></svg>
@@ -1307,7 +1369,7 @@ job, serialise them — the shipped workflow uses a <code>concurrency</code> gro
                 Previous
               </span>
               <div class="md-ellipsis">
-                Research Papers
+                Stakes and Alerts
               </div>
             </div>
           </a>

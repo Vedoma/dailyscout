@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="560" viewBox="0 0 960 560" role="img" aria-labelledby="title desc" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="title">How news that affects your stakes reaches you</title>
+<desc id="desc">You describe a stake: what it is and what it depends on. Every new article goes through three steps. While scoring, the model marks which stakes it may concern. It then judges the marked ones: how the stake is affected, and a quote. Code checks that the quote is in the article. A direct impact whose quote was found is an alert, sent at once, at most 3 in 24 hours. A possible or unconfirmed one opens the next digest. An article that came close but changes nothing is counted, with its reason. Every digest ends with what was checked, so silence means that Daily Scout did not run.</desc>
+<defs><filter id="shadow" x="-8%" y="-8%" width="116%" height="130%"><feDropShadow dx="0" dy="2" stdDeviation="5" flood-color="#000000" flood-opacity="0.35"/></filter><linearGradient id="flow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="960" y2="0"><stop offset="0" stop-color="#A48BFF"/><stop offset="0.55" stop-color="#62A9F5"/><stop offset="1" stop-color="#32D3E5"/></linearGradient><marker id="ah32D3E5" viewBox="0 0 10 10" refX="7.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1 9 5 1 9z" fill="#32D3E5"/></marker></defs>
+<rect x="16" y="16" width="228" height="176" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="32" y="32" width="36" height="36" rx="10.8" fill="#36355D"/>
+<g transform="translate(39.92 39.92) scale(0.84)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.3" fill="#A48BFF" stroke="none"/></g>
+<text x="80" y="47" font-size="10.5" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1">YOUR STAKE</text>
+<text x="80" y="65" font-size="16" font-weight="650" fill="#ECEEFB" text-anchor="start">Clinic app</text>
+<text x="32" y="98" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">launches next spring</text>
+<text x="32" y="126" font-size="11" font-weight="600" fill="#757D9B" text-anchor="start">depends on</text>
+<rect x="32" y="138" width="95.68" height="23" rx="11.5" fill="#36355D"/>
+<text x="79.84" y="153.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle">software rules</text>
+<rect x="133.68" y="138" width="67.96" height="23" rx="11.5" fill="#36355D"/>
+<text x="167.66" y="153.46" font-size="11" font-weight="500" fill="#A48BFF" text-anchor="middle">payments</text>
+<path d="M249 104 H266" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah32D3E5)"/>
+<rect x="271" y="16" width="203" height="176" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="287" y="32" width="36" height="36" rx="10.8" fill="#36355D"/>
+<g transform="translate(294.92 39.92) scale(0.84)" fill="none" stroke="#A48BFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4" fill="#A48BFF" stroke="none"/></g>
+<text x="335" y="47" font-size="10.5" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1">STEP 1</text>
+<text x="335" y="65" font-size="16" font-weight="650" fill="#ECEEFB" text-anchor="start">Mark</text>
+<text x="287" y="100" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">which stakes may each</text>
+<text x="287" y="118" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">new article concern?</text>
+<text x="287" y="136" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Done while scoring.</text>
+<text x="287" y="172" font-size="11" font-weight="600" fill="#A48BFF" text-anchor="start">your model</text>
+<path d="M479 104 H497" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah32D3E5)"/>
+<rect x="506" y="16" width="203" height="176" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="522" y="32" width="36" height="36" rx="10.8" fill="#293B5B"/>
+<g transform="translate(529.92 39.92) scale(0.84)" fill="none" stroke="#62A9F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m11 3 1.9 5.1L18 10l-5.1 1.9L11 17l-1.9-5.1L4 10l5.1-1.9z"/><path d="m18.5 15 .8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></g>
+<text x="570" y="47" font-size="10.5" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1">STEP 2</text>
+<text x="570" y="65" font-size="16" font-weight="650" fill="#ECEEFB" text-anchor="start">Judge</text>
+<text x="522" y="100" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">how is the stake affected,</text>
+<text x="522" y="118" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">how surely, and which</text>
+<text x="522" y="136" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">sentence says so?</text>
+<text x="522" y="172" font-size="11" font-weight="600" fill="#62A9F5" text-anchor="start">your model</text>
+<path d="M714 104 H732" fill="none" stroke="url(#flow)" stroke-width="2.5" stroke-linecap="round" marker-end="url(#ah32D3E5)"/>
+<rect x="741" y="16" width="203" height="176" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="757" y="32" width="36" height="36" rx="10.8" fill="#204458"/>
+<g transform="translate(764.92 39.92) scale(0.84)" fill="none" stroke="#32D3E5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 4.6-3.4 8.3-8 9-4.6-.7-8-4.4-8-9V6z"/><path d="m8.6 12 2.4 2.4 4.4-4.6"/></g>
+<text x="805" y="47" font-size="10.5" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1">STEP 3</text>
+<text x="805" y="65" font-size="16" font-weight="650" fill="#ECEEFB" text-anchor="start">Check</text>
+<text x="757" y="100" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">code looks for that</text>
+<text x="757" y="118" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">sentence in the article.</text>
+<text x="757" y="136" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Not there: unconfirmed.</text>
+<text x="757" y="172" font-size="11" font-weight="600" fill="#32D3E5" text-anchor="start">code, not a model</text>
+<rect x="16" y="226" width="928" height="316" rx="18" fill="#141829" stroke="#252B44" stroke-width="1"/>
+<text x="36" y="256" font-size="11" font-weight="700" fill="#757D9B" text-anchor="start" letter-spacing="1.2">WHAT YOU HEAR</text>
+<path d="M842 196 V220" fill="none" stroke="#32D3E5" stroke-width="2" stroke-linecap="round" marker-end="url(#ah32D3E5)"/>
+<rect x="36" y="272" width="288" height="116" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="52" y="288" width="36" height="36" rx="10.8" fill="#493348"/>
+<g transform="translate(59.92 295.92) scale(0.84)" fill="none" stroke="#FF7D95" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 4.3 2.7 17.5A2 2 0 0 0 4.4 20.5h15.2a2 2 0 0 0 1.7-3L13.7 4.3a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4"/><circle cx="12" cy="16.8" r="1" fill="#FF7D95" stroke="none"/></g>
+<text x="100" y="311" font-size="15" font-weight="650" fill="#ECEEFB" text-anchor="start">An alert, now</text>
+<text x="52" y="350" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Direct impact, quote found.</text>
+<text x="52" y="368" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">At most 3 in 24 hours.</text>
+<rect x="336" y="272" width="288" height="116" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="352" y="288" width="36" height="36" rx="10.8" fill="#234449"/>
+<g transform="translate(359.92 295.92) scale(0.84)" fill="none" stroke="#43D29B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m4 7 8 6 8-6"/></g>
+<text x="400" y="311" font-size="15" font-weight="650" fill="#ECEEFB" text-anchor="start">Top of the next digest</text>
+<text x="352" y="350" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Possible or unconfirmed,</text>
+<text x="352" y="368" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">or over the limit.</text>
+<rect x="636" y="272" width="288" height="116" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="652" y="288" width="36" height="36" rx="10.8" fill="#463E38"/>
+<g transform="translate(659.92 295.92) scale(0.84)" fill="none" stroke="#F4B544" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.4-4.4"/></g>
+<text x="700" y="311" font-size="15" font-weight="650" fill="#ECEEFB" text-anchor="start">A near miss</text>
+<text x="652" y="350" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Changes nothing for you.</text>
+<text x="652" y="368" font-size="12.5" font-weight="400" fill="#A6ADC9" text-anchor="start">Counted, with the reason.</text>
+<rect x="36" y="408" width="888" height="114" rx="14" fill="#1B2035" stroke="#2F3756" stroke-width="1" filter="url(#shadow)"/>
+<rect x="52" y="424" width="36" height="36" rx="10.8" fill="#234449"/>
+<g transform="translate(59.92 431.92) scale(0.84)" fill="none" stroke="#43D29B" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.3 2.8 2.7L16.2 9.5"/></g>
+<text x="100" y="447" font-size="15" font-weight="650" fill="#ECEEFB" text-anchor="start">Every digest says what was checked</text>
+<text x="52" y="484" font-size="12" font-weight="500" fill="#A6ADC9" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">Checked since 29 December, 07:00 UTC: 312 new articles from 44 of 46 sources,</text>
+<text x="52" y="504" font-size="12" font-weight="500" fill="#A6ADC9" text-anchor="start" font-family="'JetBrains Mono', SFMono-Regular, Menlo, Consolas, monospace">in 24 runs. 3 came close to a stake. Did not answer: Example News, Example Journal.</text>
+</svg>

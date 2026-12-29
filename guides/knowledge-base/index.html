@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -602,6 +602,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../stakes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stakes and Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../scheduled-runs/" class="md-nav__link">
         
   
@@ -803,6 +831,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Asking it a question">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#asking-about-a-stake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Asking about a stake
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -1185,6 +1230,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Asking it a question">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#asking-about-a-stake" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Asking about a stake
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1349,10 +1411,11 @@ run. With cron:</p>
 <a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a>├── themes/payments.md       the articles matched to your interest "payments"
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a>├── topics/telemedicine.md   what each article said about a topic
 <a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a>├── areas/europe.md          an area's places, and what each article said happens there
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>├── timeline/2026-11.md      November's articles, linked to the pages that cite them
-<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>├── changelog.md             what each build created and changed, and why
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>├── notes/                   yours
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>└── .dailyscout-kb.json      the files the build owns
+<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a>├── stakes/clinic-app.md      what has affected something you have at stake
+<a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a>├── timeline/2026-11.md      November's articles, linked to the pages that cite them
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a>├── changelog.md             what each build created and changed, and why
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a>├── notes/                   yours
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a>└── .dailyscout-kb.json      the files the build owns
 </code></pre></div>
 <p>An organisation page looks like this:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="gh"># Acme</span>
@@ -1440,6 +1503,11 @@ behind them. Read the sources before acting on one.</p>
 <p>Planning costs one small call per question, even one the knowledge base cannot answer. Set
 <code>"kb_ask_plan": false</code> to pick by the question's words alone; then a question that shares no
 word with any stored article costs nothing.</p>
+<h3 id="asking-about-a-stake">Asking about a stake<a class="headerlink" href="#asking-about-a-stake" title="Permanent link">&para;</a></h3>
+<p>Name one of your <a href="../stakes/">stakes</a> in a question, as in <em>"What is new for
+the Clinic app?"</em>, and the search also looks for everything the stake depends on, so it finds
+the article about your payment provider that never mentions your app. The stake's description
+then goes to the model that plans the search. A question that names no stake sends none.</p>
 <h2 id="what-is-rising-trends">What is rising: trends<a class="headerlink" href="#what-is-rising-trends" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>dailyscout<span class="w"> </span>kb<span class="w"> </span>trends<span class="w"> </span>--about<span class="w"> </span><span class="s2">"pet health"</span><span class="w"> </span>--since<span class="w"> </span>90d
 </code></pre></div>
@@ -1478,7 +1546,7 @@ chat client. Install the optional extra first:</p>
 <p>In Claude Code, for example: <code>claude mcp add dailyscout -- dailyscout kb serve --config
 /path/to/config.json</code>.</p>
 <p>The client starts the server and talks to it over stdin and stdout; nothing listens on the
-network. It offers four tools:</p>
+network. It offers five tools:</p>
 <table>
 <thead>
 <tr>
@@ -1504,14 +1572,20 @@ network. It offers four tools:</p>
 <td>None</td>
 </tr>
 <tr>
+<td><code>impact</code></td>
+<td>What <a href="../../reference/cli/#dailyscout-impact"><code>dailyscout impact</code></a> prints, as data: what has affected your stakes, or one of them, and what was checked</td>
+<td>None</td>
+</tr>
+<tr>
 <td><code>ask</code></td>
 <td>The same answer <code>kb ask</code> prints, as data: sections, suggestions, figures and sources</td>
 <td>A planning call and one answer</td>
 </tr>
 </tbody>
 </table>
-<p><code>search</code>, <code>read_page</code> and <code>trends</code> are free, so an agent can do its own reading and reasoning with its
-own model. The server only reads: no tool writes anything, and <code>read_page</code> can return only
+<p><code>search</code>, <code>read_page</code>, <code>trends</code> and <code>impact</code> are free, so an agent can do its own reading and
+reasoning with its own model. Of a stake, <code>impact</code> returns its name alone, never your
+description of it. The server only reads: no tool writes anything, and <code>read_page</code> can return only
 the pages the build would write, never <code>notes/</code> or any other file, whatever path it is
 given. It needs a built knowledge base, and reads the latest one on every call, so a
 <code>kb build</code> while it runs is picked up straight away.</p>
@@ -1540,7 +1614,7 @@ delivered one; <code>collect_max_per_run</code> bounds how many a run keeps.</p>
 <p>A question costs one small planning call (unless <code>kb_ask_plan</code> is <code>false</code>) and at most one
 call to your summarising model, carrying up to <code>kb_ask_max_articles</code> articles. Each
 <code>kb ask</code> logs its usage, as a run does. <code>kb trends</code> costs nothing, and over MCP, <code>search</code>,
-<code>read_page</code> and <code>trends</code> cost nothing.</p>
+<code>read_page</code>, <code>trends</code> and <code>impact</code> cost nothing.</p>
 <h2 id="what-it-does-not-do">What it does not do<a class="headerlink" href="#what-it-does-not-do" title="Permanent link">&para;</a></h2>
 <ul>
 <li><strong>Its pages are not prose.</strong> A page is a list of one-sentence statements, each from one

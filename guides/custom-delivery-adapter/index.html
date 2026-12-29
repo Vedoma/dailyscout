@@ -23,7 +23,7 @@
       
       
       <link rel="icon" href="../../assets/images/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.3">
     
     
       
@@ -55,7 +55,7 @@
     
       <link rel="stylesheet" href="../../assets/stylesheets/extra.css">
     
-    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+    <script>__md_scope=new URL("../..",location),__md_hash=e=>[...e].reduce((e,_)=>(e<<5)-e+_.charCodeAt(0),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -602,6 +602,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../stakes/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Stakes and Alerts
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../scheduled-runs/" class="md-nav__link">
         
   
@@ -1030,6 +1058,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#optional-impacts-and-alerts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional: impacts and alerts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1400,6 +1439,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#optional-impacts-and-alerts" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Optional: impacts and alerts
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#checklist" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1486,7 +1536,7 @@
 <li><code>format_message</code> returns a <code>dict[str, Any]</code> containing Slack Block Kit JSON.</li>
 <li><code>deliver</code> makes one HTTP POST with <code>requests.post</code> and a 30-second timeout, catches all exceptions, and returns a <code>bool</code>.</li>
 <li>Every article it is given appears in the message, each with its link — articles in an unexpected category go in a final <em>Other</em> section.</li>
-<li>Logging uses <code>logger.error</code> on failure — never <code>raise</code>.</li>
+<li>Logging uses <code>logger.error</code> on failure — never <code>raise</code>. It names the kind of error and leaves out its text: <code>requests</code> puts the whole webhook address, which is the secret, in every connection error.</li>
 </ul>
 <hr />
 <h2 id="step-by-step-building-a-discordadapter">Step-by-step: Building a <code>DiscordAdapter</code><a class="headerlink" href="#step-by-step-building-a-discordadapter" title="Permanent link">&para;</a></h2>
@@ -1585,8 +1635,9 @@
 <a id="__codelineno-2-85" name="__codelineno-2-85" href="#__codelineno-2-85"></a>            <span class="p">)</span>
 <a id="__codelineno-2-86" name="__codelineno-2-86" href="#__codelineno-2-86"></a>            <span class="k">return</span> <span class="kc">False</span>
 <a id="__codelineno-2-87" name="__codelineno-2-87" href="#__codelineno-2-87"></a>        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-<a id="__codelineno-2-88" name="__codelineno-2-88" href="#__codelineno-2-88"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Error posting to Discord: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
-<a id="__codelineno-2-89" name="__codelineno-2-89" href="#__codelineno-2-89"></a>            <span class="k">return</span> <span class="kc">False</span>
+<a id="__codelineno-2-88" name="__codelineno-2-88" href="#__codelineno-2-88"></a>            <span class="c1"># Only the kind of error: its text holds the webhook's address.</span>
+<a id="__codelineno-2-89" name="__codelineno-2-89" href="#__codelineno-2-89"></a>            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Error posting to Discord: </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+<a id="__codelineno-2-90" name="__codelineno-2-90" href="#__codelineno-2-90"></a>            <span class="k">return</span> <span class="kc">False</span>
 </code></pre></div>
 <div class="admonition warning">
 <p class="admonition-title">Discord embed limits</p>
@@ -1753,6 +1804,35 @@
 <p class="admonition-title">Test both success and error paths</p>
 <p>Always write tests that verify <code>deliver</code> returns <code>False</code> for HTTP errors <strong>and</strong> for network exceptions. The pipeline checks the return value to decide whether to exit with a non-zero status code.</p>
 </div>
+<hr />
+<h2 id="optional-impacts-and-alerts">Optional: impacts and alerts<a class="headerlink" href="#optional-impacts-and-alerts" title="Permanent link">&para;</a></h2>
+<p>When a reader sets <a href="../../reference/configuration/"><code>stakes</code></a>, Daily Scout has more to say than a list of articles. It then calls two more methods, which you can implement when you want your adapter to work with stakes:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="kn">from</span><span class="w"> </span><span class="nn">dailyscout.models</span><span class="w"> </span><span class="kn">import</span> <span class="n">Briefing</span>
+<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a>
+<a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="k">def</span><span class="w"> </span><span class="nf">supports_briefing</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a>    <span class="k">return</span> <span class="kc">True</span>
+<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="k">def</span><span class="w"> </span><span class="nf">format_briefing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">briefing</span><span class="p">:</span> <span class="n">Briefing</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a>    <span class="n">lines</span> <span class="o">=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">briefing</span><span class="o">.</span><span class="n">title</span><span class="p">)</span><span class="si">}</span><span class="s2">**"</span><span class="p">]</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a>    <span class="k">for</span> <span class="n">impact</span> <span class="ow">in</span> <span class="n">briefing</span><span class="o">.</span><span class="n">impacts</span><span class="p">:</span>
+<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a>        <span class="n">level</span> <span class="o">=</span> <span class="s2">"Direct impact"</span> <span class="k">if</span> <span class="n">impact</span><span class="o">.</span><span class="n">level</span> <span class="o">==</span> <span class="s2">"direct"</span> <span class="k">else</span> <span class="s2">"Possible impact"</span>
+<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a>        <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"**</span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">impact</span><span class="o">.</span><span class="n">stake</span><span class="p">)</span><span class="si">}</span><span class="s2">** · </span><span class="si">{</span><span class="n">level</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">impact</span><span class="o">.</span><span class="n">effect</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a>        <span class="k">if</span> <span class="n">impact</span><span class="o">.</span><span class="n">confirmed</span> <span class="ow">and</span> <span class="n">impact</span><span class="o">.</span><span class="n">quote</span><span class="p">:</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a>            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"“</span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">impact</span><span class="o">.</span><span class="n">quote</span><span class="p">)</span><span class="si">}</span><span class="s2">”"</span><span class="p">)</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a>        <span class="k">else</span><span class="p">:</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a>            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Unconfirmed: no sentence in the articles supports this."</span><span class="p">)</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a>        <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"- </span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">title</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">link</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">impact</span><span class="o">.</span><span class="n">articles</span><span class="p">]</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a>    <span class="n">lines</span> <span class="o">+=</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"- </span><span class="si">{</span><span class="n">escape</span><span class="p">(</span><span class="n">a</span><span class="o">.</span><span class="n">title</span><span class="p">)</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">a</span><span class="o">.</span><span class="n">link</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">briefing</span><span class="o">.</span><span class="n">articles</span><span class="p">]</span>
+<a id="__codelineno-9-17" name="__codelineno-9-17" href="#__codelineno-9-17"></a>    <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">escape</span><span class="p">(</span><span class="n">briefing</span><span class="o">.</span><span class="n">coverage</span><span class="p">))</span>
+<a id="__codelineno-9-18" name="__codelineno-9-18" href="#__codelineno-9-18"></a>    <span class="k">return</span> <span class="p">{</span><span class="s2">"content"</span><span class="p">:</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)}</span>
+</code></pre></div>
+<p><code>escape</code> stands for your platform's own escaping: an article's title or a quote must not be able to add a link, a mention or a line of its own. A <code>Briefing</code> is an alert (only impacts), a digest (impacts and articles) or a quiet note (only <code>coverage</code>, the statement of what was checked), so any of its lists can be empty.</p>
+<ul>
+<li><strong>Show every impact</strong>, with its level in words and a link to each article. An impact counts as told once <code>deliver</code> returns <code>True</code>.</li>
+<li><strong>Never show an unconfirmed quote.</strong> Daily Scout did not find it in the article.</li>
+<li><strong>Keep to your platform's size limits.</strong> An impact stays untold until its message is accepted, so a message that is too long would be refused again on the next run.</li>
+</ul>
+<p>Without stakes, neither method is called.</p>
 <hr />
 <h2 id="checklist">Checklist<a class="headerlink" href="#checklist" title="Permanent link">&para;</a></h2>
 <ul>
