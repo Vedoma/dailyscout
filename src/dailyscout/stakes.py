@@ -25,9 +25,14 @@ def _clean(text: str) -> str:
     return " ".join(text.split())
 
 
+def all_stake_names(config: dict[str, Any]) -> list[str]:
+    """The names of all stakes set, ended ones included, in their order."""
+    return [_clean(entry["name"]) for entry in config.get("stakes") or []]
+
+
 def stake_names(config: dict[str, Any]) -> set[str]:
     """The names of all stakes set, ended ones included, for comparing."""
-    return {_clean(e["name"]).casefold() for e in config.get("stakes") or []}
+    return {name.casefold() for name in all_stake_names(config)}
 
 
 def resolve_stakes(

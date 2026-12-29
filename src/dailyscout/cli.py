@@ -365,6 +365,46 @@ def cost(config: str | None, since: str) -> None:
 
 
 @cli.command()
+@click.option("--stake", default=None, help="Only this stake, by its name.")
+@click.option("--since", default="90d", help="How far back: 30d, 12w, 6m. Default 90d.")
+@click.option(
+    "--near-misses",
+    is_flag=True,
+    help="List the articles that seemed to concern a stake and were set aside.",
+)
+@click.option(
+    "--format",
+    "output",
+    default="text",
+    type=click.Choice(["text", "markdown"]),
+    help="Plain text (default), or Markdown to keep.",
+)
+@click.option("--config", default=None, help="Path to config file.")
+def impact(
+    stake: str | None,
+    since: str,
+    near_misses: bool,
+    output: str,
+    config: str | None,
+) -> None:
+    """Show what has affected your stakes, and what was checked.
+
+    Reads stored history only: no source is contacted, no model is called and
+    nothing is written. A stake that has ended, or that you removed, can still
+    be asked about by its name.
+    """
+    from .impact_report import main as impact_main
+    from .report.build import InvalidPeriodError, parse_period
+
+    try:
+        window = parse_period(since)
+    except InvalidPeriodError as exc:
+        raise click.BadParameter(str(exc), param_hint="--since") from None
+    config_path = config or os.environ.get("DAILYSCOUT_CONFIG") or None
+    raise SystemExit(impact_main(window, stake, near_misses, output, config_path))
+
+
+@cli.command()
 @click.argument("url")
 def discover(url: str) -> None:
     """Find the RSS or Atom feeds a page announces, as feed-file entries.

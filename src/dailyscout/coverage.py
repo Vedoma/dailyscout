@@ -160,7 +160,21 @@ def _blind(runs: list[Coverage]) -> str | None:
     return None
 
 
-def _statement(runs: list[Coverage], since: datetime | None) -> str:
+def checked_between(
+    store: ArticleStore, start: datetime, end: datetime, hint: bool = True
+) -> str:
+    """The statement for the runs in ``[start, end)``.
+
+    *hint* says how to read the near misses, for a text that does not list them.
+    """
+    runs = store.coverage_between(start, end)
+    if not runs:
+        return "No run with stakes was recorded in this period."
+    recorded = store.coverage_between(start - timedelta(days=1), start)
+    return _statement(runs, start if recorded else runs[0].at, hint)
+
+
+def _statement(runs: list[Coverage], since: datetime | None, hint: bool = True) -> str:
     answered = _answered(runs)
     start = f" since {since.day} {since:%B, %H:%M} UTC" if since else ""
     said = [
@@ -169,10 +183,8 @@ def _statement(runs: list[Coverage], since: datetime | None) -> str:
         f"in {_count(len(runs), 'run')}."
     ]
     if near := sum(r.near_misses for r in runs):
-        said.append(
-            f"{near:,} came close to a stake; to read them: "
-            "dailyscout impact --near-misses."
-        )
+        how = "; to read them: dailyscout impact --near-misses" if hint else ""
+        said.append(f"{near:,} came close to a stake{how}.")
     unscored = sum(r.articles_unscored for r in runs)
     unjudged = sum(r.over_limit + r.unjudged for r in runs)
     left = [
