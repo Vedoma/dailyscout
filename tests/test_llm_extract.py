@@ -3,7 +3,6 @@
 
 """Extraction for the knowledge base (TASK-040, ADR-0023 What the model is asked)."""
 
-import json
 import logging
 import sys
 from importlib import reload
@@ -23,6 +22,7 @@ from src.dailyscout.llm._extract import (
 from src.dailyscout.llm._shared import UNTRUSTED_NOTICE
 from src.dailyscout.llm.base import ArticleMentions, LLMAdapter, OrganisationMention
 from src.dailyscout.models import NewsArticle
+from tests.openai_style import adapter_answering, assert_forced
 
 PROFILE = {"profile": {"interests": ["payments", "AI regulation"]}}
 
@@ -367,38 +367,13 @@ def test_claude_forces_the_extraction_tool() -> None:
 
 @pytest.mark.parametrize("provider", ["openai", "litellm"])
 def test_openai_style_adapters_force_the_extraction_tool(provider) -> None:
-    with patch.dict(sys.modules, {provider: MagicMock()}):
-        if provider == "openai":
-            import src.dailyscout.llm.openai as mod
-
-            reload(mod)
-            adapter = mod.OpenAIAdapter(api_key="k")
-            client = adapter._client = MagicMock()
-            create = client.chat.completions.create
-        else:
-            import src.dailyscout.llm.litellm as mod
-
-            reload(mod)
-            adapter = mod.LiteLLMAdapter()
-            client = adapter._litellm = MagicMock()
-            create = client.completion
-    message = SimpleNamespace(
-        tool_calls=[SimpleNamespace(function=SimpleNamespace(arguments=json.dumps(ANSWER)))]
-    )
-    response = MagicMock()
-    response.choices = [SimpleNamespace(message=message)]
-    response.usage = SimpleNamespace(prompt_tokens=10, completion_tokens=5)
-    create.return_value = response
+    adapter, create = adapter_answering(provider, "extract_mentions", ANSWER)
 
     found = adapter.extract_mentions([_article(1)], CONFIG)
 
-    kwargs = create.call_args.kwargs
-    assert kwargs["tool_choice"] == {
-        "type": "function",
-        "function": {"name": "extract_mentions"},
-    }
-    assert kwargs["messages"][0] == {"role": "system", "content": build_extract_system(CONFIG)}
-    assert kwargs["tools"][0]["function"]["parameters"] == tool_parameters(CONFIG)
+    system = build_extract_system(CONFIG)
+    schema = tool_parameters(CONFIG)
+    assert_forced(provider, create, "extract_mentions", system, schema)
     _check(found, adapter.usage())
 
 
