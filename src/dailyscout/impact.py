@@ -21,6 +21,7 @@ from typing import Any
 from .alerts import Alerts
 from .article_text import add_article_text, add_substack_text
 from .coverage import Look
+from .delivery._briefing import report_size, shown_reports
 from .delivery.base import DeliveryAdapter
 from .llm.base import LLMAdapter
 from .models import Impact, ImpactCheck, NewsArticle, Stake
@@ -44,7 +45,11 @@ MESSAGE_BYTES = 14_000
 
 @dataclass
 class Findings:
-    """What one run found for the stakes, with the counts of ADR-0036."""
+    """What one run found for the stakes, with the counts of ADR-0036.
+
+    ``newly_over`` and ``newly_unjudged`` are the part of ``over_limit`` and
+    ``unjudged`` that no earlier run had left as well.
+    """
 
     impacts: list[Impact] = field(default_factory=list)
     marked: int = 0
@@ -52,6 +57,9 @@ class Findings:
     over_limit: int = 0
     unjudged: int = 0
     near_misses: int = 0
+    given_up: int = 0
+    newly_over: int = 0
+    newly_unjudged: int = 0
 
 
 @dataclass
@@ -84,8 +92,24 @@ class Telling:
 
     @property
     def reports(self) -> list[NewsArticle]:
-        """The articles shown under the impacts, each once."""
-        return list({a.link: a for i in self.impacts for a in i.articles}.values())
+        """The articles under the impacts, each once, as they are to be recorded.
+
+        Why each was shown is the stake it affects, not its score. None was
+        summarised, so its description stands in, as when summarising fails.
+        """
+        reports: dict[str, NewsArticle] = {}
+        for impact in self.impacts:
+            for a in impact.articles:
+                snippet = f"{a.description[:200]}…" if a.description else None
+                reports.setdefault(
+                    a.link,
+                    replace(
+                        a,
+                        reasoning=f"It affects what you have at stake: {impact.stake}.",
+                        summary=a.summary or snippet,
+                    ),
+                )
+        return list(reports.values())
 
     def stories(self, articles: list[NewsArticle]) -> list[NewsArticle]:
         """*articles* without those that belong to an impact."""
@@ -127,6 +151,7 @@ class ImpactWatch:
             that no page is read twice in a run.
         alerts: What sends the run's alerts, or ``None`` to send none.
         look: What the run looked at, for the statement of what was checked.
+        seen: Links an earlier run already had scored, and may have left.
     """
 
     def __init__(
@@ -142,7 +167,9 @@ class ImpactWatch:
         self.text_sought: set[int] = set()
         self.alerts: Alerts | None = None
         self.look: Look | None = None
+        self.seen: set[str] = set()
         self._told: set[object] = set()
+        self._told_links: set[str] = set()
         self._llm = llm
         self._store = store
         self._config = config
@@ -175,10 +202,13 @@ class ImpactWatch:
         waiting = {check.link: check for check in self._store.pending_checks()}
         chosen = self._choose(articles, waiting)
         limit: int = self._config.get("impact_max_per_run", 20)
+        over, chosen = chosen[limit:], chosen[:limit]
+        known = self.seen | set(waiting)
         self.findings = found = Findings(
-            marked=len(chosen), over_limit=max(0, len(chosen) - limit)
+            marked=len(chosen) + len(over),
+            over_limit=len(over),
+            newly_over=sum(1 for a in over if a.link not in known),
         )
-        chosen = chosen[:limit]
         if not chosen:
             return found
 
@@ -193,9 +223,14 @@ class ImpactWatch:
 
         found.impacts = [i for i in results if i.level != "none"]
         checks = self._checks(chosen, results, waiting, now)
-        found.unjudged = sum(1 for c in checks if c.outcome == "pending")
-        found.near_misses = sum(1 for c in checks if c.outcome == "aside")
-        found.judged = len(chosen) - found.unjudged
+        pending = [c.link for c in checks if c.outcome == "pending"]
+        found.unjudged = len(pending)
+        found.newly_unjudged = sum(1 for link in pending if link not in known)
+        found.given_up = sum(1 for c in checks if c.reason == NOT_JUDGED)
+        found.near_misses = (
+            sum(1 for c in checks if c.outcome == "aside") - found.given_up
+        )
+        found.judged = len(chosen) - found.unjudged - found.given_up
         if record:
             try:
                 found.impacts = self._store.record_impacts(
@@ -248,6 +283,11 @@ class ImpactWatch:
     def told(self, impacts: list[Impact]) -> None:
         """Leave *impacts* out of what the rest of this run tells."""
         self._told |= {_key(impact) for impact in impacts}
+        self._told_links |= {a.link for i in impacts for a in i.articles if a.link}
+
+    def untold_articles(self, articles: list[NewsArticle]) -> list[NewsArticle]:
+        """*articles* without those this run has already told of."""
+        return [a for a in articles if a.link not in self._told_links]
 
     def _tellable(self, known: Iterable[NewsArticle]) -> tuple[list[Impact], set[str]]:
         """The untold impacts, oldest first, each with every report of its event,
@@ -292,7 +332,8 @@ class ImpactWatch:
         unrecorded = [
             i for i in self.findings.impacts if i.id is None and i.repeats is None
         ]
-        return untold + unrecorded
+        replaced = {i.replaces for i in unrecorded}
+        return [i for i in untold if i.id not in replaced] + unrecorded
 
     def _choose(
         self, articles: list[NewsArticle], waiting: dict[str, ImpactCheck]
@@ -308,7 +349,10 @@ class ImpactWatch:
         marked = sorted(
             (a for a in articles if a.stakes), key=lambda a: -a.relevance_score
         )
-        done = self._store.judged_links([a.link for a in marked]) | set(waiting)
+        # Not every link waiting: one kept for a stake since renamed or removed
+        # would otherwise be neither tried again nor judged for its new marks.
+        done = self._store.judged_links([a.link for a in marked])
+        done |= {article.link for article in chosen}
         for article in marked:
             if article.link and article.link in done:
                 continue
@@ -387,6 +431,13 @@ class ImpactWatch:
                 "Impact: %d article(s) could not be judged; the next run tries again",
                 found.unjudged,
             )
+        if found.given_up:
+            logger.warning(
+                "Impact: %d article(s) could not be judged within %d days and are "
+                "not tried again",
+                found.given_up,
+                RETRY_DAYS,
+            )
 
 
 def _key(impact: Impact) -> object:
@@ -410,6 +461,6 @@ def _fitting(impacts: list[Impact]) -> list[Impact]:
 
 def _size(impact: Impact) -> int:
     """About how many bytes *impact* takes in Teams, its markup included."""
-    texts = [impact.effect, impact.quote, *(a.title for a in impact.articles)]
-    texts += [f"{a.link}{a.source}" for a in impact.articles]
-    return len(json.dumps(texts)) + 350 + 200 * len(impact.articles)
+    shown = shown_reports(impact.articles)
+    texts = [impact.effect, impact.quote]
+    return len(json.dumps(texts)) + 350 + sum(report_size(a) for a in shown)

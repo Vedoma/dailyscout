@@ -11,6 +11,7 @@ an impact of its own (``@AC-impact-10``). Escaping stays with the adapters.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, replace
 
 from ..models import Briefing, Impact, NewsArticle
@@ -25,6 +26,11 @@ NO_QUOTE = "No sentence in the articles was found to support this."
 MAX_TITLE = 200
 MAX_SOURCE = 100
 MAX_LINK = 2000
+
+#: Most articles listed under an impact, and the room they may take, for the same
+#: reason: one event reported by dozens of outlets must not outgrow a message.
+MAX_REPORTS = 10
+MAX_REPORTS_BYTES = 8_000
 
 
 @dataclass(frozen=True)
@@ -53,6 +59,28 @@ class Entry:
     quote: str | None
     count: str
     reports: tuple[Report, ...]
+
+
+def report_size(article: NewsArticle) -> int:
+    """About how many bytes *article* takes in Teams, its markup included."""
+    texts = [
+        one_line(article.title, MAX_TITLE),
+        one_line(article.source, MAX_SOURCE),
+        article.link if len(article.link or "") <= MAX_LINK else "",
+    ]
+    return len(json.dumps(texts)) + 200
+
+
+def shown_reports(articles: list[NewsArticle]) -> list[NewsArticle]:
+    """The first of *articles* that an impact has room to list, at least one."""
+    shown: list[NewsArticle] = []
+    room = MAX_REPORTS_BYTES
+    for article in articles[:MAX_REPORTS]:
+        room -= report_size(article)
+        if shown and room < 0:
+            break
+        shown.append(article)
+    return shown
 
 
 def one_line(text: str | None, limit: int | None = None) -> str:
@@ -92,12 +120,14 @@ def _entry(impact: Impact) -> Entry:
     level = "Direct impact" if impact.level == "direct" else "Possible impact"
     quoted = impact.confirmed and impact.quote
     count = len(impact.articles)
+    shown = shown_reports(impact.articles)
+    listed = f", {len(shown)} of them listed" if len(shown) < count else ""
     return Entry(
         level=level if quoted else f"{level}, unconfirmed",
         effect=one_line(impact.effect),
         quote=f"“{one_line(impact.quote)}”" if quoted else None,
-        count=f"Reported by {count} article{'' if count == 1 else 's'}:",
-        reports=tuple(_report(a) for a in impact.articles),
+        count=f"Reported by {count} article{'' if count == 1 else 's'}{listed}:",
+        reports=tuple(_report(a) for a in shown),
     )
 
 

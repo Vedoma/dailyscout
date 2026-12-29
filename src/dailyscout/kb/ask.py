@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import json
 import logging
-import unicodedata
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any
@@ -28,7 +27,7 @@ from ..plugins import (
     create_llm,
     create_store,
 )
-from ..safe_text import is_web_link, markdown_link, markdown_text
+from ..safe_text import is_web_link, markdown_link, markdown_text, plain
 from ..stakes import named_stakes
 from ..store.base import ArticleStore, StoreError
 from .figures import Figures, describe, figures
@@ -272,20 +271,6 @@ def ask(
         if llm is not None:
             _log_usage(llm, config, store if keep_usage else None, "kb ask")
     return AskResult(question, selected, answer, plan=plan)
-
-
-def plain(text: str | None) -> str:
-    """*text* on one line, with every control character removed (``@AC-ask-7``).
-
-    An escape sequence from an article or the model could otherwise move the
-    cursor, recolour or erase the terminal, or hide a hyperlink in it.
-    """
-    visible = "".join(
-        " " if ch in "\t\n\r" else ch
-        for ch in (text or "")
-        if ch in "\t\n\r" or unicodedata.category(ch) != "Cc"
-    )
-    return " ".join(visible.split())
 
 
 SUGGESTIONS_LABEL = (

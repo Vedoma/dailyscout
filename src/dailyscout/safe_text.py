@@ -10,6 +10,7 @@ links are made clickable only when :func:`is_web_link` holds.
 """
 
 import re
+import unicodedata
 from urllib.parse import urlparse
 
 
@@ -19,6 +20,20 @@ def is_web_link(link: str | None) -> bool:
         return False
     parsed = urlparse(link.strip())
     return parsed.scheme.lower() in ("http", "https") and bool(parsed.netloc)
+
+
+def plain(text: str | None) -> str:
+    """*text* on one line, with every control character removed (``@AC-ask-7``).
+
+    An escape sequence from an article or the model could otherwise move the
+    cursor, recolour or erase the terminal, or hide a hyperlink in it.
+    """
+    visible = "".join(
+        " " if ch in "\t\n\r" else ch
+        for ch in (text or "")
+        if ch in "\t\n\r" or unicodedata.category(ch) != "Cc"
+    )
+    return " ".join(visible.split())
 
 
 def _encode(link: str, chars: str) -> str:

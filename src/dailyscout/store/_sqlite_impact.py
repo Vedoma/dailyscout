@@ -137,6 +137,14 @@ def insert_delivered(
     )
 
 
+def _delivered(connection: sqlite3.Connection, link: str) -> bool:
+    row = connection.execute(
+        "SELECT 1 FROM delivered_articles WHERE link = ? AND link != '' LIMIT 1",
+        (link,),
+    ).fetchone()
+    return row is not None
+
+
 class SQLiteImpactStore(ArticleStore):
     """The impact half of :class:`.sqlite.SQLiteArticleStore`."""
 
@@ -185,10 +193,27 @@ class SQLiteImpactStore(ArticleStore):
                         VALUES (?, ?, ?, ?, ?)
                         """,
                         [
-                            (impact_id, a.link, a.title, a.source, a.published)
+                            (
+                                impact_id,
+                                a.link or "",
+                                a.title or "",
+                                a.source or "",
+                                a.published or "",
+                            )
                             for a in impact.articles
                         ],
                     )
+                    if impact.replaces is not None:
+                        # Untold, the possible impact becomes a report of this one.
+                        connection.execute(
+                            """
+                            UPDATE impacts SET repeats = ?
+                            WHERE (id = ? OR repeats = ?) AND (
+                                SELECT told_at FROM impacts WHERE id = ?
+                            ) IS NULL
+                            """,
+                            (impact_id, *[impact.replaces] * 3),
+                        )
                     recorded.append(
                         replace(
                             impact, id=impact_id, found_at=datetime.fromisoformat(when)
@@ -277,8 +302,9 @@ class SQLiteImpactStore(ArticleStore):
                     """,
                     (when, by, json.dumps(ids)),
                 )
-                if articles:
-                    insert_delivered(connection, articles, when)
+                fresh = [a for a in articles if not _delivered(connection, a.link)]
+                if fresh:
+                    insert_delivered(connection, fresh, when)
         except sqlite3.Error as exc:
             raise StoreError(
                 f"Could not record what the reader was told in {self._path}: {exc}"
@@ -432,9 +458,9 @@ def _insert_check(
             json.dumps(check.stakes),
             check.outcome,
             check.reason,
-            article.title if article else "",
-            article.source if article else "",
-            article.published if article else "",
+            (article.title or "") if article else "",
+            (article.source or "") if article else "",
+            (article.published or "") if article else "",
             json.dumps(asdict(article)) if pending and article else None,
         ),
     )

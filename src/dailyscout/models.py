@@ -83,6 +83,9 @@ class Impact:
             model's quote was not found there, so it is never shown.
         confirmed: Whether ``quote`` was found by code.
         repeats: Id of the recorded impact this adds nothing to, if any.
+        replaces: Id of the recorded impact this shows has now happened: it was
+            only possible then. While that one is untold it becomes a report of
+            this one, so the reader is not told both.
         id: Set by the store.
         found_at: When it was recorded; set by the store.
         told_at: When the reader was told, if they were.
@@ -96,6 +99,7 @@ class Impact:
     quote: Optional[str] = None
     confirmed: bool = False
     repeats: Optional[int] = None
+    replaces: Optional[int] = None
     id: Optional[int] = None
     found_at: Optional[datetime] = None
     told_at: Optional[datetime] = None
@@ -149,12 +153,19 @@ class SourceCheck:
 
 @dataclass
 class Coverage:
-    """What one run looked at, counted by code (ADR-0036)."""
+    """What one run looked at, counted by code (ADR-0036).
+
+    ``articles_new``, ``articles_unscored``, ``over_limit`` and ``unjudged`` count
+    an article in the first run it applies to, so that adding up runs that try it
+    again does not count it twice. ``articles_tried``, ``articles_scored``,
+    ``marked`` and ``judged`` count what this run did.
+    """
 
     at: Optional[datetime] = None
     sources: list[SourceCheck] = field(default_factory=list)
     articles_read: int = 0
     articles_new: int = 0
+    articles_tried: int = 0
     articles_scored: int = 0
     articles_unscored: int = 0
     marked: int = 0
