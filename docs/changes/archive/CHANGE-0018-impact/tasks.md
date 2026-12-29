@@ -32,9 +32,9 @@ The behavioural prerequisites are delivered: `impact.feature` (`@AC-impact-1` â€
 | **Priority** | P1 |
 | **Effort** | S |
 | **Blocked By** | TASK-126 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Acceptance Criteria:**
-- [ ] The spec is audited against the running code for claims this change made false
-- [ ] `SPEC_VERSION.md` carries an amendment row and the change is archived
-- [ ] Milestone M13 is marked met, or what is missing is stated
+- [x] The spec is audited against the running code for claims this change made false
+- [x] `SPEC_VERSION.md` carries an amendment row and the change is archived
+- [x] Milestone M13 is marked met, or what is missing is stated

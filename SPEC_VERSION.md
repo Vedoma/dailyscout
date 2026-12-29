@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.138 |
+| **Spec Version** | 1.139 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-30 |
 | **Spec Owner** | Vedoma |
@@ -175,6 +175,17 @@ change folds its delta into the spec and records the amendment here:
 | 1.136 | AMEND-2026-12-29-10 | 2026-12-29 | Vedoma | CHANGE-0018, fifteenth slice: the MCP `impact` tool | TASK-124 |
 | 1.137 | AMEND-2026-12-29-11 | 2026-12-29 | Vedoma | CHANGE-0018, sixteenth slice: measuring impact judgements | TASK-125 |
 | 1.138 | AMEND-2026-12-30-01 | 2026-12-30 | Vedoma | Impacts, alerts and the statement corrected after a review of M13 (#632) | — |
+| 1.139 | AMEND-2026-12-30-02 | 2026-12-30 | Vedoma | CHANGE-0018 delivered: impact on what the reader has at stake; spec audited; M13 met in code | TASK-110 … TASK-127 |
+
+### AMEND-2026-12-30-02
+
+- **Version bump:** 1.138 → 1.139
+- **Change:** CHANGE-0018 folded in and archived. Audited against the running code: §1 and its
+  diagram gain impact, alerts and `once-daily`; §1.2 the `openai` floor; §3.2 the methods this
+  change added; §2.3, §4.3 and data-model §1, §3 and §5 say *any schedule but `daily`* where
+  they said weekly or monthly. api-contracts §3.1 names all four sources. PRD §3.6: US-012 is
+  delivered.
+- **Affected tasks:** TASK-110 … TASK-127
 
 ### AMEND-2026-12-30-01
 
