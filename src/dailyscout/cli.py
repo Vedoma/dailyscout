@@ -570,8 +570,8 @@ def kb_trends(
 def kb_serve(config: str | None, verbose: bool) -> None:
     """Serve the knowledge base to MCP clients over stdio, read-only.
 
-    Offers search, read_page and trends, which call no model, and ask. Needs the
-    optional MCP SDK: pip install "dailyscout[mcp]".
+    Offers search, read_page, trends and impact, which call no model, and ask.
+    Needs the optional MCP SDK: pip install "dailyscout[mcp]".
     """
     from .kb.serve import main as serve_main
 

@@ -3,9 +3,9 @@
 
 """``dailyscout kb serve``: the knowledge base over MCP, read-only (ADR-0024).
 
-Three tools, over stdio only: ``search`` and ``read_page``, which call no
-model, and ``ask``, which calls it once. Each wraps what ``kb ask`` and
-``kb build`` already do (``@AC-ask-8``), and none can write:
+Five tools, over stdio only: ``search``, ``read_page``, ``trends`` and
+``impact``, which call no model, and ``ask``, which does. Each wraps what a
+command already does (``@AC-ask-8``, ``@AC-coverage-10``), and none can write:
 
 - every call opens the store, reads, and closes it;
 - ``read_page`` renders the pages in memory and looks the path up among them,
@@ -24,7 +24,7 @@ from contextlib import contextmanager
 from typing import Any
 
 from ..config import ConfigError, load_config
-from ..impact_report import recorded_stakes
+from ..impact_report import as_data, recorded_stakes, report_for
 from ..safe_text import is_web_link
 from ..store.base import ArticleStore
 from . import ask as asking
@@ -49,8 +49,9 @@ UNTRUSTED = (
 INSTRUCTIONS = (
     "Daily Scout's knowledge base: what the reader's news digests delivered, "
     "organised by organisation, interest, topic, area and month, with every "
-    "statement linked to its article. search, read_page and trends are free; ask "
-    "makes one model call. " + UNTRUSTED
+    "statement linked to its article, and what has affected what the reader has at "
+    "stake. search, read_page, trends and impact are free; ask makes up to two model "
+    "calls. " + UNTRUSTED
 )
 SEARCH_DESCRIPTION = (
     "Find the stored articles that match a query, best first: articles of an "
@@ -76,6 +77,17 @@ TRENDS_DESCRIPTION = (
     + ", ".join(AREAS)
     + "). Counted from the store; calls no model. "
     + UNTRUSTED
+)
+IMPACT_DESCRIPTION = (
+    "What has affected the reader's stakes: the projects, plans and suppliers they "
+    "asked Daily Scout to watch. For each stake, or the one named in stake, the "
+    "impacts recorded in the last since_days (default 90), newest first: the date, "
+    "whether the impact is direct or possible, how it affects the stake, a quote "
+    "found in an article (confirmed is false when none was), the articles, and "
+    "later reports of the same event. checked says how many articles and sources "
+    "were read in that time, and which sources never answered: say so when nothing "
+    "is listed. With near_misses, instead the articles that came close and were set "
+    "aside, each with the reason. Recorded by past runs; calls no model. " + UNTRUSTED
 )
 ASK_DESCRIPTION = (
     "Answer a question (at most 500 characters) from the stored articles alone: "
@@ -258,8 +270,23 @@ def trends_result(
     return trending.as_data(report)
 
 
+def impact_result(
+    config: dict[str, Any],
+    stake: str | None = None,
+    since_days: int = 90,
+    near_misses: bool = False,
+) -> dict[str, Any]:
+    """What the ``impact`` tool returns. Raises :class:`~.ask.AskError`."""
+    from datetime import timedelta
+
+    if not 1 <= since_days <= 3650:
+        raise asking.AskError("since_days must be from 1 to 3650.")
+    report = report_for(config, timedelta(days=since_days), stake or None, near_misses)
+    return as_data(report)
+
+
 def build_server(config: dict[str, Any]) -> Any:
-    """The MCP server for *config*, with its four read-only tools."""
+    """The MCP server for *config*, with its five read-only tools."""
     server_class, annotations, tool_error = _load_sdk()
     server = server_class(name="dailyscout", instructions=INSTRUCTIONS)
     read_only = annotations(
@@ -291,6 +318,12 @@ def build_server(config: dict[str, Any]) -> Any:
         limit: int = 15,
     ) -> dict[str, Any]:
         return guarded(trends_result, since_days, about, area, limit)
+
+    @server.tool(name="impact", description=IMPACT_DESCRIPTION, annotations=read_only)
+    def impact(
+        stake: str | None = None, since_days: int = 90, near_misses: bool = False
+    ) -> dict[str, Any]:
+        return guarded(impact_result, stake, since_days, near_misses)
 
     @server.tool(name="ask", description=ASK_DESCRIPTION, annotations=read_only)
     def ask(question: str) -> dict[str, Any]:

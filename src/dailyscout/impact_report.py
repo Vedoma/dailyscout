@@ -297,6 +297,62 @@ def markdown_article(article: NewsArticle | None, link: str) -> str:
     return f"{title} ({source})" if source else title
 
 
+def as_data(report: ImpactReport) -> dict[str, Any]:
+    """The report as data, for the MCP server's ``impact`` tool.
+
+    Every text on one line without control characters, and only ``http(s)``
+    links. Of a stake, its name alone.
+    """
+    return {
+        "since": _day(report.start),
+        "until": _day(report.end),
+        "stakes": [
+            {"stake": plain(name), "impacts": [_event_data(e) for e in found]}
+            for name, found in report.stakes
+        ],
+        "near_misses": None
+        if report.near_misses is None
+        else [
+            {
+                "date": _day(check.checked_at),
+                "stakes": [plain(name) for name in check.stakes],
+                "article": _article_data(check.article, check.link),
+                "reason": plain(check.reason) or None,
+            }
+            for check in report.near_misses
+        ],
+        "checked": plain(report.checked),
+    }
+
+
+def _event_data(event: Event) -> dict[str, Any]:
+    impact = event.impact
+    confirmed = bool(impact.confirmed and impact.quote)
+    return {
+        "date": _day(impact.found_at),
+        "level": impact.level,
+        "confirmed": confirmed,
+        "effect": plain(impact.effect),
+        "quote": plain(impact.quote) if confirmed else None,
+        "articles": [_article_data(a, a.link) for a in impact.articles],
+        "reported_again": [
+            {
+                "date": _day(later.found_at),
+                "articles": [_article_data(a, a.link) for a in later.articles],
+            }
+            for later in event.later
+        ],
+    }
+
+
+def _article_data(article: NewsArticle | None, link: str) -> dict[str, Any]:
+    return {
+        "title": (plain(article.title) if article else "") or "Untitled",
+        "source": (plain(article.source) if article else "") or None,
+        "link": plain(link) if is_web_link(link) else None,
+    }
+
+
 def main(
     since: timedelta,
     stake: str | None = None,
