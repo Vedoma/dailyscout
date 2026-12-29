@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.133 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.134 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -103,7 +103,7 @@ rather than after a full fetch.
 <!-- AMENDED: AMEND-2026-11-27-08 -->
 <!-- AMENDED: AMEND-2026-11-30-05, AMEND-2026-12-04-04, AMEND-2026-12-04-13 -->
 <!-- AMENDED: AMEND-2026-12-09-03 -->
-Group `dailyscout` with nine commands, one of them an alias and two of them groups of
+Group `dailyscout` with ten commands, one of them an alias and two of them groups of
 subcommands. Commands exit `0` on success and
 `1` on failure; Click itself exits `2` on a usage error (an unknown command or option).
 
@@ -135,6 +135,20 @@ subcommands. Commands exit `0` on success and
 - **`report`** — options `--config PATH`, `--since PERIOD` (default `30d`), `--with-text`
   (flag; AMEND-2026-12-04-08). Prints a Markdown
   period report from stored history to stdout. See §2.7.
+<!-- AMENDED: AMEND-2026-12-29-08 -->
+- **`impact`** — options `--stake NAME`, `--since PERIOD` (default `90d`, `report`'s syntax),
+  `--near-misses` (flag), `--format text|markdown` and `--config PATH`. Prints what has
+  affected the reader's stakes (ADR-0036, `impact_report.py`, `@AC-coverage-7`), from the store
+  alone: it needs no model key, contacts nothing and writes nothing. Impacts are grouped by
+  stake, those set first and in their order, then those once recorded, newest first in each:
+  the day, the level in words, the effect, the quote or that none was found, and every article
+  with its link. Later reports of an event are listed under it; one whose event is older than
+  the window stands on its own. `--near-misses` prints instead the articles set aside, each
+  with its stakes and the reason (`@AC-coverage-4`). Both end with the coverage statement for
+  the window (§2.6). A stake is named ignoring case, and may have ended or been removed; one
+  neither set nor recorded is an error naming those that are, exit 1. An empty window exits 0.
+  Nothing of a stake but its name is shown. Every text is escaped for the format, and only
+  `http(s)` links are printed (ADR-0019).
 <!-- AMENDED: AMEND-2026-12-04-04 -->
 - **`cost`** — options `--config PATH`, `--since PERIOD` (default `30d`, `report`'s syntax).
   Prints, as plain text, what the usage ledger holds for the window, costed at the prices
@@ -1844,6 +1858,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.134 | 2026-12-29 | AMEND-2026-12-29-08: (CHANGE-0018): §2.1 — `dailyscout impact`. |
 | 1.133 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §2.2, §2.6 — the coverage statement and the quiet note. |
 | 1.132 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §2.3 — sources report what answered. |
 | 1.131 | 2026-12-29 | AMEND-2026-12-29-05: (CHANGE-0018): §2.6 — an article is not scored twice. |

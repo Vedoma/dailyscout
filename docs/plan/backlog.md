@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.133 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.134 | **Last Updated:** 2026-12-29
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2637,14 +2637,14 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | TASK-114, TASK-121 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** What has affected this project is a question the store can answer for free.
 
 **Acceptance Criteria:**
-- [ ] `dailyscout impact` lists recorded impacts by stake with date, level, effect, quote and links, and ends with the coverage statement, per `@AC-coverage-7`; `--stake`, `--since` and `--format` work, and an ended or removed stake can still be named
-- [ ] `--near-misses` lists the articles set aside, each with its reason, per `@AC-coverage-4`
-- [ ] It calls no model and writes nothing; an unknown stake exits 1 and names the known ones
+- [x] `dailyscout impact` lists recorded impacts by stake with date, level, effect, quote and links, and ends with the coverage statement, per `@AC-coverage-7`; `--stake`, `--since` and `--format` work, and an ended or removed stake can still be named
+- [x] `--near-misses` lists the articles set aside, each with its reason, per `@AC-coverage-4`
+- [x] It calls no model and writes nothing; an unknown stake exits 1 and names the known ones
 
 **Do Not:** need a model key to run.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 5 |
+| To Do | 4 |
 | In Progress | 0 |
-| Done | 104 |
+| Done | 105 |
 | Blocked | 0 |

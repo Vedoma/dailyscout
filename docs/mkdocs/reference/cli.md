@@ -15,6 +15,7 @@ Commands:
   check     Validate a config file without running the pipeline.
   cost      Show what Daily Scout cost over a past period, at your prices.
   discover  Find the RSS or Atom feeds a page announces, as feed-file entries.
+  impact    Show what has affected your stakes, and what was checked.
   init      Scaffold a starter config.json in the current directory.
   kb        Build, ask and serve the knowledge base of what has been delivered.
   prices    Prices for the models you use, so each run states its cost.
@@ -158,6 +159,45 @@ silently understating the period. `m` means 30 days.
 `--with-text` adds each article's stored text below its summary, quoted and escaped, so you
 can read the post itself; see
 [Reading the full text later](../guides/sources.md#reading-the-full-text-later).
+
+## `dailyscout impact`
+
+Show what has affected your [stakes](configuration.md), from what past runs recorded. It calls
+no model, so it costs nothing and needs no key.
+
+```
+Usage: dailyscout impact [OPTIONS]
+
+Options:
+  --stake TEXT              Only this stake, by its name.
+  --since TEXT              How far back: 30d, 12w, 6m. Default 90d.
+  --near-misses             List the articles that seemed to concern a stake
+                            and were set aside.
+  --format [text|markdown]  Plain text (default), or Markdown to keep.
+  --config TEXT             Path to config file.
+```
+
+```
+What affected your stakes, 2026-10-01 to 2026-12-30
+
+Clinic app in Germany
+  2026-12-28  Direct impact: The app needs a certificate before it can launch.
+    “Clinic software now needs a certificate before it is sold.”
+    - Agency tightens rules for clinic software (Example News)
+      https://example.org/rules
+    Reported again on 2026-12-29:
+      - What the new certificate means (Example Journal)
+        https://example.org/certificate
+
+Checked since 1 October, 00:00 UTC: 9,412 new articles from 46 of 46 sources, in 2,160
+runs. 31 came close to a stake; to read them: dailyscout impact --near-misses.
+```
+
+A stake that has ended, or that you removed, can still be asked about with `--stake`.
+`--near-misses` shows each article that seemed to concern a stake and was judged not to affect
+it, with the reason. If one of them should have been reported, describe the stake more
+precisely: add what it depends on, or what would change your plan. A window without results
+exits `0`; a stake that was never set or recorded exits `1` and names those that were.
 
 ## `dailyscout discover`
 
