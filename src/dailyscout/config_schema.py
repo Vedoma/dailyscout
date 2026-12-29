@@ -50,8 +50,8 @@ class Field:
         return names
 
 
-#: The values of ``delivery_schedule`` (ADR-0025).
-SCHEDULES = ("daily", "weekly", "monthly")
+#: The values of ``delivery_schedule`` (ADR-0025); ``once-daily`` is ADR-0035's.
+SCHEDULES = ("daily", "once-daily", "weekly", "monthly")
 
 #: The values of ``kb_scope`` (ADR-0031).
 KB_SCOPES = ("delivered", "kept")
@@ -128,6 +128,8 @@ SCHEMA: dict[str, Field] = {
     "delivery_weekday": Field((str,), choices=WEEKDAYS),
     # 28 at most, so that every month has the day.
     "delivery_day": Field((int,), minimum=1, maximum=28),
+    # The hour, in UTC, of a once-daily delivery (ADR-0035).
+    "delivery_hour": Field((int,), minimum=0, maximum=23),
     "collect_max_per_run": Field((int,), minimum=1),
     # YouTube video analysis (ADR-0027); off by default, and no model is
     # assumed, because model names change faster than releases.

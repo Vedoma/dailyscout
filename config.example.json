@@ -72,10 +72,11 @@
   "youtube_video_analysis": false,
   "youtube_max_videos_per_run": 3,
 
-  "_delivery_schedule_comment": "When run delivers: daily (every run), weekly (on delivery_weekday) or monthly (on delivery_day, 1-28). Keep running Daily Scout every day: with weekly or monthly, each run collects up to collect_max_per_run relevant articles and the first run on or after the delivery day (00:00 UTC) sends the top_n_stories best of the period. Raise top_n_stories for a longer period.",
+  "_delivery_schedule_comment": "When run delivers: daily (every run), once-daily (one digest a day at delivery_hour, 0-23 UTC, however often it runs), weekly (on delivery_weekday) or monthly (on delivery_day, 1-28). Keep running Daily Scout every day or more often: with any but daily, each run collects up to collect_max_per_run relevant articles and the first run on or after the delivery day (00:00 UTC) sends the top_n_stories best of the period. Raise top_n_stories for a longer period.",
   "delivery_schedule": "daily",
   "delivery_weekday": "monday",
   "delivery_day": 1,
+  "delivery_hour": 0,
   "collect_max_per_run": 30,
   "_prices_comment": "Optional: your prices per million tokens, so each run states its cost. Daily Scout bundles none: look up your provider's current prices and key each model by its name as the log shows it. currency is a label only. Example: \"prices\": {\"currency\": \"USD\", \"models\": {\"claude-sonnet-5-6\": {\"input\": 2.0, \"output\": 10.0}}}. See dailyscout cost.",
   "_batch_sleep_comment": "Seconds to sleep between filter batches. Increase for free-tier APIs (e.g. 2.0 for Groq). Set to 0.0 for local Ollama.",

@@ -28,6 +28,7 @@ from .plugins import (
 from .profile import resolve_profile
 from .schedule import (
     daily_title,
+    due_time,
     is_due,
     is_scheduled,
     next_boundary,
@@ -126,7 +127,7 @@ def main(
         logger.error("%s", exc)
         return 1
 
-    # A weekly or monthly schedule keeps articles between runs; a store that
+    # Every schedule but daily keeps articles between runs; a store that
     # cannot would silently deliver nothing, so it is refused before fetching
     # (ADR-0025, @AC-schedule-10).
     # Keeping articles for the knowledge base needs a store that can keep them
@@ -399,7 +400,7 @@ def _collect_and_deliver(
     video_llm: LLMAdapter | None = None,
     watch: ImpactWatch | None = None,
 ) -> int:
-    """A weekly or monthly run: collect, then deliver if a delivery is due.
+    """A run on any schedule but daily: collect, then deliver if one is due.
 
     Every run collects what is new and relevant (``@AC-schedule-2``). The run
     that finds a delivery due delivers the period's best articles; the rest
@@ -464,7 +465,7 @@ def _collect_and_deliver(
         logger.info(
             "Next %s delivery is due on %s.",
             schedule_of(config),
-            next_boundary(config, now).strftime("%Y-%m-%d"),
+            due_time(config, next_boundary(config, now)),
         )
         _prune(store, config)
         store.close()
