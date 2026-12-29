@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.128 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.129 | **Last Updated:** 2026-12-29
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2524,15 +2524,15 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-116 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Only a confirmed direct impact interrupts, and only so many times a day.
 
 **Acceptance Criteria:**
-- [ ] One message carries a run's alerts, and only direct, confirmed, untold impacts that repeat nothing can be in it, per `@AC-alert-1` and `@AC-alert-2`
-- [ ] `alerts.max_per_day` holds over any 24 hours and 0 sends none, per `@AC-alert-3` and `@AC-alert-6`; what is held back opens the next digest
-- [ ] An impact is told once, a refused alert is sent again, `alerts.delivery_platform` is honoured, and an alert and a digest due at the same place are one message, per `@AC-alert-4`, `@AC-alert-5`, `@AC-alert-7` and `@AC-alert-11`
-- [ ] `run --dry-run` prints what would be an alert and what would wait, and sends and records nothing, per `@AC-alert-10`
+- [x] One message carries a run's alerts, and only direct, confirmed, untold impacts that repeat nothing can be in it, per `@AC-alert-1` and `@AC-alert-2`
+- [x] `alerts.max_per_day` holds over any 24 hours and 0 sends none, per `@AC-alert-3` and `@AC-alert-6`; what is held back opens the next digest
+- [x] An impact is told once, a refused alert is sent again, `alerts.delivery_platform` is honoured, and an alert and a digest due at the same place are one message, per `@AC-alert-4`, `@AC-alert-5`, `@AC-alert-7` and `@AC-alert-11`
+- [x] `run --dry-run` prints what would be an alert and what would wait, and sends and records nothing, per `@AC-alert-10`
 
 **Do Not:** record an alert before the destination has accepted it.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 10 |
+| To Do | 9 |
 | In Progress | 0 |
-| Done | 99 |
+| Done | 100 |
 | Blocked | 0 |
