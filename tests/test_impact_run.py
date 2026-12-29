@@ -53,7 +53,9 @@ class FakeLLM(LLMAdapter):
     def filter_and_categorize(self, articles, config):
         self.scored += articles
         self._record_usage("m", 1, 1)
-        passed = [a for a in articles if a.relevance_score >= 5]
+        passed = [
+            a for a in articles if a.relevance_score >= 5 and a.category != "Skip"
+        ]
         return sorted(passed, key=lambda a: -a.relevance_score)[
             : config["top_n_stories"]
         ]

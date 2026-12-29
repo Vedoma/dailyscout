@@ -35,6 +35,7 @@ from .schedule import (
     period_title,
     schedule_of,
 )
+from .scored import ScoredBefore
 from .sources.base import SourceAdapter
 from .stakes import resolve_stakes
 from .store.base import ArticleStore, StoreError
@@ -212,6 +213,8 @@ def _run(
     articles = [a for a in articles if not store.has_delivered(a.link)]
     if before != len(articles):
         logger.info("Skipping %d article(s) already delivered", before - len(articles))
+    scored = ScoredBefore(config, store)
+    articles = scored.drop(articles)
     if not articles:
         _judge_waiting(watch, config, llm, store, dry_run)
         return _without_stories(
@@ -241,6 +244,9 @@ def _run(
         filtered = llm.filter_and_categorize(articles, scoring)
         if watch is not None:
             _judge(watch, articles, dry_run)
+        if not dry_run:
+            scored.remember(articles)
+        if watch is not None:
             telling = watch.telling(articles)
             room = top_n + (config.get("collect_max_per_run", 30) if keeping else 0)
             filtered = telling.stories(filtered)[:room]
@@ -424,6 +430,8 @@ def _collect_and_deliver(
             "Skipping %d article(s) already collected or delivered",
             before - len(articles),
         )
+    scored = ScoredBefore(config, store)
+    articles = scored.drop(articles)
 
     if articles:
         # The adapters' top-N cut keeps the collection bound instead.
@@ -434,6 +442,8 @@ def _collect_and_deliver(
             filtered = llm.filter_and_categorize(articles, collecting)
             if watch is not None:
                 _judge(watch, articles, dry_run, due)
+            if not dry_run:
+                scored.remember(articles)
             _report_unscored(articles)
             if dry_run:
                 print(f"[dry-run] {len(filtered)} articles would be collected:")
