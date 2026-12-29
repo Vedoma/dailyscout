@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.131 |
+| **Spec Version** | 1.132 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
@@ -168,6 +168,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.129 | AMEND-2026-12-29-03 | 2026-12-29 | Vedoma | CHANGE-0018, eighth slice: alerts | TASK-117 |
 | 1.130 | AMEND-2026-12-29-04 | 2026-12-29 | Vedoma | CHANGE-0018, ninth slice: the `once-daily` schedule | TASK-118 |
 | 1.131 | AMEND-2026-12-29-05 | 2026-12-29 | Vedoma | CHANGE-0018, tenth slice: an article is not scored twice | TASK-119 |
+| 1.132 | AMEND-2026-12-29-06 | 2026-12-29 | Vedoma | CHANGE-0018, eleventh slice: sources report what answered | TASK-120 |
+
+### AMEND-2026-12-29-06
+
+- **Version bump:** 1.131 → 1.132
+- **Change:** CHANGE-0018, eleventh slice (ADR-0036, What a source reports). §2.3: what each source
+  reports after a fetch, and when it counts as having answered. api-contracts §3.1: `checks`.
+  Settled here: an X account left unread for lack of budget did not answer, and the reason kept
+  for a feed never holds its address.
+- **Affected tasks:** TASK-120
 
 ### AMEND-2026-12-29-05
 

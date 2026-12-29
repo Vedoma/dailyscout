@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.131 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.132 | **Last Updated:** 2026-12-29
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2592,13 +2592,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** A failed feed is one log line today, and a page that is not a feed is not even that.
 
 **Acceptance Criteria:**
-- [ ] `SourceAdapter.checks()` is non-abstract; `rss` reports each feed, `papers` each catalog, `x` each account, `hackernews` one, and a combined source joins its parts
-- [ ] A feed that raises or holds no entry did not answer, one with entries but none new did, and an adapter without `checks()` counts as one source, per `@AC-coverage-2`
+- [x] `SourceAdapter.checks()` is non-abstract; `rss` reports each feed, `papers` each catalog, `x` each account, `hackernews` one, and a combined source joins its parts
+- [x] A feed that raises or holds no entry did not answer, one with entries but none new did, and an adapter without `checks()` counts as one source, per `@AC-coverage-2`
 
 **Do Not:** change which articles a source returns.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 7 |
+| To Do | 6 |
 | In Progress | 0 |
-| Done | 102 |
+| Done | 103 |
 | Blocked | 0 |
