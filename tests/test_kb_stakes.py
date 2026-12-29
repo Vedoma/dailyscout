@@ -87,7 +87,7 @@ class TestPages:
             "    - [Report 2](https://example.org/2) (Example News)\n"
         ) in page
         assert page.index("Fee") < page.index("Rule")
-        assert "[Report 3](https://example.org/3) (Example News), reported again on" in page
+        assert "[Report 3](https://example.org/3) (Example News), also reported on" in page
 
     def test_the_index_lists_them_first(self, setup) -> None:
         _record(setup, _impact("Clinic app", "Rule", _art(1)))

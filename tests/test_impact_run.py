@@ -254,7 +254,7 @@ class TestNotJudged:
         def broken(articles):
             raise RuntimeError("provider down")
 
-        assert h.run([_article(1)], broken) == 0
+        assert h.run([_article(1)], broken) == 1  # but the run says so
         h.delivery.deliver.assert_called_once()
         assert h.outcomes() == {"https://ex.com/1": "pending"}
         assert "left for the next run" in caplog.text

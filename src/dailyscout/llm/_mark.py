@@ -33,7 +33,7 @@ _INSTRUCTIONS = (
     "indirectly. Cast a wide net: when in doubt, include the stake, because each "
     "article you name is checked afterwards. Return an empty list when none "
     "applies. This is separate from the score: never raise or lower a score, or "
-    "change a category, because of a stake."
+    "change a category, because of a stake, and never mention one in the reasoning."
 )
 
 

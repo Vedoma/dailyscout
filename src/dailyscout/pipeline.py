@@ -28,6 +28,7 @@ from .plugins import (
     create_store,
 )
 from .profile import resolve_profile
+from .safe_text import plain
 from .schedule import (
     daily_title,
     due_time,
@@ -220,6 +221,8 @@ def _run(
         logger.info("Skipping %d article(s) already delivered", before - len(articles))
     scored = ScoredBefore(config, store)
     articles = scored.drop(articles)
+    if watch is not None:
+        watch.seen = scored.seen
     if not articles:
         _judge_waiting(watch, config, llm, store, dry_run)
         return _without_stories(
@@ -261,7 +264,7 @@ def _run(
         if dry_run and filtered:
             print(f"[dry-run] {len(filtered)} articles passed filtering:")
             for article in filtered:
-                print(f"  [{article.category}] {article.title}")
+                print(f"  [{plain(article.category)}] {plain(article.title)}")
             if keeping:
                 print(
                     f"[dry-run] {len(kept)} more would be kept for the knowledge base."
@@ -281,7 +284,7 @@ def _run(
     if not filtered:
         reason = "No relevant articles after filtering."
         if _report_unscored(articles):
-            reason = "No article could be judged."
+            reason = "No article could be scored."
         return _without_stories(reason, watch, delivery, store, config, telling)
     # Past this point dry_run is False, so delivery was assigned above.
     if delivery is None:  # pragma: no cover — unreachable; narrows type for mypy
@@ -471,6 +474,8 @@ def _collect_and_deliver(
         )
     scored = ScoredBefore(config, store)
     articles = scored.drop(articles)
+    if watch is not None:
+        watch.seen = scored.seen
 
     if articles:
         # The adapters' top-N cut keeps the collection bound instead.
@@ -487,8 +492,11 @@ def _collect_and_deliver(
             if dry_run:
                 print(f"[dry-run] {len(filtered)} articles would be collected:")
                 for article in filtered:
-                    print(f"  [{article.category}] {article.title}")
+                    print(f"  [{plain(article.category)}] {plain(article.title)}")
                 return 0
+            if watch is not None:
+                # Already told, so it is no story and needs no summary.
+                filtered = watch.untold_articles(filtered)
             if filtered:
                 _add_text(filtered, config, video_llm, watch)
                 summarized = llm.generate_summaries(filtered, config)
@@ -610,7 +618,7 @@ def _judge(
     """
     found = watch.judge(articles, datetime.now(timezone.utc), record=not dry_run)
     if watch.look is not None:
-        if not watch.look.saw(articles, found):
+        if not watch.look.saw(articles, found, watch.seen):
             watch.failed = True
         if why := watch.look.blind:
             logger.error("Daily Scout could not check your stakes: %s.", why)
@@ -622,7 +630,7 @@ def _judge(
     print(f"[dry-run] {len(found.impacts)} impact(s) on your stakes:")
     for impact in found.impacts:
         level = impact.level if impact.confirmed else f"{impact.level}, unconfirmed"
-        print(f"  [{level}] {impact.stake}: {impact.effect}")
+        print(f"  [{level}] {plain(impact.stake)}: {plain(impact.effect)}")
     # "0 impacts" must not read as "nothing affects you" when it was not judged.
     if left := found.unjudged + found.over_limit:
         print(f"  {left} marked article(s) were not judged.")

@@ -101,30 +101,33 @@ def format_prompt(question: str, stakes: Sequence[Stake] = ()) -> str:
     )
 
 
-def apply_plan(raw: Any) -> QuestionPlan:
-    """Validate the model's plan field by field; anything invalid is dropped and logged."""
+def apply_plan(raw: Any, private: bool = False) -> QuestionPlan:
+    """Validate the model's plan field by field; anything invalid is dropped and logged.
+
+    With *private*, when the prompt described a stake, without what it held.
+    """
     plan = QuestionPlan()
     if not isinstance(raw, dict):
-        _ignore("plan", raw, "not an object")
+        _ignore("plan", raw, "not an object", private)
         return plan
     terms = raw.get("terms")
     seen: set[str] = set()
     for term in terms if isinstance(terms, list) else []:
         text = " ".join(term.split()) if isinstance(term, str) else ""
         if not 0 < len(text) <= MAX_TERM:
-            _ignore("plan", term, "search term missing or too long")
+            _ignore("plan", term, "search term missing or too long", private)
             continue
         if text.casefold() in seen:
             continue
         if len(plan.terms) == MAX_TERMS:
-            _ignore("plan", term, f"more than {MAX_TERMS} search terms")
+            _ignore("plan", term, f"more than {MAX_TERMS} search terms", private)
             continue
         seen.add(text.casefold())
         plan.terms.append(text)
     areas = raw.get("areas")
     for area in areas if isinstance(areas, list) else []:
         if area not in AREAS:
-            _ignore("plan", area, "not one of the areas")
+            _ignore("plan", area, "not one of the areas", private)
         elif area not in plan.areas:
             plan.areas.append(area)
     focus = raw.get("focus_area")
@@ -132,7 +135,7 @@ def apply_plan(raw: Any) -> QuestionPlan:
         if focus in AREAS:
             plan.focus_area = focus
         else:
-            _ignore("plan", focus, "focus area not one of the areas")
+            _ignore("plan", focus, "focus area not one of the areas", private)
     days = raw.get("since_days")
     if days not in (None, 0):
         if (
@@ -142,7 +145,12 @@ def apply_plan(raw: Any) -> QuestionPlan:
         ):
             plan.since_days = days
         else:
-            _ignore("plan", days, f"since_days not a whole number from 1 to {MAX_DAYS}")
+            _ignore(
+                "plan",
+                days,
+                f"since_days not a whole number from 1 to {MAX_DAYS}",
+                private,
+            )
     plan.wants_suggestions = raw.get("wants_suggestions") is True
     return plan
 
@@ -176,7 +184,7 @@ def plan_with(
     tool_input = parse(response)
     if not tool_input:
         raise RuntimeError("The model's response carried no plan.")
-    plan = apply_plan(tool_input)
+    plan = apply_plan(tool_input, private=bool(stakes))
     logger.info(
         "Planned the search: %d term(s), areas %s%s%s",
         len(plan.terms),

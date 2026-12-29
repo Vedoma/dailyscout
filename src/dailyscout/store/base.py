@@ -374,7 +374,7 @@ class ArticleStore(ABC):
         """Record that the reader was told of ``ids``, by ``alert`` or ``digest``.
 
         ``articles`` are recorded as delivered in the same transaction, so no
-        digest repeats them. The delivery log is untouched: an alert does not
+        digest repeats them; one delivered before keeps its record. The delivery log is untouched: an alert does not
         make a scheduled digest any less due.
         """
         raise self._impact_unsupported()

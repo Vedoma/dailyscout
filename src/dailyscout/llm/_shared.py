@@ -249,7 +249,15 @@ def _score(raw: Any) -> int | None:
     return round(raw)
 
 
-def _ignore(kind: str, entry: Any, reason: str) -> None:
+def _ignore(kind: str, entry: Any, reason: str, private: bool = False) -> None:
+    """Log that part of an answer is not used.
+
+    With *private*, not what it held: once a prompt describes the reader's
+    stakes, any part of the answer may repeat them, and a log may be public.
+    """
+    if private:
+        logger.warning("Ignored part of the model's %s (%s)", kind, reason)
+        return
     # repr() keeps model-controlled text on one line; the cap keeps it short.
     logger.warning(
         "Ignored part of the model's %s (%s): %s", kind, reason, repr(entry)[:200]
@@ -270,7 +278,7 @@ def _marks(entry: dict[str, Any], stakes: Sequence[Stake]) -> list[str]:
     for number in raw:
         index = _article_index(number, len(stakes))
         if index is None:
-            _ignore("stakes", number, "no such stake")
+            _ignore("stakes", number, "no such stake", private=True)
         else:
             marked.add(index)
     return [stakes[index].name for index in sorted(marked)]
@@ -308,27 +316,28 @@ def apply_scores_to_batch(
     """
     passed: list[NewsArticle] = []
     seen: set[int] = set()
+    private = bool(stakes)
     for entry in results:
         if not isinstance(entry, dict):
-            _ignore("score", entry, "not an object")
+            _ignore("score", entry, "not an object", private)
             continue
         idx = _article_index(entry.get("article_number"), len(batch))
         if idx is None:
-            _ignore("score", entry, "no such article")
+            _ignore("score", entry, "no such article", private)
             continue
         if idx in seen:
-            _ignore("score", entry, "article already scored")
+            _ignore("score", entry, "article already scored", private)
             continue
         seen.add(idx)
         if stakes:
             batch[idx].stakes = _marks(entry, stakes)
         score = _score(entry.get("score"))
         if score is None:
-            _ignore("score", entry, "score not a number from 0 to 10")
+            _ignore("score", entry, "score not a number from 0 to 10", private)
             continue
         category = entry.get("category")
         if not isinstance(category, str):
-            _ignore("score", entry, "category not text")
+            _ignore("score", entry, "category not text", private)
             continue
         reasoning = entry.get("reasoning")
 

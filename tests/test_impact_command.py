@@ -100,7 +100,7 @@ class TestImpacts:
         out = world.ask()
         assert out.count("The rule changed") == 2  # its effect and its quote, once each
         assert (
-            f"    Reported again on {NOW - 3 * DAY:%Y-%m-%d}:\n      - Title 2" in out
+            f"    Also reported on {NOW - 3 * DAY:%Y-%m-%d}:\n      - Title 2" in out
         )
 
     def test_one_whose_event_is_older_than_the_window_stands_alone(self, world) -> None:
@@ -116,7 +116,7 @@ class TestImpacts:
         old = _impact("a", id=1, found_at=NOW - 3 * DAY)
         mid = _impact("b", id=2, found_at=NOW - 2 * DAY)
         rep = _impact("a", id=3, found_at=NOW - DAY, repeats=1)
-        assert [(e.impact.id, [r.id for r in e.later]) for e in events([rep, mid, old])] == [
+        assert [(e.impact.id, [r.id for r in e.others]) for e in events([rep, mid, old])] == [
             (2, []),
             (1, [3]),
         ]

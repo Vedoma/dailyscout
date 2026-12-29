@@ -14,6 +14,7 @@ import logging
 import re
 import time
 from collections.abc import Callable, Sequence
+from html import unescape
 from typing import Any
 
 from ..helpers import _call_with_retry
@@ -62,8 +63,8 @@ IMPACT_SYSTEM = (
     "copied word for word from one of those articles. Never paraphrase, translate or "
     "shorten it: it is checked against the article, and an altered one counts as no "
     "evidence;\n"
-    "- repeats: the number of the earlier event this adds nothing to, or 0. An event "
-    "that was possible and has now happened is new: use 0.\n\n"
+    "- repeats: the number of the earlier event this is about, also when that was only "
+    "possible and has now happened, or 0 for a new event.\n\n"
     "For every article that is part of no impact, add one entry to set_aside with its "
     f"number and the reason, in at most {MAX_REASON} characters.\n\n"
     + UNTRUSTED_NOTICE
@@ -261,7 +262,9 @@ def _checked(
     articles = [batch[index] for index in indexes]
     impact = Impact(stakes[stake].name, level, effect, articles)
     for article in articles:
-        if passage := find_quote(quote, article):
+        # The prompt escapes &, < and >, and a model may copy them that way.
+        passage = find_quote(quote, article) or find_quote(unescape(quote), article)
+        if passage:
             impact.quote, impact.confirmed = passage, True
             # The article quoted comes first, so its link follows the quote.
             impact.articles = [article, *(a for a in articles if a is not article)]
@@ -280,7 +283,7 @@ def _merge(new: Impact, old: Impact) -> None:
     """Join *new* into *old*, found earlier in this run, keeping the stronger."""
     if (new.level == "direct", new.confirmed) > (old.level == "direct", old.confirmed):
         if _is_escalation(new, old):
-            old.repeats = None
+            old.replaces, old.repeats = old.repeats, None
         old.level, old.effect = new.level, new.effect
         old.quote, old.confirmed = new.quote, new.confirmed
         new.articles, old.articles = old.articles, new.articles
@@ -329,7 +332,9 @@ def apply_impacts(
         elif old.id is None:  # found by an earlier batch of this run: one event
             _merge(impact, old)
         else:
-            if not _is_escalation(impact, old):
+            if _is_escalation(impact, old):
+                impact.replaces = old.repeats or old.id
+            else:
                 impact.repeats = old.repeats or old.id
             added.append(impact)
 

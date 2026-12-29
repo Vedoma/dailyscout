@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Any
 from .delivery.base import DeliveryAdapter
 from .helpers import error_name
 from .models import Briefing, NewsArticle
+from .safe_text import plain
 from .schedule import alert_title
 from .store.base import ArticleStore, StoreError
 
@@ -133,7 +134,7 @@ class Alerts:
             f"now, as an alert to {self._platform}."
         )
         for impact in telling.impacts:
-            print(f"  {impact.stake}: {impact.effect}")
+            print(f"  {plain(impact.stake)}: {plain(impact.effect)}")
         if telling.waiting:
             print(
                 f"  {telling.waiting} more would wait: at most {self._limit} "

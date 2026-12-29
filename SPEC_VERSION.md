@@ -10,9 +10,9 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.137 |
+| **Spec Version** | 1.138 |
 | **Status** | Draft |
-| **Last Updated** | 2026-12-29 |
+| **Last Updated** | 2026-12-30 |
 | **Spec Owner** | Vedoma |
 
 ---
@@ -174,6 +174,19 @@ change folds its delta into the spec and records the amendment here:
 | 1.135 | AMEND-2026-12-29-09 | 2026-12-29 | Vedoma | CHANGE-0018, fourteenth slice: stakes in the knowledge base | TASK-123 |
 | 1.136 | AMEND-2026-12-29-10 | 2026-12-29 | Vedoma | CHANGE-0018, fifteenth slice: the MCP `impact` tool | TASK-124 |
 | 1.137 | AMEND-2026-12-29-11 | 2026-12-29 | Vedoma | CHANGE-0018, sixteenth slice: measuring impact judgements | TASK-125 |
+| 1.138 | AMEND-2026-12-30-01 | 2026-12-30 | Vedoma | Impacts, alerts and the statement corrected after a review of M13 (#632) | — |
+
+### AMEND-2026-12-30-01
+
+- **Version bump:** 1.137 → 1.138
+- **Change:** An independent review before the release found 12 defects (#632). §2.4: a direct
+  impact that a possible one foretold is linked to it, a quote may be copied with the prompt's
+  escapes, and no rejected answer is logged in a call that describes stakes. §2.5: at most 10
+  reports are listed under an impact. §2.6: what is recorded of an article told, how a period in
+  which nothing could be judged is reported, and figures that count an article once. §2.3: the
+  names of catalogs read for several disciplines. api-contracts §1 names the MCP field
+  `other_reports`; data-model §1 `replaces`.
+- **Affected tasks:** —
 
 ### AMEND-2026-12-29-11
 

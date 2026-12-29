@@ -12,6 +12,8 @@ is counted here; none is written by a model.
 from __future__ import annotations
 
 import logging
+from collections import Counter
+from collections.abc import Set as AbstractSet
 from datetime import date, datetime, timedelta, timezone
 from typing import TYPE_CHECKING
 
@@ -54,17 +56,24 @@ class Look:
         self.this.sources = checks
         self.this.articles_read = len(articles)
 
-    def saw(self, new: list[NewsArticle], found: "Findings") -> bool:
-        """Count what became of the *new* articles, and keep the record.
+    def saw(
+        self,
+        tried: list[NewsArticle],
+        found: "Findings",
+        seen: AbstractSet[str] = frozenset(),
+    ) -> bool:
+        """Count what became of the articles *tried*, and keep the record.
 
-        Returns ``False`` when it could not be kept.
+        *seen* are the links an earlier run had tried too. Returns ``False`` when
+        the record could not be kept.
         """
         this = self.this
-        this.articles_new = len(new)
-        this.articles_scored = sum(1 for a in new if a.category is not None)
-        this.articles_unscored = this.articles_new - this.articles_scored
+        new = [a for a in tried if a.link not in seen]
+        this.articles_new, this.articles_tried = len(new), len(tried)
+        this.articles_scored = sum(1 for a in tried if a.category is not None)
+        this.articles_unscored = sum(1 for a in new if a.category is None)
         this.marked, this.judged = found.marked, found.judged
-        this.over_limit, this.unjudged = found.over_limit, found.unjudged
+        this.over_limit, this.unjudged = found.newly_over, found.newly_unjudged
         this.near_misses = found.near_misses
         this.direct = sum(1 for i in found.impacts if i.level == "direct")
         this.possible = len(found.impacts) - this.direct
@@ -111,6 +120,11 @@ class Look:
                 f"Nothing else to report. You were alerted to {_count(told, 'impact')} "
                 "since the last digest."
             )
+        elif any(_left(runs)):
+            text = (
+                "Nothing affected your stakes in what could be judged, and there is "
+                "no other news for you."
+            )
         else:
             text = "Nothing affected your stakes, and there is no other news for you."
         heading = f"Daily Scout: nothing new — {when}"
@@ -138,13 +152,28 @@ class Look:
         return runs, runs[0].at if earlier else None
 
 
-def _answered(runs: list[Coverage]) -> dict[str, bool]:
-    """Each source asked, and whether it answered in any of *runs*."""
-    answered: dict[str, bool] = {}
+def _answered(runs: list[Coverage]) -> dict[tuple[str, int], bool]:
+    """Each source asked, and whether it answered in any of *runs*.
+
+    Two sources may share a name, so each is known by it and by its place among
+    those of the same name, which the configuration keeps from run to run.
+    """
+    answered: dict[tuple[str, int], bool] = {}
     for run in runs:
+        namesakes: Counter[str] = Counter()
         for source in run.sources:
-            answered[source.name] = answered.get(source.name, False) or source.answered
+            key = (source.name, namesakes[source.name])
+            namesakes[source.name] += 1
+            answered[key] = answered.get(key, False) or source.answered
     return answered
+
+
+def _left(runs: list[Coverage]) -> tuple[int, int]:
+    """How many articles could not be scored, and how many not judged."""
+    return (
+        sum(r.articles_unscored for r in runs),
+        sum(r.over_limit + r.unjudged for r in runs),
+    )
 
 
 def _blind(runs: list[Coverage]) -> str | None:
@@ -154,9 +183,18 @@ def _blind(runs: list[Coverage]) -> str | None:
         if len(answered) == 1:
             return "its only source did not answer"
         return f"none of its {len(answered)} sources answered"
-    new = sum(run.articles_new for run in runs)
-    if new and not sum(run.articles_scored for run in runs):
-        return f"the model could not score any of {_count(new, 'new article')}"
+    if any(r.articles_tried for r in runs) and not any(r.articles_scored for r in runs):
+        count = sum(r.articles_new for r in runs) or runs[-1].articles_tried
+        if count == 1:
+            return "the model could not score the only new article"
+        return f"the model could not score any of {count:,} new articles"
+    if any(r.marked for r in runs) and not any(r.judged for r in runs):
+        count = sum(r.over_limit + r.unjudged for r in runs) or runs[-1].marked
+        if count == 1:
+            return "the model could not judge the one article that may concern them"
+        return (
+            f"the model could not judge any of {count:,} articles that may concern them"
+        )
     return None
 
 
@@ -185,8 +223,7 @@ def _statement(runs: list[Coverage], since: datetime | None, hint: bool = True) 
     if near := sum(r.near_misses for r in runs):
         how = "; to read them: dailyscout impact --near-misses" if hint else ""
         said.append(f"{near:,} came close to a stake{how}.")
-    unscored = sum(r.articles_unscored for r in runs)
-    unjudged = sum(r.over_limit + r.unjudged for r in runs)
+    unscored, unjudged = _left(runs)
     left = [
         f"{n:,} could not be {what}"
         for n, what in ((unscored, "scored"), (unjudged, "judged for your stakes"))
@@ -194,7 +231,7 @@ def _statement(runs: list[Coverage], since: datetime | None, hint: bool = True) 
     ]
     if left:
         said.append(f"{' and '.join(left)} by the run that read them.")
-    if silent := [name for name, ever in answered.items() if not ever]:
+    if silent := [name for (name, _), ever in answered.items() if not ever]:
         named = ", ".join(" ".join(n.split())[:MAX_NAME] for n in silent[:MAX_NAMED])
         more = len(silent) - MAX_NAMED
         said.append(

@@ -21,9 +21,9 @@ import click
 
 from .config import ConfigError, load_config
 from .coverage import checked_between
-from .kb.ask import AskError, open_store, plain
+from .kb.ask import AskError, open_store
 from .models import Impact, ImpactCheck, NewsArticle
-from .safe_text import is_web_link, markdown_link, markdown_text
+from .safe_text import is_web_link, markdown_link, markdown_text, plain
 from .stakes import all_stake_names
 from .store.base import ArticleStore
 
@@ -35,10 +35,10 @@ NO_QUOTE = "No sentence in the articles was found to support this."
 
 @dataclass(frozen=True)
 class Event:
-    """One impact, and the later reports of the same event, oldest first."""
+    """One impact, and the other reports of the same event, oldest first."""
 
     impact: Impact
-    later: tuple[Impact, ...] = ()
+    others: tuple[Impact, ...] = ()
 
 
 @dataclass
@@ -62,18 +62,22 @@ class ImpactReport:
 
 
 def events(impacts: list[Impact]) -> list[Event]:
-    """*impacts* as events, newest first, each with its later reports.
+    """*impacts* as events, newest first, each with its other reports.
 
-    A later report whose event is not among *impacts*, because it is older, is
-    shown on its own.
+    An event is led by its own impact, which a report from when it was only
+    possible may precede. A report whose event is not among *impacts*, because
+    that is older, is shown on its own.
     """
     oldest_first = sorted(impacts, key=lambda i: i.found_at or ALWAYS)
     grouped: dict[object, list[Impact]] = {}
     for impact in oldest_first:
         root = impact.repeats if impact.repeats is not None else impact.id
         grouped.setdefault(root if root is not None else id(impact), []).append(impact)
-    found = [Event(first, tuple(rest)) for first, *rest in grouped.values()]
-    return found[::-1]
+    found = []
+    for event, reports in grouped.items():
+        lead = next((i for i in reports if i.id == event), reports[0])
+        found.append(Event(lead, tuple(i for i in reports if i is not lead)))
+    return sorted(found, key=lambda e: e.impact.found_at or ALWAYS, reverse=True)
 
 
 def report_for(
@@ -219,8 +223,8 @@ def render_text(report: ImpactReport) -> str:
             ]
             for article in impact.articles:
                 lines += _text_article(article, article.link, "    ")
-            for later in event.later:
-                lines.append(f"    Reported again on {_day(later.found_at)}:")
+            for later in event.others:
+                lines.append(f"    Also reported on {_day(later.found_at)}:")
                 for article in later.articles:
                     lines += _text_article(article, article.link, "      ")
     return "\n".join([*lines, "", plain(report.checked)]) + "\n"
@@ -278,9 +282,9 @@ def markdown_events(found: list[Event]) -> list[str]:
             f"  {markdown_text(_quote(impact))}",
         ]
         lines += [f"    - {markdown_article(a, a.link)}" for a in impact.articles]
-        for later in event.later:
+        for later in event.others:
             lines += [
-                f"    - {markdown_article(a, a.link)}, reported again on "
+                f"    - {markdown_article(a, a.link)}, also reported on "
                 f"{_day(later.found_at)}"
                 for a in later.articles
             ]
@@ -335,12 +339,12 @@ def _event_data(event: Event) -> dict[str, Any]:
         "effect": plain(impact.effect),
         "quote": plain(impact.quote) if confirmed else None,
         "articles": [_article_data(a, a.link) for a in impact.articles],
-        "reported_again": [
+        "other_reports": [
             {
                 "date": _day(later.found_at),
                 "articles": [_article_data(a, a.link) for a in later.articles],
             }
-            for later in event.later
+            for later in event.others
         ],
     }
 

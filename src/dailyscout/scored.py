@@ -25,12 +25,23 @@ from .store.base import ArticleStore, StoreError
 
 logger = logging.getLogger(__name__)
 
+#: Kept in place of a fingerprint for an article that will be scored again: one
+#: the model did not score or judge, or that had no room. So the statement of
+#: what was checked counts it once (ADR-0036).
+SEEN = "seen"
+
 
 class ScoredBefore:
-    """What earlier runs scored as irrelevant, judged by the same things."""
+    """What earlier runs scored as irrelevant, judged by the same things.
+
+    Attributes:
+        seen: Which of the articles left by :meth:`drop` an earlier run had too.
+    """
 
     def __init__(self, config: dict[str, Any], store: ArticleStore) -> None:
-        self._active = bool(config.get("stakes")) or schedule_of(config) == "once-daily"
+        self.seen: set[str] = set()
+        self._stakes = bool(config.get("stakes"))
+        self._active = self._stakes or schedule_of(config) == "once-daily"
         self._minimum: int = config.get("min_relevance_score", 5)
         self._fingerprint = fingerprint(config)
         self._store = store
@@ -46,6 +57,8 @@ class ScoredBefore:
                 "Skipping %d article(s) already scored as irrelevant",
                 len(articles) - len(left),
             )
+        if self._stakes:
+            self.seen = self._store.scored_links([a.link for a in left], SEEN)
         return left
 
     def remember(self, articles: list[NewsArticle]) -> None:
@@ -66,10 +79,12 @@ class ScoredBefore:
         marked = [a.link for a in irrelevant if a.stakes]
         judged = self._store.judged_links(marked) if marked else set()
         links = [a.link for a in irrelevant if not a.stakes or a.link in judged]
-        if not links:
-            return
+        others = [a.link for a in articles if a.link not in links]
         try:
-            self._store.remember_scored(links, self._fingerprint)
+            if links:
+                self._store.remember_scored(links, self._fingerprint)
+            if self._stakes and others:
+                self._store.remember_scored(others, SEEN)
         except StoreError as exc:
             logger.warning("%s", exc)
 

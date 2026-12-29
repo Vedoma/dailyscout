@@ -52,7 +52,7 @@ def test_it_returns_the_impacts_and_what_was_checked(config) -> None:
         "effect": "It needs a permit.",
         "quote": "A quote.",
         "articles": [{"title": "Rules[31m tighten", "source": "Wire", "link": None}],
-        "reported_again": [
+        "other_reports": [
             {
                 "date": f"{NOW - DAY:%Y-%m-%d}",
                 "articles": [
