@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.70 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.71 | **Status:** Draft | **Last Updated:** 2026-12-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -329,6 +329,9 @@ and `XSource`, the one paid source (ADR-0028).
 def usage(self) -> dict[str, int]: ...
 def set_budget(self, remaining: float | None, prices: dict[str, float]) -> None: ...
 def parts(self, name: str) -> list[tuple[str, SourceAdapter]]: ...
+
+# Not abstract (ADR-0036); raises NotImplementedError unless overridden.
+def checks(self) -> list[SourceCheck]: ...
 ```
 
 <!-- AMENDED: AMEND-2026-12-04-16 -->
@@ -337,6 +340,8 @@ by default nothing. `set_budget` is called before `fetch` with what is left of t
 monthly budget (`None` without one) and its prices per unit; by default it is ignored, and a
 paid source must not spend past it. `parts` returns the adapter's configured sources by
 name: itself under the given name, or a `CombinedSource`'s listed parts.
+<!-- AMENDED: AMEND-2026-12-29-06 --> `checks` returns one `SourceCheck(name, answered, articles, problem)` for each
+feed, account or catalog the last `fetch` asked (technical-spec §2.3).
 
 ### 3.2 `LLMAdapter`
 
@@ -713,6 +718,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.71 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §3.1 — `checks`. |
 | 1.70 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2 — `once-daily` and `delivery_hour`. |
 | 1.69 | 2026-12-29 | AMEND-2026-12-29-03: (CHANGE-0018): §1 — what a dry run says of impacts and alerts; §2 — `alerts`. |
 | 1.68 | 2026-12-29 | AMEND-2026-12-29-02: §5 — the package version is 0.8.3. |

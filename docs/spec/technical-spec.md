@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.131 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.132 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -607,6 +607,23 @@ final line says `Papers: <kept> kept of <read> read; <n> left out by papers.max_
 than 200, an answer that is not a feed or not Crossref's) is logged at ERROR, `Papers:
 <catalog> failed (<reason>); it contributes nothing this run.`, and the others still run
 (`@AC-paper-9`). Nothing is kept between runs.
+
+<!-- AMENDED: AMEND-2026-12-29-06 -->
+**What answered** (ADR-0036). `SourceAdapter.checks()` says, for the last fetch, what was asked
+and whether it answered: a list of `SourceCheck(name, answered, articles, problem)`.
+
+| Source | One check per | It did not answer when |
+|---|---|---|
+| `rss` | feed | it could not be read, or its answer held no entry at all, as a page that is no longer a feed does; the latter is now also logged |
+| `papers` | catalog | it failed |
+| `x` | account | a request was refused, which ends X's part, or the budget or bound left it unread |
+| `hackernews` | search | it failed |
+
+An answer with nothing new is an answer. A combined source joins its parts' checks, and a part
+that raised did not answer. An adapter that does not implement `checks()` counts as one source
+under its configured name, which answered if its fetch returned (`source_checks`). `problem`
+says why in a few words and never holds an address, because a feed's can be a secret. Which
+articles a source returns does not change.
 
 ### 2.4 LLM adapters (`llm/`)
 
@@ -1793,6 +1810,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.132 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §2.3 — sources report what answered. |
 | 1.131 | 2026-12-29 | AMEND-2026-12-29-05: (CHANGE-0018): §2.6 — an article is not scored twice. |
 | 1.130 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2.2, §2.6 — the `once-daily` schedule. |
 | 1.129 | 2026-12-29 | AMEND-2026-12-29-03: (CHANGE-0018): §2.2, §2.6 — alerts. |

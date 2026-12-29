@@ -10,8 +10,8 @@ list, so ``pipeline.py`` still holds a single :class:`SourceAdapter`.
 import logging
 from typing import Any
 
-from ..models import NewsArticle
-from .base import SourceAdapter
+from ..models import NewsArticle, SourceCheck
+from .base import SourceAdapter, source_checks
 
 logger = logging.getLogger(__name__)
 
@@ -32,10 +32,15 @@ class CombinedSource(SourceAdapter):
                 constructed adapter.
         """
         self._sources = sources
+        self._checks: list[SourceCheck] = []
 
     def parts(self, name: str) -> list[tuple[str, SourceAdapter]]:
         """Each listed source with its configured name, in list order."""
         return list(self._sources)
+
+    def checks(self) -> list[SourceCheck]:
+        """Every source's checks, in list order; one that raised did not answer."""
+        return list(self._checks)
 
     def fetch(self, config: dict[str, Any]) -> list[NewsArticle]:
         """Fetch from every source and merge the results.
@@ -46,6 +51,7 @@ class CombinedSource(SourceAdapter):
         Returns:
             Each story once, in list order. Empty when no source contributed.
         """
+        self._checks = []
         merged: list[NewsArticle] = []
         seen_links: set[str] = set()
         seen_titles: set[str] = set()
@@ -54,7 +60,9 @@ class CombinedSource(SourceAdapter):
                 articles = source.fetch(config)
             except Exception as exc:
                 logger.error("Source %r failed and was skipped: %s", name, exc)
+                self._checks += source_checks(name, source, [], exc)
                 continue
+            self._checks += source_checks(name, source, articles)
             kept = 0
             for article in articles:
                 title = article.title.lower().strip()
