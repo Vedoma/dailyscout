@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.132 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.133 | **Last Updated:** 2026-12-29
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2614,14 +2614,14 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | L |
 | **Blocked By** | TASK-116, TASK-118, TASK-120 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Silence must mean that Daily Scout looked, and say what it looked at.
 
 **Acceptance Criteria:**
-- [ ] Each run with stakes stores its coverage, and every digest ends with a statement counted by code over the runs since the last one, naming sources that never answered and what was left out, per `@AC-coverage-2`, `@AC-coverage-4` and `@AC-coverage-5`
-- [ ] A due and empty digest sends a quiet note unless `quiet_note` is false, per `@AC-coverage-1`; when no source answered or nothing could be scored, the note says it could not check and the run exits 1, per `@AC-coverage-3`
-- [ ] A run that looked and found nothing exits 0 with stakes, per `@AC-coverage-6`, and exit codes without stakes are unchanged
+- [x] Each run with stakes stores its coverage, and every digest ends with a statement counted by code over the runs since the last one, naming sources that never answered and what was left out, per `@AC-coverage-2`, `@AC-coverage-4` and `@AC-coverage-5`
+- [x] A due and empty digest sends a quiet note unless `quiet_note` is false, per `@AC-coverage-1`; when no source answered or nothing could be scored, the note says it could not check and the run exits 1, per `@AC-coverage-3`
+- [x] A run that looked and found nothing exits 0 with stakes, per `@AC-coverage-6`, and exit codes without stakes are unchanged
 
 **Do Not:** say "quiet" when nothing could be read or scored.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 6 |
+| To Do | 5 |
 | In Progress | 0 |
-| Done | 103 |
+| Done | 104 |
 | Blocked | 0 |

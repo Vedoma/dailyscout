@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.132 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.133 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -240,6 +240,7 @@ working configuration depends on the old one.
 | `delivery_day` | `1` |
 | `delivery_hour` | `0` |
 | `collect_max_per_run` | `30` |
+| `quiet_note` | `true` |
 | `youtube_video_analysis` | `false` |
 | `youtube_max_videos_per_run` | `3` |
 | `impact_max_per_run` | `20` |
@@ -351,7 +352,8 @@ judges.
 `delivery_platform` (a registered delivery adapter, default the digest's). An unknown field is
 an error. With stakes set alerts are on, and without them the setting is inert. `check`
 states the limit and the platform, and lists that platform's credentials when it is not the
-digest's.
+digest's. <!-- AMENDED: AMEND-2026-12-29-07 --> `quiet_note` (a boolean, default `true`; ADR-0036) says whether an empty digest is
+replaced by a note of what was checked. Without stakes it is inert.
 
 Configuration is **validated against a declared schema** (`config_schema.py`) before any
 adapter is built or network call made. Wrong types, out-of-range values, empty strings and
@@ -1139,6 +1141,38 @@ right after judging, so nothing that fails later in the run can hold one back.
 - **`--dry-run`** prints what would be sent now and where, and what would wait
   (`@AC-alert-10`). It reads the limit already used, and records nothing.
 
+<!-- AMENDED: AMEND-2026-12-29-07 -->
+**What was checked** (ADR-0036, `coverage.py`). With a stake watched, silence has to mean that
+Daily Scout looked. Every figure is counted by code.
+
+- **The record.** Each run stores one `Coverage`: every source asked and whether it answered
+  (§2.3); how many articles were read, new, scored and not scored; how many were marked for a
+  stake, judged, over `impact_max_per_run` or left unjudged; and the impacts and near misses.
+  A source that raises is recorded as not answering instead of ending the run.
+- **The statement** ends every digest, and covers every run since the last digest or note:
+  *Checked since 24 December, 06:00 UTC: 312 new articles from 44 of 46 sources, in 24 runs. 3
+  came close to a stake; to read them: dailyscout impact --near-misses. Did not answer: Example
+  Agency news, Example Journal.* It counts articles new to a run, since frequent runs read the
+  same items many times. A source is named when it answered in none of those runs, at most 5
+  and then how many more (`@AC-coverage-2`). Articles that could not be scored, or judged, by
+  the run that read them are stated whenever there are any (`@AC-coverage-5`), and near misses
+  with the command that lists them (`@AC-coverage-4`). It claims no time before the first run
+  recorded. An alert carries none.
+- **The quiet note.** When a digest is due and there is nothing for it, *Daily Scout: nothing
+  new — 30 December 2026* is sent in its place, saying that nothing affected the reader's
+  stakes, or how many impacts they were alerted to since the last digest, then the statement
+  (`@AC-coverage-1`). It closes the period like a digest. With `quiet_note` off the period is
+  closed without a message.
+- **Never quiet when it could not look** (`@AC-coverage-3`). When no source answered in the
+  period, or there were new articles and none could be scored, the note is titled *Daily Scout
+  could not check* and says why. It is sent whatever `quiet_note` says, and the run exits 1.
+- **Exit codes, with stakes.** A run that looked and found nothing for the reader exits 0
+  (`@AC-coverage-6`). One whose own sources all failed, or whose model scored nothing, exits 1
+  even when no digest was due, as does one that could not deliver or could not record.
+- **`--dry-run`** prints the statement, and the heading of the note that would be sent.
+
+Without stakes nothing is recorded or said, and the exit codes are as before.
+
 <!-- AMENDED: AMEND-2026-12-29-05 -->
 **An article is not scored twice** (ADR-0035, `scored.py`, `@AC-alert-9`), with stakes set or
 on `once-daily`. After judging, a run remembers the links it scored as irrelevant: `Skip`, or
@@ -1810,6 +1844,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.133 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §2.2, §2.6 — the coverage statement and the quiet note. |
 | 1.132 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §2.3 — sources report what answered. |
 | 1.131 | 2026-12-29 | AMEND-2026-12-29-05: (CHANGE-0018): §2.6 — an article is not scored twice. |
 | 1.130 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2.2, §2.6 — the `once-daily` schedule. |

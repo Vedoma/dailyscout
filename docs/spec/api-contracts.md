@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.71 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.72 | **Status:** Draft | **Last Updated:** 2026-12-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -35,7 +35,7 @@ not exist is an error** (exit `1`, naming the path).
 
 | Code | Meaning |
 |---|---|
-| `0` | Digest or alert delivered, or `--dry-run` completed |
+| `0` | Digest or alert delivered, or `--dry-run` completed; with stakes, also a run that looked and found nothing for the reader (ADR-0036) |
 | `1` | Invalid configuration or JSON; unknown adapter or store name; missing credential; store cannot be opened; no articles fetched; every fetched article already delivered; nothing survived filtering; `deliver()` returned `False`; an alert was refused, even when the digest was delivered; or a digest or an alert was delivered but could not be recorded |
 | `2` | Command-line usage error (reported by Click) |
 
@@ -48,7 +48,11 @@ not distinguish a handled failure from a crash. A missing credential raises
 article. Everything else goes to the logger on stderr.
 <!-- AMENDED: AMEND-2026-12-29-03 --> With stakes, lines starting `[dry-run]` before it say which impacts were
 found, which would be sent now as an alert and to which platform, and how many would open the
-digest or wait for the next one (ADR-0035).
+digest or wait for the next one (ADR-0035), <!-- AMENDED: AMEND-2026-12-29-07 --> and what was checked (ADR-0036).
+
+**With stakes set,** *no articles fetched*, *already delivered* and *nothing survived filtering*
+are not failures (ADR-0036). A run exits `1` instead when it could not look: when no source
+answered, or when there were new articles and the model scored none of them.
 
 ### `dailyscout init`
 
@@ -281,6 +285,7 @@ Unknown top-level keys warn rather than fail.
 | `stakes` | list or string | *(absent)* | What the reader has at stake: at most 10 of `{"name", "about", "depends_on", "changes_if", "until"}`, or the path of a JSON file holding that list. `name` (≤ 60 characters, unique) and `about` (≤ 300) are required; `depends_on` and `changes_if` are lists of at most 10 strings (≤ 80); `until` is a `YYYY-MM-DD` date. Unknown fields are errors (ADR-0034) <!-- AMENDED: AMEND-2026-12-25-02 --> |
 | `impact_max_per_run` | int | `20` | Most articles one run judges against the stakes; ≥ 1 (ADR-0034) <!-- AMENDED: AMEND-2026-12-25-02 --> |
 | `alerts` | object | *(absent; as below)* | What may interrupt the reader: `max_per_day` (int, 0–20 impacts in any 24 hours, default 3; 0 sends none) and `delivery_platform` (a registered adapter, default the digest's). Inert without `stakes`. Unknown fields are errors (ADR-0035) <!-- AMENDED: AMEND-2026-12-29-03 --> |
+| `quiet_note` | bool | `true` | Whether an empty digest is replaced by a note of what was checked. Inert without `stakes`; a note that Daily Scout could not check is always sent (ADR-0036) <!-- AMENDED: AMEND-2026-12-29-07 --> |
 | `x` | object | *(absent)* | The X source: `accounts` (`[{"username", "id"}]`), `include_replies`, `include_reposts` (bool, default `false`), `max_posts_per_run` (int ≥ 1, default 100), `monthly_budget` (number ≥ 0, needs `prices.sources.x.post_read`). Unknown fields are errors (ADR-0028) |
 | `papers` | object | *(absent)* | Research papers: `disciplines` (list of ids, required and non-empty with `papers` among the sources; the ids are this contract, the catalogs serving them are not), `max_per_run` (int ≥ 1, default 200), `contact_email` (string, sent to Crossref only). Unknown fields and unknown ids are errors (ADR-0030) |
 | `prices` | object | *(absent)* | The reader's prices: `currency` (three letters, default `USD`), `models` (`{name: {"input": n, "output": n}}`, per million tokens, ≥ 0) and `sources` (`{name: {unit: n}}`, per unit, ≥ 0; ADR-0028). Unknown fields are errors (ADR-0026) |
@@ -718,6 +723,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.72 | 2026-12-29 | AMEND-2026-12-29-07: (CHANGE-0018): §1 — exit codes and the dry run with stakes; §2 — `quiet_note`. |
 | 1.71 | 2026-12-29 | AMEND-2026-12-29-06: (CHANGE-0018): §3.1 — `checks`. |
 | 1.70 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2 — `once-daily` and `delivery_hour`. |
 | 1.69 | 2026-12-29 | AMEND-2026-12-29-03: (CHANGE-0018): §1 — what a dry run says of impacts and alerts; §2 — `alerts`. |
