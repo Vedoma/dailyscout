@@ -451,7 +451,7 @@ stakes, prompts, calls, messages, store and exit codes are unchanged.
 - [x] Source checks, the coverage statement and the quiet note
 - [x] `dailyscout impact`, stake pages, stake-aware `kb ask` and the MCP `impact` tool
 - [x] An evaluation of impact judgements
-- [ ] Documentation
+- [x] Documentation
 
 **Why now:** the owner set this direction on 2026-12-25 (`docs/product/brief-impact.md`).
 

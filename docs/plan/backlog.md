@@ -2726,13 +2726,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P1 |
 | **Effort** | M |
 | **Blocked By** | TASK-117, TASK-119, TASK-121, TASK-122, TASK-123, TASK-124 |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** A reader should get from install to a first alert by following one guide.
 
 **Acceptance Criteria:**
-- [ ] A guide covers declaring stakes, what is sent to the model provider and shown where messages arrive, hourly runs with one digest, alerts and their limit, what silence means, and what it costs
-- [ ] The configuration and CLI references, How it works, the README, a diagram drawn from `docs/diagrams/`, and the CHANGELOG are updated
+- [x] A guide covers declaring stakes, what is sent to the model provider and shown where messages arrive, hourly runs with one digest, alerts and their limit, what silence means, and what it costs
+- [x] The configuration and CLI references, How it works, the README, a diagram drawn from `docs/diagrams/`, and the CHANGELOG are updated
 
 **Do Not:** claim to be better than another assistant.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 1 |
+| To Do | 0 |
 | In Progress | 0 |
-| Done | 108 |
+| Done | 109 |
 | Blocked | 0 |
