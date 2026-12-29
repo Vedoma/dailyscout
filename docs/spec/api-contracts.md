@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.76 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.77 | **Status:** Draft | **Last Updated:** 2026-12-30
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -711,6 +711,7 @@ in the message.
 
 ## 5. Compatibility Notes
 
+<!-- AMENDED: AMEND-2026-12-30-03 -->
 <!-- AMENDED: AMEND-2026-12-29-02 -->
 <!-- AMENDED: AMEND-2026-12-27-02 -->
 <!-- AMENDED: AMEND-2026-12-18-03 -->
@@ -736,13 +737,14 @@ group names; the MCP server's tool names, arguments and result fields (§1). Not
 messages. Releases before 0.5.0 carry no guarantee.
 
 `user_context` is the only deprecated key (§2). The package version is single-sourced from
-`dailyscout.__version__`, currently `0.8.3`; 0.5.0 was the first release under this rule.
+`dailyscout.__version__`, currently `0.9.0`; 0.5.0 was the first release under this rule.
 
 ## 6. Revision History
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.77 | 2026-12-30 | AMEND-2026-12-30-03: §5 — the package version is 0.9.0. |
 | 1.76 | 2026-12-30 | AMEND-2026-12-30-02: §3.1, §3.5 — wording corrected in the CHANGE-0018 audit. |
 | 1.75 | 2026-12-30 | AMEND-2026-12-30-01: §1, §3.5 — `other_reports`; an article delivered before keeps its record (#632). |
 | 1.74 | 2026-12-29 | AMEND-2026-12-29-10: (CHANGE-0018): §1 — the MCP `impact` tool. |
