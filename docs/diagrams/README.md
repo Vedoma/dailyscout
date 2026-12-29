@@ -34,6 +34,7 @@ The script uses the standard library only and needs no installation.
 | `research-answer` | how `kb ask` plans, picks, counts and answers | README, Research assistant |
 | `adapters` | registries, built-ins and entry points | How it works, the adapter guides |
 | `safety` | the three checks on untrusted content | How it works, home |
+| `stakes` | how news that affects a stake becomes an alert, a digest item or a near miss | README, How it works, Stakes and alerts |
 
 ## Showing a diagram
 

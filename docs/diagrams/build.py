@@ -24,6 +24,7 @@ import overview  # noqa: E402
 import research_answer  # noqa: E402
 import safety  # noqa: E402
 import schedule  # noqa: E402
+import stakes  # noqa: E402
 from kit import THEMES, Canvas  # noqa: E402
 
 OUT = Path(__file__).resolve().parents[1] / "mkdocs" / "assets" / "diagrams"
@@ -35,6 +36,7 @@ DIAGRAMS = {
     "research-answer": research_answer,
     "adapters": adapters,
     "safety": safety,
+    "stakes": stakes,
 }
 
 
