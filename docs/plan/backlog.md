@@ -1,6 +1,6 @@
 # Implementation Backlog: Daily Scout
 
-**Spec Version:** 1.129 | **Last Updated:** 2026-12-29
+**Spec Version:** 1.130 | **Last Updated:** 2026-12-29
 **Milestones:** [docs/plan/milestones.md](./milestones.md)
 
 > **Decomposed to the horizon that is real.** M0–M4 are broken into tasks below, each M4
@@ -2548,13 +2548,13 @@ Decomposed after ADR-0034, ADR-0035 and ADR-0036 (CHANGE-0018).
 | **Priority** | P0 |
 | **Effort** | M |
 | **Blocked By** | — |
-| **Status** | To Do |
+| **Status** | Done |
 
 **Context:** Hourly runs should mean prompt alerts and one digest, not hourly digests.
 
 **Acceptance Criteria:**
-- [ ] `delivery_schedule: "once-daily"` collects on every run and delivers at the first run at or after `delivery_hour` (0 to 23, UTC, default 0); 24 hourly runs deliver one digest, per `@AC-alert-8`
-- [ ] A missed run delays the digest and loses nothing; `daily` keeps its meaning and stays the default
+- [x] `delivery_schedule: "once-daily"` collects on every run and delivers at the first run at or after `delivery_hour` (0 to 23, UTC, default 0); 24 hourly runs deliver one digest, per `@AC-alert-8`
+- [x] A missed run delays the digest and loses nothing; `daily` keeps its meaning and stays the default
 
 **Do Not:** change what an existing `daily`, `weekly` or `monthly` configuration does.
 
@@ -2865,7 +2865,7 @@ prerequisites the ADR-first and behaviour-first rules impose, not consequences o
 
 | Status | Count |
 | --- | --- |
-| To Do | 9 |
+| To Do | 8 |
 | In Progress | 0 |
-| Done | 100 |
+| Done | 101 |
 | Blocked | 0 |

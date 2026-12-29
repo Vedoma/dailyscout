@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.129 |
+| **Spec Version** | 1.130 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
@@ -166,6 +166,16 @@ change folds its delta into the spec and records the amendment here:
 | 1.127 | AMEND-2026-12-29-01 | 2026-12-29 | Vedoma | Current default models, and tool calls on models that cannot be forced (#616, #617, #618) | — |
 | 1.128 | AMEND-2026-12-29-02 | 2026-12-29 | Vedoma | api-contracts §5: the package version is 0.8.3 | — |
 | 1.129 | AMEND-2026-12-29-03 | 2026-12-29 | Vedoma | CHANGE-0018, eighth slice: alerts | TASK-117 |
+| 1.130 | AMEND-2026-12-29-04 | 2026-12-29 | Vedoma | CHANGE-0018, ninth slice: the `once-daily` schedule | TASK-118 |
+
+### AMEND-2026-12-29-04
+
+- **Version bump:** 1.129 → 1.130
+- **Change:** CHANGE-0018, ninth slice (ADR-0035, One digest a day from frequent runs). §2.2 and
+  §2.6: `delivery_schedule: "once-daily"` and `delivery_hour`; api-contracts §2 the same. Settled
+  here: the digest is titled like a daily one, unless missed runs made it cover more than a
+  day, when the title names the days.
+- **Affected tasks:** TASK-118
 
 ### AMEND-2026-12-29-03
 

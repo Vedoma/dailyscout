@@ -7,7 +7,8 @@ Pure arithmetic: the schedule comes from the configuration and the clock and
 the last delivery are arguments, so every rule here is testable without a
 store or a sleeping test.
 
-A delivery is due at 00:00 UTC of the scheduled day. Daily Scout is started
+A delivery is due at 00:00 UTC of the scheduled day, or at ``delivery_hour``
+of every day on the ``once-daily`` schedule (ADR-0035). Daily Scout is started
 by the reader's scheduler and may miss a run, so "due" never means "today is
 the day": it means a boundary has passed since the last delivery. A run a day
 late is therefore still due, and because the next boundary is computed from
@@ -29,7 +30,7 @@ def schedule_of(config: dict[str, Any]) -> str:
 
 
 def is_scheduled(config: dict[str, Any]) -> bool:
-    """Whether runs collect and deliver only when due (weekly or monthly)."""
+    """Whether runs collect, and deliver only when due: all but ``daily``."""
     return schedule_of(config) != "daily"
 
 
@@ -66,6 +67,9 @@ def latest_boundary(config: dict[str, Any], now: datetime) -> datetime:
             )
         )
         return _month_day(year, month, day)
+    if schedule == "once-daily":
+        due = today + timedelta(hours=config.get("delivery_hour", 0))
+        return due if due <= now else due - timedelta(days=1)
     return today
 
 
@@ -99,6 +103,13 @@ def is_due(
     return last_delivery < latest_boundary(config, now)
 
 
+def due_time(config: dict[str, Any], boundary: datetime) -> str:
+    """When *boundary* is, for a reader: with its hour if the schedule has one."""
+    if schedule_of(config) == "once-daily":
+        return f"{boundary:%Y-%m-%d} at {boundary:%H:%M} UTC"
+    return f"{boundary:%Y-%m-%d}"
+
+
 def daily_title(day: date) -> str:
     """The heading of a daily digest delivered on *day*.
 
@@ -117,9 +128,14 @@ def period_title(config: dict[str, Any], start: date, end: date) -> str:
     """The heading of a scheduled delivery covering *start* to *end*.
 
     For example ``Daily Scout weekly digest — 24 November – 1 December 2026``;
-    a period within one day names that day alone.
+    a period within one day names that day alone. A once-daily digest is titled
+    like a daily one, unless missed runs made it cover more than a day.
     """
     name = f"Daily Scout {schedule_of(config)} digest"
+    if schedule_of(config) == "once-daily":
+        if end - start <= timedelta(days=1):
+            return daily_title(end)
+        name = "Daily Scout digest"
     if start >= end:
         return f"{name} — {end.day} {end:%B %Y}"
     if start.year != end.year:

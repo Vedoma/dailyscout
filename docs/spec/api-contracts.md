@@ -1,6 +1,6 @@
 # API Contracts: Daily Scout
 
-**Version:** 1.69 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.70 | **Status:** Draft | **Last Updated:** 2026-12-29
 **Tech Spec Reference:** [docs/spec/technical-spec.md §3](./technical-spec.md)
 
 > **Brownfield baseline.** Daily Scout exposes **no HTTP API**. Its public contract — the
@@ -270,10 +270,11 @@ Unknown top-level keys warn rather than fail.
 | `kb_scope` | string | `"delivered"` | What the knowledge base learns from: `"delivered"` articles, or every relevant one a run scored, `"kept"` (ADR-0031) <!-- AMENDED: AMEND-2026-12-17-03 --> |
 | `kb_ask_max_articles` | int | `30` | Most articles one question to the knowledge base sends to the model; ≥ 1 (ADR-0024; 20 before ADR-0032) <!-- AMENDED: AMEND-2026-12-17-07 --> |
 | `kb_ask_plan` | bool | `true` | Whether one small call plans the search before a question is answered (ADR-0032) <!-- AMENDED: AMEND-2026-12-17-06 --> |
-| `delivery_schedule` | string | `"daily"` | When a run delivers: `daily` (every run), `weekly` or `monthly` (ADR-0025) |
+| `delivery_schedule` | string | `"daily"` | When a run delivers: `daily` (every run), `once-daily` (one digest a day, however often it runs; ADR-0035) <!-- AMENDED: AMEND-2026-12-29-04 -->, `weekly` or `monthly` (ADR-0025) |
 | `delivery_weekday` | string | `"monday"` | The day of a weekly delivery, `monday` … `sunday` (ADR-0025) |
 | `delivery_day` | int | `1` | The day of the month of a monthly delivery; 1–28 (ADR-0025) |
-| `collect_max_per_run` | int | `30` | Most relevant articles a weekly or monthly run collects; ≥ 1 (ADR-0025) |
+| `delivery_hour` | int | `0` | The hour of a once-daily delivery, in UTC; 0–23 (ADR-0035) <!-- AMENDED: AMEND-2026-12-29-04 --> |
+| `collect_max_per_run` | int | `30` | Most relevant articles a run collects on any schedule but `daily`; ≥ 1 (ADR-0025) |
 | `youtube_video_analysis` | bool | `false` | Watch relevant YouTube videos with a Gemini model (ADR-0027) |
 | `youtube_video_model` | string | *(absent)* | The Gemini model that watches them; required when analysis is on (ADR-0027) |
 | `youtube_max_videos_per_run` | int | `3` | Most videos watched per run; ≥ 1 (ADR-0027) |
@@ -712,6 +713,7 @@ messages. Releases before 0.5.0 carry no guarantee.
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline for v0.4.0. |
+| 1.70 | 2026-12-29 | AMEND-2026-12-29-04: (CHANGE-0018): §2 — `once-daily` and `delivery_hour`. |
 | 1.69 | 2026-12-29 | AMEND-2026-12-29-03: (CHANGE-0018): §1 — what a dry run says of impacts and alerts; §2 — `alerts`. |
 | 1.68 | 2026-12-29 | AMEND-2026-12-29-02: §5 — the package version is 0.8.3. |
 | 1.67 | 2026-12-29 | AMEND-2026-12-29-01: §2 — `model` defaults to the provider's own current model. |

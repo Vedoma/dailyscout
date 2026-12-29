@@ -224,21 +224,28 @@ def _schedule_summary(config: dict[str, Any]) -> str:
     """
     from datetime import datetime, timezone
 
-    from .schedule import is_due, latest_boundary, next_boundary, schedule_of
+    from .schedule import (
+        due_time,
+        is_due,
+        latest_boundary,
+        next_boundary,
+        schedule_of,
+    )
     from .store.base import StoreError
     from .store.sqlite import default_store_path, read_last_delivery
 
     schedule = schedule_of(config)
-    when = (
-        f"every {config.get('delivery_weekday', 'monday').capitalize()}"
-        if schedule == "weekly"
-        else f"on day {config.get('delivery_day', 1)} of every month"
-    )
-    lines = [f"Delivery schedule: {schedule}, {when}, at 00:00 UTC."]
+    when = {
+        "once-daily": "one digest a day",
+        "weekly": f"every {config.get('delivery_weekday', 'monday').capitalize()}",
+        "monthly": f"on day {config.get('delivery_day', 1)} of every month",
+    }[schedule]
+    hour = config.get("delivery_hour", 0) if schedule == "once-daily" else 0
+    lines = [f"Delivery schedule: {schedule}, {when}, at {hour:02}:00 UTC."]
     now = datetime.now(timezone.utc)
     if config.get("store", "sqlite") != "sqlite":
         lines.append(
-            f"Next delivery: {next_boundary(config, now):%Y-%m-%d}, unless "
+            f"Next delivery: {due_time(config, next_boundary(config, now))}, unless "
             "the store's history says one is due sooner."
         )
         return "\n".join(lines)
@@ -253,11 +260,12 @@ def _schedule_summary(config: dict[str, Any]) -> str:
     elif is_due(config, last, now):
         lines.append(
             f"Next delivery: the next run (due since "
-            f"{latest_boundary(config, now):%Y-%m-%d}; last delivered {last:%Y-%m-%d})."
+            f"{due_time(config, latest_boundary(config, now))}; "
+            f"last delivered {last:%Y-%m-%d})."
         )
     else:
         lines.append(
-            f"Next delivery: {next_boundary(config, now):%Y-%m-%d} "
+            f"Next delivery: {due_time(config, next_boundary(config, now))} "
             f"(last delivered {last:%Y-%m-%d})."
         )
     return "\n".join(lines)
