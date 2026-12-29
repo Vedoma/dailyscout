@@ -88,21 +88,30 @@ class Harness:
         llm=None,
         store=None,
         delivery=None,
+        alerts_to=None,
         **config,
     ) -> int:
+        """One run. *alerts_to* receives what goes to another platform."""
         self.llm = llm or FakeLLM(judge)
         if delivery is None:
             delivery = MagicMock()
             delivery.deliver.return_value = True
         self.delivery = delivery
+        merged = {**self.config, **config}
+        digest = merged.get("delivery_platform", "slack")
+
+        def create(wanted):
+            same = wanted.get("delivery_platform", "slack") == digest
+            return self.delivery if same else alerts_to
+
         self.source = MagicMock()
         self.source.fetch.return_value = list(articles)
         module = "src.dailyscout.pipeline"
         with (
-            patch(f"{module}.load_config", return_value={**self.config, **config}),
+            patch(f"{module}.load_config", return_value=merged),
             patch(f"{module}.create_source", return_value=self.source),
             patch(f"{module}.create_llm", return_value=self.llm),
-            patch(f"{module}.create_delivery", return_value=self.delivery),
+            patch(f"{module}.create_delivery", side_effect=create),
             patch(
                 f"{module}.create_store",
                 return_value=store or SQLiteArticleStore(self.path),

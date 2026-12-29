@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.128 |
+| **Spec Version** | 1.129 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-29 |
 | **Spec Owner** | Vedoma |
@@ -165,6 +165,18 @@ change folds its delta into the spec and records the amendment here:
 | 1.126 | AMEND-2026-12-27-04 | 2026-12-27 | Vedoma | CHANGE-0018, seventh slice: a digest opens with the impacts not told yet | TASK-116 |
 | 1.127 | AMEND-2026-12-29-01 | 2026-12-29 | Vedoma | Current default models, and tool calls on models that cannot be forced (#616, #617, #618) | — |
 | 1.128 | AMEND-2026-12-29-02 | 2026-12-29 | Vedoma | api-contracts §5: the package version is 0.8.3 | — |
+| 1.129 | AMEND-2026-12-29-03 | 2026-12-29 | Vedoma | CHANGE-0018, eighth slice: alerts | TASK-117 |
+
+### AMEND-2026-12-29-03
+
+- **Version bump:** 1.128 → 1.129
+- **Change:** CHANGE-0018, eighth slice (ADR-0035, What interrupts; The limit; Told once, never
+  lost; Preview). §2.2: `alerts`. §2.6: what is sent at once, how many, where, and what happens
+  when it is refused. api-contracts §1: the dry run's lines and the exit codes; §2: `alerts`.
+  Settled here, since the ADR leaves it open: an impact held back by the limit is sent as an
+  alert once there is room again, if no digest came first; and a refused alert is carried by a
+  digest of the same run.
+- **Affected tasks:** TASK-117
 
 ### AMEND-2026-12-29-02
 

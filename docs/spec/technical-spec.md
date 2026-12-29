@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.128 | **Status:** Draft | **Last Updated:** 2026-12-29
+**Version:** 1.129 | **Status:** Draft | **Last Updated:** 2026-12-29
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -341,6 +341,14 @@ to and including its `until`; after that a run logs a warning that it has ended,
 and nothing else of it (`@AC-impact-8`). `check` lists the watched stakes by name, with their
 last day, and the ended ones. `impact_max_per_run` bounds how many marked articles one run
 judges.
+
+<!-- AMENDED: AMEND-2026-12-29-03 -->
+**`alerts`** (ADR-0035) says how often an impact may interrupt the reader and where:
+`max_per_day` (0 to 20 impacts in any 24 hours, default 3; 0 sends none) and
+`delivery_platform` (a registered delivery adapter, default the digest's). An unknown field is
+an error. With stakes set alerts are on, and without them the setting is inert. `check`
+states the limit and the platform, and lists that platform's credentials when it is not the
+digest's.
 
 Configuration is **validated against a declared schema** (`config_schema.py`) before any
 adapter is built or network call made. Wrong types, out-of-range values, empty strings and
@@ -1073,7 +1081,36 @@ decides what the next message says of the stakes:
 - **Told once.** Impacts are recorded as told by `digest`, and their articles as delivered,
   after the destination has accepted the message. A refused one leaves them for the next run.
   If recording fails, the run says that they may be repeated and exits 1.
-- **`--dry-run`** says how many impacts would open the digest.
+- **`--dry-run`** says how many impacts would open the digest, or wait for the next one.
+
+<!-- AMENDED: AMEND-2026-12-29-03 -->
+**Alerts** (ADR-0035, `alerts.py`) tell the reader at once of what may not wait. They are sent
+right after judging, so nothing that fails later in the run can hold one back.
+
+- **What interrupts.** An impact that is direct, whose quote was found, that repeats no
+  earlier one and has not been told. Nothing else does (`@AC-alert-1`, `@AC-alert-2`). One
+  message, *Daily Scout alert — 29 December 2026*, carries all of a run's alerts, without a
+  statement of what was checked.
+- **The limit** counts the impacts told by alert in the last 24 hours (`@AC-alert-3`). When
+  more are found than it leaves room for, those most articles report go first, then the
+  longest waiting; the room in a message is the same as in a digest. What is held back stays
+  untold: the next digest opens with it, or a later run sends it once there is room again,
+  whichever comes first. With a limit of 0 it always waits for the digest (`@AC-alert-6`).
+- **One message, not two.** When a digest is due and goes to the same platform, no alert is
+  sent and the impacts open that digest (`@AC-alert-11`). Every `daily` run is due, so at the
+  same platform only a schedule brings separate alerts. Elsewhere, the alert goes first and
+  the digest leaves its impacts and their articles out (`@AC-alert-7`).
+- **Told once, never lost.** Impacts are recorded as told by `alert`, and their articles as
+  delivered, after the destination has accepted the message, without making a scheduled
+  digest any less due (`@AC-alert-4`). A refused alert leaves them untold, for a digest of
+  the same run or for the next run (`@AC-alert-5`). It never stops the digest, and the run
+  exits 1. So does one that was sent but could not be recorded, saying that it may be
+  repeated.
+- **Exit code.** A `daily` run with nothing left for the digest after its alert exits 0.
+- **Refusal.** A platform for alerts that is unknown, lacks its credentials or cannot show
+  impacts is refused before fetching. It is not needed, and not built, with a limit of 0.
+- **`--dry-run`** prints what would be sent now and where, and what would wait
+  (`@AC-alert-10`). It reads the limit already used, and records nothing.
 
 ### 2.7 Reporting (`report/`)
 
@@ -1734,6 +1771,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.129 | 2026-12-29 | AMEND-2026-12-29-03: (CHANGE-0018): §2.2, §2.6 — alerts. |
 | 1.128 | 2026-12-29 | AMEND-2026-12-29-02: api-contracts §5 — version 0.8.3 (no technical-spec section changed). |
 | 1.127 | 2026-12-29 | AMEND-2026-12-29-01: §2.2, §2.4, §6, §7 — current default models, tool calls forced or asked for, an unscored run says so. |
 | 1.126 | 2026-12-27 | AMEND-2026-12-27-04: (CHANGE-0018): §2.5, §2.6 — a digest opens with the impacts not told yet. |

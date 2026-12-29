@@ -45,7 +45,7 @@ Options:
 | Flag | Type | Description |
 |---|---|---|
 | `--config PATH` | string | Path to a `config.json` file. Takes precedence over the `DAILYSCOUT_CONFIG` environment variable and over `config.json` in the current working directory (see note below). |
-| `--dry-run` | flag | Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. |
+| `--dry-run` | flag | Run fetch and filter stages only. Prints filtered article titles to stdout and exits — no delivery call is made. With [`stakes`](configuration.md) set, it also judges the news against them and prints what would be sent now as an alert, and what would wait for the digest. |
 | `--verbose` | flag | Set the log level to `DEBUG`. Daily Scout itself emits little at that level, so the extra output comes mostly from libraries, such as the HTTP client. It can include the whole requests sent to your model, with your reader profile and the articles in them, so keep a verbose log private. With [`stakes`](configuration.md) set, that output stays off. |
 | `--help` | flag | Show usage and exit. |
 

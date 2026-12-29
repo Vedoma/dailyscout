@@ -108,6 +108,11 @@ def daily_title(day: date) -> str:
     return f"Daily Scout digest — {day.day} {day:%B %Y}"
 
 
+def alert_title(day: date) -> str:
+    """The heading of an alert sent on *day* (ADR-0035)."""
+    return f"Daily Scout alert — {day.day} {day:%B %Y}"
+
+
 def period_title(config: dict[str, Any], start: date, end: date) -> str:
     """The heading of a scheduled delivery covering *start* to *end*.
 

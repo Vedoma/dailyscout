@@ -108,6 +108,8 @@ SCHEMA: dict[str, Field] = {
     # that file when the configuration loads.
     "stakes": Field((list, str), note="validated field by field; see validate_stakes"),
     "impact_max_per_run": Field((int,), minimum=1),
+    # What may interrupt the reader, and where (ADR-0035); inert without stakes.
+    "alerts": Field((dict,), note="validated field by field; see validate_alerts"),
     # The knowledge base (ADR-0023); read only by `dailyscout kb build`.
     "kb_path": Field(
         (str,), note="unset: beside the store file; see kb.resolve_kb_path"
@@ -246,6 +248,42 @@ def validate_stakes(stakes: list[Any]) -> list[str]:
                 problems.extend(_stake_list_problems(f"{label}.{key}", stake[key]))
         if "until" in stake and not _is_iso_date(stake["until"]):
             problems.append(f"{label}.until: expected a date such as 2027-06-30")
+    return problems
+
+
+#: The fields of ``alerts`` (ADR-0035).
+ALERT_FIELDS = ("max_per_day", "delivery_platform")
+
+#: Most impacts a configuration may let interrupt the reader in 24 hours.
+MAX_ALERTS_PER_DAY = 20
+
+
+def validate_alerts(alerts: dict[str, Any]) -> list[str]:
+    """Return one problem per invalid field in ``alerts`` (ADR-0035).
+
+    An unknown field is an error, as in ``profile``: a misspelt limit would
+    otherwise interrupt the reader more often than they asked.
+    """
+    problems = [
+        f"alerts.{key}: unknown field. Expected one of: " + ", ".join(ALERT_FIELDS)
+        for key in sorted(set(alerts) - set(ALERT_FIELDS))
+    ]
+    limit = alerts.get("max_per_day", 0)
+    if isinstance(limit, bool) or not isinstance(limit, int):
+        problems.append(f"alerts.max_per_day: expected int, got {type(limit).__name__}")
+    elif not 0 <= limit <= MAX_ALERTS_PER_DAY:
+        problems.append(
+            f"alerts.max_per_day: must be between 0 and {MAX_ALERTS_PER_DAY}, "
+            f"got {limit}"
+        )
+    platform = alerts.get("delivery_platform", "slack")
+    if not isinstance(platform, str):
+        problems.append(
+            "alerts.delivery_platform: expected a string, "
+            f"got {type(platform).__name__}"
+        )
+    elif not platform.strip():
+        problems.append("alerts.delivery_platform: must not be empty")
     return problems
 
 
@@ -584,6 +622,8 @@ def validate(config: dict[str, Any]) -> list[str]:
             problems.extend(validate_profile(value))
         if key == "stakes" and isinstance(value, list):
             problems.extend(validate_stakes(value))
+        if key == "alerts":
+            problems.extend(validate_alerts(value))
         if key == "prices":
             problems.extend(validate_prices(value))
         if key == "x":
@@ -649,6 +689,12 @@ def required_credentials(config: dict[str, Any]) -> dict[str, list[str]]:
         "llm": (config.get("llm_provider", "claude"), _LLM_CREDENTIALS),
         "delivery": (config.get("delivery_platform", "slack"), _DELIVERY_CREDENTIALS),
     }
+    from .alerts import alert_limit, alert_platform, digest_platform
+
+    if config.get("stakes") and alert_limit(config):
+        platform = alert_platform(config)
+        if platform != digest_platform(config):
+            wanted["alerts"] = (platform, _DELIVERY_CREDENTIALS)
     result: dict[str, list[str]] = {}
     for kind, (name, table) in wanted.items():
         result[f"{kind}:{name}"] = list(table.get(name, []))
