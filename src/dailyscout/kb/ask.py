@@ -29,6 +29,7 @@ from ..plugins import (
     create_store,
 )
 from ..safe_text import is_web_link, markdown_link, markdown_text
+from ..stakes import named_stakes
 from ..store.base import ArticleStore, StoreError
 from .figures import Figures, describe, figures
 from .select import KBDocument, documents, select
@@ -223,7 +224,14 @@ def ask(
     except ValueError as exc:
         raise AskError(str(exc)) from None
 
-    from ..pipeline import _log_usage
+    from ..pipeline import _keep_prompts_out_of_the_log, _log_usage
+
+    # What a stake the question names depends on is searched for too, plan or
+    # not. Its description goes to the model that plans, so no library may log
+    # the request (ADR-0036).
+    watched, ended = named_stakes(question, config)
+    if watched:
+        _keep_prompts_out_of_the_log()
 
     # With planning on (the default), one small call turns the question into
     # search terms first (ADR-0032); off, a question that matches nothing
@@ -236,6 +244,9 @@ def ask(
         if config.get("kb_ask_plan", True):
             llm = _create_llm(config)
             plan = _plan(llm, question, config)
+        if depends_on := [d for s in [*watched, *ended] for d in s.depends_on]:
+            plan = plan or QuestionPlan()
+            plan.terms += [d for d in depends_on if d not in plan.terms]
         selected = _select(docs, config, question, plan=plan)
         if not selected:
             return AskResult(question, [], plan=plan)

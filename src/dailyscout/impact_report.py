@@ -137,6 +137,23 @@ def _gather(
     return report
 
 
+def recorded_stakes(store: ArticleStore) -> list[tuple[str, list[Event]]]:
+    """Every stake with a recorded impact, by name, with its events.
+
+    For the knowledge base's pages; empty for a store that keeps no impacts.
+    """
+    if not store.supports_impact():
+        return []
+    until = datetime.now(timezone.utc) + timedelta(microseconds=1)
+    own: dict[str, list[Impact]] = {}
+    names: dict[str, str] = {}
+    for impact in store.impacts_between(ALWAYS, until):
+        key = impact.stake.casefold()
+        names.setdefault(key, impact.stake)  # as last recorded
+        own.setdefault(key, []).append(impact)
+    return [(names[key], events(own[key])) for key in sorted(own)]
+
+
 def _names(
     config: dict[str, Any], store: ArticleStore, until: datetime
 ) -> dict[str, str]:

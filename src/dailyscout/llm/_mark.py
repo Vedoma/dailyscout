@@ -37,7 +37,7 @@ _INSTRUCTIONS = (
 )
 
 
-def _stake_xml(number: int, stake: Stake) -> str:
+def stake_xml(number: int, stake: Stake) -> str:
     fields = [("name", stake.name), ("about", stake.about)]
     if stake.depends_on:
         fields.append(("depends_on", "; ".join(stake.depends_on)))
@@ -49,7 +49,7 @@ def with_stakes(system: str, stakes: Sequence[Stake]) -> str:
     """*system* asking for marks too, still ending with the untrusted notice."""
     if not stakes:
         return system
-    listed = "\n".join(_stake_xml(n, stake) for n, stake in enumerate(stakes, 1))
+    listed = "\n".join(stake_xml(n, stake) for n, stake in enumerate(stakes, 1))
     scoring = system.removesuffix(UNTRUSTED_NOTICE).rstrip()
     return f"{scoring}\n\n{_INSTRUCTIONS}\n\n{listed}\n\n{UNTRUSTED_NOTICE}"
 

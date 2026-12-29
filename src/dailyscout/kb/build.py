@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 from ..config import ConfigError, load_config
+from ..impact_report import recorded_stakes
 from ..llm.base import LLMAdapter
 from ..plugins import (
     AdapterNotFoundError,
@@ -122,7 +123,7 @@ def _build(config: dict[str, Any], store: ArticleStore) -> int:
         extracted = outcome
         snapshot = store.kb_snapshot()
 
-    files = render_for_config(snapshot, config)
+    files = render_for_config(snapshot, config, recorded_stakes(store))
     if not files:
         logger.error("No article could be extracted, so there is nothing to write.")
         return 1
