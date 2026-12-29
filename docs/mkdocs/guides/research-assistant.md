@@ -123,8 +123,8 @@ ask about.
 
 ## 7. Ask from your own assistant
 
-`dailyscout kb serve` offers `search`, `read_page`, `trends` and `ask` to any MCP client,
-such as Claude Desktop or Claude Code, so you can hold a conversation over your knowledge
+`dailyscout kb serve` offers `search`, `read_page`, `trends`, `impact` and `ask` to any MCP
+client, such as Claude Desktop or Claude Code, so you can hold a conversation over your knowledge
 base with your own assistant. See [MCP](knowledge-base.md#from-another-agent-or-editor-mcp).
 
 ## What it costs, and how to bound it

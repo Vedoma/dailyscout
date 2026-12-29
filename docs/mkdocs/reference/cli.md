@@ -407,8 +407,8 @@ Options:
   --verbose      Set log level to DEBUG.
 ```
 
-Runs until the client disconnects; logs go to stderr. Its tools are `search`, `read_page`
-and `trends`, which call no model, and `ask`.
+Runs until the client disconnects; logs go to stderr. Its tools are `search`, `read_page`,
+`trends` and `impact`, which call no model, and `ask`.
 
 | Exit code | Meaning |
 | --- | --- |
