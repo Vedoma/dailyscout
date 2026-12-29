@@ -132,6 +132,7 @@ class TestNaming:
             ("What has changed for the clinic  APP lately?", ["Clinic app"]),
             ("Is my Clinic app's launch at risk?", ["Clinic app"]),
             ("What was said about clinics?", []),  # "AI" is not in "said"
+            ("Who was the last samurai?", []),
             ("How does AI affect the Clinic app?", ["Clinic app", "AI"]),
         ],
     )
