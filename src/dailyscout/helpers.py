@@ -15,7 +15,23 @@ logger = logging.getLogger(__name__)
 T = TypeVar("T")
 
 
-class _HTMLStripper(HTMLParser):
+class TolerantHTMLParser(HTMLParser):
+    """An HTML parser that no markup can stop.
+
+    Python's own raised ``AssertionError`` for a declaration it does not know, such
+    as ``<![x[``, until 3.11.14, 3.12.12 and 3.13.4; Ubuntu 24.04 ships 3.12.3.
+    One item of a feed then cost the rest of it (#653). Such a
+    declaration is skipped up to its ``>``, as browsers and newer versions do.
+    """
+
+    def parse_marked_section(self, i: int, report: bool = True) -> int:
+        try:
+            return super().parse_marked_section(i, report)
+        except AssertionError:
+            return self.parse_bogus_comment(i)
+
+
+class _HTMLStripper(TolerantHTMLParser):
     """Lightweight HTML-to-text converter.
 
     Collects text nodes from an HTML fragment, discarding all tags.
@@ -43,7 +59,7 @@ _BLOCK_TAGS = frozenset(
 _SKIPPED_TAGS = frozenset({"script", "style", "template", "noscript"})
 
 
-class _TextExtractor(HTMLParser):
+class _TextExtractor(TolerantHTMLParser):
     """HTML to plain text that keeps paragraphs apart (ADR-0027)."""
 
     def __init__(self) -> None:

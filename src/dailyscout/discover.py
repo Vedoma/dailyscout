@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import json
 import re
-from html.parser import HTMLParser
 from typing import Any
 from urllib.parse import urljoin
 
@@ -21,7 +20,7 @@ import feedparser
 import requests
 
 from . import __version__
-from .helpers import run_with_deadline
+from .helpers import TolerantHTMLParser, run_with_deadline
 from .safe_text import split_link
 
 #: As for feeds and article pages (NFR-001).
@@ -41,7 +40,7 @@ class DiscoverError(RuntimeError):
     """No feed could be found; the message says why, in one line."""
 
 
-class _FeedLinks(HTMLParser):
+class _FeedLinks(TolerantHTMLParser):
     """Collect ``<link rel="alternate">`` feeds and the page's title."""
 
     def __init__(self) -> None:

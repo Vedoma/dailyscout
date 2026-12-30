@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.143 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.144 | **Status:** Draft | **Last Updated:** 2026-12-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -465,7 +465,9 @@ Per entry, in order:
    `""`, so the first link-less entry is kept and every later one is discarded as a duplicate.
 3. **Title dedup** — case-insensitive, whitespace-trimmed exact match. No punctuation
    normalisation, no fuzzy matching.
-4. Construct `NewsArticle` with `description = strip_html(raw)[:500]`.
+4. Construct `NewsArticle` with `description = strip_html(raw)[:500]`. <!-- AMENDED: AMEND-2026-12-30-07 -->
+   Markup Python's parser does not know, such as `<![x[`, is skipped up to its `>`
+   (`helpers.TolerantHTMLParser`): older patch releases of Python raise for it (#653).
    <!-- AMENDED: AMEND-2026-12-04-06 --> When the entry carries its own content
    (`content:encoded` in RSS, `content` in Atom, both read as feedparser's
    `entry.content`), `text` is that content converted by `helpers.html_to_text` — block
@@ -1934,6 +1936,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.144 | 2026-12-30 | AMEND-2026-12-30-07: §2.3 — broken markup is skipped, on every supported Python (#653). |
 | 1.143 | 2026-12-30 | AMEND-2026-12-30-06: §2.5 — malformed links are no links (#652). |
 | 1.142 | 2026-12-30 | AMEND-2026-12-30-05: api-contracts §5 — version 0.9.1 (no technical-spec section changed). |
 | 1.141 | 2026-12-30 | AMEND-2026-12-30-04: §2.4, §2.8 — `scripts/eval_citations.py` (ADR-0037, #642). |
