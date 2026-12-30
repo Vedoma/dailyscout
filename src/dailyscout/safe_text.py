@@ -11,15 +11,26 @@ links are made clickable only when :func:`is_web_link` holds.
 
 import re
 import unicodedata
-from urllib.parse import urlparse
+from urllib.parse import SplitResult, urlsplit
+
+
+def split_link(link: str | None) -> SplitResult:
+    """The parts of *link*, all empty when it is no address at all.
+
+    ``urlsplit`` raises ``ValueError`` for some malformed ones, such as
+    ``http://[``, and a link comes from a feed or a page: it must not be able to
+    stop a digest (#652).
+    """
+    try:
+        return urlsplit((link or "").strip())
+    except ValueError:
+        return SplitResult("", "", "", "", "")
 
 
 def is_web_link(link: str | None) -> bool:
     """True when *link* is an ``http`` or ``https`` URL with a host."""
-    if not link:
-        return False
-    parsed = urlparse(link.strip())
-    return parsed.scheme.lower() in ("http", "https") and bool(parsed.netloc)
+    parts = split_link(link)
+    return parts.scheme in ("http", "https") and bool(parts.netloc)
 
 
 def plain(text: str | None) -> str:

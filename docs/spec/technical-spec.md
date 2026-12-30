@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.142 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.143 | **Status:** Draft | **Last Updated:** 2026-12-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -975,7 +975,9 @@ Every adapter emits the source URL of every article whose link is an `http(s)` U
 what makes constitution **C12** (a generated claim carries its source) hold. A link with any
 other scheme is never made clickable: Slack omits its *Read more* link, Teams and Google Chat
 show the title unlinked, and the email HTML part substitutes `#` (ADR-0019,
-`@AC-untrusted-6`).
+`@AC-untrusted-6`). <!-- AMENDED: AMEND-2026-12-30-06 --> A link that is no valid address, such as
+`http://[`, counts as one with no scheme: `safe_text.split_link` is the one place links are
+parsed, and it never raises (#652).
 
 **Untrusted text is rendered inert** (ADR-0019, `@AC-untrusted-4`). Titles, summaries and
 source names pass through `safe_text` before they reach a payload. Slack escapes `&`, `<` and
@@ -1932,6 +1934,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.143 | 2026-12-30 | AMEND-2026-12-30-06: §2.5 — malformed links are no links (#652). |
 | 1.142 | 2026-12-30 | AMEND-2026-12-30-05: api-contracts §5 — version 0.9.1 (no technical-spec section changed). |
 | 1.141 | 2026-12-30 | AMEND-2026-12-30-04: §2.4, §2.8 — `scripts/eval_citations.py` (ADR-0037, #642). |
 | 1.140 | 2026-12-30 | AMEND-2026-12-30-03: api-contracts §5 — version 0.9.0 (no technical-spec section changed). |

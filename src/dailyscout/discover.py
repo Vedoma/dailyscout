@@ -15,13 +15,14 @@ import json
 import re
 from html.parser import HTMLParser
 from typing import Any
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import urljoin
 
 import feedparser
 import requests
 
 from . import __version__
 from .helpers import run_with_deadline
+from .safe_text import split_link
 
 #: As for feeds and article pages (NFR-001).
 SOCKET_TIMEOUT_SECONDS = 10
@@ -102,7 +103,7 @@ def discover(url: str) -> list[dict[str, str]]:
         DiscoverError: The address is not http(s), the page cannot be read,
             or it announces no feed.
     """
-    parts = urlsplit(url)
+    parts = split_link(url)
     if parts.scheme not in ("http", "https") or not parts.netloc:
         raise DiscoverError(f"{url!r} is not an http(s) address.")
     host = (parts.hostname or "").lower()
@@ -137,15 +138,18 @@ def discover(url: str) -> list[dict[str, str]]:
     entries: list[dict[str, str]] = []
     seen: set[str] = set()
     for href, title in links.feeds:
-        absolute = urljoin(final_url, href)
-        if urlsplit(absolute).scheme in ("http", "https") and absolute not in seen:
+        try:
+            absolute = urljoin(final_url, href)
+        except ValueError:  # a malformed address on the page
+            continue
+        if split_link(absolute).scheme in ("http", "https") and absolute not in seen:
             seen.add(absolute)
             entries.append(_entry(title or links.title, absolute))
     if entries:
         return entries
 
     hint = ""
-    if host in _YOUTUBE_HOSTS or _is_youtube(urlsplit(final_url).hostname or ""):
+    if host in _YOUTUBE_HOSTS or _is_youtube(split_link(final_url).hostname or ""):
         hint = (
             " YouTube may have shown a consent page instead of the channel: use the "
             "channel's https://www.youtube.com/channel/UC… address instead."
@@ -185,7 +189,7 @@ X_PAID_NOTE = (
 
 def x_handle(url: str) -> str | None:
     """The handle of an X profile address, or ``None`` for anything else."""
-    parts = urlsplit(url)
+    parts = split_link(url)
     if parts.scheme not in ("http", "https"):
         return None
     if (parts.hostname or "").lower() not in X_HOSTS:
