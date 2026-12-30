@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.140 |
+| **Spec Version** | 1.141 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-30 |
 | **Spec Owner** | Vedoma |
@@ -177,6 +177,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.138 | AMEND-2026-12-30-01 | 2026-12-30 | Vedoma | Impacts, alerts and the statement corrected after a review of M13 (#632) | — |
 | 1.139 | AMEND-2026-12-30-02 | 2026-12-30 | Vedoma | CHANGE-0018 delivered: impact on what the reader has at stake; spec audited; M13 met in code | TASK-110 … TASK-127 |
 | 1.140 | AMEND-2026-12-30-03 | 2026-12-30 | Vedoma | api-contracts §5: the package version is 0.9.0 | — |
+| 1.141 | AMEND-2026-12-30-04 | 2026-12-30 | Vedoma | How well `kb ask` cites is measured by hand (ADR-0037, #642) | — |
+
+### AMEND-2026-12-30-04
+
+- **Version bump:** 1.140 → 1.141
+- **Change:** §2.8 names the opt-in evaluation of citation support: its fixture, metrics, checked judge
+  and exit codes. §2.4: the built-in adapters make every tool call through one internal
+  method. PRD §1 gains the objective, with no target until a first result is recorded.
+- **Affected tasks:** —
 
 ### AMEND-2026-12-30-03
 

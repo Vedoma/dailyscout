@@ -10,6 +10,10 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Added
+
+- **A way to check how well your model cites.** `scripts/eval_citations.py` asks your model 24 questions about invented articles through `kb ask`, and reports how often it declines the 12 they do not answer. Once a person has labelled the 40 sentences that check the judge, it will also report how many sentences their cited articles support. It is in the repository, not in the package, and calls your model
+
 ## [0.9.0] - 2026-12-30 - Know when it concerns you
 
 ### Added
