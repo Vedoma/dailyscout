@@ -282,7 +282,7 @@ class EmailAdapter(DeliveryAdapter):
         Article links come from untrusted feed content, so a ``javascript:``
         or ``data:`` URL must never reach an ``href``.
         """
-        return link if split_link(link).scheme in ("http", "https") else "#"
+        return link.strip() if split_link(link).scheme in ("http", "https") else "#"
 
     @staticmethod
     def _html(
