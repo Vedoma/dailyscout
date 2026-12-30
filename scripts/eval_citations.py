@@ -277,3 +277,114 @@ def check_judge(judge: Judge, store: Any, fixture: Fixture) -> Check:
             if found:
                 check.accepted.append(s["id"])
     return check
+
+
+# --- The report ---------------------------------------------------------------
+
+
+def wilson(hits: float, of: int) -> tuple[float, float]:
+    """The 95% Wilson interval of a share, for a sample as small as this one."""
+    z = 1.959964
+    share = hits / of
+    middle = share + z * z / (2 * of)
+    spread = z * math.sqrt(share * (1 - share) / of + z * z / (4 * of * of))
+    scale = 1 + z * z / of
+    return max(0.0, (middle - spread) / scale), min(1.0, (middle + spread) / scale)
+
+
+def _percent(share: float) -> str:
+    return f"{100 * share:.0f}%"
+
+
+def _of_questions(counts: list[int], of: int) -> str:
+    """The mean per run, with an interval over the questions, never over the runs."""
+    mean = sum(counts) / len(counts)
+    low, high = wilson(mean, of)
+    return f"{mean:.1f} of {of} ({_percent(low)} to {_percent(high)})"
+
+
+def _often(ids: Iterable[str]) -> str:
+    return ", ".join(f"{name} ×{n}" for name, n in sorted(Counter(ids).items()))
+
+
+def render_check(check: Check, judge: str) -> str:
+    """Both of the judge's errors, always, and which sentences they are."""
+
+    def named(ids: list[str]) -> str:
+        return f" ({', '.join(ids)})" if ids else ""
+
+    return (
+        f"The judge, {judge}, accepted {len(check.accepted)} of {check.unsupported} "
+        f"unsupported sentences{named(check.accepted)} and rejected "
+        f"{len(check.rejected)} of {check.supported} supported ones"
+        f"{named(check.rejected)}."
+    )
+
+
+def render(results: dict[str, list[Run]], fixture: Fixture) -> str:
+    """A row per model, then every sentence and question behind the figures."""
+    can = [q["id"] for q in fixture.questions if q["answerable"]]
+    cannot = [q["id"] for q in fixture.questions if not q["answerable"]]
+    lines = [
+        "| Model | Supported sentences | Answers with an unsupported one "
+        "| Correctly declined | Wrongly declined |",
+        "|---|---|---|---|---|",
+    ]
+    details: list[str] = []
+    for model, runs in results.items():
+        sentences = [s for run in runs for s in run.sentences]
+        judged = [s for s in sentences if s.supported is not None]
+        bad = [s for s in judged if not s.supported]
+        support = answers = "not judged"
+        if judged:
+            good = len(judged) - len(bad)
+            support = f"{good} of {len(judged)} ({_percent(good / len(judged))})"
+            faulty = {s.id.rsplit("-", 1)[0] for s in bad}
+            answers = f"{len(faulty)} of {sum(len(run.answered) for run in runs)}"
+        declined = [[q for q in cannot if q not in run.answered] for run in runs]
+        refused = [[q for q in can if q not in run.answered] for run in runs]
+        lines.append(
+            f"| {model} | {support} | {answers} "
+            f"| {_of_questions([len(d) for d in declined], len(cannot))} "
+            f"| {_of_questions([len(r) for r in refused], len(can))} |"
+        )
+        if answered := [q for run in runs for q in cannot if q in run.answered]:
+            details.append(f"{model}, answered though it cannot be: {_often(answered)}")
+        if wrongly := [q for r in refused for q in r]:
+            details.append(f"{model}, wrongly declined: {_often(wrongly)}")
+        for s in bad:
+            cited = ", ".join(a.link.rsplit("/", 1)[1] for a in s.articles)
+            details.append(f"{model}, {s.id}: {s.text} [{cited}]\n  {s.missing}")
+    runs_made = len(next(iter(results.values())))
+    lines += [
+        "",
+        f"{runs_made} run(s) over {len(fixture.questions)} questions and "
+        f"{len(fixture.articles)} invented articles. In brackets after a mean: the 95% "
+        "interval over the questions, which more runs do not narrow. Sentences of one "
+        "answer are not independent, so their share has none.",
+    ]
+    return "\n".join(lines + [f"\n{d}" for d in details])
+
+
+def render_usage(store: Any, config: dict[str, Any]) -> str:
+    """The tokens each model used and, with ``prices``, what they cost (ADR-0026)."""
+    from dailyscout.cost import cost_lines
+    from dailyscout.llm.base import ModelUsage
+
+    now = datetime.now(timezone.utc)
+    used: dict[str, ModelUsage] = {}
+    for entry in store.usage_between(now - timedelta(days=1), now + timedelta(days=1)):
+        total = used.setdefault(entry.model, ModelUsage())
+        total.calls += entry.calls
+        total.input_tokens += entry.input_tokens
+        total.output_tokens += entry.output_tokens
+        total.calls_without_counts += entry.calls_without_counts
+    if not used:
+        return "No model was called."
+    lines = [
+        f"{model}: {u.calls} call(s), {u.input_tokens:,} input and "
+        f"{u.output_tokens:,} output tokens"
+        + (f" ({u.calls_without_counts} without counts)" * bool(u.calls_without_counts))
+        for model, u in used.items()
+    ]
+    return "\n".join(lines + cost_lines(used, config))
