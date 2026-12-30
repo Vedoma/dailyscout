@@ -163,3 +163,43 @@ def fill_store(store: Any, fixture: Fixture, now: datetime) -> None:
             ]
     store.record_delivery([p.article for p in pending])
     store.kb_record_build(now.isoformat(), pending, mentions)
+
+
+# --- Asking -------------------------------------------------------------------
+
+
+def ask_all(store: Any, fixture: Fixture, config: dict[str, Any], number: int) -> Run:
+    """Ask every question once, as `kb ask` does; *number* tells runs apart.
+
+    Raises:
+        AskError: A question could not be asked.
+        RuntimeError: A question could not be planned.
+    """
+    from dailyscout.kb.ask import ask
+    from dailyscout.kb.figures import describe
+
+    run = Run()
+    for q in fixture.questions:
+        result = ask(store, config, q["question"])
+        if config.get("kb_ask_plan", True) and result.plan is None:
+            raise RuntimeError(
+                f"planning failed for {q['id']}; set kb_ask_plan to false to "
+                "measure without it"
+            )
+        if result.status != "answered" or result.answer is None:
+            continue
+        run.answered.add(q["id"])
+        figures = describe(result.figures)
+        run.sentences += [
+            Sentence(
+                id=f"{number}/{q['id']}-{position}",
+                question=q["question"],
+                text=sentence.text,
+                articles=[
+                    result.selected[n - 1].to_article() for n in sentence.articles
+                ],
+                figures=figures,
+            )
+            for position, sentence in enumerate(result.answer.sentences, 1)
+        ]
+    return run
