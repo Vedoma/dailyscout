@@ -11,31 +11,35 @@
 
 ## Architecture
 
-### Two-Repository Strategy
+Daily Scout is a single-shot batch CLI: one run fetches, scores, summarises, delivers and
+exits, and an SQLite store remembers what it did. The knowledge base (`dailyscout kb`) is
+built from that store. Only `dailyscout kb serve`, the MCP server, keeps running. The
+specification is [`docs/spec/technical-spec.md`](./docs/spec/technical-spec.md).
 
-```
-PUBLIC (this repo):
-github.com/vedoma/dailyscout (Apache 2.0)
-├── Core pipeline (fetch → filter → score → summarize → deliver)
-├── LLM adapters (Claude, OpenAI, Gemini, LiteLLM)
-├── Delivery adapters (Slack, Teams, Email, etc.)
-├── Source adapters (RSS, HackerNews, Reddit)
-└── Plugin system for extensibility
+### Extension points
 
-PRIVATE (future, separate repo):
-github.com/vedoma/dailyscout-premium (proprietary)
-├── Web portal (Astro)
-├── Subscription system
-├── Premium plugins
-└── Depends on: dailyscout package
-```
+Everything provider-specific is an adapter behind a base class, chosen by name in the
+configuration:
 
-### Why This Approach
+| Kind | Base class | Built in | Entry-point group |
+| --- | --- | --- | --- |
+| Model | `LLMAdapter` | `claude`, `openai`, `gemini`, `litellm` | `dailyscout.llm` |
+| Delivery | `DeliveryAdapter` | `slack`, `teams`, `googlechat`, `email` | `dailyscout.delivery` |
+| Source | `SourceAdapter` | `rss`, `hackernews`, `x`, `papers` | `dailyscout.sources` |
+| Store | `ArticleStore` | `sqlite` | `dailyscout.stores` |
 
-- **Clean IP separation**: No risk of accidentally publishing proprietary code
-- **Simple workflow**: No monorepo sync tooling needed
-- **Plugin architecture**: Premium features extend core via plugins
-- **Enterprise-friendly**: Apache 2.0 has zero friction for adoption
+- **The pipeline builds adapters only through the registry** in `plugins.py`
+  ([ADR-0010](./docs/adr/0010-plugin-registry.md)). A built-in is imported when it is
+  selected, so an optional SDK is needed only by those who use it.
+- **Anyone can add an adapter from a package of their own,** through the entry-point group,
+  without changing this repository.
+- **The base classes and entry-point groups are public contracts**
+  ([ADR-0018](./docs/adr/0018-semver-public-surfaces.md)). A change that breaks one is
+  marked `**BREAKING:**`. A new method with a default breaks none.
+
+[ADR-0001](./docs/adr/0001-apache2-licensing.md) records the licensing boundary, and
+constitution C11 what it means here: this repository defines extension points, and does not
+describe or plan the products built on them.
 
 ## Repository Structure
 
