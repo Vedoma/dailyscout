@@ -238,3 +238,153 @@ class TestWhatTheJudgeIsGiven:
     def test_suggestions_are_not_judged(self, use) -> None:
         use(Fake, *JUDGED)
         assert not any("Do something." in prompt for _, prompt, _ in Fake.calls)
+
+
+class TestCheckingTheJudge:
+    @staticmethod
+    def _wrong_on(supported: bool, count: int) -> set[str]:
+        return set([s for s, label in LABELS.items() if label is supported][:count])
+
+    @pytest.mark.parametrize("side", [True, False])
+    def test_18_of_20_is_enough_and_17_is_not(self, use, capsys, side) -> None:
+        class Judge(Fake):
+            mistaken = self._wrong_on(side, 2)
+
+        assert use(Judge, *JUDGED) == 0
+        assert " 2 of 20 " in capsys.readouterr().out
+
+        class Worse(Fake):
+            mistaken = self._wrong_on(side, 3)
+
+        assert use(Worse, *JUDGED) == 1
+        out = capsys.readouterr().out
+        assert " 3 of 20 " in out and "no support is reported" in out
+        assert "| Model |" not in out
+        # Checked first, so nothing was spent on answers.
+        assert Worse.asked == [] and len(Worse.calls) == 40
+
+    def test_without_labels_it_does_not_start(self, use, capsys) -> None:
+        labels = dict(LABELS)
+        labels.popitem()
+        assert use(Fake, *JUDGED, labels=labels) == 1
+        assert "1 of 40 sentences" in capsys.readouterr().err
+        assert Fake.calls == [] and Fake.asked == []
+
+    def test_a_provider_that_cannot_judge_is_refused(self, use, capsys) -> None:
+        class Bare(LLMAdapter):
+            from_env = classmethod(lambda cls: cls())
+            filter_and_categorize = generate_summaries = lambda self, a, c: a
+
+        assert use(Bare, *JUDGED) == 2
+        assert "Bare cannot judge" in capsys.readouterr().err
+
+
+class TestWithoutAJudge:
+    def test_declining_is_still_measured(self, use, capsys) -> None:
+        assert use(Fake, labels={}) == 0
+        row = _row(capsys.readouterr().out)
+        assert row[1:3] == ["not judged", "not judged"]
+        assert row[3].startswith("12.0 of 12") and Fake.calls == []
+
+
+class TestSavingAndLabelling:
+    def test_the_file_to_label_holds_no_verdict(self, use, tmp_path) -> None:
+        path = tmp_path / "run.json"
+        assert use(Fake, *JUDGED, "--save", str(path)) == 0
+        saved = json.loads(path.read_text())["sentences"]
+        assert len(saved) == 17 and {s["supported"] for s in saved} == {None}
+        assert saved[0]["articles"][0]["summary"] and saved[0]["figures"]
+        verdicts = json.loads((tmp_path / "run.judge.json").read_text())
+        assert verdicts["judge"] == "judge" and len(verdicts["verdicts"]) == 17
+
+    def test_a_persons_labels_are_compared_with_the_judge(
+        self, use, tmp_path, capsys
+    ) -> None:
+        path = tmp_path / "run.json"
+        use(Fake, *JUDGED, "--save", str(path))
+        data = json.loads(path.read_text())
+        for s, label in zip(data["sentences"], [True, True, False, True], strict=False):
+            s["supported"] = label
+        path.write_text(json.dumps(data))
+        capsys.readouterr()
+        Fake.calls = []
+        assert ev.main(["--labels", str(path)]) == 0
+        out = capsys.readouterr().out
+        assert "4 of 17 sentences are labelled." in out
+        assert "writer: 3 of 4 supported (75%)" in out
+        assert "accepted 1 of 1 unsupported sentences (writer/1/q03-1)" in out
+        assert "rejected 0 of 3 supported ones" in out
+        assert Fake.calls == []
+
+    def test_a_failed_judge_does_not_lose_the_sentences(self, use, tmp_path) -> None:
+        class Breaks(Fake):
+            def verdict(self, sentence):
+                if sentence == "About c21.":
+                    raise TimeoutError("gone")
+                return super().verdict(sentence)
+
+        path = tmp_path / "run.json"
+        assert use(Breaks, *JUDGED, "--save", str(path)) == 2
+        assert len(json.loads(path.read_text())["sentences"]) == 17
+
+    @pytest.mark.parametrize("name", ["run.json", "run.judge.json"])
+    def test_labels_are_never_overwritten(self, use, tmp_path, capsys, name) -> None:
+        (tmp_path / name).write_text("precious")
+        assert use(Fake, "--save", str(tmp_path / "run.json")) == 2
+        assert "does not overwrite" in capsys.readouterr().err
+        assert (tmp_path / name).read_text() == "precious" and Fake.asked == []
+
+    def test_a_file_without_labels_is_an_error(self, use, tmp_path, capsys) -> None:
+        path = tmp_path / "run.json"
+        use(Fake, "--save", str(path))
+        assert ev.main(["--labels", str(path)]) == 2
+        assert "is labelled" in capsys.readouterr().err
+
+
+class TestErrors:
+    def test_a_failed_call_is_an_error_not_a_bad_mark(self, use, capsys) -> None:
+        class Unplanned(Fake):
+            def plan_question(self, question, config):
+                raise TimeoutError("gone")
+
+        class Unanswered(Fake):
+            def answer_question(self, question, articles, config):
+                raise TimeoutError("gone")
+
+        class NoVerdict(Fake):
+            def verdict(self, sentence):
+                return {"supported": "yes"}
+
+        for fake, problem in (
+            (Unplanned, "planning failed for q01"),
+            (Unanswered, "Asking the model failed"),
+            (NoVerdict, "gave no verdict"),
+        ):
+            assert use(fake, *JUDGED) == 2
+            captured = capsys.readouterr()
+            assert problem in captured.err and "| Model |" not in captured.out
+            # What was spent is said even so.
+            assert re.search(r"^judge: \d+ call", captured.out, re.M)
+
+    def test_wrong_usage(self, use, tmp_path, capsys) -> None:
+        assert ev.main(["--runs", "0"]) == 2
+        assert ev.main(["--labels", "x.json", "--judge-model", "m"]) == 2
+        assert ev.main(["--labels", str(tmp_path / "none.json")]) == 2
+        assert ev.main(["--config", str(tmp_path / "none.json")]) == 2
+        assert "Evaluation failed" in capsys.readouterr().err
+
+
+class TestTheReader:
+    def test_their_store_and_their_stakes_are_left_out(self, use, tmp_path) -> None:
+        stake = {"name": "Night trains", "about": "a private plan"}
+        assert use(Fake, stakes=[stake]) == 0
+        assert not (tmp_path / "mine.db").exists()
+        assert all("stakes" not in config for _, config in Fake.asked)
+
+    def test_tokens_and_cost_are_reported(self, use, capsys) -> None:
+        prices = {"models": {"writer": {"input": 1000, "output": 0}}}
+        assert use(Fake, *JUDGED, prices=prices) == 0
+        out = capsys.readouterr().out
+        assert "writer: 24 call(s), 2,400 input and 480 output tokens" in out
+        assert "judge: 57 call(s), 570 input and 114 output tokens" in out
+        assert "LLM cost: writer — 2.4000 USD" in out
