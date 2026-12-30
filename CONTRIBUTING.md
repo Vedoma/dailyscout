@@ -61,6 +61,10 @@ uv run pytest tests/ -v --cov=src/dailyscout --cov-fail-under=80  # tests + cove
 - Write tests for new functionality
 - Maintain 80%+ code coverage
 - Place unit tests in `tests/`, E2E tests in `tests/e2e/`
+- What feeds, pages and models send is tested with random input
+  (`tests/test_random_input.py`). A normal run always uses the same input. After a change to
+  escaping, links, parsing or the validation of answers, search for new ones, about ten
+  minutes: `HYPOTHESIS_PROFILE=deep uv run pytest tests/test_random_input.py`
 - Run a quick check:
   ```bash
   uv run pytest tests/ -v

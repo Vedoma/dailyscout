@@ -36,6 +36,10 @@ def test_a_malformed_link_is_no_web_link(link: str) -> None:
     assert EmailAdapter._safe_href(link) == "#"
 
 
+def test_a_mail_links_to_the_address_that_was_checked() -> None:
+    assert EmailAdapter._safe_href("\u2028https://e.com/a ") == "https://e.com/a"
+
+
 def test_a_good_link_is_still_one() -> None:
     assert is_web_link(" HTTPS://example.com/a?b=[c] ")
     assert is_web_link("https://[::1]:8080/a")
@@ -68,7 +72,7 @@ def _page(*hrefs: str) -> tuple[bytes, str, str]:
 
 
 def test_discover_skips_a_malformed_address_on_the_page() -> None:
-    page = _page("http://[", "/feed.xml")
+    page = _page("http://[", "http://", "/feed.xml")
     with patch("src.dailyscout.discover._download", return_value=page):
         assert [e["url"] for e in discover("https://example.com")] == [
             "https://example.com/feed.xml"

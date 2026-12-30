@@ -21,7 +21,7 @@ import requests
 
 from . import __version__
 from .helpers import TolerantHTMLParser, run_with_deadline
-from .safe_text import split_link
+from .safe_text import is_web_link, split_link
 
 #: As for feeds and article pages (NFR-001).
 SOCKET_TIMEOUT_SECONDS = 10
@@ -141,7 +141,7 @@ def discover(url: str) -> list[dict[str, str]]:
             absolute = urljoin(final_url, href)
         except ValueError:  # a malformed address on the page
             continue
-        if split_link(absolute).scheme in ("http", "https") and absolute not in seen:
+        if is_web_link(absolute) and absolute not in seen:
             seen.add(absolute)
             entries.append(_entry(title or links.title, absolute))
     if entries:
