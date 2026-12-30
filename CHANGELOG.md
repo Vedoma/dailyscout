@@ -14,6 +14,10 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 - **The signature of a release is a file on its GitHub page.** Check a download with `gh attestation verify <file> --bundle dailyscout-<version>.intoto.jsonl --repo Vedoma/dailyscout`. The releases since 0.8.1 have it too
 
+### Fixed
+
+- **A malformed link no longer stops the whole digest.** One article whose address is not valid, such as `http://[`, made every delivery fail for as long as it was new. It is now shown without a link. RSS feeds were not affected, but Hacker News and sources from other packages could pass one on. `dailyscout discover` no longer fails on a page that holds one
+
 ## [0.9.1] - 2026-12-30 - A way to check citations
 
 **Nothing changes in how Daily Scout runs,** so there is no hurry to update.
