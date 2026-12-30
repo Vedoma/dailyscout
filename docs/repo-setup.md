@@ -92,6 +92,16 @@ review.
 - **Every action is pinned to a commit SHA**, with its release tag in a comment
   (`uses: actions/checkout@<sha> # v7.0.1`). A moved or hijacked tag can't change what
   runs; Dependabot's `github-actions` updates bump the SHA and the comment together.
+- **`uv` is pinned to one version:** by digest in the `Dockerfile`, and by the
+  `version` input of the five `setup-uv` steps (`ci.yml` twice, `docker-build.yml`,
+  `docs.yml` and `release.yml`). Dependabot updates the `Dockerfile` only, never that input.
+  - **When:** each time Dependabot proposes a new `uv` image, in that pull request or
+    right after it, so the two do not drift apart.
+  - **How:** find the pins with `grep -rn -A3 'setup-uv@' .github/workflows/*.yml` and set
+    all five to the `Dockerfile`'s version. `docs.yml` and `release.yml` do not run on pull
+    requests, so try their commands with the new version first:
+    `uvx uv@X.Y.Z sync --group docs`, `uvx uv@X.Y.Z run mkdocs build --strict` and
+    `uvx uv@X.Y.Z run python -m build`.
 - **Workflows are audited with [zizmor](https://docs.zizmor.sh/)** (`uvx zizmor --offline
   .github/workflows`). A finding kept on purpose carries an inline
   `# zizmor: ignore[...]` that gives the reason.
