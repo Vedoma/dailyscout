@@ -388,3 +388,89 @@ def render_usage(store: Any, config: dict[str, Any]) -> str:
         for model, u in used.items()
     ]
     return "\n".join(lines + cost_lines(used, config))
+
+
+# --- Labelling real answers ---------------------------------------------------
+
+
+def verdicts_path(path: pathlib.Path) -> pathlib.Path:
+    """Where the judge's verdicts go: not where a person labels."""
+    return path.with_name(f"{path.stem}.judge.json")
+
+
+def save_sentences(path: pathlib.Path, results: dict[str, list[Run]]) -> None:
+    """Write the sentences for a person to label, without any verdict."""
+    entries = [
+        {
+            "id": f"{model}/{s.id}",
+            "model": model,
+            "question": s.question,
+            "sentence": s.text,
+            "articles": [
+                {"title": a.title, "statements": a.description, "summary": a.summary}
+                for a in s.articles
+            ],
+            "figures": s.figures,
+            "supported": None,
+        }
+        for model, runs in results.items()
+        for run in runs
+        for s in run.sentences
+    ]
+    comment = (
+        "Set `supported` to true when everything the sentence says is stated by its "
+        "articles or figures, or follows directly from them; else to false. Label as "
+        "many as you like, before you look at the judge's verdicts."
+    )
+    _write(path, {"_comment": comment, "sentences": entries})
+
+
+def save_verdicts(
+    path: pathlib.Path, results: dict[str, list[Run]], judge: str
+) -> None:
+    """Write the judge's verdicts beside the saved sentences."""
+    verdicts = {
+        f"{model}/{s.id}": s.supported
+        for model, runs in results.items()
+        for run in runs
+        for s in run.sentences
+    }
+    _write(verdicts_path(path), {"judge": judge, "verdicts": verdicts})
+
+
+def _write(path: pathlib.Path, data: dict[str, Any]) -> None:
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def render_labels(path: pathlib.Path) -> str:
+    """The share by a person's labels, and how often the judge agreed.
+
+    Raises:
+        ValueError: No sentence is labelled.
+    """
+    entries = json.loads(path.read_text())["sentences"]
+    labelled = [e for e in entries if isinstance(e["supported"], bool)]
+    if not labelled:
+        raise ValueError(f"no sentence in {path} is labelled")
+    lines = [f"{len(labelled)} of {len(entries)} sentences are labelled.", ""]
+    for model in dict.fromkeys(e["model"] for e in labelled):
+        own = [e["supported"] for e in labelled if e["model"] == model]
+        lines.append(
+            f"{model}: {sum(own)} of {len(own)} supported "
+            f"({_percent(sum(own) / len(own))})"
+        )
+    if verdicts_path(path).exists():
+        judged = json.loads(verdicts_path(path).read_text())
+        check = Check()
+        for e in labelled:
+            verdict = judged["verdicts"].get(e["id"])
+            if verdict is None:
+                continue
+            if e["supported"]:
+                check.supported += 1
+                check.rejected += [] if verdict else [e["id"]]
+            else:
+                check.unsupported += 1
+                check.accepted += [e["id"]] if verdict else []
+        lines += ["", render_check(check, judged["judge"])]
+    return "\n".join(lines)
