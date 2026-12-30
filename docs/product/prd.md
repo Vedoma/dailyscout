@@ -1,6 +1,6 @@
 # Product Requirements Document: Daily Scout
 
-**Version:** 1.7 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.8 | **Status:** Draft | **Last Updated:** 2026-12-30
 **Brief Reference:** [docs/product/brief.md](./brief.md) | **Author:** Vedoma
 
 > **Scope (C11).** The Apache 2.0 core only. Hosting, multi-tenancy and commercial
@@ -23,6 +23,7 @@
 | Make a period reportable | Report over an arbitrary past window without re-fetching | Supported | Acceptance scenario |
 | Tie relevance to the reader | Precision@5 of scoring with a profile, against the same scoring with none | Higher than the baseline for every evaluation profile | `scripts/eval_relevance.py` over the labelled fixture in `evals/relevance/`, run by hand (ADR-0021) |
 | Keep claims checkable | Delivered assertions carrying a source link | 100% | Snapshot + unit tests over rendered output |
+| Keep answers true to their sources | Share of `kb ask`'s sentences that their cited articles support; share of unanswerable questions declined <!-- AMENDED: AMEND-2026-12-30-04 --> | None until a first result is recorded, by a judge checked against a person's labels | `scripts/eval_citations.py` over the fixture in `evals/citations/`, run by hand (ADR-0037) |
 | Stay self-hostable | Install → first digest without editing source | Achievable | Manual walkthrough on a clean environment |
 | Stay extensible | Adapter added from a separate package | Supported | Integration test using an out-of-tree package |
 
@@ -246,3 +247,4 @@ per-user state — teams share one configuration. Nothing here describes or plan
 | 1.6 | 2026-12-04 | AMEND-2026-12-04-07: US-006's retention default is 365 days (ADR-0027, CHANGE-0012). |
 | 1.5 | 2026-12-04 | AMEND-2026-12-04-05: NFR-008 is costed from the reader's prices (ADR-0026, CHANGE-0011); its target stays open. |
 | 1.7 | 2026-12-30 | AMEND-2026-12-30-02: US-012 is delivered (ADR-0034 to ADR-0036, CHANGE-0018); alerting is no longer out of scope. |
+| 1.8 | 2026-12-30 | AMEND-2026-12-30-04: §1 gains an objective for the answers of `kb ask`, with its method and no target yet (ADR-0037, #642). |

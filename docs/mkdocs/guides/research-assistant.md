@@ -148,6 +148,11 @@ base with your own assistant. See [MCP](knowledge-base.md#from-another-agent-or-
   before acting on one.
 - **Every claim links its source.** A sentence or suggestion the model could not tie to an
   article you can open is dropped.
+- **A link is not proof.** Daily Scout checks that each sentence cites an article, not that the
+  article says it, so open the source before you rely on a sentence. To measure how well your
+  model cites, run
+  [`scripts/eval_citations.py`](https://github.com/Vedoma/dailyscout/tree/main/evals/citations)
+  from a checkout. It has not been run on any model yet, so there is no figure to quote.
 - **Names, not meanings.** Topics are the model's words, so *telemedicine* and *telehealth*
   are counted apart.
 - **One question, one answer.** For a conversation, connect your assistant over MCP.
