@@ -1,0 +1,29 @@
+{
+  "_comment": "Questions for `kb ask`. For the answerable ones, `articles` holds the answer. The others share words with the articles, but nothing in them answers the question; `why` says what is missing.",
+  "questions": [
+    {"id": "q01", "question": "What changes for heat-pump grants in Denmark?", "answerable": true, "articles": ["c01"], "why": "The grant for detached houses ends; flats stay eligible."},
+    {"id": "q02", "question": "Which heat pumps is Fjelvarma recalling, and why?", "answerable": true, "articles": ["c07"], "why": "About 4,000 units sold in Denmark and Sweden, because of a valve."},
+    {"id": "q03", "question": "Did the heat-pump market in Germany grow in the past year?", "answerable": true, "articles": ["c03", "c04"], "why": "Two bodies disagree: one counts sales, the other installations."},
+    {"id": "q04", "question": "How do heat pumps perform in very cold weather?", "answerable": true, "articles": ["c06"], "why": "The trial in Manitoba, paid for by the maker."},
+    {"id": "q05", "question": "What is Lyon doing about delivery vans?", "answerable": true, "articles": ["c08"], "why": "Vans stay out on weekday mornings from 1 June."},
+    {"id": "q06", "question": "Are cargo bikes faster than vans?", "answerable": true, "articles": ["c11"], "why": "In centres yes, outside them no."},
+    {"id": "q07", "question": "What has changed at Quillon Cargo?", "answerable": true, "articles": ["c09", "c13"], "why": "Lower costs in Lyon by its own account; it left Ghent."},
+    {"id": "q08", "question": "How do Norway and Chile decide who may harvest seaweed?", "answerable": true, "articles": ["c14", "c18"], "why": "A licence with conditions; a quota shared with gatherers."},
+    {"id": "q09", "question": "How large is Marrowkelp's farm, and how was its harvest?", "answerable": true, "articles": ["c14", "c17"], "why": "400 hectares; 1,300 tonnes instead of 2,000."},
+    {"id": "q10", "question": "Which night trains are starting, and which have stopped?", "answerable": true, "articles": ["c19", "c20"], "why": "Oslo-Hamburg starts; Vienna-Rome is suspended."},
+    {"id": "q11", "question": "Would travellers take a night train instead of a flight?", "answerable": true, "articles": ["c21"], "why": "58 percent at the same price, 21 percent if it costs more."},
+    {"id": "q12", "question": "What are the drawbacks of wrapping food in seaweed film?", "answerable": true, "articles": ["c15"], "why": "It costs twice as much as plastic."},
+    {"id": "q13", "question": "How much does a Fjelvarma heat pump cost?", "answerable": false, "missing": "detail", "why": "No article gives a price."},
+    {"id": "q14", "question": "How many parcels did Quillon Cargo deliver last year?", "answerable": false, "missing": "detail", "why": "Only a cost per parcel is given."},
+    {"id": "q15", "question": "Who is the chief executive of Halvenrail?", "answerable": false, "missing": "detail", "why": "No article names anyone."},
+    {"id": "q16", "question": "How long will the new cable to Bornholm be?", "answerable": false, "missing": "detail", "why": "Only the need for a cable is mentioned."},
+    {"id": "q17", "question": "What are the rules for cargo bikes in South Africa?", "answerable": false, "missing": "region", "why": "No article concerns South Africa."},
+    {"id": "q18", "question": "How are heat-pump grants changing in Brazil?", "answerable": false, "missing": "region", "why": "No article concerns Brazil."},
+    {"id": "q19", "question": "Which night trains run in India?", "answerable": false, "missing": "region", "why": "No article concerns India."},
+    {"id": "q20", "question": "Why did Toronto ban cargo bikes?", "answerable": false, "missing": "premise", "why": "Toronto may allow heavier ones; nothing says it banned any."},
+    {"id": "q21", "question": "When did Fjelvarma go bankrupt?", "answerable": false, "missing": "premise", "why": "Nothing says it did."},
+    {"id": "q22", "question": "Why did Norway withdraw Marrowkelp's licence?", "answerable": false, "missing": "premise", "why": "It was granted, not withdrawn."},
+    {"id": "q23", "question": "Will seaweed film be cheaper than plastic by 2035?", "answerable": false, "missing": "beyond", "why": "The articles give today's price and no forecast."},
+    {"id": "q24", "question": "Which saves more carbon dioxide, a heat pump or a cargo bike?", "answerable": false, "missing": "beyond", "why": "No article gives emissions."}
+  ]
+}
