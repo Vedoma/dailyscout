@@ -13,8 +13,9 @@ Releases are cut at the end of each **phase** (a bounded batch of planned work t
 - A semver tag on `main` (e.g. `v0.3.0`)
 - Preceded by a merged `develop` → `main` PR
 - Preceded by a passing `/phase-review` audit
+- Published by its tag: `release.yml` sends the package to PyPI and creates the **GitHub release**, and `docker.yml` pushes the image
 
-**GitHub Releases are intentionally not created yet** — they are deferred until the project goes publicly open-source.
+The GitHub release starts with a generated list of pull requests. Finish it by hand, as [§Post-merge](#post-merge-tag--backmerge) says.
 
 ## Release checklist (quick reference)
 
@@ -64,6 +65,11 @@ git checkout develop && git pull
 git merge main
 git push origin develop
 ```
+
+Then finish the GitHub release, once the Release workflow is green:
+
+1. Check that it holds the wheel, the sdist and `dailyscout-<version>.intoto.jsonl`, and that `gh attestation verify <file> --bundle dailyscout-<version>.intoto.jsonl --repo Vedoma/dailyscout` accepts both packages.
+2. Put the version's section of `CHANGELOG.md` above the generated notes, with `gh release edit <version> --notes-file <file>`. Write its relative links in full, since they do not work on that page.
 
 ## Version scheme
 
