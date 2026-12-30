@@ -28,6 +28,8 @@ from src.dailyscout.delivery.slack import SlackAdapter
 from src.dailyscout.delivery.teams import TeamsAdapter
 from src.dailyscout.discover import DiscoverError, discover, x_handle
 from src.dailyscout.helpers import html_to_text, strip_html
+from src.dailyscout.kb.areas import AREAS
+from src.dailyscout.llm import _answer, _extract, _impact, _plan, _shared
 from src.dailyscout.models import NewsArticle, Stake
 from src.dailyscout.safe_text import (
     chat_link,
@@ -243,3 +245,123 @@ class TestFeedsAndPages:
 def _xml(text: str) -> str:
     """*text* without what XML cannot hold at all, not even escaped."""
     return re.sub(r"[^\t\n\r\x20-\ud7ff\ue000-\ufffd]", "", text)
+
+
+class TestPrompts:
+    @given(articles())
+    def test_an_article_cannot_forge_another(self, given_articles) -> None:
+        for prompt in (
+            _answer.format_articles(given_articles),
+            _shared.format_articles_for_filtering(given_articles),
+            _shared.format_articles_for_summarizing(given_articles),
+            _extract.format_articles_for_extraction(given_articles),
+        ):
+            assert re.findall(r'<article number="(\d+)">', prompt) == ["1", "2", "3"]
+            assert prompt.count("</article>") == prompt.count("<article") == 3
+
+
+class TestAnswers:
+    """Whatever a model returns is used within its bounds, or not at all."""
+
+    @given(
+        articles(),
+        several(answers(article_number=NUMBER, score=NUMBER, category=TEXT, stakes=several(NUMBER))),
+    )
+    def test_scores(self, batch, results) -> None:
+        kept = _shared.apply_scores_to_batch(batch, results, 5, STAKES)
+        assert len({id(a) for a in kept}) == len(kept)
+        for article in kept:
+            assert article.relevance_score in range(5, 11)
+            assert set(article.stakes) <= {"One", "Two"}
+
+    @given(articles(), several(answers(article_number=NUMBER, summary=TEXT)))
+    def test_summaries(self, batch, results) -> None:
+        _shared.apply_summaries(batch, results)
+        assert all(isinstance(a.summary, str) for a in batch)
+
+    @given(
+        articles(),
+        JSON
+        | several(
+            answers(
+                article_number=NUMBER,
+                organisations=several(answers(name=TEXT, statement=TEXT)),
+                topics=several(answers(name=TEXT, statement=TEXT)),
+                places=several(answers(name=TEXT, statement=TEXT)),
+                themes=several(TEXT),
+            )
+        ),
+    )
+    def test_mentions(self, batch, results) -> None:
+        found = _extract.apply_mentions(batch, results, ["wanted"])
+        assert [m.article for m in found] == batch
+        for mentions in found:
+            assert set(mentions.themes) <= {"wanted"}
+            for one in [*mentions.organisations, *mentions.topics, *mentions.places]:
+                assert 0 < len(one.name) <= 80 and 0 < len(one.statement) <= 300
+
+    @given(
+        JSON
+        | answers(
+            terms=several(TEXT),
+            areas=several(st.sampled_from(AREAS)),
+            focus_area=st.sampled_from(AREAS),
+            since_days=NUMBER,
+            wants_suggestions=st.booleans(),
+        )
+    )
+    def test_a_plan(self, raw) -> None:
+        plan = _plan.apply_plan(raw)
+        assert len(plan.terms) <= _plan.MAX_TERMS
+        assert set(plan.areas) <= set(AREAS) and plan.focus_area in (None, *AREAS)
+        assert plan.since_days is None or 1 <= plan.since_days <= _plan.MAX_DAYS
+
+    @given(
+        articles(),
+        JSON
+        | answers(
+            answerable=st.booleans(),
+            sections=several(
+                answers(
+                    heading=TEXT, sentences=several(answers(text=TEXT, articles=several(NUMBER)))
+                )
+            ),
+            suggestions=several(answers(text=TEXT, articles=several(NUMBER))),
+        ),
+    )
+    def test_an_answer_cites_only_what_it_was_given(self, given_articles, raw) -> None:
+        answer = _answer.apply_answer(given_articles, raw)
+        for sentence in [*answer.sentences, *answer.suggestions]:
+            assert 0 < len(sentence.text) <= _answer.MAX_SENTENCE
+            assert sentence.articles and set(sentence.articles) <= {1, 2, 3}
+
+    @given(
+        articles(),
+        answers(
+            impacts=several(
+                answers(
+                    stake=NUMBER,
+                    level=st.sampled_from(["direct", "possible"]),
+                    effect=TEXT,
+                    articles=several(NUMBER),
+                    quote=TEXT,
+                    repeats=NUMBER,
+                )
+            ),
+            set_aside=several(answers(article=NUMBER, reason=TEXT)),
+        ),
+    )
+    def test_an_impact_quotes_only_what_an_article_says(self, batch, raw) -> None:
+        for impact in _impact.apply_impacts(batch, raw, STAKES, []):
+            assert impact.articles and impact.level in ("direct", "possible", "none")
+            if impact.confirmed:
+                source = impact.articles[0]
+                fields = (source.title, source.description, source.text or "")
+                assert any(impact.quote in " ".join(f.split()) for f in fields)
+
+    @given(st.lists(st.sampled_from("the rule applies from “1 May” – not before".split()), min_size=8))
+    def test_a_copied_quote_is_found_however_it_is_typed(self, words) -> None:
+        passage = " ".join(words)
+        article = NewsArticle("T", "l", f"Before. {passage} After.", "", "S", "G")
+        typed = passage.upper().replace("“", '"').replace("”", '"').replace("–", "-")
+        assert _impact.find_quote(typed.replace(" ", "\n "), article)
