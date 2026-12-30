@@ -13,7 +13,7 @@ Requires the ``gemini`` extra::
 
 import logging
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from typing import Any
 
 from ..default_models import DEFAULT_MODELS
@@ -164,19 +164,6 @@ def _gemini_schema(types: Any, schema: dict[str, Any]) -> Any:
     return types.Schema(**kwargs)
 
 
-def _build_extract_tool(types: Any, config: dict[str, Any]) -> Any:
-    """Build the ``extract_mentions`` tool from the shared JSON schema."""
-    return types.Tool(
-        function_declarations=[
-            types.FunctionDeclaration(
-                name=_extract.TOOL_NAME,
-                description=_extract.TOOL_DESCRIPTION,
-                parameters=_gemini_schema(types, _extract.tool_parameters(config)),
-            )
-        ]
-    )
-
-
 class GeminiAdapter(LLMAdapter):
     """LLM adapter backed by Google Gemini (google-genai SDK).
 
@@ -210,6 +197,55 @@ class GeminiAdapter(LLMAdapter):
                 timeout=REQUEST_TIMEOUT_SECONDS * 1000
             ),
         )
+
+    def _call_tool(self, model: str, system: str, tool: Any, prompt: str) -> Any:
+        """One request that *tool*, a ``types.Tool``, must answer."""
+        types = self._types
+        return self._client.models.generate_content(
+            model=model,
+            contents=[{"role": "user", "parts": [{"text": prompt}]}],
+            config=types.GenerateContentConfig(
+                system_instruction=system,
+                tools=[tool],
+                tool_config=types.ToolConfig(
+                    function_calling_config=types.FunctionCallingConfig(
+                        mode="ANY",
+                        allowed_function_names=[tool.function_declarations[0].name],
+                    )
+                ),
+            ),
+        )
+
+    @staticmethod
+    def _tool_input(response: Any) -> dict[str, Any] | None:
+        """What the model passed to the one tool, or ``None`` if it did not."""
+        part = response.candidates[0].content.parts[0]
+        if not part.function_call:
+            return None
+        return dict(part.function_call.args)
+
+    def _tool_call(
+        self, name: str, description: str, parameters: dict[str, Any]
+    ) -> tuple[Callable[[str, str, str], Any], Callable[[Any], dict[str, Any] | None]]:
+        """How to ask for one tool call, and how to read it (ADR-0037).
+
+        Returns *request* ``(system, prompt, model)``, which makes the call, and
+        *parse*, which returns what the model passed to the tool, or ``None``.
+        """
+        tool = self._types.Tool(
+            function_declarations=[
+                self._types.FunctionDeclaration(
+                    name=name,
+                    description=description,
+                    parameters=_gemini_schema(self._types, parameters),
+                )
+            ]
+        )
+
+        def request(system: str, prompt: str, model: str) -> Any:
+            return self._call_tool(model, system, tool, prompt)
+
+        return request, self._tool_input
 
     def filter_and_categorize(
         self,
@@ -253,28 +289,12 @@ class GeminiAdapter(LLMAdapter):
             try:
 
                 def _make_call(p=prompt, m=model):
-                    return self._client.models.generate_content(
-                        model=m,
-                        contents=[{"role": "user", "parts": [{"text": p}]}],
-                        config=self._types.GenerateContentConfig(
-                            system_instruction=system,
-                            tools=[filter_tool],
-                            tool_config=self._types.ToolConfig(
-                                function_calling_config=self._types.FunctionCallingConfig(
-                                    mode="ANY",
-                                    allowed_function_names=["score_articles"],
-                                )
-                            ),
-                        ),
-                    )
+                    return self._call_tool(m, system, filter_tool, p)
 
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
                 self._record_response_usage(model, response)
 
-                tool_input = None
-                part = response.candidates[0].content.parts[0]
-                if part.function_call:
-                    tool_input = dict(part.function_call.args)
+                tool_input = self._tool_input(response)
 
                 if not tool_input:
                     logger.error(
@@ -335,28 +355,14 @@ class GeminiAdapter(LLMAdapter):
         try:
 
             def _make_call(p=prompt, m=model):
-                return self._client.models.generate_content(
-                    model=m,
-                    contents=[{"role": "user", "parts": [{"text": p}]}],
-                    config=self._types.GenerateContentConfig(
-                        system_instruction=build_summarize_system(config),
-                        tools=[summarize_tool],
-                        tool_config=self._types.ToolConfig(
-                            function_calling_config=self._types.FunctionCallingConfig(
-                                mode="ANY",
-                                allowed_function_names=["summarize_articles"],
-                            )
-                        ),
-                    ),
+                return self._call_tool(
+                    m, build_summarize_system(config), summarize_tool, p
                 )
 
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
             self._record_response_usage(model, response)
 
-            tool_input = None
-            part = response.candidates[0].content.parts[0]
-            if part.function_call:
-                tool_input = dict(part.function_call.args)
+            tool_input = self._tool_input(response)
 
             if tool_input:
                 apply_summaries(articles, tool_input.get("summaries", []))
@@ -381,30 +387,11 @@ class GeminiAdapter(LLMAdapter):
     ) -> list[ArticleMentions]:
         """Extract mentions for the knowledge base with a forced call (ADR-0023)."""
         model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
-        tool = _build_extract_tool(self._types, config)
-
-        def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.models.generate_content(
-                model=m,
-                contents=[{"role": "user", "parts": [{"text": prompt}]}],
-                config=self._types.GenerateContentConfig(
-                    system_instruction=system,
-                    tools=[tool],
-                    tool_config=self._types.ToolConfig(
-                        function_calling_config=self._types.FunctionCallingConfig(
-                            mode="ANY",
-                            allowed_function_names=[_extract.TOOL_NAME],
-                        )
-                    ),
-                ),
-            )
-
-        def parse(response: Any) -> dict[str, Any] | None:
-            part = response.candidates[0].content.parts[0]
-            if not part.function_call:
-                return None
-            return dict(part.function_call.args)
-
+        request, parse = self._tool_call(
+            _extract.TOOL_NAME,
+            _extract.TOOL_DESCRIPTION,
+            _extract.tool_parameters(config),
+        )
         return _extract.extract_in_batches(
             articles, config, model, request, parse, self._record_response_usage
         )
@@ -418,38 +405,9 @@ class GeminiAdapter(LLMAdapter):
     ) -> list[Impact]:
         """Judge impact on the stakes with a forced tool call (ADR-0034)."""
         model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
-        tool = self._types.Tool(
-            function_declarations=[
-                self._types.FunctionDeclaration(
-                    name=_impact.TOOL_NAME,
-                    description=_impact.TOOL_DESCRIPTION,
-                    parameters=_gemini_schema(self._types, _impact.tool_parameters()),
-                )
-            ]
+        request, parse = self._tool_call(
+            _impact.TOOL_NAME, _impact.TOOL_DESCRIPTION, _impact.tool_parameters()
         )
-
-        def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.models.generate_content(
-                model=m,
-                contents=[{"role": "user", "parts": [{"text": prompt}]}],
-                config=self._types.GenerateContentConfig(
-                    system_instruction=system,
-                    tools=[tool],
-                    tool_config=self._types.ToolConfig(
-                        function_calling_config=self._types.FunctionCallingConfig(
-                            mode="ANY",
-                            allowed_function_names=[_impact.TOOL_NAME],
-                        )
-                    ),
-                ),
-            )
-
-        def parse(response: Any) -> dict[str, Any] | None:
-            part = response.candidates[0].content.parts[0]
-            if not part.function_call:
-                return None
-            return dict(part.function_call.args)
-
         return _impact.assess_in_batches(
             articles,
             stakes,
@@ -464,38 +422,9 @@ class GeminiAdapter(LLMAdapter):
     def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:
         """Plan the knowledge-base search with one small forced call (ADR-0032)."""
         model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
-        tool = self._types.Tool(
-            function_declarations=[
-                self._types.FunctionDeclaration(
-                    name=_plan.TOOL_NAME,
-                    description=_plan.TOOL_DESCRIPTION,
-                    parameters=_gemini_schema(self._types, _plan.tool_parameters()),
-                )
-            ]
+        request, parse = self._tool_call(
+            _plan.TOOL_NAME, _plan.TOOL_DESCRIPTION, _plan.tool_parameters()
         )
-
-        def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.models.generate_content(
-                model=m,
-                contents=[{"role": "user", "parts": [{"text": prompt}]}],
-                config=self._types.GenerateContentConfig(
-                    system_instruction=system,
-                    tools=[tool],
-                    tool_config=self._types.ToolConfig(
-                        function_calling_config=self._types.FunctionCallingConfig(
-                            mode="ANY",
-                            allowed_function_names=[_plan.TOOL_NAME],
-                        )
-                    ),
-                ),
-            )
-
-        def parse(response: Any) -> dict[str, Any] | None:
-            part = response.candidates[0].content.parts[0]
-            if not part.function_call:
-                return None
-            return dict(part.function_call.args)
-
         return _plan.plan_with(
             question,
             config,
@@ -513,38 +442,9 @@ class GeminiAdapter(LLMAdapter):
     ) -> KBAnswer:
         """Answer from the knowledge base with one forced call (ADR-0024)."""
         model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
-        tool = self._types.Tool(
-            function_declarations=[
-                self._types.FunctionDeclaration(
-                    name=_answer.TOOL_NAME,
-                    description=_answer.TOOL_DESCRIPTION,
-                    parameters=_gemini_schema(self._types, _answer.tool_parameters()),
-                )
-            ]
+        request, parse = self._tool_call(
+            _answer.TOOL_NAME, _answer.TOOL_DESCRIPTION, _answer.tool_parameters()
         )
-
-        def request(system: str, prompt: str, m: str) -> Any:
-            return self._client.models.generate_content(
-                model=m,
-                contents=[{"role": "user", "parts": [{"text": prompt}]}],
-                config=self._types.GenerateContentConfig(
-                    system_instruction=system,
-                    tools=[tool],
-                    tool_config=self._types.ToolConfig(
-                        function_calling_config=self._types.FunctionCallingConfig(
-                            mode="ANY",
-                            allowed_function_names=[_answer.TOOL_NAME],
-                        )
-                    ),
-                ),
-            )
-
-        def parse(response: Any) -> dict[str, Any] | None:
-            part = response.candidates[0].content.parts[0]
-            if not part.function_call:
-                return None
-            return dict(part.function_call.args)
-
         return _answer.answer_with(
             question,
             articles,
