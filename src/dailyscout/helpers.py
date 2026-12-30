@@ -191,3 +191,8 @@ def run_with_deadline(fn: Callable[[], T], seconds: float, name: str) -> T:
     if errors:
         raise errors[0]
     return results[0]
+
+
+def _deliberate_type_error() -> int:
+    """Throwaway: mypy must fail on this line in `test (3.11)`."""
+    return "not an int"
