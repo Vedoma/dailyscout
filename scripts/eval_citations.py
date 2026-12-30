@@ -474,3 +474,124 @@ def render_labels(path: pathlib.Path) -> str:
                 check.accepted += [e["id"]] if verdict else []
         lines += ["", render_check(check, judged["judge"])]
     return "\n".join(lines)
+
+
+# --- The command --------------------------------------------------------------
+
+
+def measure(args: argparse.Namespace) -> int:
+    """Check the judge, ask, judge and report; return the exit code."""
+    from dailyscout.config import load_config
+    from dailyscout.plugins import create_llm, create_store
+
+    fixture = load_fixture()
+    config = load_config(args.config)
+    if unlabelled := sum(s["supported"] is None for s in fixture.judgements):
+        if args.judge_model:
+            print(
+                f"{unlabelled} of {len(fixture.judgements)} sentences in "
+                "evals/citations/judgements.json have no label, so the judge cannot be "
+                "checked and no support is reported. Label them, or leave out "
+                "--judge-model to measure only what is declined.",
+                file=sys.stderr,
+            )
+            return 1
+    # The reader's stakes are private, and none of the questions is about them.
+    config.pop("stakes", None)
+    llm = create_llm(config)
+    judge = Judge(llm, args.judge_model, config) if args.judge_model else None
+    with tempfile.TemporaryDirectory() as directory:
+        config.update(store="sqlite", store_path=str(pathlib.Path(directory) / "kb.db"))
+        store = create_store(config)
+        store.open(config)
+        try:
+            fill_store(store, fixture, datetime.now(timezone.utc))
+            if judge:
+                check = check_judge(judge, store, fixture)
+                print(render_check(check, judge.model))
+                if not check.passed:
+                    print(
+                        f"It must get {BAR} of each right, so no support is reported."
+                    )
+                    return 1
+            _ask_and_report(args, store, fixture, config, judge)
+            return 0
+        finally:
+            # Said after a failure too: what was spent is spent.
+            if used := llm.usage():
+                store.record_usage("judge", dict(used))
+            print("\n" + render_usage(store, config))
+            store.close()
+
+
+def _ask_and_report(
+    args: argparse.Namespace,
+    store: Any,
+    fixture: Fixture,
+    config: dict[str, Any],
+    judge: Judge | None,
+) -> None:
+    from dailyscout.cost import configured_models
+
+    results: dict[str, list[Run]] = {}
+    for model in args.model or [None]:
+        chosen = dict(config)
+        if model is not None:
+            chosen.update(model=model, model_filter=model, model_summarize=model)
+        name = model or " + ".join(configured_models(config))
+        results[name] = [
+            ask_all(store, fixture, chosen, number)
+            for number in range(1, args.runs + 1)
+        ]
+        if judge and judge.model == chosen.get("model_summarize", chosen["model"]):
+            print(f"The judge also wrote the answers of {name}.")
+    # Kept before they are judged, so that a failed call does not lose them.
+    if args.save:
+        save_sentences(args.save, results)
+    if judge:
+        for run in (run for runs in results.values() for run in runs):
+            for s in run.sentences:
+                s.supported, s.missing = judge.verdict(s.text, s.articles, s.figures)
+        if args.save:
+            save_verdicts(args.save, results, judge.model)
+    print("\n" + render(results, fixture))
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("--config", default=None, help="config file, as for `run`")
+    parser.add_argument("--judge-model", help="the model that judges each sentence")
+    parser.add_argument(
+        "--model", action="append", help="a model to measure; may be repeated"
+    )
+    parser.add_argument("--runs", type=int, default=3)
+    parser.add_argument(
+        "--save", type=pathlib.Path, help="write the sentences here, to be labelled"
+    )
+    parser.add_argument(
+        "--labels", type=pathlib.Path, help="report on a saved file; calls no model"
+    )
+    args = parser.parse_args(argv)
+    if args.runs < 1:
+        print("--runs must be at least 1", file=sys.stderr)
+        return 2
+    if args.labels and (args.judge_model or args.model or args.save):
+        print("--labels reads a saved file; it takes no other option", file=sys.stderr)
+        return 2
+    # Checked before anything is spent: a file may hold labels nobody can redo.
+    for path in (args.save, verdicts_path(args.save)) if args.save else ():
+        if path.exists():
+            print(f"{path} exists; --save does not overwrite it", file=sys.stderr)
+            return 2
+    try:
+        if args.labels:
+            print(render_labels(args.labels))
+            return 0
+        return measure(args)
+    except Exception as exc:  # noqa: BLE001 - one line, not a traceback
+        print(f"Evaluation failed: {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
