@@ -13,9 +13,9 @@ from __future__ import annotations
 import importlib.util
 import logging
 from typing import Any
-from urllib.parse import urlsplit
 
 from .models import NewsArticle
+from .safe_text import split_link
 
 logger = logging.getLogger(__name__)
 
@@ -55,7 +55,7 @@ YOUTUBE_HOSTS = frozenset({"youtube.com", "www.youtube.com", "m.youtube.com"})
 
 def is_youtube_video(url: str) -> bool:
     """Whether *url* is a YouTube video: a ``/watch``, ``/shorts/`` or youtu.be link."""
-    parts = urlsplit(url or "")
+    parts = split_link(url)
     host = (parts.hostname or "").lower()
     if parts.scheme not in ("http", "https"):
         return False
