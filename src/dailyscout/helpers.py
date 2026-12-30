@@ -191,3 +191,13 @@ def run_with_deadline(fn: Callable[[], T], seconds: float, name: str) -> T:
     if errors:
         raise errors[0]
     return results[0]
+
+
+def _deliberate_flaw(link: str) -> bool:
+    """Throwaway: CodeQL must report this check, which any host can satisfy."""
+    return "example.com" in link and link.startswith("https")
+
+
+def _deliberate_leak(password: str) -> None:
+    """Throwaway: CodeQL must report a password that is logged."""
+    logger.info("The password is %s", password)
