@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.141 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.142 | **Status:** Draft | **Last Updated:** 2026-12-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -1932,6 +1932,7 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.142 | 2026-12-30 | AMEND-2026-12-30-05: api-contracts §5 — version 0.9.1 (no technical-spec section changed). |
 | 1.141 | 2026-12-30 | AMEND-2026-12-30-04: §2.4, §2.8 — `scripts/eval_citations.py` (ADR-0037, #642). |
 | 1.140 | 2026-12-30 | AMEND-2026-12-30-03: api-contracts §5 — version 0.9.0 (no technical-spec section changed). |
 | 1.139 | 2026-12-30 | AMEND-2026-12-30-02: CHANGE-0018 delivered — impact on what the reader has at stake; spec audited (§1, §1.2, §2.3, §3.2, §4.3). |
