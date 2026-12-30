@@ -124,7 +124,7 @@ class TestJudgements:
     def test_labelled_they_are_balanced_and_cover_every_failure(self) -> None:
         labels = [s["supported"] for s in SENTENCES]
         if None in labels:
-            pytest.skip("not labelled by a person yet (#642)")
+            pytest.skip("not labelled by a person yet (#646)")
         assert Counter(labels) == {True: 20, False: 20}
         failures = {s["fails"] for s in SENTENCES if not s["supported"]}
         assert failures == FAILURES
