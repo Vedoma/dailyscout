@@ -10,6 +10,10 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-30 - One bad article no longer costs the rest
+
+**Update if you follow Hacker News, use a source from another package, or run on an older patch release of Python.** The first two entries under *Fixed* say why. Your configuration and your store stay as they are.
+
 ### Added
 
 - **The signature of a release is a file on its GitHub page.** Check a download with `gh attestation verify <file> --bundle dailyscout-<version>.intoto.jsonl --repo Vedoma/dailyscout`. The releases since 0.8.1 have it too

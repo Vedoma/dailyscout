@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.145 |
+| **Spec Version** | 1.146 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-30 |
 | **Spec Owner** | Vedoma |
@@ -182,6 +182,14 @@ change folds its delta into the spec and records the amendment here:
 | 1.143 | AMEND-2026-12-30-06 | 2026-12-30 | Vedoma | A malformed link no longer stops a digest (#652) | — |
 | 1.144 | AMEND-2026-12-30-07 | 2026-12-30 | Vedoma | Broken markup no longer costs a feed on older Python (#653) | — |
 | 1.145 | AMEND-2026-12-30-08 | 2026-12-30 | Vedoma | Untrusted input is tested at random | — |
+| 1.146 | AMEND-2026-12-30-09 | 2026-12-30 | Vedoma | api-contracts §5: the package version is 0.9.2 | — |
+
+### AMEND-2026-12-30-09
+
+- **Version bump:** 1.145 → 1.146
+- **Change:** api-contracts §5 names the current package version; it is now `0.9.2`, a patch
+  release under ADR-0018: no public surface changes.
+- **Affected tasks:** —
 
 ### AMEND-2026-12-30-08
 
