@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.144 |
+| **Spec Version** | 1.145 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-30 |
 | **Spec Owner** | Vedoma |
@@ -181,6 +181,15 @@ change folds its delta into the spec and records the amendment here:
 | 1.142 | AMEND-2026-12-30-05 | 2026-12-30 | Vedoma | api-contracts §5: the package version is 0.9.1 | — |
 | 1.143 | AMEND-2026-12-30-06 | 2026-12-30 | Vedoma | A malformed link no longer stops a digest (#652) | — |
 | 1.144 | AMEND-2026-12-30-07 | 2026-12-30 | Vedoma | Broken markup no longer costs a feed on older Python (#653) | — |
+| 1.145 | AMEND-2026-12-30-08 | 2026-12-30 | Vedoma | Untrusted input is tested at random | — |
+
+### AMEND-2026-12-30-08
+
+- **Version bump:** 1.144 → 1.145
+- **Change:** §1.2: Hypothesis joins the test tools, as a development dependency. §2.5: the mail links to
+  the address that was checked, without the space around it. §2.1: `discover` offers no address
+  without a host.
+- **Affected tasks:** —
 
 ### AMEND-2026-12-30-07
 
