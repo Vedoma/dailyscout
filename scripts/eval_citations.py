@@ -203,3 +203,77 @@ def ask_all(store: Any, fixture: Fixture, config: dict[str, Any], number: int) -
             for position, sentence in enumerate(result.answer.sentences, 1)
         ]
     return run
+
+
+# --- Judging ------------------------------------------------------------------
+
+
+def judge_prompt(text: str, articles: list[Any], figures: str) -> str:
+    """The sentence, only the articles it cites, and the figures."""
+    from dailyscout.llm._answer import format_articles
+    from dailyscout.llm._shared import _escape
+
+    return (
+        f"Call the {JUDGE_TOOL} tool.\n\n<sentence>{_escape(text)}</sentence>\n\n"
+        f"{format_articles(articles)}\n\n<figures>{_escape(figures)}</figures>"
+    )
+
+
+class Judge:
+    """One model that decides whether a sentence is supported."""
+
+    def __init__(self, llm: Any, model: str, config: dict[str, Any]) -> None:
+        if not hasattr(llm, "_tool_call"):
+            raise RuntimeError(
+                f"{type(llm).__name__} cannot judge: only the built-in providers can"
+            )
+        self.model = model
+        self._llm = llm
+        self._attempts = config.get("retry_max_attempts", 3)
+        self._request, self._parse = llm._tool_call(
+            JUDGE_TOOL, JUDGE_DESCRIPTION, JUDGE_PARAMETERS
+        )
+
+    def verdict(self, text: str, articles: list[Any], figures: str) -> tuple[bool, str]:
+        """Whether *articles* support *text* and, if not, what they do not say.
+
+        Raises:
+            RuntimeError: The judge gave no usable answer.
+        """
+        from dailyscout.helpers import _call_with_retry
+
+        prompt = judge_prompt(text, articles, figures)
+        response = _call_with_retry(
+            lambda: self._request(JUDGE_SYSTEM, prompt, self.model),
+            max_attempts=self._attempts,
+        )
+        self._llm._record_response_usage(self.model, response)
+        answer = self._parse(response)
+        if not answer or not isinstance(answer.get("supported"), bool):
+            raise RuntimeError(f"the judge gave no verdict on: {text}")
+        missing = " ".join(str(answer.get("missing") or "").split())
+        return answer["supported"], missing[:MAX_MISSING]
+
+
+def check_judge(judge: Judge, store: Any, fixture: Fixture) -> Check:
+    """Have the judge read the labelled sentences, and count its mistakes."""
+    from dailyscout.kb.ask import load_documents
+    from dailyscout.kb.figures import describe, figures
+
+    documents = load_documents(store)
+    by_id = {d.citation.link.rsplit("/", 1)[1]: d.to_article() for d in documents}
+    counted = describe(figures(documents))
+    check = Check()
+    for s in fixture.judgements:
+        found, _ = judge.verdict(
+            s["sentence"], [by_id[a] for a in s["articles"]], counted
+        )
+        if s["supported"]:
+            check.supported += 1
+            if not found:
+                check.rejected.append(s["id"])
+        else:
+            check.unsupported += 1
+            if found:
+                check.accepted.append(s["id"])
+    return check
