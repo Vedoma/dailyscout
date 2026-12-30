@@ -9,6 +9,7 @@ scoring and summarization output.
 
 import logging
 import time
+from collections.abc import Callable
 from typing import Any
 
 from anthropic import Anthropic
@@ -141,6 +142,33 @@ class ClaudeAdapter(LLMAdapter):
             asked=lambda: request({"type": "auto", "disable_parallel_tool_use": True}),
         )
 
+    @staticmethod
+    def _tool_input(response: Any, name: str) -> dict[str, Any] | None:
+        """What the model passed to the tool *name*, or ``None`` if it did not."""
+        for block in response.content:
+            if block.type == "tool_use" and block.name == name:
+                return dict(block.input)
+        return None
+
+    def _tool_call(
+        self, name: str, description: str, parameters: dict[str, Any]
+    ) -> tuple[Callable[[str, str, str], Any], Callable[[Any], dict[str, Any] | None]]:
+        """How to ask for one tool call, and how to read it (ADR-0037).
+
+        Returns *request* ``(system, prompt, model)``, which makes the call, and
+        *parse*, which returns what the model passed to the tool, or ``None``.
+        """
+        tool = {
+            "name": name,
+            "description": description,
+            "input_schema": parameters,
+        }
+
+        def request(system: str, prompt: str, model: str) -> Any:
+            return self._call_tool(model, system, tool, prompt)
+
+        return request, lambda response: self._tool_input(response, name)
+
     def filter_and_categorize(
         self,
         articles: list[NewsArticle],
@@ -191,11 +219,7 @@ class ClaudeAdapter(LLMAdapter):
                 response = _call_with_retry(_make_call, max_attempts=max_attempts)
                 self._record_response_usage(model, response)
 
-                tool_input = None
-                for block in response.content:
-                    if block.type == "tool_use" and block.name == "score_articles":
-                        tool_input = block.input
-                        break
+                tool_input = self._tool_input(response, "score_articles")
 
                 if not tool_input:
                     logger.error(
@@ -261,11 +285,7 @@ class ClaudeAdapter(LLMAdapter):
             response = _call_with_retry(_make_call, max_attempts=max_attempts)
             self._record_response_usage(model, response)
 
-            tool_input = None
-            for block in response.content:
-                if block.type == "tool_use" and block.name == "summarize_articles":
-                    tool_input = block.input
-                    break
+            tool_input = self._tool_input(response, "summarize_articles")
 
             if tool_input:
                 apply_summaries(articles, tool_input.get("summaries", []))
@@ -290,21 +310,11 @@ class ClaudeAdapter(LLMAdapter):
     ) -> list[ArticleMentions]:
         """Extract mentions for the knowledge base with a forced tool call (ADR-0023)."""
         model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
-        tool = {
-            "name": _extract.TOOL_NAME,
-            "description": _extract.TOOL_DESCRIPTION,
-            "input_schema": _extract.tool_parameters(config),
-        }
-
-        def request(system: str, prompt: str, m: str) -> Any:
-            return self._call_tool(m, system, tool, prompt)
-
-        def parse(response: Any) -> dict[str, Any] | None:
-            for block in response.content:
-                if block.type == "tool_use" and block.name == _extract.TOOL_NAME:
-                    return dict(block.input)
-            return None
-
+        request, parse = self._tool_call(
+            _extract.TOOL_NAME,
+            _extract.TOOL_DESCRIPTION,
+            _extract.tool_parameters(config),
+        )
         return _extract.extract_in_batches(
             articles, config, model, request, parse, self._record_response_usage
         )
@@ -318,21 +328,9 @@ class ClaudeAdapter(LLMAdapter):
     ) -> list[Impact]:
         """Judge impact on the stakes with a forced tool call (ADR-0034)."""
         model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
-        tool = {
-            "name": _impact.TOOL_NAME,
-            "description": _impact.TOOL_DESCRIPTION,
-            "input_schema": _impact.tool_parameters(),
-        }
-
-        def request(system: str, prompt: str, m: str) -> Any:
-            return self._call_tool(m, system, tool, prompt)
-
-        def parse(response: Any) -> dict[str, Any] | None:
-            for block in response.content:
-                if block.type == "tool_use" and block.name == _impact.TOOL_NAME:
-                    return dict(block.input)
-            return None
-
+        request, parse = self._tool_call(
+            _impact.TOOL_NAME, _impact.TOOL_DESCRIPTION, _impact.tool_parameters()
+        )
         return _impact.assess_in_batches(
             articles,
             stakes,
@@ -347,21 +345,9 @@ class ClaudeAdapter(LLMAdapter):
     def plan_question(self, question: str, config: dict[str, Any]) -> QuestionPlan:
         """Plan the knowledge-base search with one small forced call (ADR-0032)."""
         model: str = config.get("model_filter", config.get("model", _DEFAULT_MODEL))
-        tool = {
-            "name": _plan.TOOL_NAME,
-            "description": _plan.TOOL_DESCRIPTION,
-            "input_schema": _plan.tool_parameters(),
-        }
-
-        def request(system: str, prompt: str, m: str) -> Any:
-            return self._call_tool(m, system, tool, prompt)
-
-        def parse(response: Any) -> dict[str, Any] | None:
-            for block in response.content:
-                if block.type == "tool_use" and block.name == _plan.TOOL_NAME:
-                    return dict(block.input)
-            return None
-
+        request, parse = self._tool_call(
+            _plan.TOOL_NAME, _plan.TOOL_DESCRIPTION, _plan.tool_parameters()
+        )
         return _plan.plan_with(
             question,
             config,
@@ -379,21 +365,9 @@ class ClaudeAdapter(LLMAdapter):
     ) -> KBAnswer:
         """Answer from the knowledge base with one forced tool call (ADR-0024)."""
         model: str = config.get("model_summarize", config.get("model", _DEFAULT_MODEL))
-        tool = {
-            "name": _answer.TOOL_NAME,
-            "description": _answer.TOOL_DESCRIPTION,
-            "input_schema": _answer.tool_parameters(),
-        }
-
-        def request(system: str, prompt: str, m: str) -> Any:
-            return self._call_tool(m, system, tool, prompt)
-
-        def parse(response: Any) -> dict[str, Any] | None:
-            for block in response.content:
-                if block.type == "tool_use" and block.name == _answer.TOOL_NAME:
-                    return dict(block.input)
-            return None
-
+        request, parse = self._tool_call(
+            _answer.TOOL_NAME, _answer.TOOL_DESCRIPTION, _answer.tool_parameters()
+        )
         return _answer.answer_with(
             question,
             articles,

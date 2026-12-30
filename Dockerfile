@@ -9,8 +9,9 @@ FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf6
 COPY --from=uv /uv /bin/uv
 
 WORKDIR /build
-COPY pyproject.toml uv.lock README.md LICENSE NOTICE ./
-COPY src/ ./src/
+
+# Only what the export reads, so a change to the source keeps this layer cached.
+COPY pyproject.toml uv.lock ./
 
 # The runtime dependencies exactly as locked, refused unless every hash matches.
 RUN uv export --frozen --no-dev --no-emit-project --format requirements-txt -o requirements.txt \
@@ -18,6 +19,8 @@ RUN uv export --frozen --no-dev --no-emit-project --format requirements-txt -o r
       --require-hashes --no-deps -r requirements.txt
 
 # Daily Scout itself, with nothing resolved beyond the lock.
+COPY README.md LICENSE NOTICE ./
+COPY src/ ./src/
 RUN uv build --wheel --out-dir dist \
  && uv pip install --python /usr/local/bin/python --prefix /install --no-deps dist/*.whl
 

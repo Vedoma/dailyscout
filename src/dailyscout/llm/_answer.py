@@ -130,11 +130,9 @@ def tool_parameters() -> dict[str, Any]:
     }
 
 
-def format_prompt(
-    question: str, articles: list[NewsArticle], config: dict[str, Any] | None = None
-) -> str:
-    """The question as an escaped ``<question>``, the numbered articles, the figures."""
-    elements = "\n\n".join(
+def format_articles(articles: list[NewsArticle]) -> str:
+    """The numbered articles, as the answering model reads them."""
+    return "\n\n".join(
         _article_xml(
             number,
             [
@@ -149,9 +147,15 @@ def format_prompt(
         )
         for number, article in enumerate(articles, 1)
     )
+
+
+def format_prompt(
+    question: str, articles: list[NewsArticle], config: dict[str, Any] | None = None
+) -> str:
+    """The question as an escaped ``<question>``, the numbered articles, the figures."""
     prompt = (
         f"Call the {TOOL_NAME} tool.\n\n"
-        f"<question>{_escape(question)}</question>\n\n{elements}"
+        f"<question>{_escape(question)}</question>\n\n{format_articles(articles)}"
     )
     figures = _context(config or {}).get("figures")
     if figures:

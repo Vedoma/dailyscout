@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.140 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.142 | **Status:** Draft | **Last Updated:** 2026-12-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -870,7 +870,9 @@ The model answers with impacts (`stake`, `level`, `effect`, `articles`, `quote`,
   or carried no tool call. It is absent from the result, so it can be sent again.
 
 The prompt, the batching and the checks are in `llm/_impact.py`. Usage is recorded as for
-scoring.
+scoring. <!-- AMENDED: AMEND-2026-12-30-04 --> Extraction, impact, planning and answering all call the
+provider through one internal method per built-in adapter, `_tool_call`, which the evaluation
+of citations (§2.8) uses too. It is not part of the interface (§3.2).
 
 <!-- AMENDED: AMEND-2026-12-29-11 -->
 **How well impact is judged is measured by hand** (ADR-0034, by ADR-0021's method).
@@ -1468,6 +1470,24 @@ call. <!-- AMENDED: AMEND-2026-12-04-03 --> It changes no article, citation, pag
 only thing it writes is its usage, to the usage ledger (ADR-0026). `search` and `ask` in
 `kb/ask.py` are what the MCP server calls; the server's `ask` keeps no usage.
 
+<!-- AMENDED: AMEND-2026-12-30-04 -->
+**How well it cites is measured by hand** (ADR-0037, by ADR-0021's method). Code checks that a
+sentence cites an article, not that the article says it. `scripts/eval_citations.py` asks the
+24 invented questions of `evals/citations/` through `ask`, over a temporary store holding that
+directory's 24 invented articles, and prints per model:
+
+- **supported sentences:** those whose cited articles, with the figures, state what they say.
+  A judge, the model that `--judge-model` names, decides, in one call per sentence that holds
+  only the articles it cites. Suggestions are left out;
+- **correctly declined,** of the 12 questions the articles do not answer, and **wrongly
+  declined,** of the 12 they do, each with a 95% interval over the questions.
+
+The judge is first checked on 40 sentences a person has labelled. It must get 18 of 20 right on
+each side, else no support is reported and the script exits `1`, as it does while a label is
+missing. It exits `2` on an error or a failed call. Without `--judge-model` only declining is
+measured. The sentences are not labelled yet and no result has been recorded, so no target is
+set and no figure is published.
+
 <!-- AMENDED: AMEND-2026-12-01-07 -->
 **The MCP server** (`kb/serve.py`, `dailyscout kb serve`) first imports the MCP SDK (the
 `mcp` extra, §1.2); without it, it logs the install command and exits `1` before loading the
@@ -1912,6 +1932,8 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.142 | 2026-12-30 | AMEND-2026-12-30-05: api-contracts §5 — version 0.9.1 (no technical-spec section changed). |
+| 1.141 | 2026-12-30 | AMEND-2026-12-30-04: §2.4, §2.8 — `scripts/eval_citations.py` (ADR-0037, #642). |
 | 1.140 | 2026-12-30 | AMEND-2026-12-30-03: api-contracts §5 — version 0.9.0 (no technical-spec section changed). |
 | 1.139 | 2026-12-30 | AMEND-2026-12-30-02: CHANGE-0018 delivered — impact on what the reader has at stake; spec audited (§1, §1.2, §2.3, §3.2, §4.3). |
 | 1.138 | 2026-12-30 | AMEND-2026-12-30-01: §2.3, §2.4, §2.5, §2.6 — corrections after a review of M13 (#632). |

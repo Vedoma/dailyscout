@@ -11,87 +11,85 @@
 
 ## Architecture
 
-### Two-Repository Strategy
+Daily Scout is a single-shot batch CLI: one run fetches, scores, summarises, delivers and
+exits, and an SQLite store remembers what it did. The knowledge base (`dailyscout kb`) is
+built from that store. Only `dailyscout kb serve`, the MCP server, keeps running. The
+specification is [`docs/spec/technical-spec.md`](./docs/spec/technical-spec.md).
 
-```
-PUBLIC (this repo):
-github.com/vedoma/dailyscout (Apache 2.0)
-├── Core pipeline (fetch → filter → score → summarize → deliver)
-├── LLM adapters (Claude, OpenAI, Gemini, LiteLLM)
-├── Delivery adapters (Slack, Teams, Email, etc.)
-├── Source adapters (RSS, HackerNews, Reddit)
-└── Plugin system for extensibility
+### Extension points
 
-PRIVATE (future, separate repo):
-github.com/vedoma/dailyscout-premium (proprietary)
-├── Web portal (Astro)
-├── Subscription system
-├── Premium plugins
-└── Depends on: dailyscout package
-```
+Everything provider-specific is an adapter behind a base class, chosen by name in the
+configuration:
 
-### Why This Approach
+| Kind | Base class | Built in | Entry-point group |
+| --- | --- | --- | --- |
+| Model | `LLMAdapter` | `claude`, `openai`, `gemini`, `litellm` | `dailyscout.llm` |
+| Delivery | `DeliveryAdapter` | `slack`, `teams`, `googlechat`, `email` | `dailyscout.delivery` |
+| Source | `SourceAdapter` | `rss`, `hackernews`, `x`, `papers` | `dailyscout.sources` |
+| Store | `ArticleStore` | `sqlite` | `dailyscout.stores` |
 
-- **Clean IP separation**: No risk of accidentally publishing proprietary code
-- **Simple workflow**: No monorepo sync tooling needed
-- **Plugin architecture**: Premium features extend core via plugins
-- **Enterprise-friendly**: Apache 2.0 has zero friction for adoption
+- **The pipeline builds adapters only through the registry** in `plugins.py`
+  ([ADR-0010](./docs/adr/0010-plugin-registry.md)). A built-in is imported when it is
+  selected, so an optional SDK is needed only by those who use it.
+- **Anyone can add an adapter from a package of their own,** through the entry-point group,
+  without changing this repository.
+- **The base classes and entry-point groups are public contracts**
+  ([ADR-0018](./docs/adr/0018-semver-public-surfaces.md)). A change that breaks one is
+  marked `**BREAKING:**`. A new method with a default breaks none.
+
+[ADR-0001](./docs/adr/0001-apache2-licensing.md) records the licensing boundary, and
+constitution C11 what it means here: this repository defines extension points, and does not
+describe or plan the products built on them.
 
 ## Repository Structure
 
 ```
 dailyscout/
 ├── CLAUDE.md                    # This file
-├── AGENTS.md                    # Agent role definitions
-├── CONTRIBUTING.md              # Contribution guidelines
-├── CODE_OF_CONDUCT.md           # Contributor Covenant
-├── LICENSE                      # Apache 2.0
-├── README.md                    # Project overview
-├── CHANGELOG.md                 # Version history
-│
-├── .claude/                     # Claude Code configuration
-│   ├── settings.json
-│   └── commands/
-│       ├── commit.md
-│       ├── pr.md
-│       └── adr.md
-│
-├── docs/
-│   └── adr/                     # Architecture Decision Records (MADR)
-│       ├── 0000-template.md
-│       ├── 0001-apache2-licensing.md
-│       └── 0002-plugin-architecture.md
+├── AGENTS.md                    # Agent role definitions + SDD operating manual
+├── constitution.md              # Binding principles (C1-C12)
+├── SPEC_VERSION.md              # Spec version + amendment log
+├── sdd.config.yml               # Which documents spec-lint requires
+├── CONTRIBUTING.md, CODE_OF_CONDUCT.md, SECURITY.md, SUPPORT.md, RELEASING.md
+├── README.md, CHANGELOG.md, LICENSE, NOTICE
+├── pyproject.toml, uv.lock      # Package metadata and locked dependencies
+├── Dockerfile                   # The published image
+├── mkdocs.yml                   # The documentation site
+├── config.example.json          # Example configuration
 │
 ├── src/dailyscout/
 │   ├── __init__.py              # __version__ (single source of the version)
-│   ├── cli.py                   # Click CLI: run, init, check/validate, report
-│   ├── models.py                # NewsArticle (the only model)
-│   ├── pipeline.py              # Core orchestration; contains no adapter names
-│   ├── config.py                # Configuration loading
-│   ├── config_schema.py         # Declarative schema + validation
-│   ├── helpers.py               # Utilities (retry, HTML stripping)
+│   ├── cli.py                   # Click CLI; `dailyscout --help` lists the commands
+│   ├── pipeline.py              # One run: fetch, score, summarise, deliver
 │   ├── plugins.py               # Registries + create_* factories (ADR-0010)
-│   ├── feeds/default.json       # Bundled RSS feeds (package data)
-│   ├── llm/                     # LLMAdapter ABC + claude, openai, gemini, litellm
-│   ├── delivery/                # DeliveryAdapter ABC + slack, teams, googlechat, email
-│   ├── sources/                 # SourceAdapter ABC + rss
-│   ├── store/                   # ArticleStore ABC + SQLite store (ADR-0011)
-│   └── report/                  # Period reports: builder + Markdown renderer (ADR-0012)
+│   ├── config.py, config_schema.py   # Loading; declarative schema + validation
+│   ├── models.py                # NewsArticle, Stake, Impact, Briefing and other values
+│   ├── stakes.py, impact.py, alerts.py, coverage.py   # Impact on stakes (ADR-0034 to 0036)
+│   ├── schedule.py, scored.py   # When a digest is due; what need not be scored again
+│   ├── cost.py, price_list.py   # What a run costs, at the reader's prices
+│   ├── safe_text.py             # Escaping untrusted text for each output (ADR-0019)
+│   ├── llm/                     # LLMAdapter + claude, openai, gemini, litellm
+│   ├── delivery/                # DeliveryAdapter + slack, teams, googlechat, email
+│   ├── sources/                 # SourceAdapter + rss, hackernews, x, papers, combined
+│   ├── store/                   # ArticleStore + the SQLite store (ADR-0011)
+│   ├── report/                  # Period reports: builder + Markdown renderer (ADR-0012)
+│   ├── kb/                      # Knowledge base: build, ask, trends, MCP server
+│   └── feeds/                   # Bundled feeds, feed collections, papers catalog (data)
 │
-├── tests/                       # One module per source module, plus e2e/
+├── tests/                       # pytest, one module per feature or source module; e2e/
+├── evals/, scripts/eval_*.py    # Opt-in evaluations against a real model (ADR-0021)
+├── scripts/spec-lint.mjs        # Spec checks (stock Node)
 │
-├── config.example.json          # Annotated example configuration
-├── pyproject.toml               # Package metadata
+├── docs/
+│   ├── adr/                     # Architecture Decision Records (MADR)
+│   ├── spec/, product/, plan/, changes/   # See "SDD layout" below
+│   ├── mkdocs/                  # The documentation site's pages
+│   ├── diagrams/                # The diagrams' source, drawn by build.py
+│   └── repo-setup.md            # Required checks and GitHub settings
 │
-├── .github/
-│   ├── workflows/
-│   │   ├── ci.yml
-│   │   ├── spec-lint.yml
-│   │   └── daily-digest.yml.example   # Scheduled-run recipe (inert until renamed)
-│   ├── ISSUE_TEMPLATE/
-│   └── PULL_REQUEST_TEMPLATE.md
-│
-└── .gitignore
+├── prompts/                     # Tool-agnostic prompt body per SDD phase
+├── .claude/                     # Claude Code settings and /commands
+└── .github/                     # Workflows, issue and PR templates, Dependabot
 ```
 
 ## Branch Strategy

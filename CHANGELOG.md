@@ -10,6 +10,18 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-30 - A way to check citations
+
+**Nothing changes in how Daily Scout runs,** so there is no hurry to update.
+
+### Added
+
+- **A way to check how well your model cites.** `scripts/eval_citations.py` asks your model 24 questions about invented articles through `kb ask`, and reports how often it declines the 12 they do not answer. Once a person has labelled the 40 sentences that check the judge, it will also report how many sentences their cited articles support. It is in the repository, not in the package, and calls your model. See its [README](evals/citations/README.md)
+
+### Changed
+
+- **The research assistant guide says that a citation is not proof.** Daily Scout checks that each sentence of `kb ask` cites an article you can open, not that the article says it, so open the source before you rely on a sentence
+
 ## [0.9.0] - 2026-12-30 - Know when it concerns you
 
 ### Added
