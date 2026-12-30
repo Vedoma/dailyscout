@@ -1376,6 +1376,11 @@ base with your own assistant. See <a href="../knowledge-base/#from-another-agent
   before acting on one.</li>
 <li><strong>Every claim links its source.</strong> A sentence or suggestion the model could not tie to an
   article you can open is dropped.</li>
+<li><strong>A link is not proof.</strong> Daily Scout checks that each sentence cites an article, not that the
+  article says it, so open the source before you rely on a sentence. To measure how well your
+  model cites, run
+  <a href="https://github.com/Vedoma/dailyscout/tree/main/evals/citations"><code>scripts/eval_citations.py</code></a>
+  from a checkout. It has not been run on any model yet, so there is no figure to quote.</li>
 <li><strong>Names, not meanings.</strong> Topics are the model's words, so <em>telemedicine</em> and <em>telehealth</em>
   are counted apart.</li>
 <li><strong>One question, one answer.</strong> For a conversation, connect your assistant over MCP.</li>
