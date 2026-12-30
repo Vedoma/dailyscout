@@ -10,6 +10,10 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+### Added
+
+- **The signature of a release is a file on its GitHub page.** Check a download with `gh attestation verify <file> --bundle dailyscout-<version>.intoto.jsonl --repo Vedoma/dailyscout`. The releases since 0.8.1 have it too
+
 ## [0.9.1] - 2026-12-30 - A way to check citations
 
 **Nothing changes in how Daily Scout runs,** so there is no hurry to update.
