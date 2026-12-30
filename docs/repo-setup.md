@@ -71,7 +71,7 @@ All are free for a public repository:
 | **CodeQL** | [codeql.yml](../.github/workflows/codeql.yml): Python, JavaScript (the spec-lint and ADR scripts) and the workflows themselves, on pull requests into `develop` and `main`, on each push to them, and weekly. GitHub's **default setup must stay off** (Settings → Advanced Security): it covers `main` only, and while it is on, GitHub refuses the workflow's results |
 | **Dependency review** | §1. It needs the **dependency graph** (Settings → Advanced Security), which the repository's owner turns on; without it the check fails with `Forbidden` |
 | **OpenSSF Scorecard** | [scorecard.yml](../.github/workflows/scorecard.yml): weekly and on each push to `main`; it publishes from `main` only |
-| **Build provenance** | Releases attest the wheel, the sdist and the GHCR image (`gh attestation verify`); the image also carries an SBOM |
+| **Build provenance** | Releases attest the wheel, the sdist and the GHCR image (`gh attestation verify`); the image also carries an SBOM. The provenance of the wheel and the sdist is also a file on the GitHub release, `dailyscout-<version>.intoto.jsonl`, which `gh attestation verify <file> --bundle <that file>` checks a download against |
 
 ## 5. Local hook (each contributor, optional but recommended)
 
