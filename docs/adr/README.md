@@ -45,7 +45,7 @@ We use [MADR](https://adr.github.io/madr/) (Markdown Any Decision Records) forma
 | [0034](0034-stakes-and-impact.md) | Stakes and Impact — What an Article Means for What the Reader Declared, on Checked Evidence | accepted |
 | [0035](0035-alerts.md) | Alerts — Only a Confirmed Direct Impact Interrupts, and Runs May Be Frequent | accepted |
 | [0036](0036-coverage-and-impact-on-request.md) | Accountable Silence — Every Run Records What It Checked, and Impact Is Answered on Request | accepted |
-| [0037](0037-citation-support-evaluation.md) | Citation Support Is Measured by an Opt-in Evaluation Whose Judge Is Checked Against Human Labels | proposed |
+| [0037](0037-citation-support-evaluation.md) | Citation Support Is Measured by an Opt-in Evaluation Whose Judge Is Checked Against Human Labels | accepted |
 
 ## Creating a New ADR
 
