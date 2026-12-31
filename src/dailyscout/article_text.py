@@ -11,7 +11,7 @@ import importlib.util
 import logging
 import os
 from typing import Any
-from urllib.parse import SplitResult, urlsplit
+from urllib.parse import SplitResult
 from urllib.robotparser import RobotFileParser
 
 import requests
@@ -19,6 +19,7 @@ import requests
 from . import __version__
 from .helpers import run_with_deadline
 from .models import NewsArticle
+from .safe_text import split_link
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ def is_substack_link(url: str) -> bool:
     The one place the reader's cookie may go. A publication on its own domain
     is not one: its cookie is not Substack's.
     """
-    parts = urlsplit(url or "")
+    parts = split_link(url)
     host = (parts.hostname or "").lower()
     return parts.scheme == "https" and host.endswith(".substack.com")
 
@@ -182,7 +183,7 @@ class ArticleTextFetcher:
         on a ``*.substack.com`` host; anything else refuses the page. The
         value is never logged.
         """
-        parts = urlsplit(url)
+        parts = split_link(url)
         if parts.scheme not in ("http", "https") or not parts.netloc:
             logger.info(
                 "Article text skipped for %s: not an http(s) link", url or "(no link)"

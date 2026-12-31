@@ -25,7 +25,7 @@ every one:
 | --- | --- | --- |
 | `build` (Docker build) | [docker-build.yml](../.github/workflows/docker-build.yml) | the Dockerfile, `pyproject.toml` or `uv.lock` changes; it fails if the image holds any package not at its `uv.lock` version |
 | `dependency-review` | [dependency-review.yml](../.github/workflows/dependency-review.yml) | always; it fails only on a dependency change with a moderate or worse vulnerability, or a licence outside the permissive allow-list |
-| CodeQL | default setup (§4) | always, for Python, JavaScript and the workflows |
+| `Analyze (…)` and `CodeQL` | [codeql.yml](../.github/workflows/codeql.yml) | always, for Python, JavaScript and the workflows; `CodeQL` fails when a pull request adds a security finding of high or critical severity |
 
 ## 2. Branch protection
 
@@ -68,10 +68,10 @@ All are free for a public repository:
 | **Secret scanning and push protection** | A push containing a recognised credential is blocked; leaked ones are alerted, with non-provider patterns and validity checks. Together with Bandit, this is C7's enforcement |
 | **Dependabot alerts and security updates** | A vulnerable dependency raises an alert and a fix pull request |
 | **Dependabot version updates** | [`dependabot.yml`](../.github/dependabot.yml): `uv` (pyproject and `uv.lock`), GitHub Actions, and the Dockerfile's digest-pinned base and `uv` images (its Python dependencies come from `uv.lock`), weekly into `develop` |
-| **CodeQL default setup** | Python, JavaScript (the spec-lint and ADR scripts) and the workflows themselves; it scans `main` and pull requests into it |
+| **CodeQL** | [codeql.yml](../.github/workflows/codeql.yml): Python, JavaScript (the spec-lint and ADR scripts) and the workflows themselves, on pull requests into `develop` and `main`, on each push to them, and weekly. GitHub's **default setup must stay off** (Settings → Advanced Security): it covers `main` only, and while it is on, GitHub refuses the workflow's results |
 | **Dependency review** | §1. It needs the **dependency graph** (Settings → Advanced Security), which the repository's owner turns on; without it the check fails with `Forbidden` |
 | **OpenSSF Scorecard** | [scorecard.yml](../.github/workflows/scorecard.yml): weekly and on each push to `main`; it publishes from `main` only |
-| **Build provenance** | Releases attest the wheel, the sdist and the GHCR image (`gh attestation verify`); the image also carries an SBOM |
+| **Build provenance** | Releases attest the wheel, the sdist and the GHCR image (`gh attestation verify`); the image also carries an SBOM. The provenance of the wheel and the sdist is also a file on the GitHub release, `dailyscout-<version>.intoto.jsonl`, which `gh attestation verify <file> --bundle <that file>` checks a download against |
 
 ## 5. Local hook (each contributor, optional but recommended)
 

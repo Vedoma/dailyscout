@@ -1,6 +1,6 @@
 # Technical Specification: Daily Scout
 
-**Version:** 1.142 | **Status:** Draft | **Last Updated:** 2026-12-30
+**Version:** 1.146 | **Status:** Draft | **Last Updated:** 2026-12-30
 **PRD Reference:** [docs/product/prd.md](../product/prd.md) *(authored after this baseline —
 see the brownfield note below)*
 **Spec Owner:** Vedoma
@@ -105,7 +105,7 @@ rather than after a full fetch.
 | MCP server | `mcp` extra (`mcp>=2.3,<3`, the official SDK) | Needed only by `dailyscout kb serve`, the only module that imports it (ADR-0024) |
 | Email | stdlib `smtplib` / `email.mime` | STARTTLS, or implicit TLS on port 465; `timeout=30` |
 | Build | hatchling | Wheel packages `src/dailyscout` only |
-| Quality | ruff, mypy (non-strict), bandit, pytest + syrupy | Coverage gate 80%, CI-only |
+| Quality | ruff, mypy (non-strict), bandit, pytest + syrupy + Hypothesis | Coverage gate 80%, CI-only; untrusted text, links and model answers are tested with random input, the same in every run <!-- AMENDED: AMEND-2026-12-30-08 --> |
 
 ## 2. Component Specifications
 
@@ -465,7 +465,9 @@ Per entry, in order:
    `""`, so the first link-less entry is kept and every later one is discarded as a duplicate.
 3. **Title dedup** — case-insensitive, whitespace-trimmed exact match. No punctuation
    normalisation, no fuzzy matching.
-4. Construct `NewsArticle` with `description = strip_html(raw)[:500]`.
+4. Construct `NewsArticle` with `description = strip_html(raw)[:500]`. <!-- AMENDED: AMEND-2026-12-30-07 -->
+   Markup Python's parser does not know, such as `<![x[`, is skipped up to its `>`
+   (`helpers.TolerantHTMLParser`): older patch releases of Python raise for it (#653).
    <!-- AMENDED: AMEND-2026-12-04-06 --> When the entry carries its own content
    (`content:encoded` in RSS, `content` in Atom, both read as feedparser's
    `entry.content`), `text` is that content converted by `helpers.html_to_text` — block
@@ -975,7 +977,10 @@ Every adapter emits the source URL of every article whose link is an `http(s)` U
 what makes constitution **C12** (a generated claim carries its source) hold. A link with any
 other scheme is never made clickable: Slack omits its *Read more* link, Teams and Google Chat
 show the title unlinked, and the email HTML part substitutes `#` (ADR-0019,
-`@AC-untrusted-6`).
+`@AC-untrusted-6`). <!-- AMENDED: AMEND-2026-12-30-06 --> A link that is no valid address, such as
+`http://[`, counts as one with no scheme: `safe_text.split_link` is the one place links are
+parsed, and it never raises (#652). <!-- AMENDED: AMEND-2026-12-30-08 --> What is linked is the address that
+was checked, without the space around it.
 
 **Untrusted text is rendered inert** (ADR-0019, `@AC-untrusted-4`). Titles, summaries and
 source names pass through `safe_text` before they reach a payload. Slack escapes `&`, `<` and
@@ -1932,6 +1937,10 @@ statements:
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | 2026-09-07 | Initial brownfield baseline, reverse-engineered from the v0.4.0 source tree. Describes existing behaviour only; introduces no new design. |
+| 1.146 | 2026-12-30 | AMEND-2026-12-30-09: api-contracts §5 — version 0.9.2 (no technical-spec section changed). |
+| 1.145 | 2026-12-30 | AMEND-2026-12-30-08: §1.2, §2.1, §2.5 — random-input tests, and two link details they found. |
+| 1.144 | 2026-12-30 | AMEND-2026-12-30-07: §2.3 — broken markup is skipped, on every supported Python (#653). |
+| 1.143 | 2026-12-30 | AMEND-2026-12-30-06: §2.5 — malformed links are no links (#652). |
 | 1.142 | 2026-12-30 | AMEND-2026-12-30-05: api-contracts §5 — version 0.9.1 (no technical-spec section changed). |
 | 1.141 | 2026-12-30 | AMEND-2026-12-30-04: §2.4, §2.8 — `scripts/eval_citations.py` (ADR-0037, #642). |
 | 1.140 | 2026-12-30 | AMEND-2026-12-30-03: api-contracts §5 — version 0.9.0 (no technical-spec section changed). |

@@ -134,7 +134,8 @@ Do NOT run these automatically — they remain user-driven (release tags are a h
 
 ## Notes
 
-- **GitHub Releases are deferred** until the project goes open-source. Do not run `gh release create`.
+- **The tag creates the GitHub release** (`release.yml`), so do not run `gh release create`. Its notes are only a list
+  of pull requests: finish it as [`RELEASING.md`](../../RELEASING.md#post-merge-tag--backmerge) says.
 - If the user wants to preview the CHANGELOG diff before committing, show it first with `git diff CHANGELOG.md`.
 - Version must be monotonically increasing — check `git tag --list 'v*' --sort=-v:refname | head -1` before proposing a version.
 - Version scheme:

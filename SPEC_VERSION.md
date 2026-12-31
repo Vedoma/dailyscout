@@ -10,7 +10,7 @@
 
 | Field | Value |
 |-------|-------|
-| **Spec Version** | 1.142 |
+| **Spec Version** | 1.146 |
 | **Status** | Draft |
 | **Last Updated** | 2026-12-30 |
 | **Spec Owner** | Vedoma |
@@ -179,6 +179,39 @@ change folds its delta into the spec and records the amendment here:
 | 1.140 | AMEND-2026-12-30-03 | 2026-12-30 | Vedoma | api-contracts §5: the package version is 0.9.0 | — |
 | 1.141 | AMEND-2026-12-30-04 | 2026-12-30 | Vedoma | How well `kb ask` cites is measured by hand (ADR-0037, #642) | — |
 | 1.142 | AMEND-2026-12-30-05 | 2026-12-30 | Vedoma | api-contracts §5: the package version is 0.9.1 | — |
+| 1.143 | AMEND-2026-12-30-06 | 2026-12-30 | Vedoma | A malformed link no longer stops a digest (#652) | — |
+| 1.144 | AMEND-2026-12-30-07 | 2026-12-30 | Vedoma | Broken markup no longer costs a feed on older Python (#653) | — |
+| 1.145 | AMEND-2026-12-30-08 | 2026-12-30 | Vedoma | Untrusted input is tested at random | — |
+| 1.146 | AMEND-2026-12-30-09 | 2026-12-30 | Vedoma | api-contracts §5: the package version is 0.9.2 | — |
+
+### AMEND-2026-12-30-09
+
+- **Version bump:** 1.145 → 1.146
+- **Change:** api-contracts §5 names the current package version; it is now `0.9.2`, a patch
+  release under ADR-0018: no public surface changes.
+- **Affected tasks:** —
+
+### AMEND-2026-12-30-08
+
+- **Version bump:** 1.144 → 1.145
+- **Change:** §1.2: Hypothesis joins the test tools, as a development dependency. §2.5: the mail links to
+  the address that was checked, without the space around it. §2.1: `discover` offers no address
+  without a host.
+- **Affected tasks:** —
+
+### AMEND-2026-12-30-07
+
+- **Version bump:** 1.143 → 1.144
+- **Change:** §2.3: an item's HTML is read by a parser that skips a declaration it does not know.
+  Python's own raised for it until 3.11.14, 3.12.12 and 3.13.4, and the rest of the feed was lost.
+- **Affected tasks:** —
+
+### AMEND-2026-12-30-06
+
+- **Version bump:** 1.142 → 1.143
+- **Change:** §2.5: a link that is no valid address is treated as no web link, in every renderer, in
+  `discover`, and wherever a link's host is looked at. It used to raise.
+- **Affected tasks:** —
 
 ### AMEND-2026-12-30-05
 

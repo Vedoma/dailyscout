@@ -10,6 +10,20 @@ the CLI, the configuration schema and the adapter interfaces, as
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-30 - One bad article no longer costs the rest
+
+**Update if you follow Hacker News, use a source from another package, or run on an older patch release of Python.** The first two entries under *Fixed* say why. Your configuration and your store stay as they are.
+
+### Added
+
+- **The signature of a release is a file on its GitHub page.** Check a download with `gh attestation verify <file> --bundle dailyscout-<version>.intoto.jsonl --repo Vedoma/dailyscout`. The releases since 0.8.1 have it too
+
+### Fixed
+
+- **A malformed link no longer stops the whole digest.** One article whose address is not valid, such as `http://[`, made every delivery fail for as long as it was new. It is now shown without a link. RSS feeds were not affected, but Hacker News and sources from other packages could pass one on. `dailyscout discover` no longer fails on a page that holds one
+- **One item with broken markup no longer costs the rest of its feed.** Markup such as `<![x[` made older patch releases of Python fail: 3.11 before 3.11.14, 3.12 before 3.12.12, which includes the one in Ubuntu 24.04, and 3.13 before 3.13.4. The Docker image was not affected
+- **`dailyscout discover` no longer offers an address without a host,** such as `http://`, and a mail links to an article even when its address has an unusual space around it
+
 ## [0.9.1] - 2026-12-30 - A way to check citations
 
 **Nothing changes in how Daily Scout runs,** so there is no hurry to update.

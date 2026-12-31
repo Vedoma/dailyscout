@@ -15,9 +15,9 @@ import ssl
 from datetime import datetime
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from urllib.parse import urlparse
 
 from ..models import Briefing, NewsArticle
+from ..safe_text import split_link
 from ..schedule import daily_title
 from ._briefing import NO_QUOTE, by_stake, one_line, statement, stories
 from .base import DeliveryAdapter
@@ -282,8 +282,7 @@ class EmailAdapter(DeliveryAdapter):
         Article links come from untrusted feed content, so a ``javascript:``
         or ``data:`` URL must never reach an ``href``.
         """
-        scheme = urlparse(link).scheme.lower()
-        return link if scheme in ("http", "https") else "#"
+        return link.strip() if split_link(link).scheme in ("http", "https") else "#"
 
     @staticmethod
     def _html(
